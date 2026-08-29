@@ -83,6 +83,7 @@ impact before installation; use `docs/external-integrations-inventory.md` to
 keep real provider configuration out of the first local slice.
 
 The test stack and release evidence must follow `docs/testing-strategy.md`.
+Security controls and their evidence must follow `docs/security-model.md`.
 
 ## Core-first implementation sequence
 

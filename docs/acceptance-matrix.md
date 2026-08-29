@@ -20,3 +20,6 @@ explicit approval even if all local acceptance rows pass.
 
 The detailed layer-by-layer verification plan is in
 `docs/testing-strategy.md`.
+
+The threat model and security release criteria are in
+`docs/security-model.md`.
