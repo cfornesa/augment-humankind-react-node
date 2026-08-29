@@ -31,6 +31,9 @@ MySQL limits, backups, environment variables, logs, restarts, and scheduled
 jobs. Acceptance: `docs/hosting-and-database.md` contains account-specific
 evidence or clearly marked open questions.
 
+Next action: capture the plan name and hPanel values or screenshots; public
+documentation is only preliminary evidence.
+
 ### AH-03 — Isolate development databases
 
 Owner: engineer. Create separate rewrite-development and disposable-test
@@ -38,11 +41,18 @@ database targets only after their names and credentials are explicitly
 approved. Acceptance: controlled read-only export/import procedure,
 non-production safeguards, and repeatable verification are documented.
 
+Next action: approve database names and obtain separate credentials through
+hPanel; do not reuse the copied `.env`.
+
 ### AH-04 — Inventory the legacy application
 
 Owner: PM + engineer. Catalog routes, redirects, APIs, roles, content,
 media, artwork, collections, admin functions, flags, jobs, algorithms, and
 tests. Acceptance: `docs/legacy-inventory.md` is reviewed against the source.
+
+Next action: produce the route matrix with method, path, status/redirect,
+auth, feature gate, content type, and acceptance evidence; reconcile the
+column-level schema map against the ordered setup manifest.
 
 ### AH-05 — Build the behavior crosswalk
 
@@ -50,12 +60,20 @@ Owner: PM. Classify every capability as preserve, redesign internally, defer,
 or retire, with acceptance evidence and approval gates. Acceptance:
 `docs/behavior-crosswalk.md` has no unclassified core capability.
 
+Next action: review the preserve/redesign/defer/retire classifications and
+identify any behavior that requires an explicit URL, API, schema, OAuth, or
+vendor approval.
+
 ### AH-06 — Approve the architecture
 
 Owner: human + PM. Compare the React, Node, MySQL, auth, media, validation,
 migration, and test choices against Hostinger and the parity requirements.
 Acceptance: `docs/architecture-gate.md` and `docs/dependencies.md` are
 approved before package installation.
+
+Next action: compare the candidates in the architecture gate, select the
+minimal secure local MVP stack, and record every dependency and its failure
+impact before installation.
 
 ## Core-first implementation sequence
 

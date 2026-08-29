@@ -43,6 +43,36 @@ That is a safety transformation, not an accidental loss of user content.
 - Scheduled jobs and audit/rate-limit records: migrate only what is needed for
   safe behavior and document any deliberate retention boundary.
 
+## Current source schema domains
+
+The migration work must reconcile the base `schema.sql`, the platform
+assimilation migration, the dated migrations, and setup helper SQL. The
+identified tables are:
+
+- Identity: `users`, `accounts`, `sessions`, `verification_tokens`,
+  `admin_identities`.
+- Site/CMS: `site_settings`, `site_assets`, `site_theme_code`,
+  `site_theme_snapshots`, `pages`, `page_sections`, `page_slug_redirects`,
+  `navigation_items`.
+- Blog/feeds: `posts`, `post_sections`, `categories`, `post_categories`,
+  `feed_sources`, `feed_items_seen`, `feed_import_items`, `comments`,
+  `reactions`, `post_syndications`.
+- Media: `media_files`, `media_assets`, `profile_photo_assets`.
+- Portfolio: `exhibits`, `exhibit_media_items`, `exhibit_categories`,
+  `collections`, `collection_exhibits`.
+- Art platform: `art_pieces`, `art_piece_versions`,
+  `art_piece_version_media_refs`, `platform_collections`,
+  `platform_collection_items`, `platform_migration_map`,
+  `art_piece_starter_templates`.
+- AI/integrations: `user_ai_vendor_settings`, `user_ai_vendor_keys`,
+  `ai_personas`, `platform_connections`, `platform_oauth_apps`.
+- Operations/forms: `request_rate_limits`, `audit_log_events`, `forms`,
+  `form_fields`, `newsletter_subscribers`.
+
+This is a mapping index, not a replacement schema. Before any rewrite schema
+is designed, each table and column must be marked preserve, transform,
+sanitize, replace, or retire, with foreign-key and data-volume evidence.
+
 ## Required migration test evidence
 
 The eventual migration suite must cover repeatability, foreign-key integrity,

@@ -23,6 +23,18 @@ React/Node implementation to change internally.
 behavior. Any change to a public URL, API contract, schema, OAuth provider, or
 external service exits this crosswalk and requires a separate approval gate.
 
+## Route and API handling rule
+
+The 323 legacy route declarations are the compatibility baseline. Public
+routes, redirects, feeds, media delivery, embeds, immersive surfaces, user
+flows, admin actions, and cron endpoints must each receive a disposition and
+acceptance test. A React route is not permission to change the public URL; a
+Node API route is not permission to change the legacy response contract.
+
+The initial core slice should prioritize the public shell and the read-only
+site/page/navigation APIs. Authentication and write APIs follow only after
+their authorization, CSRF, validation, and ownership contracts are reviewed.
+
 ## Explicit deferrals
 
 Hostinger deployment, domain reuse/cutover, public GitHub publication, new

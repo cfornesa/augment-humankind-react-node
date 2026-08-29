@@ -24,6 +24,12 @@ Exact parameter behavior, response headers, status codes, and redirect targets
 must be verified route-by-route before cutover. No route is deleted as part of
 discovery.
 
+The current router contains 323 route declarations. The route capture must
+retain method, path pattern, controller behavior, feature gate, status code,
+redirect target, authentication requirement, and content type. This count is
+a source snapshot, not a promise that every route should become a separate
+React screen or public Node endpoint.
+
 ## API surfaces
 
 The legacy router exposes site, navigation, pages, feeds, posts, categories,
@@ -55,6 +61,17 @@ verification item, not an assumption.
 The complete table and column mapping belongs in `docs/database-migration.md`
 and must be generated from the current schema and migrations before import.
 
+The current source artifacts identify these table domains: users, accounts,
+sessions, verification tokens, admin identities, site settings/assets/theme
+code/theme snapshots, pages/sections/slug redirects/navigation, posts/post
+sections/categories, feed sources/items/import records, comments/reactions,
+media files/assets/profile photos, forms/fields/newsletter subscribers,
+exhibits/media/categories/collections, art pieces/versions/version media refs,
+platform collections/items/migration map, AI vendor settings/keys/personas,
+platform connections/OAuth apps/syndications, rate limits, and audit events.
+The authoritative final list must be reconciled against the ordered setup
+manifest, not inferred from one SQL file.
+
 ## Feature flags
 
 The legacy registry includes pieces, platform collections, media models,
@@ -79,11 +96,13 @@ ordering; blog publishing; collections; comments/reactions; content
 management; presentation/theme runtime; immersive exhibits; movement
 sonification; platform utilities; security/infrastructure; search; AI theme
 generation; and syndication. The source PHP/JavaScript algorithm catalog and
-tests are reference specifications, not implementation dependencies.
+tests are reference specifications, not implementation dependencies. The
+source catalog contains 14 algorithm specifications and the source test
+directory contains 17 test files.
 
 ## Discovery gaps
 
 Still required before implementation: complete route/status/redirect capture,
-current production database size, full schema mapping, account-specific
-Hostinger limits, provider/OAuth inventory, and browser evidence for immersive
-and media permission states.
+current production database size, column-level schema mapping, ordered setup
+manifest reconciliation, account-specific Hostinger limits, provider/OAuth
+inventory, and browser evidence for immersive and media permission states.

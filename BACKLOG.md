@@ -6,10 +6,10 @@ until the local secure MVP is ready. Actionable work also belongs in
 
 ## Active discovery
 
-- [active] AH-02 Verify Hostinger runtime and database capabilities.
-- [active] AH-03 Isolate rewrite development and disposable test databases.
-- [active] AH-04 Inventory legacy routes, roles, content, media, jobs, and tests.
-- [active] AH-05 Classify behavior as preserve, redesign, defer, or retire.
+- [active] AH-02 Verify Hostinger runtime and database capabilities; next action is account-specific hPanel evidence.
+- [active] AH-03 Isolate rewrite development and disposable test databases; next action is separate approved credentials.
+- [active] AH-04 Inventory legacy routes, roles, content, media, jobs, and tests; next action is the route/column matrix.
+- [active] AH-05 Classify behavior as preserve, redesign, defer, or retire; next action is human review of the crosswalk.
 - [blocked] AH-06 Select the secure MVP architecture before adding dependencies.
 
 ## Implementation planning
