@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
-import { startupSummary } from '../src/config.js';
+import { readConfig, startupSummary } from '../src/config.js';
 
 describe('GET /health', () => {
   it('returns a database-independent readiness response', async () => {
@@ -47,5 +47,9 @@ describe('API boundaries', () => {
     expect(summary).not.toContain('REWRITE_DATABASE_URL');
     expect(summary).not.toContain('mysql');
     expect(summary).toContain('configured');
+  });
+
+  it('rejects malformed configuration with a truthful, non-secret error', () => {
+    expect(() => readConfig({ PORT: 'not-a-port' })).toThrow('Invalid local configuration');
   });
 });
