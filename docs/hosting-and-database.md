@@ -16,6 +16,18 @@ hPanel account values are authoritative. Public limits have listed
 approximately 6 GB database size and 10 Node.js websites for Cloud Startup,
 subject to plan and product-version changes.
 
+Current public Node.js guidance says Cloud plans can deploy a Node.js
+application from GitHub or file upload, select a Node version, configure
+environment variables, inspect runtime logs, and redeploy. This supports
+investigating the requested shape, but it does not by itself prove that this
+account can serve a React build and long-running API process together.
+
+Hostinger's general framework guidance also contains a React caveat focused on
+server-side rendering and VPS requirements. Treat that as a compatibility
+question: the architecture gate must verify whether a client-rendered React
+build served by a managed Node web app is accepted, rather than assuming that
+“React supported” means every React deployment shape is supported.
+
 ## Safety boundary
 
 The target `.env` was copied from the live PHP application and is therefore
@@ -34,6 +46,14 @@ disposable-test MySQL databases are required.
 4. Can the React build be served as static assets while the API runs under a
    separate origin or reverse-proxied path without weakening cookies, CORS, or
    CSRF protections?
+5. Does this account expose the Node.js Web App workflow for Cloud Startup,
+   and can its start/build commands keep the API process healthy after
+   redeploy and restart?
+6. Can hPanel cron invoke a protected application job endpoint or a Node
+   command safely, and where are its output and failure records visible?
+7. Is the database backup/import path phpMyAdmin-only for this account, and
+   is SSH required when an export exceeds the documented phpMyAdmin size
+   threshold?
 
 ## Explicit non-decisions
 
@@ -53,6 +73,11 @@ disposable-test MySQL databases are required.
   hosting is unavailable; this would not satisfy the requested architecture
   without an explicit change of direction.
 
+Public guidance indicates that MySQL databases can be created in hPanel and
+imported through phpMyAdmin; it also documents SSH as the path for larger
+imports. Cron jobs are available on Web/Cloud plans, while VPS provides deeper
+process control. These are feasibility signals, not account verification.
+
 The next decision requires the exact Hostinger plan name and current product
 capabilities. Verify those before adding runtime or database dependencies.
 
@@ -62,3 +87,9 @@ capabilities. Verify those before adding runtime or database dependencies.
 - https://www.hostinger.com/support/which-databases-and-data-tools-are-supported-at-hostinger/
 - https://www.hostinger.com/support/6976044-parameters-and-limits-of-hosting-plans-in-hostinger/
 - https://www.hostinger.com/support/connecting-a-hostinger-mysql-database-to-a-node-js-application/
+- https://www.hostinger.com/support/node-js-hosting-options-at-hostinger/
+- https://www.hostinger.com/support/how-to-use-node-js-runtime-logs-at-hostinger/
+- https://www.hostinger.com/support/how-to-add-environment-variables-during-node-js-application-deployment/
+- https://www.hostinger.com/support/hpanel/cron-jobs/
+- https://www.hostinger.com/support/mysql-databases/importing-and-exporting-databases/
+- https://www.hostinger.com/support/which-programming-languages-and-frameworks-are-supported-at-hostinger/

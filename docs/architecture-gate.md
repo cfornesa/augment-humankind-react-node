@@ -42,3 +42,10 @@ The target deployment shape is a same-origin React static build plus Node API
 and MySQL database, subject to account-specific hPanel verification. Local
 development remains the first release target. Hostinger deployment and domain
 cutover are not part of this gate’s implementation output.
+
+Public Hostinger documentation is sufficient to justify evaluation, not
+selection: Cloud plans document Node.js web applications, runtime logs,
+environment variables, MySQL, and cron jobs, while general React guidance
+raises a server-side-rendering/VPS caveat. The gate must therefore test the
+exact client-rendered React + Node API shape against the account before any
+deployment decision is recorded.
