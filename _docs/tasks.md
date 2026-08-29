@@ -50,7 +50,7 @@ Owner: PM + engineer. Catalog routes, redirects, APIs, roles, content,
 media, artwork, collections, admin functions, flags, jobs, algorithms, and
 tests. Acceptance: `docs/legacy-inventory.md` is reviewed against the source.
 
-Next action: produce the route matrix with method, path, status/redirect,
+Next action: complete `docs/route-matrix.md` with method, path, status/redirect,
 auth, feature gate, content type, and acceptance evidence; reconcile the
 column-level schema map against the ordered setup manifest.
 
@@ -71,9 +71,9 @@ migration, and test choices against Hostinger and the parity requirements.
 Acceptance: `docs/architecture-gate.md` and `docs/dependencies.md` are
 approved before package installation.
 
-Next action: compare the candidates in the architecture gate, select the
-minimal secure local MVP stack, and record every dependency and its failure
-impact before installation.
+Next action: review `docs/architecture-options.md` and
+`docs/architecture-gate.md`, select the minimal secure local MVP stack, and
+record every dependency and its failure impact before installation.
 
 ## Core-first implementation sequence
 
