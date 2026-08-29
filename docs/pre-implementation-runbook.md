@@ -1,0 +1,82 @@
+# Pre-Implementation Runbook
+
+This runbook is the handoff from discovery to architecture approval. It is
+deliberately written so an agent cannot accidentally connect the rewrite to
+the live PHP database or install an unapproved dependency.
+
+## Completed locally
+
+- Reconciled the inherited task and process documents.
+- Recorded the legacy product inventory and preserve/redesign/defer/retire
+  crosswalk.
+- Cataloged all 323 legacy routes, handlers, and feature gates.
+- Documented source schema domains, migration layers, and provenance rules.
+- Added architecture alternatives without selecting one.
+- Verified the target `.env` is ignored and untracked, and the repository has
+  no configured remote.
+
+## Gate A — Hostinger evidence
+
+Capture the following from hPanel without exposing passwords, tokens, or
+connection strings:
+
+| Evidence | Why it matters | Resolves |
+|---|---|---|
+| Plan name and resource limits | Confirms Node, RAM/CPU, storage, database, and website limits | AH-02 |
+| Node.js Web App creation screen | Confirms the managed workflow is available | AH-02 |
+| Supported Node versions | Constrains runtime and dependency choices | AH-02/AH-06 |
+| Build/start command fields | Confirms how React and API processes can run | AH-02/AH-06 |
+| Environment-variable screen | Confirms secrets stay outside Git | AH-02 |
+| Runtime logs/restart/redeploy controls | Confirms operations and failure diagnosis | AH-02/AH-06 |
+| MySQL management and phpMyAdmin screen | Confirms database creation/import path | AH-02/AH-03 |
+| Cron setup and execution-output screen | Confirms scheduled publishing/feed refresh | AH-02 |
+
+Redact database names if they reveal production topology, and never send the
+copied `.env` or screenshots containing its values.
+
+## Gate B — Database isolation
+
+Only after Gate A and explicit naming approval:
+
+1. Create a rewrite-development MySQL database and a disposable rewrite-test
+   MySQL database in hPanel.
+2. Create separate least-privilege credentials for each database.
+3. Store those values in separately named local environment files that are
+   ignored by Git. Do not modify or reuse the copied target `.env`.
+4. Obtain a read-only legacy export using a dedicated read-only account.
+5. Record export timestamp, checksum, source schema/migration version, and
+   byte size without recording secrets.
+6. Import only into rewrite-development, then create a sanitized test copy.
+7. Verify counts, foreign keys, ownership, timestamps, slugs, redirects,
+   drafts, versions, provenance, and media hashes.
+
+Stop immediately if the selected database name, host, credential, or command
+could refer to the live PHP database. Do not run setup scripts from `legacy/`
+until their target is independently confirmed as non-production.
+
+## Gate C — Architecture review
+
+Review `docs/architecture-options.md` and `docs/architecture-gate.md`, then
+record one selected shape and its rejected alternatives in `DECISIONS.md`.
+Before installation, update `docs/dependencies.md` with each dependency’s
+purpose, data exposure, failure impact, version policy, and self-hosted
+alternative.
+
+The review must explicitly decide React build/runtime, Node framework,
+TypeScript/runtime policy, MySQL access and migration tools, validation,
+authentication/session model, media storage, API boundary, and test stack.
+
+## Gate D — Implementation authorization
+
+Implementation begins only when Gates A–C have evidence and approval. The
+first approved slice is the public shell, site settings, navigation, pages,
+and canonical URL behavior. It must use isolated development data and remain
+compatible with the route and behavior records before authentication or
+write-heavy features are started.
+
+## Evidence record
+
+Update `_docs/tasks.md`, `BACKLOG.md`, and the relevant decision/document when
+each gate changes state. Keep screenshots and account-specific values out of
+Git unless they contain no sensitive information and are explicitly needed as
+documentation.

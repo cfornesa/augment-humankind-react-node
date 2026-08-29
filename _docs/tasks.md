@@ -31,8 +31,9 @@ MySQL limits, backups, environment variables, logs, restarts, and scheduled
 jobs. Acceptance: `docs/hosting-and-database.md` contains account-specific
 evidence or clearly marked open questions.
 
-Next action: capture the plan name and hPanel values or screenshots, including
-the Node Web App workflow, React/static-build compatibility, environment
+Next action: follow `docs/pre-implementation-runbook.md` and capture the plan
+name and hPanel values or screenshots, including the Node Web App workflow,
+React/static-build compatibility, environment
 variables, runtime logs, redeploy/restart, MySQL import, and cron behavior;
 public documentation is only preliminary evidence.
 
