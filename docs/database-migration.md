@@ -73,6 +73,22 @@ This is a mapping index, not a replacement schema. Before any rewrite schema
 is designed, each table and column must be marked preserve, transform,
 sanitize, replace, or retire, with foreign-key and data-volume evidence.
 
+## Source-of-truth layers
+
+The legacy setup mechanism currently applies the frozen `schema.sql`, then the
+platform assimilation migration, then probe-guarded setup steps and helper SQL
+for later changes. The repository also contains dated records under both
+`migrations/` and `docs/migrations/`. These layers must be reconciled in the
+same order used by `legacy/scripts/setup-database.php`; reading only the
+dated files can miss tables or compatibility backfills implemented in the
+setup manifest.
+
+The rewrite migration plan must preserve the provenance of each imported value:
+source artifact, source table/column, transformation, sanitization rule,
+target table/column, and verification query. This is especially important for
+platform-source IDs, legacy usernames, slugs, media blobs, generated code,
+OAuth/provider records, and version history.
+
 ## Required migration test evidence
 
 The eventual migration suite must cover repeatability, foreign-key integrity,
