@@ -50,7 +50,9 @@ The architecture decision must state the selected candidate, rejected
 alternatives, deployment topology, auth/session model, migration tool, media
 strategy, test stack, and package versions. It must also update
 `docs/dependencies.md` with each dependency's data exposure, failure impact,
-and self-hosted alternative before installation.
+and self-hosted alternative before installation. Use
+`docs/external-integrations-inventory.md` to distinguish core local behavior
+from provider integrations that should remain mocked or deferred.
 
 ## Source references
 

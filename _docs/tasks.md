@@ -79,7 +79,8 @@ approved before package installation.
 Next action: review `docs/architecture-options.md`,
 `docs/architecture-decision-brief.md`, and `docs/architecture-gate.md`, select
 the minimal secure local MVP stack, and record every dependency and its failure
-impact before installation.
+impact before installation; use `docs/external-integrations-inventory.md` to
+keep real provider configuration out of the first local slice.
 
 ## Core-first implementation sequence
 
