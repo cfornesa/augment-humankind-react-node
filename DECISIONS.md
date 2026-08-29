@@ -16,6 +16,18 @@
 - The inherited Django/animation task map was replaced with `_docs/tasks.md`;
   the PM -> engineer -> QA workflow remains authoritative.
 
+## 2026-08-29 — Hostinger deployment verification deferred
+
+- The user confirmed that hPanel accepts environment variables and can create
+  MySQL databases, but does not have capacity to provide a complete
+  stack-specific deployment inventory.
+- This is sufficient to continue local architecture planning. Complete
+  Hostinger runtime, process, logs, restart, cron, and static React/API
+  validation is deferred until deployment is actually considered.
+- The copied PHP `.env` remains live-database access and must not be reused for
+  rewrite development or tests. A separate MySQL development/test target is
+  still required before database-backed implementation.
+
 ## 2026-08-29 — Agentic structure and adapted legacy context
 
 The rewrite keeps the existing AGENTS.md, .agents/skills/, and _docs/ workflow

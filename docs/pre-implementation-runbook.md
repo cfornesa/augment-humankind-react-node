@@ -15,10 +15,13 @@ the live PHP database or install an unapproved dependency.
 - Verified the target `.env` is ignored and untracked, and the repository has
   no configured remote.
 
-## Gate A — Hostinger evidence
+## Later Gate — Hostinger deployment evidence
 
-Capture the following from hPanel without exposing passwords, tokens, or
-connection strings:
+Hostinger deployment is intentionally deferred. The known facts that
+environment variables can be entered in hPanel and MySQL databases can be
+created are enough to continue local planning. Do not delay the local MVP for
+deployment screenshots. Before eventual deployment, capture the following
+from hPanel without exposing passwords, tokens, or connection strings:
 
 | Evidence | Why it matters | Resolves |
 |---|---|---|
@@ -34,9 +37,9 @@ connection strings:
 Redact database names if they reveal production topology, and never send the
 copied `.env` or screenshots containing its values.
 
-## Gate B — Database isolation
+## Gate A — Database isolation
 
-Only after Gate A and explicit naming approval:
+Only after explicit naming approval:
 
 1. Create a rewrite-development MySQL database and a disposable rewrite-test
    MySQL database in hPanel.
@@ -54,7 +57,7 @@ Stop immediately if the selected database name, host, credential, or command
 could refer to the live PHP database. Do not run setup scripts from `legacy/`
 until their target is independently confirmed as non-production.
 
-## Gate C — Architecture review
+## Gate B — Architecture review
 
 Review `docs/architecture-options.md` and `docs/architecture-gate.md`, then
 record one selected shape and its rejected alternatives in `DECISIONS.md`.
@@ -66,9 +69,10 @@ The review must explicitly decide React build/runtime, Node framework,
 TypeScript/runtime policy, MySQL access and migration tools, validation,
 authentication/session model, media storage, API boundary, and test stack.
 
-## Gate D — Implementation authorization
+## Gate C — Implementation authorization
 
-Implementation begins only when Gates A–C have evidence and approval. The
+Implementation begins when the local database and architecture gates have
+evidence and approval. The later Hostinger gate is not required. The
 first approved slice is the public shell, site settings, navigation, pages,
 and canonical URL behavior. It must use isolated development data and remain
 compatible with the route and behavior records before authentication or

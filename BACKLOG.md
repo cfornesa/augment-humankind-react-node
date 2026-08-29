@@ -6,8 +6,8 @@ until the local secure MVP is ready. Actionable work also belongs in
 
 ## Active discovery
 
-- [active] AH-02 Verify Hostinger runtime and database capabilities; public evidence is recorded, and `docs/pre-implementation-runbook.md` defines the account-specific hPanel evidence needed for Node/React/static builds, env vars, logs, restarts, MySQL import, and cron.
-- [active] AH-03 Isolate rewrite development and disposable test databases; next action is separate approved credentials.
+- [deferred] AH-02 Verify Hostinger runtime and database capabilities before eventual deployment; current known facts are recorded, and the remaining hPanel evidence is not a local-MVP blocker.
+- [active] AH-03 Isolate rewrite development and disposable test databases; next action is to create a separate database target without reusing the PHP application's credentials.
 - [active] AH-04 Inventory legacy routes, roles, content, media, jobs, and tests; next action is completing `docs/route-matrix.md` and the column map.
 - [active] AH-05 Classify behavior as preserve, redesign, defer, or retire; next action is human review of the crosswalk.
 - [blocked] AH-06 Select the secure MVP architecture before adding dependencies; options and evidence are documented in `docs/architecture-options.md` and `docs/architecture-decision-brief.md`.

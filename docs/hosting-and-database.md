@@ -1,7 +1,8 @@
 # Hosting and Database Feasibility
 
-Status: discovery only. No deployment, database creation, import, or
-production connection is authorized by this document.
+Status: local-MVP planning. No deployment, production connection, or database
+import is authorized by this document. Hostinger deployment validation is a
+later release gate.
 
 The rewrite must be a React application hosted on Hostinger, with a secure
 Node.js backend and a proper database. This repository does not yet encode a
@@ -9,12 +10,16 @@ framework, database engine, authentication provider, or deployment topology.
 
 ## Current account assumption
 
-The intended target is Hostinger Cloud Startup. Public Hostinger
-documentation describes managed Node.js applications and MySQL support for
-Web/Cloud hosting. Published plan limits are directional only; the actual
-hPanel account values are authoritative. Public limits have listed
-approximately 6 GB database size and 10 Node.js websites for Cloud Startup,
-subject to plan and product-version changes.
+The intended eventual target is Hostinger Cloud Startup. The currently known
+account facts are sufficient for local planning: environment variables can be
+entered through hPanel and MySQL databases can be created. The existing PHP
+database credentials are already in the copied `.env`, but that database is
+treated as live and is not a rewrite target.
+
+Public Hostinger documentation describes managed Node.js applications and
+MySQL support for Web/Cloud hosting. Published plan limits are directional
+only; exact Node process behavior, resource limits, and deployment controls
+will be verified later when deployment is actually considered.
 
 Current public Node.js guidance says Cloud plans can deploy a Node.js
 application from GitHub or file upload, select a Node version, configure
@@ -35,7 +40,7 @@ treated as production access. It must never be used for local writes, tests,
 imports, or development processes. Separate rewrite-development and
 disposable-test MySQL databases are required.
 
-## Questions to answer before implementation
+## Questions to answer before Hostinger deployment
 
 1. Which Hostinger plan is active, and does it provide a supported Node.js
    runtime for long-running backend processes, or only static/PHP hosting?
@@ -78,8 +83,9 @@ imported through phpMyAdmin; it also documents SSH as the path for larger
 imports. Cron jobs are available on Web/Cloud plans, while VPS provides deeper
 process control. These are feasibility signals, not account verification.
 
-The next decision requires the exact Hostinger plan name and current product
-capabilities. Verify those before adding runtime or database dependencies.
+These questions are deployment-readiness questions, not blockers for local
+architecture or implementation. They must be answered before production
+deployment, domain reuse, or a Hostinger-specific build configuration.
 
 ## Official references
 
