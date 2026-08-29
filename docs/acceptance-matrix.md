@@ -17,3 +17,6 @@
 
 Hostinger deployment, domain reuse, and production migration require a later
 explicit approval even if all local acceptance rows pass.
+
+The detailed layer-by-layer verification plan is in
+`docs/testing-strategy.md`.

@@ -82,6 +82,8 @@ the minimal secure local MVP stack, and record every dependency and its failure
 impact before installation; use `docs/external-integrations-inventory.md` to
 keep real provider configuration out of the first local slice.
 
+The test stack and release evidence must follow `docs/testing-strategy.md`.
+
 ## Core-first implementation sequence
 
 ### AH-07 — Public shell and canonical content
