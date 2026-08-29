@@ -1,6 +1,7 @@
 # Legacy Route Catalog
 
-This catalog is generated from the legacy router and records the 323
+This catalog is generated from the legacy router snapshot recorded in
+`docs/legacy-source-snapshot.md` and records the 323
 method/path declarations that form the initial compatibility baseline. It does
 not assign status codes or authorize API redesign; those remain verification
 fields in docs/route-matrix.md.
