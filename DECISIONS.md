@@ -12,6 +12,12 @@ topic files under .agents/memory/. The old implementation remains in legacy/;
 PHP, MySQL, Replit, Django, and provider-specific details are historical unless
 separately reviewed as a product contract or migration requirement.
 
+All future implementation sessions use the existing orchestrator workflow:
+task selection and PM grooming, one engineer implementation pass, then QA
+verification against the acceptance criteria. Every subagent reads the root
+AGENTS.md, CONSTRAINTS.md, and the adapted .agents/memory/MEMORY.md index before
+acting; legacy/ and unlinked memory topics are not active rewrite guidance.
+
 ## Open decisions
 
 - Exact Hostinger plan capabilities and supported Node deployment model.
@@ -25,4 +31,3 @@ separately reviewed as a product contract or migration requirement.
 No rewrite runtime, database, external provider, deployment, or public API has
 been selected or tested. The next architecture decision must use the exact
 Hostinger plan details as evidence.
-
