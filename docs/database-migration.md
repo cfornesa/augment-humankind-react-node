@@ -95,3 +95,12 @@ The eventual migration suite must cover repeatability, foreign-key integrity,
 media fidelity, ownership, drafts, redirects, provenance, invalidated secrets,
 and rollback/restore. Production export/import is a later, separately approved
 operation.
+
+## Repository audit
+
+The target repository currently contains source SQL, migration records, seed
+SQL, and setup helpers under `legacy/`, but no database dump/archive intended
+for import. Treat every SQL file as reference until its order and target are
+confirmed. The copied root `.env` exists locally but is ignored and untracked;
+it must never be included in a dump, archive, build context, or migration
+artifact.
