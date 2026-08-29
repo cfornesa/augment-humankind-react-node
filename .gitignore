@@ -6,6 +6,8 @@ build/
 !.env.example
 coverage/
 .DS_Store
+.claude/skills/
+.claude/*.lock
 
 # Local databases and runtime files
 *.sqlite
@@ -13,4 +15,3 @@ coverage/
 *.db
 tmp/
 logs/
-
