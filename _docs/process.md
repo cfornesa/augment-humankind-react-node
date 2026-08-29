@@ -1,5 +1,7 @@
-- Tasks are one at a time from `_docs/tasks.md`; GitHub issue linkage is
-  deferred while this repository remains unpublished.
+- Tasks are one at a time from `_docs/tasks.md`. Before publication, the local
+  roadmap is the working source; after publication, each task must link to an
+  actual issue in this repository's GitHub Issues tab. A markdown roadmap is
+  not an issue.
 - Read the acceptance criteria before starting and before closing
 - Commit regularly
 

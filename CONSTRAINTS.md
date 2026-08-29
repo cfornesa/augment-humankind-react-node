@@ -17,6 +17,13 @@ contract, or external vendor is irreversible until explicitly reviewed.
 SCOPE: Architecture and implementation decisions.
 SET: 2026-08-29
 
+CONSTRAINT: The phrase “GitHub issues” means actual issues in the new
+repository's GitHub Issues tab. Local markdown roadmaps are staging material
+only and do not satisfy issue creation or issue linkage.
+SCOPE: Repository publication, backlog sessions, task tracking, and release
+workflow.
+SET: 2026-08-29
+
 CONSTRAINT: Browser camera and microphone capture must be explicit, local by
 default, privacy-explained, and recoverable when unavailable.
 SCOPE: Frontend runtime, API design, exports, testing, and deployment.
@@ -27,4 +34,3 @@ keyboard operation, visible focus, contrast, reduced motion, and status
 announcements.
 SCOPE: All user-facing surfaces.
 SET: 2026-08-29
-

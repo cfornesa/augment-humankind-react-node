@@ -1,0 +1,25 @@
+:root {
+  color: #f3f1eb;
+  background: #171717;
+  font-family: system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+main {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 6rem 1.5rem;
+}
+
+.eyebrow {
+  color: #a9a39a;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

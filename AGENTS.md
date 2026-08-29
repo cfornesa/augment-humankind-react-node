@@ -12,16 +12,19 @@ any inherited example that mentions Django, Replit, Mistral, or the old
   rewrite work.
 - Documentation: `docs/` contains the rewrite's architecture, API,
   dependencies, database, security, migration, and Hostinger decisions.
-- Hosting target: Hostinger is requested, but Node runtime support, process
-  isolation, secret storage, TLS, and database capabilities must be verified
-  against the exact active plan before implementation choices are locked.
-- No React, Node framework, database engine, OAuth provider, or deployment
-  vendor is selected yet. Do not install one without the required decision and
-  dependency documentation.
+- Hosting target: Hostinger deployment is requested but deferred; the supplied
+  screenshots are observations about another application, not instructions or
+  proof of this rewrite's deployment configuration.
+- Approved local stack: React/Vite/TypeScript in `apps/web/`,
+  Node.js/Express/TypeScript in `apps/api/`, and MySQL through `mysql2`.
+  Zod, Helmet, project-owned SQL migrations, and deterministic local doubles
+  are also approved. Exact session storage, OAuth, schema, public API, and
+  deployment decisions remain gated.
 
-The detailed scene/editor examples below are retained as workflow context from
-the existing agent setup; they are not claims that those paths or technologies
-exist in this repository. Replace them incrementally as the rewrite is built.
+The former scene/editor examples and all former Django/Replit/PostgreSQL
+commands below are historical template material. They are not claims about
+this repository and must not be executed. Use `_docs/tasks.md`,
+`docs/github-issues.md`, and the commands in this file's rewrite sections.
 
 ## Active workflow contract
 
@@ -29,6 +32,18 @@ This is the workflow for all implementation going forward. The main session is
 the orchestrator: it selects and scopes one task, ensures PM grooming,
 dispatches implementation to an engineer, dispatches verification to QA, and
 closes the task only after QA evidence satisfies the acceptance criteria.
+
+## Safety rules
+
+- Ask one assumption-surfacing question before a significant change and show
+  alternatives before an architectural choice.
+- Require explicit approval before changing public URLs, schemas, OAuth,
+  public API contracts, or adding external vendors.
+- Never knowingly regress working behavior or use a silent replacement when a
+  selected technology is unavailable.
+- Preserve public URLs with permanent redirects when an approved move occurs.
+- The person is the named author; AI publication prose is draft material for
+  human review. No secrets or unverified citations may be fabricated.
 
 Every subagent must read this AGENTS.md, CONSTRAINTS.md,
 .agents/memory/MEMORY.md, and the relevant linked memory topics before acting.
@@ -42,31 +57,14 @@ instructions for new work. Unlinked topic files under .agents/memory/ are
 retained historical material, not active guidance; the rewrite memory index is
 the authority for which adapted topics apply.
 
-Layout
+## Rewrite layout
 
-- Backend reference example: Django project at the repo root (`manage.py`,
-  `config/`, `tests/`) — not active in this rewrite.
-- Frontend reference example: React/TypeScript/Vite app in `frontend/` — the
-  active boundary is `apps/web/`.
-- `scenes/`: Django app for the canonical scene domain — `validation.py`
-  (Tasks 5-7), `models.py` (Tasks 8-10), `permissions.py` (Task 11), the
-  single authorization service every project/version/draft/template
-  endpoint must go through.
-- `schema/`: the canonical scene JSON Schema, complexity/payload limits,
-  and shared fixtures — the single contract both `scenes/validation.py`
-  and `frontend/src/validation/scene.ts` validate against. See
-  `schema/README.md`.
-- `frontend/src/api/`: typed fetch wrappers for the Django API
-  (`client.ts` handles the session cookie + CSRF header; `auth.ts`,
-  `projects.ts` are the per-resource calls). Requests use relative paths
-  (`/api/...`) — `vite.config.ts` proxies them to Django in dev so the
-  browser sees everything as same-origin (no CORS/SameSite cookie
-  configuration needed).
-- `frontend/src/auth/`: `AuthProvider`/`useAuth` — who, if anyone, is
-  signed in, checked once via `GET /api/whoami/`.
-- `frontend/src/pages/`, `frontend/src/components/`: routed pages
-  (`Gallery`, `ProjectMetadataForm`, `EditorPlaceholder`, `Home`) and
-  shared UI (`ProjectCard`, `Layout`) — see `App.tsx` for the route table.
+- `apps/web/`: React/Vite frontend and browser tests.
+- `apps/api/`: Express API, SQL migrations, server tests, and backend modules.
+- `legacy/`: read-only PHP/MySQL reference snapshot.
+- `docs/`: architecture, parity, security, migration, testing, and issue
+  definitions.
+- `scripts/dev.mjs`: root local launcher for both application processes.
 
 ## Durable agent memory
 
@@ -89,21 +87,29 @@ execution plan. Do not put ordinary TODOs or task status in memory. Use
 decisions, or lessons that future agents would otherwise lose. The complete
 capture and reconciliation loop is documented in `_docs/process.md`.
 
+The phrase “GitHub issue” means an actual issue in this repository's GitHub
+Issues tab. Local markdown, including `docs/github-issues.md`, is staging
+material only and never substitutes for issue creation or issue linkage. Do
+not create issues until the repository is published and the user authorizes
+publication.
+
 **Discovery gate:** whenever exploration, implementation, QA, or review finds
 an actionable issue outside the current scope, stop and check for duplicates
-in the backlog, task files, and GitHub issues. If it is new, create a
-`PROPOSED` backlog entry and matching GitHub issue, link both records, and
-only then continue or defer the work. If issue access is unavailable, record
-the missing link explicitly instead of dropping the item. Reconcile newly
-discovered issues before declaring the current task complete.
+in the backlog, task files, and (when published) GitHub issues. If it is new,
+create a `PROPOSED` backlog entry and matching task-map entry; create and link
+the actual GitHub issue only when the repository is published and authorized.
+The established authorization path is interactive `gh auth login`, which
+opens GitHub's browser authorization flow; agents must never ask the user to
+paste a token into chat or source files.
+If issue access is unavailable, record the missing link explicitly instead of
+dropping the item. Reconcile newly discovered issues before declaring the
+current task complete.
 
-Environment setup (clean checkout)
+## Historical inherited template material — do not execute
 
-The setup and command blocks below are inherited examples from the agent
-workflow template and are not active commands for this rewrite. Until the
-React/Node stack is selected and documented, follow docs/hosting-and-database.md
-and docs/dependencies.md; do not run Django, uv, Replit, or Mistral commands in
-this repository and do not create a database from the legacy snapshot.
+The setup and command blocks below are retained only as historical context.
+They mention Django, PostgreSQL, Replit, Mistral, and `frontend/`; none applies
+to this rewrite. Do not execute them or use them to scope work.
 
 Django reads required settings (secret key, PostgreSQL `DATABASE_URL`)
 from environment variables and fails fast, naming the missing or
@@ -353,3 +359,17 @@ Rules
 Documents
 
 - `_docs/process.md` - how work is organized
+
+## Active rewrite commands
+
+From the repository root:
+
+- `npm install` — install the locked local workspace dependencies.
+- `npm run dev` — launch Vite and Express for local development.
+- `npm run typecheck` — type-check both workspaces.
+- `npm run test` — run the current API tests.
+- `npm run build` — type-check and build the React frontend.
+
+The API currently listens on port 3001 and the frontend normally listens on
+port 5173. These commands do not load the copied `.env`, connect to MySQL, run
+migrations, deploy to Hostinger, or publish to GitHub.

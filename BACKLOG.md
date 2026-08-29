@@ -10,12 +10,27 @@ until the local secure MVP is ready. Actionable work also belongs in
 - [active] AH-03 Isolate rewrite development and disposable test databases; next action is to create a separate database target without reusing the PHP application's credentials.
 - [active] AH-04 Inventory legacy routes, roles, content, media, jobs, and tests; next action is completing `docs/route-matrix.md` and the column map.
 - [active] AH-05 Classify behavior as preserve, redesign, defer, or retire; next action is human review of the crosswalk.
-- [blocked] AH-06 Select the secure MVP architecture before adding dependencies; options and evidence are documented in `docs/architecture-options.md` and `docs/architecture-decision-brief.md`.
+- [completed] AH-06 Select the secure MVP architecture before adding dependencies; React/Vite + TypeScript, Express/Node + TypeScript, MySQL, same-origin intent, secure server-side sessions, and deterministic local doubles are approved and recorded in `DECISIONS.md` and `docs/dependencies.md`.
 
 ## Implementation planning
 
 The first implementation target is the secure local boundary in
-`docs/local-mvp-scope.md`.
+`docs/local-mvp-scope.md`. Hostinger deployment and the copied PHP database
+remain outside this implementation phase.
+
+- [completed] AH-06a Scaffold the approved local web/API workspace without a
+  database connection; add health checks, configuration boundaries, and
+  dependency-free verification. `npm install`, `npm run build`,
+  `npm run typecheck`, `npm run test`, and a local `npm run dev` smoke test
+  pass.
+
+- [completed] AH-06b Prepare the issue-ready implementation roadmap; source
+  definitions are in `docs/github-issues.md` and can be published to GitHub
+  after explicit authorization.
+
+- [active] AH-06c Establish local configuration and logging boundaries before
+  database-backed or public-shell implementation; see
+  `docs/github-issues.md` for acceptance criteria.
 
 - [ ] AH-07 Public shell, site settings, navigation, pages, and canonical URLs.
 - [ ] AH-08 Authentication, sessions, profiles, admin authorization, and protected content.

@@ -27,6 +27,23 @@ environment variables, inspect runtime logs, and redeploy. This supports
 investigating the requested shape, but it does not by itself prove that this
 account can serve a React build and long-running API process together.
 
+## Observed evidence from a separate application
+
+Screenshots supplied on 2026-08-29 show another application on the user's
+Hostinger account or a similar account. They are evidence only, not setup
+instructions for this repository and not proof of this rewrite's deployment
+configuration. Visible signals include a running Node application with
+auto-deployment, Node `20.x`, custom build/output settings, runtime logs, a
+database connection surface, daily backups, SSL/CDN and malware-protection
+indicators, and account panels showing 200 GB disk, 2,000,000 inodes, and
+10-web-app capacity.
+
+This strengthens the case that Hostinger Node deployment is plausible, but
+does not establish this rewrite's start command, process model, database
+network policy, restore procedure, cron behavior, or available resources.
+Those remain a later deployment gate. The screenshots contain no rewrite
+credentials and are not copied into the repository.
+
 Hostinger's general framework guidance also contains a React caveat focused on
 server-side rendering and VPS requirements. Treat that as a compatibility
 question: the architecture gate must verify whether a client-rendered React
@@ -65,7 +82,8 @@ disposable-test MySQL databases are required.
 - No database schema has been designed.
 - No public URL structure has been selected.
 - No OAuth provider or external vendor has been selected.
-- No dependency has been installed.
+- The local React/Vite + Express/Node + MySQL dependency direction is approved;
+  Hostinger-specific deployment dependencies remain unselected.
 - No deployment or GitHub publication has been performed.
 
 ## Candidate shapes to evaluate later

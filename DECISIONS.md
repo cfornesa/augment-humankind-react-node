@@ -28,6 +28,22 @@
   rewrite development or tests. A separate MySQL development/test target is
   still required before database-backed implementation.
 
+## 2026-08-29 — Local stack approved
+
+- The local MVP uses React with Vite and TypeScript in `apps/web/`.
+- The local API uses Node.js with Express and TypeScript in `apps/api/`.
+- MySQL remains the end-to-end database direction, accessed through `mysql2`;
+  no database connection is made until a separate rewrite development target
+  exists.
+- Server-side sessions, secure cookies, CSRF protection, and same-origin
+  deployment are the intended security shape. Exact session storage and OAuth
+  provider configuration remain later approval gates.
+- Runtime validation uses Zod and baseline security headers use Helmet.
+- Migrations are versioned SQL plus a project-owned runner for now; no ORM or
+  migration package is introduced before schema review.
+- Local integrations use deterministic doubles. Hostinger deployment,
+  database import, GitHub publication, and public URL cutover remain deferred.
+
 ## 2026-08-29 — Agentic structure and adapted legacy context
 
 The rewrite keeps the existing AGENTS.md, .agents/skills/, and _docs/ workflow
@@ -49,13 +65,15 @@ acting; legacy/ and unlinked memory topics are not active rewrite guidance.
 ## Open decisions
 
 - Exact Hostinger plan capabilities and supported Node deployment model.
-- Database engine, hosting location, backups, encryption, migrations, and
-  operational access.
-- React build tool, Node framework/runtime, authentication, API shape, and
-  public URL migration strategy.
+- Rewrite development/test database credentials and isolation details.
+- Database schema, backups, encryption, migration contents, and operational
+  access.
+- Session storage details, OAuth provider configuration, API shape, and public
+  URL migration strategy.
 
 ## Verification boundary
 
-No rewrite runtime, database, external provider, deployment, or public API has
-been selected or tested. The next architecture decision must use the exact
-Hostinger plan details as evidence.
+The local runtime direction is scaffolded and verified with typecheck, API
+tests, a production web build, and a live local `npm run dev` smoke test. No
+production database target, external provider, deployment, schema, OAuth
+configuration, or public API contract has been approved.

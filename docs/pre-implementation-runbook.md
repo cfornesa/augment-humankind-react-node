@@ -27,7 +27,7 @@ from hPanel without exposing passwords, tokens, or connection strings:
 |---|---|---|
 | Plan name and resource limits | Confirms Node, RAM/CPU, storage, database, and website limits | AH-02 |
 | Node.js Web App creation screen | Confirms the managed workflow is available | AH-02 |
-| Supported Node versions | Constrains runtime and dependency choices | AH-02/AH-06 |
+| Supported Node versions | Constrains eventual deployment runtime | AH-02 |
 | Build/start command fields | Confirms how React and API processes can run | AH-02/AH-06 |
 | Environment-variable screen | Confirms secrets stay outside Git | AH-02 |
 | Runtime logs/restart/redeploy controls | Confirms operations and failure diagnosis | AH-02/AH-06 |
@@ -57,7 +57,7 @@ Stop immediately if the selected database name, host, credential, or command
 could refer to the live PHP database. Do not run setup scripts from `legacy/`
 until their target is independently confirmed as non-production.
 
-## Gate B — Architecture review
+## Gate B — Architecture review — complete for the local stack
 
 Review `docs/architecture-options.md` and `docs/architecture-gate.md`, then
 record one selected shape and its rejected alternatives in `DECISIONS.md`.
@@ -65,18 +65,21 @@ Before installation, update `docs/dependencies.md` with each dependency’s
 purpose, data exposure, failure impact, version policy, and self-hosted
 alternative.
 
-The review must explicitly decide React build/runtime, Node framework,
-TypeScript/runtime policy, MySQL access and migration tools, validation,
-authentication/session model, media storage, API boundary, and test stack.
+The local review selected React/Vite/TypeScript, Express/Node/TypeScript,
+MySQL through `mysql2`, SQL migrations with a project-owned runner, Zod,
+Helmet, same-origin intent, server-side sessions with secure cookies and CSRF,
+and deterministic local integration doubles. Exact session storage, OAuth,
+media storage, public API contracts, and schema remain separate approval gates.
 
-## Gate C — Implementation authorization
+## Gate C — Implementation authorization — open for non-database scaffolding
 
-Implementation begins when the local database and architecture gates have
-evidence and approval. The later Hostinger gate is not required. The
-first approved slice is the public shell, site settings, navigation, pages,
-and canonical URL behavior. It must use isolated development data and remain
-compatible with the route and behavior records before authentication or
-write-heavy features are started.
+The architecture approval authorizes local workspace scaffolding and
+database-independent implementation. Database-backed work, migration imports,
+authentication providers, schema changes, and write-heavy features wait for
+isolated rewrite-development and disposable-test database targets. The later
+Hostinger gate is not required for this local work. The first product slice is
+the public shell, site settings, navigation, pages, and canonical URL behavior;
+it must remain compatible with the route and behavior records.
 
 ## Evidence record
 
