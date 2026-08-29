@@ -76,9 +76,10 @@ migration, and test choices against Hostinger and the parity requirements.
 Acceptance: `docs/architecture-gate.md` and `docs/dependencies.md` are
 approved before package installation.
 
-Next action: review `docs/architecture-options.md` and
-`docs/architecture-gate.md`, select the minimal secure local MVP stack, and
-record every dependency and its failure impact before installation.
+Next action: review `docs/architecture-options.md`,
+`docs/architecture-decision-brief.md`, and `docs/architecture-gate.md`, select
+the minimal secure local MVP stack, and record every dependency and its failure
+impact before installation.
 
 ## Core-first implementation sequence
 

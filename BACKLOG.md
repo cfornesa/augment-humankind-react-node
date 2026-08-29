@@ -10,7 +10,7 @@ until the local secure MVP is ready. Actionable work also belongs in
 - [active] AH-03 Isolate rewrite development and disposable test databases; next action is separate approved credentials.
 - [active] AH-04 Inventory legacy routes, roles, content, media, jobs, and tests; next action is completing `docs/route-matrix.md` and the column map.
 - [active] AH-05 Classify behavior as preserve, redesign, defer, or retire; next action is human review of the crosswalk.
-- [blocked] AH-06 Select the secure MVP architecture before adding dependencies; options are documented in `docs/architecture-options.md`.
+- [blocked] AH-06 Select the secure MVP architecture before adding dependencies; options and evidence are documented in `docs/architecture-options.md` and `docs/architecture-decision-brief.md`.
 
 ## Implementation planning
 

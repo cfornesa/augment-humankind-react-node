@@ -4,6 +4,10 @@ No package installation or application implementation begins until this gate
 is reviewed and the selected dependencies are recorded in
 `docs/dependencies.md`.
 
+Use `docs/architecture-decision-brief.md` for the current evidence-based
+candidate comparison and `docs/architecture-options.md` for the broader
+topology gallery.
+
 ## Requirements
 
 - React application in `apps/web/`, with accessible routing and a production
