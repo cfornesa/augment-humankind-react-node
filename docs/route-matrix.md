@@ -1,7 +1,8 @@
 # Legacy Route Verification Matrix
 
 This is the route-by-route verification worksheet for the 323 declarations in
-`legacy/public/app/router.php`. It is intentionally separate from the
+`legacy/public/app/router.php`; the exact method/path list is in
+`docs/legacy-route-catalog.md`. It is intentionally separate from the
 behavior crosswalk: the crosswalk describes product disposition, while this
 matrix records observable HTTP evidence.
 

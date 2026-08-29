@@ -50,9 +50,10 @@ Owner: PM + engineer. Catalog routes, redirects, APIs, roles, content,
 media, artwork, collections, admin functions, flags, jobs, algorithms, and
 tests. Acceptance: `docs/legacy-inventory.md` is reviewed against the source.
 
-Next action: complete `docs/route-matrix.md` with method, path, status/redirect,
-auth, feature gate, content type, and acceptance evidence; reconcile the
-column-level schema map against the ordered setup manifest.
+Next action: enrich `docs/route-matrix.md` using the exact declarations in
+`docs/legacy-route-catalog.md` with status/redirect, auth, feature gate,
+content type, and acceptance evidence; reconcile the column-level schema map
+against the ordered setup manifest.
 
 ### AH-05 — Build the behavior crosswalk
 
