@@ -19,8 +19,17 @@ checked against the user's Hostinger plan and security requirements.
 No GitHub remote, deployment target, production credentials, or package
 installation is configured.
 
+## Agentic project structure
+
+- AGENTS.md — authoritative agent workflow and rewrite context.
+- CLAUDE.md / GEMINI.md — tool-specific entry points.
+- CONSTRAINTS.md — active rewrite boundaries.
+- DECISIONS.md — durable decisions and open verification boundaries.
+- BACKLOG.md / _docs/tasks.md — proposed and active work.
+- DESIGN.md — creative identity and design decisions.
+- .agents/memory/MEMORY.md — adapted durable context with linked topics.
+
 ## Local safety rule
 
 The `legacy/` snapshot is a reference. New implementation work belongs in
 `apps/` and must not modify the original application repository.
-

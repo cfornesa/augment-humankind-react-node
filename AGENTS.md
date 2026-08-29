@@ -1,0 +1,355 @@
+Augment Humankind Rewrite — agent context
+
+The workflow, task lifecycle, discovery gate, and evidence rules in this file
+remain authoritative. The following repository-specific context supersedes
+any inherited example that mentions Django, Replit, Mistral, or the old
+`frontend/` layout:
+
+- Backend: Node.js application in `apps/api/`.
+- Frontend: React application in `apps/web/`.
+- Legacy reference: `legacy/` contains the former PHP/MySQL application and is
+  read-only; do not use its credentials, live database, or deployment files for
+  rewrite work.
+- Documentation: `docs/` contains the rewrite's architecture, API,
+  dependencies, database, security, migration, and Hostinger decisions.
+- Hosting target: Hostinger is requested, but Node runtime support, process
+  isolation, secret storage, TLS, and database capabilities must be verified
+  against the exact active plan before implementation choices are locked.
+- No React, Node framework, database engine, OAuth provider, or deployment
+  vendor is selected yet. Do not install one without the required decision and
+  dependency documentation.
+
+The detailed scene/editor examples below are retained as workflow context from
+the existing agent setup; they are not claims that those paths or technologies
+exist in this repository. Replace them incrementally as the rewrite is built.
+
+## Active workflow contract
+
+This is the workflow for all implementation going forward. The main session is
+the orchestrator: it selects and scopes one task, ensures PM grooming,
+dispatches implementation to an engineer, dispatches verification to QA, and
+closes the task only after QA evidence satisfies the acceptance criteria.
+
+Every subagent must read this AGENTS.md, CONSTRAINTS.md,
+.agents/memory/MEMORY.md, and the relevant linked memory topics before acting.
+Subagents must use _docs/tasks.md and the discovery gate; they must not create
+parallel task lists, bypass the PM/engineer/QA lifecycle, or treat chat context
+as a durable decision.
+
+Only apps/web/ and apps/api/ are active rewrite implementation boundaries.
+legacy/ and its nested agent files describe the former application and are not
+instructions for new work. Unlinked topic files under .agents/memory/ are
+retained historical material, not active guidance; the rewrite memory index is
+the authority for which adapted topics apply.
+
+Layout
+
+- Backend reference example: Django project at the repo root (`manage.py`,
+  `config/`, `tests/`) — not active in this rewrite.
+- Frontend reference example: React/TypeScript/Vite app in `frontend/` — the
+  active boundary is `apps/web/`.
+- `scenes/`: Django app for the canonical scene domain — `validation.py`
+  (Tasks 5-7), `models.py` (Tasks 8-10), `permissions.py` (Task 11), the
+  single authorization service every project/version/draft/template
+  endpoint must go through.
+- `schema/`: the canonical scene JSON Schema, complexity/payload limits,
+  and shared fixtures — the single contract both `scenes/validation.py`
+  and `frontend/src/validation/scene.ts` validate against. See
+  `schema/README.md`.
+- `frontend/src/api/`: typed fetch wrappers for the Django API
+  (`client.ts` handles the session cookie + CSRF header; `auth.ts`,
+  `projects.ts` are the per-resource calls). Requests use relative paths
+  (`/api/...`) — `vite.config.ts` proxies them to Django in dev so the
+  browser sees everything as same-origin (no CORS/SameSite cookie
+  configuration needed).
+- `frontend/src/auth/`: `AuthProvider`/`useAuth` — who, if anyone, is
+  signed in, checked once via `GET /api/whoami/`.
+- `frontend/src/pages/`, `frontend/src/components/`: routed pages
+  (`Gallery`, `ProjectMetadataForm`, `EditorPlaceholder`, `Home`) and
+  shared UI (`ProjectCard`, `Layout`) — see `App.tsx` for the route table.
+
+## Durable agent memory
+
+Before making a non-trivial change, read
+`.agents/memory/MEMORY.md`, then open the linked topic pages relevant to the
+boundary being changed. The index records durable lessons migrated from the
+former PHP application and adapted for React/Node/Hostinger work, especially
+authentication and secret handling, public URL continuity, runtime/asset
+lifecycle, Git safety, accessibility, and browser-test prerequisites.
+
+When work reveals a new non-obvious, durable constraint, update or add one
+topic page and one concise index entry before finishing. Do not use memory as
+a changelog, and never store credentials, tokens, connection strings, or
+other sensitive values there.
+
+Pending implementation and verification work belongs in `_docs/tasks.md`,
+using `_docs/task-template.md` and, when needed, a `.local/tasks/<slug>.md`
+execution plan. Do not put ordinary TODOs or task status in memory. Use
+`.agents/memory/` only for durable unresolved constraints, platform behavior,
+decisions, or lessons that future agents would otherwise lose. The complete
+capture and reconciliation loop is documented in `_docs/process.md`.
+
+**Discovery gate:** whenever exploration, implementation, QA, or review finds
+an actionable issue outside the current scope, stop and check for duplicates
+in the backlog, task files, and GitHub issues. If it is new, create a
+`PROPOSED` backlog entry and matching GitHub issue, link both records, and
+only then continue or defer the work. If issue access is unavailable, record
+the missing link explicitly instead of dropping the item. Reconcile newly
+discovered issues before declaring the current task complete.
+
+Environment setup (clean checkout)
+
+The setup and command blocks below are inherited examples from the agent
+workflow template and are not active commands for this rewrite. Until the
+React/Node stack is selected and documented, follow docs/hosting-and-database.md
+and docs/dependencies.md; do not run Django, uv, Replit, or Mistral commands in
+this repository and do not create a database from the legacy snapshot.
+
+Django reads required settings (secret key, PostgreSQL `DATABASE_URL`)
+from environment variables and fails fast, naming the missing or
+malformed variable, if any are unset — see `config/settings.py`.
+`.env.example` (repo root) and `frontend/.env.example` document every
+variable Django, PostgreSQL, and the frontend use; neither example file
+contains real credentials. `.env` files are gitignored and must never be
+committed.
+
+The codebase should be implemented and designed as such to where it works as a Replit web application and a local deployment.
+
+`DATABASE_URL` must point at a real, reachable PostgreSQL server — there
+is no SQLite fallback outside the test suite. In Replit-deployed
+environments Replit's managed PostgreSQL integration supplies
+`DATABASE_URL` automatically, with development and production Repls each
+getting their own separate database; for local development outside
+Replit, point it at your own PostgreSQL server (see `.env.example`).
+
+1. Install backend dependencies: `uv sync`
+2. Create your local backend env file: `cp .env.example .env`, then edit
+   `.env`:
+   - Set `DJANGO_SECRET_KEY` to a real generated value:
+     `uv run python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`
+   - Set `DATABASE_URL` to a real PostgreSQL connection URL.
+   - Set `CSRF_TRUSTED_ORIGINS` to the exact comma-separated scheme-and-host
+     origins used locally or by the Replit preview/deployment (for example
+     `https://animate.creatrweb.com`); do not use a wildcard or path.
+   - Set `GOOGLE_OAUTH_CLIENT_ID`/`GOOGLE_OAUTH_CLIENT_SECRET` to a real
+     Google OAuth client (see `.env.example`); Google sign-in doesn't work
+     against real accounts with the placeholder values, but everything
+     else — including the whole test suite — works fine without them
+     until [issue #75](https://github.com/cfornesa/ai-dev-tools-zoomcamp-1/issues/75) provisions real ones.
+3. Install frontend dependencies: `cd frontend && npm install`
+4. Create your local frontend env file: `cp frontend/.env.example frontend/.env`
+5. Apply database migrations: `uv run --env-file .env python manage.py migrate`
+6. Start the backend dev server: `uv run --env-file .env python manage.py runserver`
+7. In a second terminal, start the frontend dev server: `cd frontend && npm run dev`
+8. Check application and database availability at any time:
+   `GET /health/` (no connection details are exposed in the response).
+9. Sign in with Google at `/accounts/login/`; `GET /api/whoami/` is a
+   minimal example of a login-required route.
+
+`--env-file .env` (a built-in `uv run` flag, not an extra dependency)
+loads `.env` into the process environment for that command. Vite loads
+`frontend/.env` on its own, so `npm run dev`/`npm test`/`npm run build`
+need no extra flag.
+
+Frontend dev server port, `CSRF_TRUSTED_ORIGINS`, and Google OAuth must
+stay in sync: `frontend/vite.config.ts` fixes the Vite dev server
+(`npm run dev`) at port `5000` with `strictPort: true`, so it always
+either starts on `http://localhost:5000` or fails loudly with Vite's own
+"Port 5000 is already in use" error — it never silently drifts to
+5001/5002/etc. Local sign-in is served through that frontend origin (the
+Vite dev server proxies `/accounts`, `/api`, and `/health` to Django —
+see the `server.proxy` comment in `vite.config.ts`), so three things must
+name the exact same port together, and changing the port means updating
+all three:
+
+1. `frontend/vite.config.ts`'s `server.port`.
+2. `.env`'s `CSRF_TRUSTED_ORIGINS`, which must include
+   `http://localhost:5000`.
+3. The Google OAuth client's registered "Authorized redirect URI"
+   (`http://localhost:5000/accounts/google/login/callback/`) and
+   "Authorized JavaScript origin" (`http://localhost:5000`).
+
+A mismatch among these three shows up as `redirect_uri_mismatch` from
+Google during sign-in. Known gotcha on macOS: AirPlay Receiver also
+listens on port 5000 by default, which is what most often occupies it
+before `npm run dev` ever runs. Fix it by disabling AirPlay Receiver
+(System Settings → General → AirDrop & Handoff → AirPlay Receiver), or,
+if you'd rather keep it enabled, change the fixed port everywhere it's
+referenced (`vite.config.ts`, `.env`'s `CSRF_TRUSTED_ORIGINS`, and the
+Google OAuth client) — see "Out of scope" in
+[issue #86](https://github.com/cfornesa/ai-dev-tools-zoomcamp-1/issues/86)
+for why the port isn't made configurable via an environment variable
+instead.
+
+Deployment tracks and preflight
+
+Keep deployment environments isolated: Replit development and Replit
+published production receive different `DATABASE_URL` values from their
+respective environment configuration. An external local deployment must use
+its own non-production PostgreSQL URL in `.env`; never copy a published
+database URL or production secret into that file. `POSTGRES_TEST_DATABASE_URL`
+is optional and only used by PostgreSQL health tests; if set, it must point
+at a separate disposable test database.
+
+For a Replit publish, the deployment build (`.replit`'s `[deployment].build`)
+runs dependency installation, `manage.py check --deploy`, and the frontend
+build — it does not run migrations. Development migrations run through
+`scripts/post-merge.sh` (Replit's post-merge/development setup flow); Replit's
+Publish flow separately compares development and production schemas and
+applies the diff. `scripts/start.sh` (the deployment runtime) only runs
+`manage.py migrate` when `RUN_MIGRATIONS_ON_START=true` is explicitly set, and
+otherwise waits for Django health before starting Vite. See
+`.agents/memory/replit-production-schema-publishing.md` for why migrations
+must stay out of the deployment build. Replit Secrets and the production
+environment supply the production database, OAuth, Mistral encryption, and
+mail settings; local values are not reused. `.replit`'s `[userenv]` blocks
+are workspace-scoped (the interactive Agent/dev workspace), not confirmed to
+reach the published deployment process; `[userenv.production]` is pinned to
+production-safe `DJANGO_DEBUG`/`DJANGO_ALLOWED_HOSTS` values as
+defense-in-depth regardless of that precedence. See
+`.agents/memory/replit-userenv-scope.md`.
+
+For an external non-production deployment, create `.env` from
+`.env.example`, set its own PostgreSQL `DATABASE_URL`, then run:
+
+```bash
+uv sync --locked
+npm --prefix frontend ci
+make deploy-check
+make migrate
+BASE_URL=http://localhost:5000 make smoke-local
+```
+
+Production-like settings use `DJANGO_DEBUG=False`, explicit
+`DJANGO_ALLOWED_HOSTS`, HTTPS redirects, secure session/CSRF cookies, and a
+reviewed positive `DJANGO_SECURE_HSTS_SECONDS`. Production mail defaults to
+SMTP and must not use console, locmem, or dummy backends. Missing required
+values or unsafe combinations fail before startup without printing
+connection strings or secrets. Treat any `make deploy-check` warning as a
+release blocker.
+
+The published anonymous smoke check is credential-free:
+
+```bash
+PUBLISHED_APP_URL=https://published.example.com scripts/smoke-published.sh
+```
+
+It waits for `/health/`, then checks `/`, anonymous `/api/whoami/`, and the
+login form. The authenticated smoke path is only for an external local or
+disposable PostgreSQL deployment: `make smoke-local` creates fixture users,
+logs in one, checks authenticated `/api/whoami/`, and removes the fixtures
+even when the check fails. Never run it against a shared or published
+database.
+
+Commands
+
+Quality checks (run from the repo root):
+
+- `make check` - every backend and frontend check below, in one command;
+  this is exactly what CI (`.github/workflows/ci.yml`) runs on every push
+  and pull request
+- `make lint` / `make format` / `make format-check` / `make typecheck` /
+  `make test` - one check across both stacks
+- `make backend-lint` / `make backend-format` / `make backend-format-check`
+  / `make backend-typecheck` / `make backend-test` - one backend check
+- `make frontend-lint` / `make frontend-format` / `make frontend-format-check`
+  / `make frontend-typecheck` / `make frontend-test` - one frontend check
+
+Backend (run from the repo root):
+
+- `uv sync` - install dependencies
+- `uv run ruff check .` - lint
+- `uv run ruff format .` - format (add `--check` to only verify)
+- `uv run mypy .` - type-check (uses `config/test_settings.py`'s safe
+  defaults; no real `.env` needed)
+- `uv run pytest` - the whole suite (runs offline, without a real `.env`,
+  using safe test-only defaults from `config/test_settings.py`; SQLite
+  backs `default`, and the small number of tests in `tests/test_health.py`
+  that need real PostgreSQL semantics skip themselves unless
+  `POSTGRES_TEST_DATABASE_URL` is set — see `.env.example`)
+- `uv run pytest tests/test_home.py` - one test file
+- `uv run --env-file .env python manage.py migrate` - apply DB migrations
+- `uv run --env-file .env python manage.py runserver` - start the backend dev server
+- `GIT_URL=... make git-safe-push` - refresh and safely push `main` without
+  force-pushing or persisting the credential
+
+Frontend (run from `frontend/`):
+
+- `npm install` - install dependencies
+- `npm run lint` - lint (oxlint)
+- `npm run format` - format with Prettier (add `:check` to only verify)
+- `npm run typecheck` - type-check (`tsc -b`)
+- `npm test` - the whole suite (`vitest run`)
+- `npm run build` - type-check and production build
+- `npm run dev` - start the frontend dev server
+
+End-to-end tests (Playwright)
+
+Task 65 (issue #65) added a real-browser project-lifecycle end-to-end
+suite (`frontend/e2e/`), covering blank/template project creation, shape
+editing, save, version history, restore, and soft-delete against a real
+Django + PostgreSQL stack. Task 66/issue #68 added a companion
+interaction-runtime suite (`interactionRuntime.spec.ts`), and Task
+66/issue #66 added a companion AI-proposal/draft-recovery suite
+(`aiAndRecovery.spec.ts`) — same infrastructure, same conventions. All
+three are deliberately **not** part of `make check`/`npm test`: unlike
+every other test in this repo they need a real, already-*running*
+PostgreSQL-backed Django dev server and the Vite dev server, and
+Playwright's own downloaded browser binaries. SQLite cannot satisfy this
+suite — several scenarios exist specifically to prove
+transaction/concurrency guarantees SQLite doesn't provide.
+
+- `make e2e` (from the repo root) - run the whole suite; equivalent to
+  `cd frontend && npm run test:e2e` (`playwright test`)
+- CI's `Responsive shell E2E` job provisions PostgreSQL, installs Chromium
+  with Linux browser dependencies, applies migrations, starts Django and
+  Vite, and runs `responsiveShell.spec.ts` at its 375px viewport. Its
+  disposable `DATABASE_URL` and test-only OAuth values are written to `.env`
+  because Playwright global setup loads that file before creating fixtures.
+- `cd frontend && npx playwright test --list` - list every scenario
+  without running a browser; useful to confirm the suite is syntactically
+  valid and every test is discoverable with no server running at all
+- `cd frontend && npx playwright install --with-deps chromium` - one-time
+  download of the Chromium build Playwright drives (only needed once per
+  machine, not before every run)
+
+Before running `make e2e`, in order:
+
+1. A real, reachable PostgreSQL server (see "Environment setup" above —
+   this suite does not work against SQLite).
+2. `uv run --env-file .env python manage.py migrate`
+3. `AI_PROVIDER=fake uv run --env-file .env python manage.py runserver`
+   (leave running) — `AI_PROVIDER=fake` swaps every AI endpoint
+   (`scenes/ai_api.py`'s `get_ai_provider`) to a deterministic, network-free
+   fake provider (`ai_provider/e2e_provider.py`) instead of the real
+   Mistral client, so `frontend/e2e/aiAndRecovery.spec.ts` (Task 66,
+   issue #66) never needs a real `MISTRAL_API_KEY`. Every other suite
+   (`projectLifecycle.spec.ts`, `interactionRuntime.spec.ts`) runs the
+   same either way — this only affects the three AI endpoints. Omitting
+   it just makes `aiAndRecovery.spec.ts` self-skip its AI scenarios with
+   an actionable message; nothing else is affected.
+4. `cd frontend && npm run dev` (leave running, in another terminal)
+
+The suite signs in through the real `/accounts/login/` allauth
+email/password form (not Google OAuth, which needs real third-party
+credentials — see issue #75 above) as two deterministic fixture users a
+Playwright `globalSetup` hook creates via `uv run --env-file .env python
+manage.py e2e_fixtures create --json`
+(`scenes/management/commands/e2e_fixtures.py`) before the suite runs, and
+removes via `e2e_fixtures cleanup` after it finishes, along with every
+project/version they created — no fixture data or browser storage
+(cookies/localStorage/IndexedDB) survives past one run. If the dev
+server's `/health/` check isn't reachable when the suite starts, every
+scenario self-skips with an actionable message instead of failing, the
+same convention `config/test_settings.py`'s `POSTGRES_TEST_DATABASE_URL`
+gate already uses for backend-only PostgreSQL tests. Set `E2E_BASE_URL`
+to point the suite at a different origin than the default
+`http://localhost:5173`.
+
+Rules
+
+- Dependencies are added in `pyproject.toml`. Do not add one without asking
+
+Documents
+
+- `_docs/process.md` - how work is organized
