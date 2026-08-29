@@ -1,20 +1,25 @@
 # Rewrite backlog
 
-This is the proposed work register for the rewrite. Actionable work also
-belongs in _docs/tasks.md and follows the existing discovery gate.
+This is the rewrite work register. GitHub issues are intentionally deferred
+until the local secure MVP is ready. Actionable work also belongs in
+`_docs/tasks.md` and follows the existing discovery gate.
 
-## Proposed
+## Active discovery
 
-1. Verify Hostinger runtime and database capabilities: obtain the exact plan
-   name and document Node process support, TLS, secrets, private database
-   access, backups, logs, and restart behavior.
-2. Create the rewrite product and migration map: inventory legacy routes,
-   roles, content types, media behavior, and acceptance gaps; classify each as
-   preserve, redesign, defer, or retire.
-3. Select the minimal secure MVP architecture: compare Hostinger-compatible
-   topologies and review database, auth, API, and URL decisions before adding
-   dependencies or schema.
+- [active] AH-02 Verify Hostinger runtime and database capabilities.
+- [active] AH-03 Isolate rewrite development and disposable test databases.
+- [active] AH-04 Inventory legacy routes, roles, content, media, jobs, and tests.
+- [active] AH-05 Classify behavior as preserve, redesign, defer, or retire.
+- [blocked] AH-06 Select the secure MVP architecture before adding dependencies.
+
+## Implementation planning
+
+- [ ] AH-07 Public shell, site settings, navigation, pages, and canonical URLs.
+- [ ] AH-08 Authentication, sessions, profiles, admin authorization, and protected content.
+- [ ] AH-09 CMS editing, drafts, system pages, navigation ordering, and media.
+- [ ] AH-10 Blog, comments, feeds, search, scheduled publishing, and syndication.
+- [ ] AH-11 Artwork, versions, AI boundaries, immersive surfaces, collections, and exports.
+- [ ] AH-12 Migration reconciliation, parity verification, backup/restore, and release readiness.
 
 No GitHub issue is linked because this repository is intentionally unpublished.
 When publication is authorized, reconcile entries with GitHub issues.
-

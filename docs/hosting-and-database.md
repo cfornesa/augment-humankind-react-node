@@ -1,10 +1,27 @@
-# Hosting and database decision record
+# Hosting and Database Feasibility
 
-Status: open discovery item.
+Status: discovery only. No deployment, database creation, import, or
+production connection is authorized by this document.
 
 The rewrite must be a React application hosted on Hostinger, with a secure
 Node.js backend and a proper database. This repository does not yet encode a
 framework, database engine, authentication provider, or deployment topology.
+
+## Current account assumption
+
+The intended target is Hostinger Cloud Startup. Public Hostinger
+documentation describes managed Node.js applications and MySQL support for
+Web/Cloud hosting. Published plan limits are directional only; the actual
+hPanel account values are authoritative. Public limits have listed
+approximately 6 GB database size and 10 Node.js websites for Cloud Startup,
+subject to plan and product-version changes.
+
+## Safety boundary
+
+The target `.env` was copied from the live PHP application and is therefore
+treated as production access. It must never be used for local writes, tests,
+imports, or development processes. Separate rewrite-development and
+disposable-test MySQL databases are required.
 
 ## Questions to answer before implementation
 
@@ -39,3 +56,9 @@ framework, database engine, authentication provider, or deployment topology.
 The next decision requires the exact Hostinger plan name and current product
 capabilities. Verify those before adding runtime or database dependencies.
 
+## Official references
+
+- https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/
+- https://www.hostinger.com/support/which-databases-and-data-tools-are-supported-at-hostinger/
+- https://www.hostinger.com/support/6976044-parameters-and-limits-of-hosting-plans-in-hostinger/
+- https://www.hostinger.com/support/connecting-a-hostinger-mysql-database-to-a-node-js-application/

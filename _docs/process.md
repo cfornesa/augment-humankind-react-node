@@ -1,4 +1,5 @@
-- Tasks are GitHub issues, one at a time
+- Tasks are one at a time from `_docs/tasks.md`; GitHub issue linkage is
+  deferred while this repository remains unpublished.
 - Read the acceptance criteria before starting and before closing
 - Commit regularly
 
@@ -16,13 +17,14 @@ and QA as subagents. It does not groom, implement or test itself.
 
 Lifecycle
 
-1. Pick the next open issue from the backlog
+1. Pick the next open task from `_docs/tasks.md` and `BACKLOG.md`
 2. PM grooms it
 3. Engineer implements it
 4. QA verifies it
 5. On FAIL, back to step 3 with the QA comment as input
 6. On PASS, close the issue. Do NOT proceed until the issue can be closed.
-7. Repeat until the backlog is empty OR the specified task is complete.
+7. Repeat until the backlog is empty OR the specified task is complete. Do not
+   create GitHub issues until publication is explicitly authorized.
 
 Rules
 

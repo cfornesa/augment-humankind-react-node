@@ -1,5 +1,21 @@
 # DECISIONS.md
 
+## 2026-08-29 — Rewrite discovery phase activated
+
+- The rewrite is local-first and documentation-led. No implementation,
+  deployment, database import, or GitHub publication is included in this phase.
+- Full preservation means user-facing content and behavior; PHP internals may
+  be redesigned in React/Node.
+- The copied `.env` is treated as live production access and is forbidden for
+  local writes/tests. Development and disposable test databases must be
+  separate.
+- MySQL is the end-to-end default candidate because it minimizes legacy
+  translation and aligns with the intended Hostinger Cloud Startup target.
+- Hostinger and architecture claims remain subject to account-specific hPanel
+  verification and explicit architecture approval.
+- The inherited Django/animation task map was replaced with `_docs/tasks.md`;
+  the PM -> engineer -> QA workflow remains authoritative.
+
 ## 2026-08-29 — Agentic structure and adapted legacy context
 
 The rewrite keeps the existing AGENTS.md, .agents/skills/, and _docs/ workflow
