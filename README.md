@@ -9,6 +9,7 @@ with a Node.js backend and a properly managed database.
 - `apps/web/` — future React frontend boundary.
 - `apps/api/` — future Node.js backend boundary.
 - `docs/` — architecture, hosting, security, and migration decisions.
+- `docs/local-mvp-scope.md` — first secure local vertical-slice boundary.
 
 ## Current status
 

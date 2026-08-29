@@ -87,6 +87,8 @@ Security controls and their evidence must follow `docs/security-model.md`.
 
 ## Core-first implementation sequence
 
+The first implementation gate is defined in `docs/local-mvp-scope.md`.
+
 ### AH-07 — Public shell and canonical content
 
 React shell, site settings, navigation, public pages, canonical URLs, and

@@ -14,6 +14,9 @@ until the local secure MVP is ready. Actionable work also belongs in
 
 ## Implementation planning
 
+The first implementation target is the secure local boundary in
+`docs/local-mvp-scope.md`.
+
 - [ ] AH-07 Public shell, site settings, navigation, pages, and canonical URLs.
 - [ ] AH-08 Authentication, sessions, profiles, admin authorization, and protected content.
 - [ ] AH-09 CMS editing, drafts, system pages, navigation ordering, and media.
