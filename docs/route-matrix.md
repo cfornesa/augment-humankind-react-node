@@ -2,7 +2,8 @@
 
 This is the route-by-route verification worksheet for the 323 declarations in
 `legacy/public/app/router.php`; the exact method/path list is in
-`docs/legacy-route-catalog.md`. It is intentionally separate from the
+`docs/legacy-route-catalog.md` and the handler/feature mapping is in
+`docs/legacy-route-handlers.md`. It is intentionally separate from the
 behavior crosswalk: the crosswalk describes product disposition, while this
 matrix records observable HTTP evidence.
 
