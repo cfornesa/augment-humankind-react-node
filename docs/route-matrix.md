@@ -7,6 +7,9 @@ This is the route-by-route verification worksheet for the 323 declarations in
 behavior crosswalk: the crosswalk describes product disposition, while this
 matrix records observable HTTP evidence.
 
+Use `docs/api-compatibility-baseline.md` for known feed, redirect, auth,
+media, and write-contract constraints while filling the matrix.
+
 ## Required columns
 
 | Method | Legacy path pattern | Surface | Auth/role | Feature gate | Expected status/content type | Redirect target | Rewrite disposition | Evidence |

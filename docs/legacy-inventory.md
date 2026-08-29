@@ -38,6 +38,10 @@ runtimes under `/api/`. Cron-triggered endpoints publish due posts and refresh
 feeds. Authentication callbacks and admin actions are separate protected
 surfaces. These become explicit API contracts only after the architecture gate.
 
+Known contract details are summarized in
+`docs/api-compatibility-baseline.md`; the full local source remains
+`legacy/docs/api.md`.
+
 ## Roles and protected behavior
 
 The inventory includes anonymous visitors, authenticated users, content
