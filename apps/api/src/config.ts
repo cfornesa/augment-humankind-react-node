@@ -4,13 +4,93 @@ const environmentSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
   JSON_BODY_LIMIT: z.string().trim().min(1).default('1mb'),
   REWRITE_DATABASE_URL: z.string().trim().min(1).optional(),
+  LOCAL_DB_HOST: z.string().trim().min(1).optional(),
+  LOCAL_DB_NAME: z.string().trim().min(1).optional(),
+  LOCAL_DB_USER: z.string().trim().min(1).optional(),
+  LOCAL_DB_PASS: z.string().optional(),
+  DB_HOST: z.string().trim().min(1).optional(),
+  DB_PORT: z.coerce.number().int().min(1).max(65_535).default(3306),
+  DB_NAME: z.string().trim().min(1).optional(),
+  DB_USER: z.string().trim().min(1).optional(),
+  DB_PASS: z.string().optional(),
+  DB_POOL_SIZE: z.coerce.number().int().min(1).max(100).default(10),
+  DB_POOL_QUEUE_LIMIT: z.coerce.number().int().min(0).max(100_000).default(0),
+  DB_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(10_000),
+  DB_IDLE_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(3_600_000).default(60_000),
+  DB_WORKER_COUNT: z.coerce.number().int().min(1).max(100).default(1),
+  DB_CONNECTION_BUDGET: z.coerce.number().int().min(1).max(10_000).optional(),
+  SESSION_SECRET: z.string().trim().min(32).optional(),
+  DEV_AUTH_USER_ID: z.string().trim().min(1).optional(),
+  CRON_SECRET: z.string().trim().min(32).optional(),
+  AI_SETTINGS_ENCRYPTION_KEY: z.string().trim().optional(),
+  PLATFORM_AI_SETTINGS_ENCRYPTION_KEY: z.string().trim().optional(),
+  GITHUB_CLIENT_ID: z.string().trim().optional(),
+  GOOGLE_CLIENT_ID: z.string().trim().optional(),
+  MICROSOFT_CLIENT_ID: z.string().trim().optional(),
+  FACEBOOK_CLIENT_ID: z.string().trim().optional(),
+  GITHUB_CLIENT_SECRET: z.string().trim().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().trim().optional(),
+  MICROSOFT_CLIENT_SECRET: z.string().trim().optional(),
+  FACEBOOK_CLIENT_SECRET: z.string().trim().optional(),
+  AI_PROVIDER_ENDPOINT: z.string().url().optional(),
+  AI_PROVIDER_API_KEY: z.string().trim().optional(),
+  AI_PROVIDER_MODEL: z.string().trim().max(255).optional(),
+  ADMIN_EMAILS: z.string().trim().optional(),
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 });
+
+export type DatabaseConfig = {
+  host: string;
+  port: number;
+  database: string;
+  user: string;
+  password: string;
+};
 
 export type AppConfig = {
   port: number;
   jsonBodyLimit: string;
   database: 'configured' | 'not_configured';
+  databaseConfig?: DatabaseConfig;
+  databasePool?: {
+    connectionLimit: number;
+    queueLimit: number;
+    connectTimeoutMs: number;
+    idleTimeoutMs: number;
+    workerCount: number;
+    connectionBudget?: number;
+  };
+  sessionSecret?: string;
+  devAuthUserId?: string;
+  cronSecret?: string;
+  aiSettingsEncryptionKey?: string;
+  production?: boolean;
+  oauthClientIds?: Record<string, string>;
+  oauthClientSecrets?: Record<string, string>;
+  adminEmails?: string[];
+  aiProvider?: { endpoint: string; apiKey: string; model: string };
 };
+
+function parseDatabaseUrl(value: string): DatabaseConfig {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error('Invalid local database URL');
+  }
+  if (!['mysql:', 'mariadb:'].includes(url.protocol) || !url.hostname || !url.username || !url.pathname.slice(1)) {
+    throw new Error('Invalid local database URL');
+  }
+  const port = url.port ? Number(url.port) : 3306;
+  if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error('Invalid local database URL');
+  return {
+    host: url.hostname,
+    port,
+    database: decodeURIComponent(url.pathname.slice(1)),
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+  };
+}
 
 export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = environmentSchema.safeParse(environment);
@@ -21,10 +101,79 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
     throw new Error(`Invalid local configuration: ${details}`);
   }
 
+  const localDatabaseValues = [
+    parsed.data.LOCAL_DB_HOST,
+    parsed.data.LOCAL_DB_NAME,
+    parsed.data.LOCAL_DB_USER,
+    parsed.data.LOCAL_DB_PASS,
+  ];
+  const hasAnyLocalDatabaseConfig = localDatabaseValues.some((value) => value !== undefined);
+  const hasCompleteLocalDatabaseConfig = localDatabaseValues.every((value) => value !== undefined);
+  if (hasAnyLocalDatabaseConfig && !hasCompleteLocalDatabaseConfig) {
+    throw new Error('LOCAL_DB_HOST, LOCAL_DB_NAME, LOCAL_DB_USER, and LOCAL_DB_PASS must be provided together');
+  }
+
+  const hasDatabaseConfig = parsed.data.DB_HOST !== undefined
+    && parsed.data.DB_NAME !== undefined
+    && parsed.data.DB_USER !== undefined
+    && parsed.data.DB_PASS !== undefined;
+  const databaseConfig: DatabaseConfig | undefined = hasCompleteLocalDatabaseConfig
+    ? {
+        host: parsed.data.LOCAL_DB_HOST!,
+        port: 3306,
+        database: parsed.data.LOCAL_DB_NAME!,
+        user: parsed.data.LOCAL_DB_USER!,
+        password: parsed.data.LOCAL_DB_PASS!,
+      }
+    : hasDatabaseConfig
+    ? {
+        host: parsed.data.DB_HOST!,
+        port: parsed.data.DB_PORT,
+        database: parsed.data.DB_NAME!,
+        user: parsed.data.DB_USER!,
+        password: parsed.data.DB_PASS!,
+      }
+    : parsed.data.REWRITE_DATABASE_URL ? parseDatabaseUrl(parsed.data.REWRITE_DATABASE_URL) : undefined;
+  const databasePool = {
+    connectionLimit: parsed.data.DB_POOL_SIZE,
+    queueLimit: parsed.data.DB_POOL_QUEUE_LIMIT,
+    connectTimeoutMs: parsed.data.DB_CONNECT_TIMEOUT_MS,
+    idleTimeoutMs: parsed.data.DB_IDLE_TIMEOUT_MS,
+    workerCount: parsed.data.DB_WORKER_COUNT,
+    connectionBudget: parsed.data.DB_CONNECTION_BUDGET,
+  };
+  if (databasePool.connectionBudget !== undefined
+    && databasePool.connectionLimit * databasePool.workerCount > databasePool.connectionBudget) {
+    throw new Error('DB_POOL_SIZE multiplied by DB_WORKER_COUNT exceeds DB_CONNECTION_BUDGET');
+  }
+
   return {
     port: parsed.data.PORT,
     jsonBodyLimit: parsed.data.JSON_BODY_LIMIT,
-    database: parsed.data.REWRITE_DATABASE_URL ? 'configured' : 'not_configured',
+    database: databaseConfig ? 'configured' : 'not_configured',
+    databaseConfig,
+    databasePool,
+    sessionSecret: parsed.data.SESSION_SECRET,
+    devAuthUserId: parsed.data.DEV_AUTH_USER_ID,
+    cronSecret: parsed.data.CRON_SECRET,
+    aiSettingsEncryptionKey: parsed.data.AI_SETTINGS_ENCRYPTION_KEY || parsed.data.PLATFORM_AI_SETTINGS_ENCRYPTION_KEY,
+    production: parsed.data.NODE_ENV === 'production',
+    oauthClientIds: Object.fromEntries([
+      ['github', parsed.data.GITHUB_CLIENT_ID],
+      ['google', parsed.data.GOOGLE_CLIENT_ID],
+      ['microsoft', parsed.data.MICROSOFT_CLIENT_ID],
+      ['facebook', parsed.data.FACEBOOK_CLIENT_ID],
+    ].filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0)),
+    oauthClientSecrets: Object.fromEntries([
+      ['github', parsed.data.GITHUB_CLIENT_SECRET],
+      ['google', parsed.data.GOOGLE_CLIENT_SECRET],
+      ['microsoft', parsed.data.MICROSOFT_CLIENT_SECRET],
+      ['facebook', parsed.data.FACEBOOK_CLIENT_SECRET],
+    ].filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0)),
+    adminEmails: parsed.data.ADMIN_EMAILS?.split(',').map((email) => email.trim().toLowerCase()).filter(Boolean),
+    aiProvider: parsed.data.AI_PROVIDER_ENDPOINT && parsed.data.AI_PROVIDER_API_KEY
+      ? { endpoint: parsed.data.AI_PROVIDER_ENDPOINT, apiKey: parsed.data.AI_PROVIDER_API_KEY, model: parsed.data.AI_PROVIDER_MODEL || 'gpt-4o-mini' }
+      : undefined,
   };
 }
 
@@ -33,5 +182,6 @@ export function startupSummary(config: AppConfig): string {
     port: config.port,
     jsonBodyLimit: config.jsonBodyLimit,
     database: config.database,
+    databasePool: config.databasePool,
   });
 }
