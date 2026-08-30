@@ -75,7 +75,16 @@ function EmbedPostView({ post, content }: { post: BlogPost | null; content: stri
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(path, { headers: { accept: 'application/json' } });
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+  if (!response.ok) {
+    let errorCode: string | null = null;
+    try {
+      const body = await response.json() as { error?: unknown };
+      errorCode = typeof body.error === 'string' ? body.error : null;
+    } catch {
+      // Preserve the bounded status fallback when the response is not JSON.
+    }
+    throw new Error(errorCode || `Request failed: ${response.status}`);
+  }
   return response.json() as Promise<T>;
 }
 
