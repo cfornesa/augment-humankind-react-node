@@ -23,6 +23,6 @@ for `/`, `/blog`, `/portfolio`, `/blog/posts/118`,
 
 ## Repeatable check
 
-`npm run mobile:verify` checks the responsive CSS contract without adding a
+`node scripts/verify-mobile.mjs` checks the responsive CSS contract without adding a
 dependency. The visible browser run above remains required because source
 assertions cannot prove actual layout, clipping, or rendered browser output.
