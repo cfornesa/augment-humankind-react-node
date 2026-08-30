@@ -10,6 +10,10 @@ for `/`, `/blog`, `/portfolio`, `/blog/posts/118`,
 `/portfolio/exhibit/reclaiming-my-narrative`, `/search`, and
 `/not-a-real-page`.
 
+The form-bearing `/contact` route was also checked at all three widths; its
+controls stayed within the content column (235px, 290px, and 305px wide,
+respectively) with no document overflow.
+
 - No route had document overflow beyond the viewport.
 - Header branding and navigation remained readable; navigation links measured
   at least 44px high.
