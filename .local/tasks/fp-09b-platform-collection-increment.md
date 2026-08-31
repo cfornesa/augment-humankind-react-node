@@ -1,7 +1,9 @@
 # FP-09b / GitHub #25 — Platform collection increment
 
-Status: implementation increment complete; issue remains open for complete
-collection/media ownership and browser evidence.
+Status: complete. The implementation increment was followed by collection
+CRUD, ordering, membership, status, thumbnail-capture, invalid-media, and
+destructive soft-delete QA in the local API/browser boundary. GitHub issue
+#25 is closed as COMPLETED.
 
 ## Completed increment
 
@@ -16,5 +18,6 @@ assets, preserving the database `sortOrder` contract.
 - `npm run build`: passed.
 - `git diff --check`: passed.
 
-Remaining platform-collection parity and browser evidence remain tracked under
-FP-09b/AH-11.
+The local task is complete within the approved React/Node/MySQL boundary;
+production/shared-database writes and external provider verification were not
+performed.
