@@ -16,10 +16,12 @@ checks were:
 - disposable local rollback/recovery verifier
 - guarded source/local schema, row-count, and media-hash reconciliation
 
-The result was `ok: true`, with no skipped checks. The API suite passed 171
-tests with 7 expected skips. The local reconciliation passed with 49 source
-tables, 43 local tables, 41 comparable non-secret tables, zero normalized
-schema mismatches, zero row mismatches, and zero binary-media hash mismatches.
+The result was `ok: true`, with no skipped checks, on 2026-08-31. The fresh
+API suite passed 176 tests with 7 expected skips. The local reconciliation
+passed with 49 source tables, 43 local tables, 41 comparable non-secret
+tables, zero normalized schema mismatches, zero row mismatches, zero content
+digest mismatches, zero foreign-key mismatches, and zero binary-media hash
+mismatches. Local concurrency and disposable recovery verification also passed.
 
 This closes the local implementation/release-gate scope only. Browser/device
 hardware capture, live provider credentials/egress, Hostinger account
