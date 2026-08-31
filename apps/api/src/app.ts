@@ -86,6 +86,18 @@ export function createApp(
   const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
   const oauthStateReplayGuard = new OAuthStateReplayGuard();
 
+  async function oauthClientCredentials(provider: OAuthProvider): Promise<{ clientId: string; clientSecret: string } | null> {
+    const configuredId = config.oauthClientIds?.[provider];
+    const configuredSecret = config.oauthClientSecrets?.[provider];
+    if (configuredId && configuredSecret) return { clientId: configuredId, clientSecret: configuredSecret };
+    if (!config.aiSettingsEncryptionKey || typeof publicReadRepository?.platformOAuthAppCredentials !== 'function') return null;
+    const stored = await publicReadRepository.platformOAuthAppCredentials(provider);
+    if (!stored) return null;
+    try {
+      return { clientId: decryptSecret(stored.encryptedClientId, config.aiSettingsEncryptionKey), clientSecret: decryptSecret(stored.encryptedClientSecret, config.aiSettingsEncryptionKey) };
+    } catch { return null; }
+  }
+
   app.use((request, _response, next) => {
     if (!authRepository || !config.sessionSecret) {
       next();
@@ -105,7 +117,7 @@ export function createApp(
       .catch(() => next());
   });
 
-  app.get(['/user/auth/:provider/start', '/admin/auth/:provider/start', '/admin/platform-connections/auth/:provider/start'], (request, response) => {
+  app.get(['/user/auth/:provider/start', '/admin/auth/:provider/start', '/admin/platform-connections/auth/:provider/start'], async (request, response) => {
     const provider = request.params.provider as OAuthProvider;
     const isPlatformConnection = request.path.startsWith('/admin/platform-connections/auth/');
     if (!(provider in oauthProviders)) { response.status(404).json({ error: 'oauth_provider_not_found' }); return; }
@@ -113,15 +125,14 @@ export function createApp(
       const context = authenticatedContext(request);
       if (!context || !['admin', 'superadmin'].includes(context.user.role)) { response.status(401).json({ error: 'authentication_required' }); return; }
     }
-    const clientId = config.oauthClientIds?.[provider];
-    const clientSecret = config.oauthClientSecrets?.[provider];
-    if (!clientId || !clientSecret || !config.sessionSecret) { response.status(503).json({ error: 'oauth_not_configured' }); return; }
+    const credentials = await oauthClientCredentials(provider);
+    if (!credentials || !config.sessionSecret) { response.status(503).json({ error: 'oauth_not_configured' }); return; }
     const redirectPath = isPlatformConnection ? '/admin/platform-connections' : typeof request.query.redirect === 'string' && /^\/[A-Za-z0-9/_?=&.-]*$/.test(request.query.redirect) ? request.query.redirect : request.path.startsWith('/admin/') ? '/admin' : '/user/settings';
     const callbackPath = isPlatformConnection ? `/admin/platform-connections/auth/${provider}/callback` : `/auth/${provider}/callback`;
     const origin = `${request.protocol}://${request.get('host')}`;
     const state = createOAuthState(provider, redirectPath, config.sessionSecret);
     response.setHeader('Set-Cookie', cookieHeader(OAUTH_STATE_COOKIE, state, { httpOnly: true, maxAge: 600, secure: secureCookies }));
-    response.redirect(302, buildOAuthAuthorizationUrl(provider, clientId, `${origin}${callbackPath}`, state));
+    response.redirect(302, buildOAuthAuthorizationUrl(provider, credentials.clientId, `${origin}${callbackPath}`, state));
   });
 
   app.get(['/auth/:provider/callback', '/admin/platform-connections/auth/:provider/callback'], async (request, response) => {
@@ -139,15 +150,15 @@ export function createApp(
     if (!oauthStateReplayGuard.consume(state)) { response.redirect(302, `${failurePath}?error=state`); return; }
     const code = typeof request.query.code === 'string' ? request.query.code.trim() : '';
     if (!code) { response.redirect(302, `${failurePath}?error=oauth`); return; }
-    const clientId = config.oauthClientIds?.[provider]; const clientSecret = config.oauthClientSecrets?.[provider];
-    if (!clientId || !clientSecret) { response.redirect(302, `${failurePath}?error=provider`); return; }
+    const credentials = await oauthClientCredentials(provider);
+    if (!credentials) { response.redirect(302, `${failurePath}?error=provider`); return; }
     const origin = `${request.protocol}://${request.get('host')}`;
     try {
       if (isPlatformConnection) {
         const context = authenticatedContext(request);
         if (!context || !['admin', 'superadmin'].includes(context.user.role)) { response.redirect(302, '/admin/login?error=oauth'); return; }
         if (!config.aiSettingsEncryptionKey || typeof publicReadRepository.upsertPlatformOAuthConnection !== 'function') { response.redirect(302, '/admin/platform-connections?error=not_configured'); return; }
-        const profile = await fetchOAuthProfile(provider, code, clientId, clientSecret, `${origin}/admin/platform-connections/auth/${provider}/callback`);
+        const profile = await fetchOAuthProfile(provider, code, credentials.clientId, credentials.clientSecret, `${origin}/admin/platform-connections/auth/${provider}/callback`);
         const metadata = JSON.stringify({ providerSubject: profile.providerSubject, email: profile.email, displayName: profile.displayName, ...(profile.login ? { login: profile.login } : {}) });
         const connectionId = await publicReadRepository.upsertPlatformOAuthConnection({
           userId: context.user.id,
@@ -163,7 +174,7 @@ export function createApp(
         response.redirect(302, `/admin/platform-connections?connected=${encodeURIComponent(provider)}`);
         return;
       }
-      const profile = await fetchOAuthProfile(provider, code, clientId, clientSecret, `${origin}/auth/${provider}/callback`);
+      const profile = await fetchOAuthProfile(provider, code, credentials.clientId, credentials.clientSecret, `${origin}/auth/${provider}/callback`);
       const isAdmin = redirectPath.startsWith('/admin');
       const email = profile.email?.trim().toLowerCase() || null;
       if (isAdmin && (!email || !config.adminEmails?.includes(email))) { response.redirect(302, '/admin/login?error=denied'); return; }

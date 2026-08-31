@@ -1083,6 +1083,13 @@ export class PublicReadRepository implements AuthRepository {
     return Number((Array.isArray(rows) ? rows[0] as Record<string, unknown> | undefined : undefined)?.id ?? 0);
   }
 
+  async platformOAuthAppCredentials(platform: string): Promise<{ encryptedClientId: string; encryptedClientSecret: string } | null> {
+    const [rows] = await this.database.query('SELECT encrypted_client_id, encrypted_client_secret FROM platform_oauth_apps WHERE platform = ? LIMIT 1', [platform]);
+    const row = (Array.isArray(rows) ? rows[0] : undefined) as Record<string, unknown> | undefined;
+    if (!row || typeof row.encrypted_client_id !== 'string' || typeof row.encrypted_client_secret !== 'string') return null;
+    return { encryptedClientId: row.encrypted_client_id, encryptedClientSecret: row.encrypted_client_secret };
+  }
+
   async adminPostSyndications(limit = 100) {
     const boundedLimit = Math.min(Math.max(Math.trunc(limit), 1), 100);
     const [tableRows] = await this.database.query(`SHOW TABLES LIKE 'post_syndications'`);
