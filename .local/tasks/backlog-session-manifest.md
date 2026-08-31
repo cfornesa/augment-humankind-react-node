@@ -39,7 +39,7 @@ dependency, then backlog order.
 | 37 | FP-13a common platform OAuth | open | provider/capability boundary |
 | 35 | FP-14a migration backup/recovery | handed_off | local rollback/recovery verified; complete live reconciliation evidence remains |
 | 36 | FP-16a feature-flag administration | handed_off | local registry/dependency implementation verified; remote QA reconciliation remains |
-| 41 | FP-16b site identity/theme/assets | open | admin foundation |
+| 41 | FP-16b site identity/theme/assets | handed_off | local identity/theme/assets implementation verified; remote QA reconciliation remains |
 | 42 | FP-16c users/profiles/AI settings | open | admin foundation |
 | 45 | FP-13c WordPress syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
 | 40 | FP-13d Blogger syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
@@ -263,6 +263,16 @@ validation, and `feature_flags_update` audit coverage pass in the API suite.
 The local implementation is complete for the issue scope; GitHub QA-comment
 and remote issue reconciliation remain unavailable through the configured
 connectors. GitHub issue #36 remains open pending that reconciliation.
+
+## Issue handoff — FP-16b/#41
+
+The protected React/API site-identity surface covers applicable identity and
+public-copy fields, inspected LONGBLOB asset upload/list/delete, executable
+theme save, named theme defaults, reset, rollback snapshots, and audit paths.
+Bounds, duplicate-key and failure behavior, CSRF/admin authorization, and
+secret-safe responses are covered by the local API suite; snapshots are
+created before replacement. GitHub issue #41 remains open for remote QA
+comment/reconciliation and any deployment-specific asset/runtime evidence.
 
 ## Issue increment — FP-09a/#31
 
