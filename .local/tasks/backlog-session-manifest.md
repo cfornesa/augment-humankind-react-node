@@ -28,7 +28,7 @@ dependency, then backlog order.
 | 28 | FP-06a blog/posts/categories/calendar | completed | QA PASS, GitHub #28 closed, post/category/section/calendar acceptance verified |
 | 27 | FP-06b comments/moderation/reactions | completed | QA PASS, GitHub #27 closed, comment/moderation/reaction acceptance verified |
 | 26 | FP-03a CMS page/section workflows | handed_off | conditional form-section editor increment complete; broader CMS/browser evidence remains |
-| 29 | FP-08a provider-backed email delivery | handed_off | local SMTP implementation verified; provider/deployment evidence remains |
+| 29 | FP-08a provider-backed email delivery | completed | QA PASS, GitHub #29 closed, server-only SMTP, truthful delivery, transient retry, and fail-closed behavior verified |
 | 30 | FP-07a feeds/search/import/jobs | completed | QA PASS, GitHub #30 closed, feed/search/import/job acceptance verified |
 | 31 | FP-09a native exhibits/collections | completed | QA PASS, GitHub #31 closed, exhibit/collection CRUD, ordered media, metadata, assignments, archived status, and authorization verified |
 | 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
@@ -224,16 +224,17 @@ CSRF, permanent deletion, and not-found behavior. The complete API suite
 passed 128 tests with 7 expected skips. GitHub issue #27 remains open for
 remaining portfolio/browser parity evidence.
 
-## Issue handoff — FP-08a/#29
+## Issue completion — FP-08a/#29
 
 The Node application has a native SMTP transport with bounded connection,
-authentication, timeout, and provider rejection handling. Magic-link and
-managed contact-form delivery are wired to the same configured sender, and
-production configuration rejects missing or insecure SMTP settings. SMTP
-transport tests and the full API suite pass. Real provider credentials,
-provider-specific acceptance, and deployment/browser evidence are external
-verification boundaries; no credentials are available or required for local
-tests. GitHub issue #29 remains open for that evidence.
+authentication, timeout, transient retry, and provider rejection handling.
+Magic-link and managed contact-form delivery are wired to the same configured
+sender, and production configuration rejects missing or insecure SMTP
+settings. SMTP transport tests and the full API suite pass. Real provider
+credentials and deployment/browser evidence remain external verification
+boundaries; no credentials are available or required for local tests. QA PASS
+was posted to GitHub, issue #29 was closed as COMPLETED, and closure was
+verified remotely.
 
 ## Issue completion — FP-07a/#30
 
@@ -376,13 +377,14 @@ pending moderation, scheduled publishing, audit, idempotence, retry, and
 failure paths passed QA. GitHub issue #30 was closed as COMPLETED and the
 remote state was verified.
 
-## Issue handoff — FP-08a/#29
+## Issue completion — FP-08a/#29
 
-Status: handed-off / external-provider boundary. Local delivery remains
-fail-closed when SMTP/provider configuration is unavailable and secrets stay
-server-only. Live provider-backed delivery requires an approved provider,
-credential boundary, timeout/retry contract, and non-production authority.
-GitHub issue #29 remains open. Next issue: FP-07a/#30.
+Status: complete for the local SMTP/provider boundary. Delivery remains
+fail-closed when SMTP configuration is unavailable, secrets stay server-only,
+transient failures retry within bounded limits, and permanent failures are
+reported truthfully. Live provider credentials and production authority remain
+separate external work. GitHub issue #29 was closed as COMPLETED after QA;
+next issue: FP-10a/#32.
 
 ## Issue completion — FP-06b/#27
 

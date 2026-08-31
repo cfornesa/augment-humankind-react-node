@@ -52,9 +52,29 @@ async function command(socket: Socket, value: string, timeoutMs: number, expecte
   if (!expected.includes(result.code)) throw new Error(`smtp_rejected_${result.code}`);
 }
 
-export function createSmtpMailSender(config: SmtpConfig, timeoutMs = 15_000): (message: SmtpMessage) => Promise<void> {
+function retryableSmtpError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : '';
+  return message === 'smtp_timeout'
+    || message === 'smtp_connection_failed'
+    || message === 'smtp_connection_closed'
+    || /^smtp_rejected_4\d\d$/u.test(message);
+}
+
+export function createSmtpMailSender(config: SmtpConfig, timeoutMs = 15_000, maxRetries = 2): (message: SmtpMessage) => Promise<void> {
   if (!config.host || !config.from || (config.user && !config.password) || (!config.user && config.password)) throw new Error('invalid_smtp_configuration');
+  const boundedRetries = Number.isInteger(maxRetries) ? Math.max(0, Math.min(maxRetries, 3)) : 2;
   return async (message) => {
+    for (let attempt = 0; attempt <= boundedRetries; attempt += 1) {
+      try {
+        await sendOnce(message);
+        return;
+      } catch (error) {
+        if (attempt >= boundedRetries || !retryableSmtpError(error)) throw error;
+      }
+    }
+  };
+
+  async function sendOnce(message: SmtpMessage): Promise<void> {
     const socket: Socket = config.secure
       ? tls.connect({ host: config.host, port: config.port, servername: config.host })
       : net.createConnection({ host: config.host, port: config.port });
@@ -78,5 +98,5 @@ export function createSmtpMailSender(config: SmtpConfig, timeoutMs = 15_000): (m
     } finally {
       socket.destroy();
     }
-  };
+  }
 }
