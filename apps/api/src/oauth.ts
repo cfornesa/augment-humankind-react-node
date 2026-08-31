@@ -19,6 +19,9 @@ export type OAuthProfile = {
   displayName: string;
   avatarUrl: string | null;
   login?: string;
+  accessToken: string;
+  refreshToken: string | null;
+  expiresAt: string | null;
 };
 
 export const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
@@ -197,7 +200,7 @@ export async function fetchOAuthProfile(provider: OAuthProvider, code: string, c
     }
     const subject = profile.id == null ? '' : String(profile.id);
     if (!subject || typeof profile.login !== 'string') throw new Error('oauth_profile_invalid');
-    return { providerSubject: subject, email, displayName: typeof profile.name === 'string' && profile.name ? profile.name : profile.login, avatarUrl: typeof profile.avatar_url === 'string' ? profile.avatar_url : null, login: profile.login };
+    return { providerSubject: subject, email, displayName: typeof profile.name === 'string' && profile.name ? profile.name : profile.login, avatarUrl: typeof profile.avatar_url === 'string' ? profile.avatar_url : null, login: profile.login, accessToken: token.accessToken, refreshToken: token.refreshToken, expiresAt: token.expiresAt };
   }
   const profileUrl = provider === 'google' || provider === 'blogger' ? 'https://openidconnect.googleapis.com/v1/userinfo'
     : provider === 'microsoft' ? 'https://graph.microsoft.com/oidc/userinfo'
@@ -209,5 +212,5 @@ export async function fetchOAuthProfile(provider: OAuthProvider, code: string, c
   const email = typeof profile.email === 'string' ? profile.email : null;
   if (!subject || (!['facebook', 'instagram'].includes(provider) && !email)) throw new Error('oauth_profile_invalid');
   const picture = jsonPayload(profile.picture); const pictureData = jsonPayload(picture.data);
-  return { providerSubject: subject, email, displayName: typeof profile.name === 'string' && profile.name ? profile.name : email || `${provider} user`, avatarUrl: typeof profile.picture === 'string' ? profile.picture : typeof pictureData.url === 'string' ? pictureData.url : null };
+  return { providerSubject: subject, email, displayName: typeof profile.name === 'string' && profile.name ? profile.name : email || `${provider} user`, avatarUrl: typeof profile.picture === 'string' ? profile.picture : typeof pictureData.url === 'string' ? pictureData.url : null, accessToken: token.accessToken, refreshToken: token.refreshToken, expiresAt: token.expiresAt };
 }

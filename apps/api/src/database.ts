@@ -984,6 +984,27 @@ export class PublicReadRepository implements AuthRepository {
     }
   }
 
+  async upsertPlatformOAuthConnection(input: { userId: string; platform: string; metadata: string; encryptedAccessToken: string; encryptedRefreshToken: string | null; expiresAt: string | null }): Promise<number> {
+    await this.database.query(`
+      INSERT INTO platform_connections
+        (user_id, platform, encrypted_access_token, encrypted_refresh_token,
+         access_token_format, refresh_token_format, expires_at, metadata, enabled)
+      VALUES (?, ?, ?, ?, 'platform_aes_256_gcm',
+              CASE WHEN ? IS NULL THEN 'none' ELSE 'platform_aes_256_gcm' END,
+              ?, ?, 1)
+      ON DUPLICATE KEY UPDATE
+        encrypted_access_token = VALUES(encrypted_access_token),
+        encrypted_refresh_token = VALUES(encrypted_refresh_token),
+        access_token_format = 'platform_aes_256_gcm',
+        refresh_token_format = CASE WHEN VALUES(encrypted_refresh_token) IS NULL THEN 'none' ELSE 'platform_aes_256_gcm' END,
+        expires_at = VALUES(expires_at), metadata = VALUES(metadata), enabled = 1,
+        updated_at = CURRENT_TIMESTAMP(3)`,
+    [input.userId, input.platform, input.encryptedAccessToken, input.encryptedRefreshToken, input.encryptedRefreshToken, input.expiresAt, input.metadata]);
+    const [rows] = await this.database.query('SELECT id FROM platform_connections WHERE user_id = ? AND platform = ? LIMIT 1', [input.userId, input.platform]);
+    const row = (Array.isArray(rows) ? rows[0] : undefined) as { id?: unknown } | undefined;
+    return Number(row?.id ?? 0);
+  }
+
   async updatePlatformConnection(id: number, input: { userId: string | null; platform: string; metadata: string | null; enabled: boolean }): Promise<boolean> {
     try {
       const [result] = await this.database.query('UPDATE platform_connections SET user_id = ?, platform = ?, metadata = ?, enabled = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [input.userId, input.platform, input.metadata, input.enabled ? 1 : 0, id]);

@@ -172,10 +172,12 @@ database writes or provider calls were used. GitHub issue #39 remains open.
 Status: handed off / provider-boundary. The local common OAuth lifecycle
 implements signed, expiring, replay-protected state; callback exchange and
 profile normalization for the configured identity providers; encrypted OAuth
-application metadata; redacted connection diagnostics; token refresh; and
-revocation with explicit unsupported-provider errors. Protected refresh and
-revoke operations persist only encrypted token material and audit outcomes.
-Local OAuth and API tests pass without provider calls.
+application metadata; authenticated platform-connection callbacks with
+encrypted token upsert, metadata sanitization, duplicate safety, and audit;
+redacted connection diagnostics; token refresh; and revocation with explicit
+unsupported-provider errors. Protected refresh and revoke operations persist
+only encrypted token material and audit outcomes. Local OAuth and API tests
+pass without provider calls.
 
 Remaining work is provider-specific platform OAuth for the syndication
 providers (including Instagram, LinkedIn, WordPress.com, and Blogger),

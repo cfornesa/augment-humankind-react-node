@@ -53,7 +53,7 @@ describe('OAuth contract', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('https://www.linkedin.com/oauth/v2/accessToken');
   });
 
-  it('normalizes mocked platform profiles without exposing access tokens', async () => {
+  it('normalizes mocked platform profiles with token material for encrypted persistence', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'access-token' }) })
       .mockResolvedValueOnce({ ok: true, json: async () => ({ sub: 'linkedin-sub', email: 'person@example.test', name: 'Person' }) });
@@ -62,7 +62,7 @@ describe('OAuth contract', () => {
     expect(profile).toMatchObject({
       providerSubject: 'linkedin-sub', email: 'person@example.test', displayName: 'Person',
     });
-    expect(JSON.stringify(profile)).not.toContain('access-token');
+    expect(profile.accessToken).toBe('access-token');
   });
 
   it('binds OAuth state to a short-lived signed browser value', () => {
@@ -78,7 +78,7 @@ describe('OAuth contract', () => {
       .mockResolvedValueOnce({ ok: true, json: async () => ([{ email: 'octo@example.test', primary: true, verified: true }]) });
     vi.stubGlobal('fetch', fetchMock);
     await expect(fetchOAuthProfile('github', 'code', 'client', 'secret', 'http://localhost/auth/github/callback')).resolves.toEqual({
-      providerSubject: '42', email: 'octo@example.test', displayName: 'Octo Cat', avatarUrl: 'https://avatars.example.test/42', login: 'octocat',
+      providerSubject: '42', email: 'octo@example.test', displayName: 'Octo Cat', avatarUrl: 'https://avatars.example.test/42', login: 'octocat', accessToken: 'access-token', refreshToken: null, expiresAt: null,
     });
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });

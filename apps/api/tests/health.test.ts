@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { readConfig, startupSummary } from '../src/config.js';
 import { PublicReadRepository, type QueryableDatabase } from '../src/database.js';
@@ -720,6 +720,30 @@ describe('authentication boundary', () => {
     expect(first.body).toEqual({ ok: true, id: 901, status: 'synced', externalId: 'facebook-post-1', externalUrl: 'https://www.facebook.com/example-page/posts/post-1', idempotent: true });
     expect(repeated.body).toEqual(first.body);
     expect(fixture.getRecordedSyndicationResult()).toBe(false);
+  });
+
+  it('persists an initiated platform OAuth callback without creating a login session', async () => {
+    const fixture = authFixture();
+    let capturedConnection: Record<string, unknown> | null = null;
+    (fixture.publicRepository as unknown as { upsertPlatformOAuthConnection: (input: Record<string, unknown>) => Promise<number> }).upsertPlatformOAuthConnection = async (input) => {
+      capturedConnection = input;
+      return 77;
+    };
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.includes('oauth2.googleapis.com/token')) return new Response(JSON.stringify({ access_token: 'google-access', refresh_token: 'google-refresh', expires_in: 3600 }), { status: 200 });
+      return new Response(JSON.stringify({ sub: 'google-sub', email: 'dev@example.test', name: 'Dev User' }), { status: 200 });
+    }));
+    const app = createApp({ port: 3001, jsonBodyLimit: '1mb', database: 'configured', sessionSecret: '01234567890123456789012345678901', devAuthUserId: fixture.user.id, production: false, adminEmails: ['dev@example.test'], aiSettingsEncryptionKey: '01234567890123456789012345678901', oauthClientIds: { google: 'client-id' }, oauthClientSecrets: { google: 'client-secret' } }, undefined, fixture.publicRepository, fixture.repository);
+    const agent = request.agent(app);
+    await agent.post('/api/auth/dev-login').send({});
+    const start = await agent.get('/admin/platform-connections/auth/google/start');
+    const startUrl = new URL(start.headers.location);
+    const callback = await agent.get(`/admin/platform-connections/auth/google/callback?code=code&state=${encodeURIComponent(startUrl.searchParams.get('state') || '')}`);
+    expect(callback.status).toBe(302);
+    expect(callback.headers.location).toBe('/admin/platform-connections?connected=google');
+    expect(capturedConnection).toMatchObject({ userId: fixture.user.id, platform: 'google', metadata: expect.stringContaining('google-sub') });
+    expect(String(capturedConnection?.encryptedAccessToken)).not.toContain('google-access');
+    expect(fixture.sessions.size).toBe(1);
   });
 
   it('protects read-only theme code and snapshot history', async () => {

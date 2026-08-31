@@ -86,14 +86,38 @@ export function createApp(
   const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
   const oauthStateReplayGuard = new OAuthStateReplayGuard();
 
+  app.use((request, _response, next) => {
+    if (!authRepository || !config.sessionSecret) {
+      next();
+      return;
+    }
+    const rawToken = parseCookies(request.header('cookie'))[SESSION_COOKIE];
+    if (!rawToken || !/^[a-f0-9]{64}$/.test(rawToken)) {
+      next();
+      return;
+    }
+    const sessionHash = hashSessionToken(rawToken);
+    void authRepository.findUserBySessionHash(sessionHash)
+      .then((user) => {
+        if (user) (request as AuthRequest).authContext = { user, rawToken, sessionHash };
+        next();
+      })
+      .catch(() => next());
+  });
+
   app.get(['/user/auth/:provider/start', '/admin/auth/:provider/start', '/admin/platform-connections/auth/:provider/start'], (request, response) => {
     const provider = request.params.provider as OAuthProvider;
+    const isPlatformConnection = request.path.startsWith('/admin/platform-connections/auth/');
     if (!(provider in oauthProviders)) { response.status(404).json({ error: 'oauth_provider_not_found' }); return; }
+    if (isPlatformConnection) {
+      const context = authenticatedContext(request);
+      if (!context || !['admin', 'superadmin'].includes(context.user.role)) { response.status(401).json({ error: 'authentication_required' }); return; }
+    }
     const clientId = config.oauthClientIds?.[provider];
     const clientSecret = config.oauthClientSecrets?.[provider];
     if (!clientId || !clientSecret || !config.sessionSecret) { response.status(503).json({ error: 'oauth_not_configured' }); return; }
-    const redirectPath = typeof request.query.redirect === 'string' && /^\/[A-Za-z0-9/_?=&.-]*$/.test(request.query.redirect) ? request.query.redirect : request.path.startsWith('/admin/') ? '/admin' : '/user/settings';
-    const callbackPath = `/auth/${provider}/callback`;
+    const redirectPath = isPlatformConnection ? '/admin/platform-connections' : typeof request.query.redirect === 'string' && /^\/[A-Za-z0-9/_?=&.-]*$/.test(request.query.redirect) ? request.query.redirect : request.path.startsWith('/admin/') ? '/admin' : '/user/settings';
+    const callbackPath = isPlatformConnection ? `/admin/platform-connections/auth/${provider}/callback` : `/auth/${provider}/callback`;
     const origin = `${request.protocol}://${request.get('host')}`;
     const state = createOAuthState(provider, redirectPath, config.sessionSecret);
     response.setHeader('Set-Cookie', cookieHeader(OAUTH_STATE_COOKIE, state, { httpOnly: true, maxAge: 600, secure: secureCookies }));
@@ -102,6 +126,7 @@ export function createApp(
 
   app.get(['/auth/:provider/callback', '/admin/platform-connections/auth/:provider/callback'], async (request, response) => {
     const provider = request.params.provider as OAuthProvider;
+    const isPlatformConnection = request.path.startsWith('/admin/platform-connections/auth/');
     if (!(provider in oauthProviders)) { response.status(404).json({ error: 'oauth_provider_not_found' }); return; }
     const loginPath = typeof request.query.state === 'string' && request.query.state.includes('L2FkbWlu') ? '/admin/login' : '/login';
     if (!config.sessionSecret || !publicReadRepository || !authRepository) { response.redirect(302, `${loginPath}?error=oauth`); return; }
@@ -118,6 +143,26 @@ export function createApp(
     if (!clientId || !clientSecret) { response.redirect(302, `${failurePath}?error=provider`); return; }
     const origin = `${request.protocol}://${request.get('host')}`;
     try {
+      if (isPlatformConnection) {
+        const context = authenticatedContext(request);
+        if (!context || !['admin', 'superadmin'].includes(context.user.role)) { response.redirect(302, '/admin/login?error=oauth'); return; }
+        if (!config.aiSettingsEncryptionKey || typeof publicReadRepository.upsertPlatformOAuthConnection !== 'function') { response.redirect(302, '/admin/platform-connections?error=not_configured'); return; }
+        const profile = await fetchOAuthProfile(provider, code, clientId, clientSecret, `${origin}/admin/platform-connections/auth/${provider}/callback`);
+        const metadata = JSON.stringify({ providerSubject: profile.providerSubject, email: profile.email, displayName: profile.displayName, ...(profile.login ? { login: profile.login } : {}) });
+        const connectionId = await publicReadRepository.upsertPlatformOAuthConnection({
+          userId: context.user.id,
+          platform: provider,
+          metadata,
+          encryptedAccessToken: encryptSecret(profile.accessToken, config.aiSettingsEncryptionKey),
+          encryptedRefreshToken: profile.refreshToken ? encryptSecret(profile.refreshToken, config.aiSettingsEncryptionKey) : null,
+          expiresAt: profile.expiresAt,
+        });
+        if (connectionId <= 0) throw new Error('platform_connection_not_saved');
+        await recordAdminAudit(context, 'oauth_connection', connectionId, { platform: provider, connected: true });
+        response.setHeader('Set-Cookie', cookieHeader(OAUTH_STATE_COOKIE, '', { httpOnly: true, maxAge: 0, secure: secureCookies }));
+        response.redirect(302, `/admin/platform-connections?connected=${encodeURIComponent(provider)}`);
+        return;
+      }
       const profile = await fetchOAuthProfile(provider, code, clientId, clientSecret, `${origin}/auth/${provider}/callback`);
       const isAdmin = redirectPath.startsWith('/admin');
       const email = profile.email?.trim().toLowerCase() || null;
@@ -209,25 +254,6 @@ export function createApp(
     response.status(429).json({ error: 'rate_limited' });
     return false;
   }
-
-  app.use((request, _response, next) => {
-    if (!authRepository || !config.sessionSecret) {
-      next();
-      return;
-    }
-    const rawToken = parseCookies(request.header('cookie'))[SESSION_COOKIE];
-    if (!rawToken || !/^[a-f0-9]{64}$/.test(rawToken)) {
-      next();
-      return;
-    }
-    const sessionHash = hashSessionToken(rawToken);
-    void authRepository.findUserBySessionHash(sessionHash)
-      .then((user) => {
-        if (user) (request as AuthRequest).authContext = { user, rawToken, sessionHash };
-        next();
-      })
-      .catch(() => next());
-  });
 
   app.get('/api/auth/session', (request, response) => {
     const context = (request as AuthRequest).authContext;
