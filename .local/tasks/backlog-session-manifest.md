@@ -33,7 +33,7 @@ dependency, then backlog order.
 | 31 | FP-09a native exhibits/collections | handed_off | conditional iframe/content media and exhibit-text AI increments complete; broader ownership and browser evidence remain |
 | 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
 | 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
-| 38 | FP-13g Facebook syndication | open | depends on OAuth/provider boundary |
+| 38 | FP-13g Facebook syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
 | 34 | FP-12a accepted AI result persistence | handed_off | local review/acceptance paths complete; provider/browser evidence remains |
 | 39 | FP-13h Instagram syndication | open | depends on OAuth/provider boundary |
 | 37 | FP-13a common platform OAuth | open | provider/capability boundary |
@@ -157,6 +157,15 @@ route matrix, approved rewrite rows, and handler inventory reconcile exactly;
 permanent redirects, SPA fallback, bounded API 404 behavior, canonical links,
 and published-only route boundaries passed. GitHub issue #24 is closed. Next
 issue: FP-04a/#22.
+
+## Issue handoff — FP-13g/#38
+
+Status: handed off / dependency-boundary. The local Facebook adapter contract
+and provider-failure tests are present, with explicit admin-triggered
+publishing semantics and no live egress. Completion requires the common
+platform OAuth/token lifecycle in FP-13a/#37, approved Facebook application
+configuration, and authenticated provider verification. No shared/live
+database writes or provider calls were used. GitHub issue #38 remains open.
 
 ## Issue increment — FP-05a/#23
 
