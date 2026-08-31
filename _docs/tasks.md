@@ -287,8 +287,10 @@ The legacy `/export.json` and `/export/json` aliases now return the same
 bounded published JSON Feed contract as the canonical JSON feed read.
 
 The AH-10a feeds/search/scheduled-job subset passed QA and GitHub issue #13 is
-closed. Automatic feed ingestion, external syndication, moderation, and rich
-HTML rendering remain open under AH-10 and later work.
+closed. The related moderation and provider child work was completed through
+the issue-specific backlog. Published rich HTML now renders through the
+dependency-free same-origin allowlist sanitizer and was verified in the local
+browser; no executable external embeds are accepted.
 
 The local React surface now also provides direct-address `/admin/posts` for
 authenticated post create/edit/soft-delete. It reuses the existing protected
@@ -309,10 +311,10 @@ local-MySQL coverage verifies draft privacy, due scheduled publication, and
 post soft deletion without persisting test rows.
 
 `GET /api/posts/{id}/full` also preserves the complete stored published-post
-content contract. Published post detail views now render that content through
-the dependency-free same-origin allowlist in `apps/web/src/rich-content.ts`;
-write-side rich-content validation, embedded iframe behavior, and production
-security review remain separate gates.
+content contract. Published post detail views render that content through the
+dependency-free same-origin allowlist in `apps/web/src/rich-content.ts`;
+executable embedded iframe behavior remains intentionally excluded by the
+approved security boundary.
 
 The initial admin post-write slice now supports create, edit, and soft-delete
 through the Node API. It requires an authenticated admin session and CSRF

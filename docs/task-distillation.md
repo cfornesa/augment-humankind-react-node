@@ -83,7 +83,7 @@ not duplicated; AH-02 remains open but explicitly deferred.
 | 12 | AH-08 | Add sessions, local identities, profiles, roles, admin authorization, CSRF, and rate limits. | AH-03, AH-07b, auth approval | COMPLETE | Engineer / security-API QA | auth, security |
 | 13 | AH-09 | Implement CMS pages, drafts, publishing, system protections, ordering, concurrency, and audit records. | AH-03, AH-08, AH-07a | COMPLETE | Engineer / migration-browser QA | integrity |
 | 14 | AH-09a | Implement bounded, inspected, owned media upload, delivery, replacement, deletion, and migration handling. | AH-03, AH-08, media decision | PROPOSED | Engineer / upload-security QA | media, integrity |
-| 15 | AH-10 | Implement posts, categories, comments, moderation, publication times, and public rendering. | AH-09 | PROPOSED | Engineer / API-browser QA | integrity |
+| 15 | AH-10 | Implement posts, categories, comments, moderation, publication times, and public rendering. | AH-09 | COMPLETE | Engineer / API-browser QA | integrity |
 | 16 | AH-10a | Implement feeds, bounded search, scheduled publishing, and idempotent jobs. | AH-10, job decision | COMPLETE | Engineer / contract-failure QA | integrity, AI failures |
 | 17 | AH-11 | Implement artwork, versions, provenance, collections, ownership, and bounded exports. | AH-09a, schema/media decisions | COMPLETE | Engineer / migration-API-browser QA | deterministic rendering, integrity |
 | 18 | AH-11a | Add deterministic AI boundaries, camera/audio permissions, immersive fallbacks, and reduced motion. | AH-11, provider/browser decisions | PROPOSED | Engineer / provider-accessibility-browser QA | AI, media, accessibility |

@@ -15,7 +15,7 @@ dependency, then backlog order.
 | 7 | AH-07a public routes/canonical parity | completed | route/canonical/redirect QA pass |
 | 10 | AH-09 CMS and media foundation | completed | CMS integrity and QA pass; media lifecycle remains #11 |
 | 11 | AH-09a media lifecycle | handed_off | ownership mapping decision required; child #22 tracks attachments |
-| 12 | AH-10 blog/comments/rendering | handed_off | parent follow-up split to #27/#28/#30 and provider children |
+| 12 | AH-10 blog/comments/rendering | completed | QA PASS; child blog/moderation/feed/provider work reconciled; local rich-rendering browser evidence verified |
 | 15 | AH-11a AI/immersive boundaries | handed_off | depends on #11 and child issues #32/#33/#34/#42 |
 | 16 | AH-12 migration/reconciliation | handed_off | depends on domain slices and recovery child #35 |
 | 17 | AH-12a release verification | completed | local release gate passed; external browser/provider/Hostinger evidence remains separate |
@@ -105,12 +105,15 @@ without an explicit ownership/schema decision. Owner: product/architecture
 decision. Child #22 separately tracks media-to-content attachment behavior.
 Next issue: AH-10/#12.
 
-## Issue handoff — AH-10/#12
+## Issue completion — AH-10/#12
 
-Status: handed-off / child-boundary. The scoped post/category/comment/public
-rendering and publication-timestamp criteria pass, including disposable local
-MySQL publication integration. Full parent parity remains open through child
-issues #27, #28, #29, #30, and #37–#46. Next issue: AH-11a/#15.
+Status: complete. The post/category/comment/public-rendering and
+publication-timestamp criteria pass, including disposable local MySQL
+publication integration. Child issues #27–#31, #34, and #37–#46 were
+reconciled independently. The local browser verified the published blog
+listing and rich HTML post rendering; the full API suite, typecheck, build,
+safety, discovery, and diff gates pass. GitHub issue #12 is closed as
+COMPLETED. Next issue: AH-11a/#15.
 
 ## Issue handoff — AH-11a/#15
 
