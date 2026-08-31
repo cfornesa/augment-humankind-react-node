@@ -16,7 +16,7 @@ dependency, then backlog order.
 | 10 | AH-09 CMS and media foundation | completed | CMS integrity and QA pass; media lifecycle remains #11 |
 | 11 | AH-09a media lifecycle | handed_off | ownership mapping decision required; child #22 tracks attachments |
 | 12 | AH-10 blog/comments/rendering | completed | QA PASS; child blog/moderation/feed/provider work reconciled; local rich-rendering browser evidence verified |
-| 15 | AH-11a AI/immersive boundaries | handed_off | depends on #11 and child issues #32/#33/#34/#42 |
+| 15 | AH-11a AI/immersive boundaries | completed | child issues #32/#33/#34/#42 completed; provider-free browser/device boundary verified |
 | 16 | AH-12 migration/reconciliation | handed_off | depends on domain slices and recovery child #35 |
 | 17 | AH-12a release verification | completed | local release gate passed; external browser/provider/Hostinger evidence remains separate |
 | 19 | AH-12c non-production Hostinger validation | handed_off | account-specific hPanel evidence required |
@@ -115,12 +115,18 @@ listing and rich HTML post rendering; the full API suite, typecheck, build,
 safety, discovery, and diff gates pass. GitHub issue #12 is closed as
 COMPLETED. Next issue: AH-11a/#15.
 
-## Issue handoff — AH-11a/#15
+## Issue completion — AH-11a/#15
 
-Status: handed-off / dependency-boundary. Provider/browser capability work is
-not claimed without approved device behavior or real-provider authority. The
-remaining implementation belongs to #32, #33, #34, and #42 after the #11
-ownership decision. Next issue: AH-12/#16.
+Status: complete within the approved provider-free local boundary. Child
+issues #32, #33, #34, and #42 are closed and their implementation/QA evidence
+is reconciled. Deterministic AI validation and review-first persistence,
+truthful device permission/unavailable states, stream cleanup, isolated
+runtime fallbacks, and reduced-motion CSS behavior are implemented. The local
+browser visibly exposed the immersive controls and user-gesture state with no
+console errors; automated API/device-double/typecheck/build/safety/discovery
+gates passed. Real provider credentials, hardware-specific permissions, and
+deployment evidence remain explicitly out of scope. GitHub issue #15 is
+closed as COMPLETED. Next issue: AH-12/#16.
 
 ## Issue handoff — AH-12/#16
 
