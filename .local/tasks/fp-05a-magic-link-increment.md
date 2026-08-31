@@ -1,0 +1,32 @@
+# FP-05a / GitHub #23 — shared magic-link rate-limit increment
+
+## Scope
+
+This increment closes the local multi-worker rate-limit gap in the magic-link
+account lifecycle. Existing hashed, expiring, single-use verification tokens,
+member/admin context checks, session creation, and admin-email allowlisting
+remain unchanged.
+
+## Implementation
+
+- Added the project-owned `rewrite_rate_limits` MySQL table in migration
+  `0002-shared-rate-limits.sql`.
+- Added an atomic repository upsert that shares request windows across Node
+  workers and returns bounded retry information.
+- Magic-link requests use the shared limiter when the repository is available;
+  deterministic in-memory fallback remains for isolated test doubles.
+- Applied the migration only to local database `local_augment`.
+
+## Verification
+
+- Focused repository tests: 42 passed.
+- Full API suite: 168 passed, 7 expected skips.
+- Local DB migration: applied successfully; no production target used.
+- Concurrent local DB probe: 32 requests, 10 pooled connections, queue limit 0,
+  read-only verification passed.
+- Typecheck, diff validation, and repository safety verification passed.
+
+## Remaining boundary
+
+SMTP/provider delivery and browser evidence remain deployment/provider-boundary
+work under FP-08a/#29 and the account-specific release gates.

@@ -7,9 +7,12 @@ any inherited example that mentions Django, Replit, Mistral, or the old
 
 - Backend: Node.js application in `apps/api/`.
 - Frontend: React application in `apps/web/`.
-- Legacy reference: `legacy/` contains the former PHP/MySQL application and is
-  read-only; do not use its credentials, live database, or deployment files for
-  rewrite work.
+- Legacy reference: `legacy/` contains the former PHP/MySQL application and its
+  code is read-only. The MySQL database it currently serves is also the
+  intended React/Node backend during the coexistence period, so the rewrite
+  must support an explicit shared-database runtime configuration. Do not
+  modify `legacy/`, expose credentials, or run unisolated automated fixtures or
+  destructive tests against shared data.
 - Documentation: `docs/` contains the rewrite's architecture, API,
   dependencies, database, security, migration, and Hostinger decisions.
 - Hosting target: Hostinger deployment is requested but deferred; the supplied
@@ -32,6 +35,12 @@ This is the workflow for all implementation going forward. The main session is
 the orchestrator: it selects and scopes one task, ensures PM grooming,
 dispatches implementation to an engineer, dispatches verification to QA, and
 closes the task only after QA evidence satisfies the acceptance criteria.
+The selected GitHub issue is the unit of work. Discovery may identify gaps,
+but no gap-driven implementation or task switching is allowed: changes must
+map to the active issue's acceptance criteria, and the next issue cannot be
+started until the active issue completes PM, engineer, QA, reconciliation, and
+terminal-status gates. If delegation is unavailable, the main session performs
+those roles sequentially and labels each pass explicitly.
 
 ## Safety rules
 
@@ -89,15 +98,24 @@ capture and reconciliation loop is documented in `_docs/process.md`.
 
 The phrase “GitHub issue” means an actual issue in this repository's GitHub
 Issues tab. Local markdown, including `docs/github-issues.md`, is staging
-material only and never substitutes for issue creation or issue linkage. Do
-not create issues until the repository is published and the user authorizes
-publication.
+material and must be reconciled with actual issues. GitHub issue creation is
+now an authorized and required backlog step; use authenticated repository
+access and never ask the user to paste a token into chat or source files.
+
+When the user explicitly requests a commit, branch, push, or pull request,
+perform the requested Git operation. If the sandbox denies writes under `.git`,
+rerun the narrowly scoped Git command with elevated execution approval; do not
+interpret that sandbox denial as a repository or dependency blocker. Pull
+requests additionally require an explicit user request and authenticated
+GitHub connector access; do not create one implicitly from a successful local
+commit.
 
 **Discovery gate:** whenever exploration, implementation, QA, or review finds
 an actionable issue outside the current scope, stop and check for duplicates
-in the backlog, task files, and (when published) GitHub issues. If it is new,
+in the backlog, task files, and GitHub issues. If it is new,
 create a `PROPOSED` backlog entry and matching task-map entry; create and link
-the actual GitHub issue only when the repository is published and authorized.
+the actual GitHub issue when repository access is available; link it back to
+the local task map.
 The established authorization path is interactive `gh auth login`, which
 opens GitHub's browser authorization flow; agents must never ask the user to
 paste a token into chat or source files.
@@ -371,5 +389,6 @@ From the repository root:
 - `npm run build` — type-check and build the React frontend.
 
 The API currently listens on port 3001 and the frontend normally listens on
-port 5173. These commands do not load the copied `.env`, connect to MySQL, run
-migrations, deploy to Hostinger, or publish to GitHub.
+port 5173. These commands do not run migrations, deploy to Hostinger, or
+publish to GitHub. Production database access is read-only for reconciliation
+and must never occur in tests or migration commands.

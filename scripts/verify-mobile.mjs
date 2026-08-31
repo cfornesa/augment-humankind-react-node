@@ -8,6 +8,7 @@ const checks = [
   ['forms constrain controls to their container', /\.admin-form input, \.admin-form textarea, \.admin-form select, \.managed-form input, \.managed-form textarea, \.managed-form select\s*\{[^}]*max-width:\s*100%[^}]*width:\s*100%/s.test(stylesheet)],
   ['keyboard focus remains visible', /a:focus-visible, button:focus-visible\s*\{[^}]*outline:\s*3px/s.test(stylesheet)],
   ['reduced motion is explicitly handled', /prefers-reduced-motion:\s*reduce/s.test(stylesheet)],
+  ['development fixtures are available for empty and loading-state browser QA', /contentFixture === 'loading'/s.test(await readFile(new URL('../apps/web/src/main.tsx', import.meta.url), 'utf8')) && /contentFixture === 'empty'/s.test(await readFile(new URL('../apps/web/src/main.tsx', import.meta.url), 'utf8'))],
 ];
 
 const failures = checks.filter(([, passed]) => !passed).map(([name]) => name);

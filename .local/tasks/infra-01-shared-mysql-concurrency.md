@@ -1,6 +1,6 @@
 # INFRA-01 / GitHub #47 — Shared MySQL concurrency and coexistence
 
-Status: QA PASS — reconciliation pending safe issue-scoped commit.
+Status: complete — QA PASS, issue-scoped commits, and GitHub reconciliation completed.
 
 ## Scope
 
@@ -40,6 +40,8 @@ No dependency or schema change is required.
 Run the full API suite, frontend build, safety/discovery checks, diff check,
 local MySQL health verification, the read-only concurrent probe, and the
 automated development smoke. Record exact results in the GitHub #47 QA
-comment. All five criteria pass. The issue remains open until the mixed
-worktree can be isolated or explicitly authorized for an issue-scoped commit;
-do not advance to another issue before that reconciliation gate is complete.
+comment. All five criteria pass. The issue was closed after the implementation
+commits and reconciliation gate completed.
+Current verification (2026-08-30): `npm run db:concurrency:verify` passed
+against local MySQL `local_augment` with 32 concurrent read-only requests,
+10 connections used, and `queueLimit: 0`; no writes were performed.

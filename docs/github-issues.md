@@ -1,11 +1,10 @@
 # Issue-ready implementation roadmap
 
-This is a staging specification for the actual GitHub Issues that will be
-created only after the new repository is privately published. It is not itself
-the GitHub Issues tab and must not be treated as issue linkage. Each eventual
-issue is scoped for the existing PM -> engineer -> QA workflow and should be
-created with its listed dependencies. No issue requires Hostinger deployment
-during local MVP work.
+This is the criterion-ready source for actual GitHub Issues. It is not itself
+the GitHub Issues tab and must be reconciled with issue URLs. Each issue is
+scoped for the existing PM -> engineer -> QA workflow and should be created
+with its listed dependencies. No issue requires Hostinger deployment during
+local MVP work.
 
 ## Milestone 0 — Local foundation
 
@@ -41,6 +40,16 @@ and error states, responsive behavior, semantic HTML, keyboard access, and
 reduced-motion behavior. Acceptance: the shell renders with empty and populated
 development fixtures, has no console errors, and passes the agreed accessibility
 checks.
+
+### AH-07-mobile — Make the public shell genuinely mobile-responsive
+
+Depends on: AH-07. Owner: engineer; QA: browser/accessibility. Verify and
+harden the public shell at 320px, 375px, and 390px widths. Header navigation,
+hero typography, buttons, cards, images, rich content, forms, long titles,
+touch targets, keyboard focus, and representative empty/error/not-found states
+must remain usable without clipping or horizontal scrolling. The narrow-width
+audit is tracked as GitHub issue #20; it does not authorize a desktop redesign,
+new dependencies, deployment, or API/schema changes.
 
 ### AH-07a — Implement canonical public routes and redirects
 
@@ -105,6 +114,11 @@ timestamps, and public rendering. Acceptance: drafts and scheduled content
 remain private until eligible; authorization and validation failures are
 truthful and tested.
 
+The local forms boundary is included in this milestone: public display and
+newsletter submission, protected form metadata/field management, and
+admin-only recipient email configuration use the existing schema. SMTP/provider
+delivery remains a separately approved external-service boundary.
+
 ### AH-10a — Implement feeds, search, and scheduled jobs
 
 Depends on: AH-10, explicit job execution decision. Owner: engineer; QA:
@@ -157,13 +171,13 @@ and failure-path checklist from `docs/testing-strategy.md`, `docs/security-model
 and `docs/acceptance-matrix.md`. Acceptance: local secure MVP is reproducible,
 no known critical issue remains, and release artifacts contain no secrets.
 
-### AH-12b — Prepare optional private GitHub publication
+### AH-12b — Reconcile and maintain the GitHub issue set
 
-Depends on AH-12a and explicit publication approval. Owner: PM.
+Depends on AH-12a and repository-access verification. Owner: PM.
 
-Create the private repository, preserve history and issue labels, publish the
-issue set from this file, and verify GitHub Actions or equivalent checks. No
-Hostinger deployment or domain cutover is included.
+Reconcile this roadmap against the existing repository, create the issue set,
+preserve history and issue labels, and verify GitHub Actions or equivalent
+checks. No Hostinger deployment or domain cutover is included.
 
 ### AH-12c — Validate Hostinger deployment readiness
 

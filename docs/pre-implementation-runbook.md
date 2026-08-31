@@ -71,15 +71,15 @@ Helmet, same-origin intent, server-side sessions with secure cookies and CSRF,
 and deterministic local integration doubles. Exact session storage, OAuth,
 media storage, public API contracts, and schema remain separate approval gates.
 
-## Gate C — Implementation authorization — open for non-database scaffolding
+## Gate C — Local implementation authorization — satisfied
 
-The architecture approval authorizes local workspace scaffolding and
-database-independent implementation. Database-backed work, migration imports,
-authentication providers, schema changes, and write-heavy features wait for
-isolated rewrite-development and disposable-test database targets. The later
-Hostinger gate is not required for this local work. The first product slice is
-the public shell, site settings, navigation, pages, and canonical URL behavior;
-it must remain compatible with the route and behavior records.
+The approved local stack and isolated `local_augment`/`local_augment_test`
+targets authorize database-backed local MVP implementation and write-path
+verification. The live PHP database remains read-only and is used only through
+the guarded parity inspector or explicitly bounded read probes. Authentication
+providers, schema changes, external delivery, and Hostinger deployment remain
+separate approval gates. The local product slices must remain compatible with
+the route and behavior records.
 
 ## Evidence record
 

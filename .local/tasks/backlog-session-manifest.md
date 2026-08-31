@@ -1,0 +1,330 @@
+# Backlog-session manifest — 2026-08-30
+
+Project: `cfornesa/augment-humankind-react-node`
+
+The session was invoked for the complete backlog. Issues are processed one at
+a time; #47/INFRA-01 was completed first. The remaining open issue inventory
+was fetched from the authenticated GitHub repository and is ordered by
+dependency, then backlog order.
+
+| Issue | Title | Initial status | Order/dependency note |
+|---:|---|---|---|
+| 1 | AH-02 Hostinger runtime and operations evidence | open/deferred | deployment evidence boundary |
+| 4 | AH-05 capability classification | completed | disposition register and QA pass |
+| 6 | AH-07 public shell foundation | completed | shell/browser/accessibility QA pass |
+| 7 | AH-07a public routes/canonical parity | completed | route/canonical/redirect QA pass |
+| 10 | AH-09 CMS and media foundation | completed | CMS integrity and QA pass; media lifecycle remains #11 |
+| 11 | AH-09a media lifecycle | handed_off | ownership mapping decision required; child #22 tracks attachments |
+| 12 | AH-10 blog/comments/rendering | handed_off | parent follow-up split to #27/#28/#30 and provider children |
+| 15 | AH-11a AI/immersive boundaries | handed_off | depends on #11 and child issues #32/#33/#34/#42 |
+| 16 | AH-12 migration/reconciliation | handed_off | depends on domain slices and recovery child #35 |
+| 17 | AH-12a release verification | handed_off | depends on all implementation issues and recovery child #35 |
+| 19 | AH-12c non-production Hostinger validation | handed_off | account-specific hPanel evidence required |
+| 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
+| 24 | FP-01a route/canonical completion | open | child of #7 |
+| 22 | FP-04a media attachments/picker | handed_off | library filtering increment complete; cross-domain attachment ownership and browser evidence remain |
+| 23 | FP-05a magic-link/account lifecycle | open | child of #9/#12 |
+| 25 | FP-09b platform collections | handed_off | item-order increment complete; remaining ownership and browser evidence |
+| 28 | FP-06a blog/posts/categories/calendar | handed_off | calendar URL/date handling and inline category increment complete; richer content/provider/browser evidence remains |
+| 27 | FP-06b comments/moderation/reactions | handed_off | reaction API alias increment complete; broader moderation parity/browser evidence remains |
+| 26 | FP-03a CMS page/section workflows | handed_off | conditional form-section editor increment complete; broader CMS/browser evidence remains |
+| 29 | FP-08a provider-backed email delivery | open | explicit provider boundary |
+| 30 | FP-07a feeds/search/import/jobs | open | child of #12 |
+| 31 | FP-09a native exhibits/collections | handed_off | conditional iframe/content media and exhibit-text AI increments complete; broader ownership and browser evidence remain |
+| 32 | FP-10a artwork runtime/capture/export | open | child of artwork |
+| 33 | FP-11a immersive permissions/interactions | open | child of #15 |
+| 38 | FP-13g Facebook syndication | open | depends on OAuth/provider boundary |
+| 34 | FP-12a accepted AI result persistence | open | depends on #15/provider boundary |
+| 39 | FP-13h Instagram syndication | open | depends on OAuth/provider boundary |
+| 37 | FP-13a common platform OAuth | open | provider/capability boundary |
+| 35 | FP-14a migration backup/recovery | open | depends on #16 |
+| 36 | FP-16a feature-flag administration | open | admin foundation |
+| 41 | FP-16b site identity/theme/assets | open | admin foundation |
+| 42 | FP-16c users/profiles/AI settings | open | admin foundation |
+| 45 | FP-13c WordPress syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
+| 40 | FP-13d Blogger syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
+| 44 | FP-13b Bluesky syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
+| 43 | FP-13e Substack syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
+| 46 | FP-13f LinkedIn syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
+| 47 | INFRA-01 shared MySQL concurrency | completed | closed before this manifest run |
+
+Terminal-status rule: an issue remains open on GitHub when it is
+dependency-blocked, verification-bound, or handed off; its local manifest
+status must still record the exact owner and next action. No later issue may
+be selected until the active issue reaches one of those terminal local states.
+
+## Issue handoff — AH-02/#1
+
+Status: handed-off / verification-boundary. The repository contains only
+preliminary hosting documentation; no account-specific hPanel evidence is
+available locally. Owner: deployment PM. Next action: capture redacted
+account-specific Node workflow/version, build/start, environment-variable,
+logs, restart/redeploy, MySQL import, backup, and cron evidence when the
+non-production deployment phase is authorized. This does not block local
+parity implementation.
+
+## Issue handoff — AH-05/#4
+
+Status: completed after PM/QA documentation pass. The disposition register in
+`docs/ah04-ah05-decision-matrix.md` explicitly classifies every inventory
+capability, names its evidence or approval boundary, and preserves uncertain
+camera/audio/immersive/export/provider work as linked follow-up rather than
+leaving it unclassified. QA evidence: `git diff --check`, repository safety,
+and discovery inventory verification pass; no implementation or dependency
+blocker remains. Next issue: AH-07/#6.
+
+## Issue completion — AH-07/#6
+
+Status: completed after the scoped shell implementation and browser QA pass.
+The shell renders populated, empty, loading, and not-found states; supports
+keyboard focus and a skip-to-main link; remains within the viewport at 375px;
+and produced no visible console errors on a clean browser load. Broader route
+parity remains in AH-07a and dependent issues. Next issue: AH-07a/#7.
+
+## Issue completion — AH-07a/#7
+
+Status: completed after route-parity implementation and QA. The route matrix,
+redirect verifier, canonical browser evidence, bounded 404 behavior, and
+no-removal review all passed. Next issue: AH-09/#10.
+
+## Issue completion — AH-09/#10
+
+Status: completed after API and browser-boundary QA. Server-side admin
+authorization, ownership attribution, draft privacy, system-page protection,
+navigation/section ordering, optimistic page conflicts, and audit retention
+passed. The unauthenticated editor now reports `authentication_required`.
+Media upload lifecycle remains explicitly scoped to AH-09a/#11.
+
+## Issue handoff — AH-09a/#11
+
+Status: handed-off / dependency-boundary. Server-side inspection, bounded
+uploads, replacement, confirmation, deletion, delivery, and disposable local
+MySQL lifecycle tests pass. The authoritative media tables have no per-record
+owner relation, so the wrong-owner criterion cannot be satisfied honestly
+without an explicit ownership/schema decision. Owner: product/architecture
+decision. Child #22 separately tracks media-to-content attachment behavior.
+Next issue: AH-10/#12.
+
+## Issue handoff — AH-10/#12
+
+Status: handed-off / child-boundary. The scoped post/category/comment/public
+rendering and publication-timestamp criteria pass, including disposable local
+MySQL publication integration. Full parent parity remains open through child
+issues #27, #28, #29, #30, and #37–#46. Next issue: AH-11a/#15.
+
+## Issue handoff — AH-11a/#15
+
+Status: handed-off / dependency-boundary. Provider/browser capability work is
+not claimed without approved device behavior or real-provider authority. The
+remaining implementation belongs to #32, #33, #34, and #42 after the #11
+ownership decision. Next issue: AH-12/#16.
+
+## Issue handoff — AH-12/#16
+
+Status: handed-off / dependency-boundary. Safe migration documentation and
+repository-safety checks exist, but complete import/reconciliation evidence
+must wait for unresolved media, blog, artwork, AI/immersive, and recovery
+boundaries. No production migration was run. Next issue: AH-12a/#17.
+
+## Issue handoff — AH-12a/#17
+
+Status: handed-off / release-gate dependency. The reproducible local checks
+pass where applicable, but complete release evidence waits for all domain
+issues and backup/recovery rehearsal. No production deployment or migration
+was performed. Next issue: AH-12c/#19.
+
+## Issue handoff — AH-12c/#19
+
+Status: handed-off / verification-boundary. Local topology and environment
+safety are documented, but non-production Hostinger evidence is unavailable.
+Deployment PM/QA must supply account-specific hPanel evidence before this
+issue can be verified. Next issue: FP-02a/#21.
+
+## Issue completion — FP-02a/#21
+
+Status: completed after shell/forms/responsive QA. Database-backed settings,
+copy, navigation, forms, and profile-facing boundaries are wired; contact and
+newsletter validation, unavailable configuration, success/error states, and
+duplicate-safe newsletter behavior are covered. Browser evidence covers
+320/375/390px, contact, empty/loading/not-found states, touch targets,
+keyboard focus, reduced motion, and no document overflow. GitHub issue #21 is
+closed. Next issue: FP-01a/#24.
+
+## Issue completion — FP-01a/#24
+
+Status: completed after route and canonical parity QA. The route inventory,
+route matrix, approved rewrite rows, and handler inventory reconcile exactly;
+permanent redirects, SPA fallback, bounded API 404 behavior, canonical links,
+and published-only route boundaries passed. GitHub issue #24 is closed. Next
+issue: FP-04a/#22.
+
+## Issue increment — FP-05a/#23
+
+The existing local login UI and hashed verification-token primitives were
+verified with route-level tests for normalized issuance, invalid input,
+member/admin context enforcement, single-use consumption, session creation,
+admin allowlisting, and bounded failures. This increment replaces the
+magic-link process-local rate limiter with an atomic MySQL-backed upsert in the
+project-owned `rewrite_rate_limits` table, so concurrent Node workers share
+the same request window. The migration was applied only to local database
+`local_augment`; 32 concurrent read probes used the configured pool without
+exhaustion. Focused repository coverage passed 42 tests and the complete API
+suite passed 168 tests with 7 expected skips. Production mail delivery and
+provider-backed failure/browser evidence remain open. GitHub issue #23 remains
+open.
+
+## Issue increment — FP-06b/#27
+
+Reaction moderation route coverage now verifies authentication, pagination,
+CSRF, permanent deletion, and not-found behavior. The complete API suite
+passed 128 tests with 7 expected skips. GitHub issue #27 remains open for
+remaining portfolio/browser parity evidence.
+
+## Issue handoff — FP-08a/#29
+
+The Node application has a native SMTP transport with bounded connection,
+authentication, timeout, and provider rejection handling. Magic-link and
+managed contact-form delivery are wired to the same configured sender, and
+production configuration rejects missing or insecure SMTP settings. SMTP
+transport tests and the full API suite pass. Real provider credentials,
+provider-specific acceptance, and deployment/browser evidence are external
+verification boundaries; no credentials are available or required for local
+tests. GitHub issue #29 remains open for that evidence.
+
+## Issue handoff — FP-07a/#30
+
+The issue-defined feed, search, import, and job surface is implemented locally:
+Atom/JSON Feed/mf2 and legacy export/category/page aliases are covered with
+escaping, canonical metadata, bounds, and published-only tests; cross-content
+search has bounded pagination and stable ordering; feed ingestion is
+SSRF-safe, size-bounded, idempotent, pending-review first, and records source
+status/audit failures; scheduled publishing is secret-protected, conditional,
+audited, and safe to repeat. Full API verification passes. No additional safe
+implementation gap was found in this issue; live remote feed/provider and
+deployment scheduling proof remain verification boundaries. GitHub issue #30
+remains open for that evidence.
+
+## Issue handoff — FP-10a/#32
+
+Runtime and export acceptance is implemented locally: attached image, model,
+audio, and other media references are resolved into the isolated `srcDoc`
+runtime and rewritten into bounded self-contained ZIP paths; the runtime uses
+opaque-origin sandboxing, restrictive CSP, and explicit permission gates;
+capture and thumbnail paths accept only validated bounded PNG data and return
+truthful unsupported/failure responses. Artifact, runtime, and API tests pass.
+No additional safe gap was found without introducing an unapproved runtime or
+external asset dependency. GitHub issue #32 remains open for hardware/browser
+capture evidence.
+
+## Issue increment — FP-09a/#31
+
+The native exhibit editor now round-trips dimensions, placard notes,
+thumbnail type/value, and comments-enabled state instead of silently sending
+null/false values. Existing ordered media-item JSON, captions, poster
+references, status, reorder, delete, CSRF, and admin boundaries remain in
+place. Typecheck, build, safety, and diff checks passed. GitHub issue #31
+remains open for structured media editing and browser evidence.
+
+## Issue handoff — FP-12a/#34
+
+Status: handed-off / AI-capability boundary. Local provider doubles and
+secret-safe configuration exist, but accepted-result persistence, complete
+provenance, rollback, cancellation, and retry workflows remain unresolved
+under AH-11a/#15. GitHub issue #34 remains open. Next issue: FP-14a/#35.
+
+## Issue handoff — FP-11a/#33
+
+Status: handed-off / capability-boundary. Complete immersive camera,
+microphone, fullscreen, orientation, hand/navigation, audio, and device-double
+behavior remains unresolved under AH-11a/#15. GitHub issue #33 remains open.
+Next issue: FP-12a/#34.
+
+## Issue handoff — FP-10a/#32
+
+Status: handed-off / capability-boundary. Provider-free export/runtime
+primitives exist, but complete asset resolution, canvas/scene capture,
+iframe permission/origin behavior, and media ownership safety require the
+unresolved AH-09a/#11 and AH-11a/#15 decisions. GitHub issue #32 remains
+open. Next issue: FP-11a/#33.
+
+## Issue handoff — FP-09a/#31
+
+Status: handed-off / implementation-boundary. Public and basic admin native
+exhibit/collection surfaces exist, but complete item/media mutation, delete,
+caption/poster/metadata workflows, ownership checks, and browser coverage are
+not complete. GitHub issue #31 remains open. Next issue: FP-10a/#32.
+
+## Issue increment — FP-09a/#31 (conditional media fields)
+
+The React exhibit media editor now exposes iframe HTML for iframe items and
+HTML content plus a constrained wrapper class for content items. Existing
+ordered media submission and metadata controls remain intact. Typecheck, build,
+diff, and the complete API suite passed (166 passed, 7 expected skips). GitHub
+issue #31 remains open for the broader ownership, mutation, and browser
+evidence boundary.
+
+## Issue handoff — FP-07a/#30
+
+Status: handed-off / dependency-boundary. Local feed, search, import, and
+scheduled-publishing primitives exist, but complete legacy alias, refresh,
+moderation, audit, idempotence, retry, and failure-path reconciliation waits
+on AH-10/#12 and AH-10a/#13. GitHub issue #30 remains open. Next issue:
+FP-09a/#31.
+
+## Issue handoff — FP-08a/#29
+
+Status: handed-off / external-provider boundary. Local delivery remains
+fail-closed when SMTP/provider configuration is unavailable and secrets stay
+server-only. Live provider-backed delivery requires an approved provider,
+credential boundary, timeout/retry contract, and non-production authority.
+GitHub issue #29 remains open. Next issue: FP-07a/#30.
+
+## Issue handoff — FP-06b/#27
+
+Status: handed-off / dependency-boundary. The existing post comment and
+moderation primitives do not yet provide complete React comment forms for
+pieces, exhibits, and exhibit collections, nor complete reaction parity and
+deleted-item exclusion coverage. Parent AH-10/#12 remains handed off. GitHub
+issue #27 remains open. Next issue: FP-08a/#29.
+
+## Issue completion — FP-03a/#26
+
+Status: completed after CMS workflow reconciliation. The protected React page
+and section editors and their server boundaries cover create/edit/status,
+navigation synchronization, ordering, soft-delete, validation, stale writes,
+system protections, draft privacy, audit, and safe content round trips.
+GitHub issue #26 is closed. Next issue: FP-06b/#27.
+
+## Issue completion — FP-09b/#25
+
+Status: completed after platform-collection CRUD and capture QA. The editor
+and API cover create/edit/delete, ordering, item membership, status, safe PNG
+thumbnail capture, invalid media, and destructive soft-delete behavior;
+targeted API and standard repository gates passed. GitHub issue #25 is
+closed. Next issue: FP-03a/#26.
+
+## Issue handoff — FP-05a/#23
+
+Status: handed-off / dependency-boundary. Existing secure session and hashed
+verification-token primitives are not a complete magic-link workflow: the
+React request/verification UI, deterministic local mail capture, and complete
+failure-path coverage remain to be implemented after the AH-10/#12
+parent/account boundary is resolved. GitHub issue #23 remains open. Next
+issue: FP-02b/#25.
+
+## Issue handoff — FP-04a/#22
+
+Status: handed-off / ownership-boundary. Media inspection, bounded storage,
+replacement, confirmation, delivery, deletion, and disposable local MySQL
+tests pass. The authoritative media tables lack per-record ownership, so
+cross-domain attachment safety and wrong-owner behavior require an explicit
+product/architecture mapping or schema decision. GitHub issue #22 remains
+open. Next issue: FP-05a/#23.
+
+## Issue completion — FP-01a/#24
+
+Status: completed after route and canonical parity QA. The route inventory,
+route matrix, approved rewrite rows, and handler inventory reconcile exactly;
+permanent redirects, SPA fallback, bounded API 404 behavior, canonical links,
+and published-only route boundaries passed. GitHub issue #24 is closed. Next
+issue: FP-04a/#22.

@@ -5,6 +5,7 @@ const environmentSchema = z.object({
   JSON_BODY_LIMIT: z.string().trim().min(1).default('1mb'),
   REWRITE_DATABASE_URL: z.string().trim().min(1).optional(),
   LOCAL_DB_HOST: z.string().trim().min(1).optional(),
+  LOCAL_DB_PORT: z.coerce.number().int().min(1).max(65_535).default(3306),
   LOCAL_DB_NAME: z.string().trim().min(1).optional(),
   LOCAL_DB_USER: z.string().trim().min(1).optional(),
   LOCAL_DB_PASS: z.string().optional(),
@@ -36,6 +37,12 @@ const environmentSchema = z.object({
   AI_PROVIDER_API_KEY: z.string().trim().optional(),
   AI_PROVIDER_MODEL: z.string().trim().max(255).optional(),
   ADMIN_EMAILS: z.string().trim().optional(),
+  SMTP_HOST: z.string().trim().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65_535).default(465),
+  SMTP_USER: z.string().trim().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().trim().email().optional(),
+  SMTP_SECURE: z.enum(['true', 'false']).default('true'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 });
 
@@ -69,6 +76,7 @@ export type AppConfig = {
   oauthClientSecrets?: Record<string, string>;
   adminEmails?: string[];
   aiProvider?: { endpoint: string; apiKey: string; model: string };
+  smtp?: { host: string; port: number; user?: string; password?: string; from: string; secure: boolean };
 };
 
 function parseDatabaseUrl(value: string): DatabaseConfig {
@@ -120,7 +128,7 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
   const databaseConfig: DatabaseConfig | undefined = hasCompleteLocalDatabaseConfig
     ? {
         host: parsed.data.LOCAL_DB_HOST!,
-        port: 3306,
+        port: parsed.data.LOCAL_DB_PORT,
         database: parsed.data.LOCAL_DB_NAME!,
         user: parsed.data.LOCAL_DB_USER!,
         password: parsed.data.LOCAL_DB_PASS!,
@@ -145,6 +153,30 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
   if (databasePool.connectionBudget !== undefined
     && databasePool.connectionLimit * databasePool.workerCount > databasePool.connectionBudget) {
     throw new Error('DB_POOL_SIZE multiplied by DB_WORKER_COUNT exceeds DB_CONNECTION_BUDGET');
+  }
+
+  const normalizeOptional = (value: string | undefined) => {
+    const normalized = value?.trim();
+    return !normalized || /^<[^>]+>$/.test(normalized) ? undefined : normalized;
+  };
+  const smtpHost = normalizeOptional(parsed.data.SMTP_HOST);
+  const smtpUser = normalizeOptional(parsed.data.SMTP_USER);
+  const smtpPass = normalizeOptional(parsed.data.SMTP_PASS);
+  const smtpFrom = normalizeOptional(parsed.data.SMTP_FROM);
+  const smtpValues = [smtpHost, smtpUser, smtpPass, smtpFrom];
+  const hasAnySmtpConfig = smtpValues.some((value) => value !== undefined);
+  const hasAuthPair = smtpUser !== undefined || smtpPass !== undefined;
+  const incompleteSmtpConfig = hasAnySmtpConfig
+    && (!smtpHost || !smtpFrom || (hasAuthPair && (!smtpUser || !smtpPass)));
+  if (incompleteSmtpConfig && parsed.data.NODE_ENV === 'production') {
+    throw new Error('SMTP_HOST and SMTP_FROM are required; SMTP_USER and SMTP_PASS must be provided together');
+  }
+  const smtp = smtpHost && smtpFrom ? {
+    host: smtpHost, port: parsed.data.SMTP_PORT, user: smtpUser,
+    password: smtpPass, from: smtpFrom, secure: parsed.data.SMTP_SECURE === 'true',
+  } : undefined;
+  if (smtp && parsed.data.NODE_ENV === 'production' && !smtp.secure) {
+    throw new Error('SMTP_SECURE must be true in production');
   }
 
   return {
@@ -174,6 +206,7 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
     aiProvider: parsed.data.AI_PROVIDER_ENDPOINT && parsed.data.AI_PROVIDER_API_KEY
       ? { endpoint: parsed.data.AI_PROVIDER_ENDPOINT, apiKey: parsed.data.AI_PROVIDER_API_KEY, model: parsed.data.AI_PROVIDER_MODEL || 'gpt-4o-mini' }
       : undefined,
+    smtp,
   };
 }
 

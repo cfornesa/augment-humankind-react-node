@@ -2,29 +2,39 @@ import { createApp } from './app.js';
 import { readConfig, startupSummary } from './config.js';
 import { PublicReadRepository } from './database.js';
 import { createDatabasePool, probeDatabase } from './database-pool.js';
+import { createSmtpMailSender } from './mail.js';
 
 const config = readConfig();
 const port = config.port;
 const pool = config.databaseConfig ? createDatabasePool(config.databaseConfig, config.databasePool) : undefined;
 const publicReadRepository = pool ? new PublicReadRepository(pool) : undefined;
+const smtpMailSender = config.smtp ? createSmtpMailSender(config.smtp) : undefined;
 const app = createApp(
   config,
   pool ? () => probeDatabase(pool) : undefined,
   publicReadRepository,
   publicReadRepository,
+  smtpMailSender ? async (message) => smtpMailSender(message) : undefined,
+  smtpMailSender ? async (message) => smtpMailSender({ ...message, context: 'contact' }) : undefined,
 );
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`API listening: ${startupSummary(config)}`);
 });
 
-let shutdownStarted = false;
+let shutdownPromise: Promise<void> | undefined;
 
-function closeDatabase() {
-  if (shutdownStarted) return;
-  shutdownStarted = true;
-  void pool?.end().catch(() => undefined);
+async function shutdown(): Promise<void> {
+  if (shutdownPromise) return shutdownPromise;
+
+  shutdownPromise = new Promise<void>((resolve) => {
+    server.close(() => resolve());
+  }).then(async () => {
+    await pool?.end();
+  }).catch(() => undefined);
+
+  return shutdownPromise;
 }
 
-process.on('SIGINT', closeDatabase);
-process.on('SIGTERM', closeDatabase);
+process.on('SIGINT', () => void shutdown());
+process.on('SIGTERM', () => void shutdown());

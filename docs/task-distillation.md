@@ -81,7 +81,7 @@ not duplicated; AH-02 remains open but explicitly deferred.
 | 10 | AH-07a | Implement approved public routes, canonical links, not-found behavior, and permanent redirects. | AH-07, route review | COMPLETE | Engineer / route QA | legacy contracts |
 | 11 | AH-07b | Define approved read API, schemas, errors, bounds, and typed client. | AH-06c, AH-07a | COMPLETE | Engineer / API QA | auth boundaries, integrity |
 | 12 | AH-08 | Add sessions, local identities, profiles, roles, admin authorization, CSRF, and rate limits. | AH-03, AH-07b, auth approval | COMPLETE | Engineer / security-API QA | auth, security |
-| 13 | AH-09 | Implement CMS pages, drafts, publishing, system protections, ordering, concurrency, and audit records. | AH-03, AH-08, AH-07a | PROPOSED | Engineer / migration-browser QA | integrity |
+| 13 | AH-09 | Implement CMS pages, drafts, publishing, system protections, ordering, concurrency, and audit records. | AH-03, AH-08, AH-07a | COMPLETE | Engineer / migration-browser QA | integrity |
 | 14 | AH-09a | Implement bounded, inspected, owned media upload, delivery, replacement, deletion, and migration handling. | AH-03, AH-08, media decision | PROPOSED | Engineer / upload-security QA | media, integrity |
 | 15 | AH-10 | Implement posts, categories, comments, moderation, publication times, and public rendering. | AH-09 | PROPOSED | Engineer / API-browser QA | integrity |
 | 16 | AH-10a | Implement feeds, bounded search, scheduled publishing, and idempotent jobs. | AH-10, job decision | COMPLETE | Engineer / contract-failure QA | integrity, AI failures |
