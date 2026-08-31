@@ -32,7 +32,7 @@ dependency, then backlog order.
 | 30 | FP-07a feeds/search/import/jobs | completed | QA PASS, GitHub #30 closed, feed/search/import/job acceptance verified |
 | 31 | FP-09a native exhibits/collections | completed | QA PASS, GitHub #31 closed, exhibit/collection CRUD, ordered media, metadata, assignments, archived status, and authorization verified |
 | 32 | FP-10a artwork runtime/capture/export | handed_off | guarded admin runtime canvas capture increment verified; hardware/browser evidence remains |
-| 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
+| 33 | FP-11a immersive permissions/interactions | handed_off | external-track resource cleanup increment verified; browser/device evidence remains |
 | 38 | FP-13g Facebook syndication | completed | QA PASS, GitHub #38 closed, mocked adapter lifecycle, explicit publishing, idempotence, and secret safety verified |
 | 34 | FP-12a accepted AI result persistence | completed | QA PASS, GitHub #34 closed, review-first persistence, provenance, retries, cancellation, and secret safety verified |
 | 39 | FP-13h Instagram syndication | completed | QA PASS, GitHub #39 closed, mocked adapter lifecycle, explicit publishing, media validation, and secret safety verified |
@@ -337,6 +337,16 @@ Status: handed-off / AI-capability boundary. Local provider doubles and
 secret-safe configuration exist, but accepted-result persistence, complete
 provenance, rollback, cancellation, and retry workflows remain unresolved
 under AH-11a/#15. GitHub issue #34 remains open. Next issue: FP-14a/#35.
+
+## Issue handoff — FP-11a/#33
+
+Implementation increment: device tracks now register an `ended` handler so an
+external browser/device shutdown releases the remaining stream, clears the
+active-device state, and returns the controls to idle. Stop, replacement,
+unmount, denial, and iframe-failure cleanup remain intact. Typecheck, build,
+full API tests (174 passed, 7 skipped), safety, discovery, and diff gates
+passed. Deterministic device doubles and visible browser evidence remain
+open; GitHub issue #33 remains open.
 
 ## Issue handoff — FP-11a/#33
 

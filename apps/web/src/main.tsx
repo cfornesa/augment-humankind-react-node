@@ -52,20 +52,28 @@ function ImmersiveDeviceControls({ releaseRef }: { releaseRef: React.MutableRefO
   const [state, setState] = useState<'idle' | 'requesting' | 'granted' | 'denied' | 'unavailable' | 'insecure'>('idle');
   const [device, setDevice] = useState<'camera' | 'microphone' | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  function release() { streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null; setDevice(null); setState('idle'); }
+  function release() {
+    const stream = streamRef.current;
+    stream?.getTracks().forEach((track) => { track.removeEventListener('ended', handleTrackEnded); track.stop(); });
+    streamRef.current = null; setDevice(null); setState('idle');
+  }
+  function handleTrackEnded() {
+    release();
+  }
   useEffect(() => {
     releaseRef.current = release;
-    return () => {
-      releaseRef.current = null;
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-    };
+    return () => { releaseRef.current = null; release(); };
   }, [releaseRef]);
   async function requestDevice(next: 'camera' | 'microphone') {
     release();
     if (!window.isSecureContext) { setState('insecure'); return; }
     if (!navigator.mediaDevices?.getUserMedia) { setState('unavailable'); return; }
     setState('requesting');
-    try { const stream = await navigator.mediaDevices.getUserMedia({ video: next === 'camera', audio: next === 'microphone' }); streamRef.current = stream; setDevice(next); setState('granted'); }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: next === 'camera', audio: next === 'microphone' });
+      stream.getTracks().forEach((track) => track.addEventListener('ended', handleTrackEnded, { once: true }));
+      streamRef.current = stream; setDevice(next); setState('granted');
+    }
     catch (error) { setState(error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError') ? 'denied' : 'unavailable'); }
   }
   const status = state === 'requesting' ? 'Waiting for browser permission…' : state === 'granted' ? `${device === 'camera' ? 'Camera' : 'Microphone'} access is active.` : state === 'denied' ? 'Permission was denied. You can try again from a user gesture.' : state === 'insecure' ? 'Camera and microphone require a secure browser context.' : state === 'unavailable' ? 'This browser or device cannot provide that capability.' : 'Permission is requested only after you choose a device.';
