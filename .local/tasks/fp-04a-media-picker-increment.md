@@ -46,3 +46,18 @@ Verification for this increment:
 
 The issue remains open for ownership/orphan reconciliation, remaining
 cross-domain attachment flows, and authenticated browser evidence.
+
+## Additional implementation increment — local authenticated browser prerequisite
+
+The local parity database contained the legacy `users` table but lacked the
+`sessions` table required by the existing Node authentication repository. Added
+the project-owned `0003-local-auth-sessions.sql` migration using the legacy
+session shape, so local development authentication can be verified without
+writing the shared PHP database. This is a local backend prerequisite for the
+authenticated #22 browser evidence, not an ownership/schema decision for media.
+
+Verification: the isolated local stack authenticated the configured local
+administrator, loaded `/admin/site-identity`, rendered all three existing site
+asset image previews through the same-origin endpoint, and produced no browser
+console errors. The temporary local role change used for this check was
+restored to `owner`; no shared-source or production write occurred.

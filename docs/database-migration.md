@@ -200,3 +200,8 @@ unexpected tables, zero normalized schema differences, zero row differences,
 zero content-digest differences, zero foreign-key differences, and zero media
 byte-hash differences. The local-only `rewrite_schema_migrations` and
 `rewrite_rate_limits` tables are expected rewrite-owned additions.
+
+The local-only `sessions` table is now also created by the ordered
+`0003-local-auth-sessions.sql` migration. It matches the existing legacy
+session shape and is required by the Node authentication repository; the
+excluded source session rows remain intentionally unsynchronized.
