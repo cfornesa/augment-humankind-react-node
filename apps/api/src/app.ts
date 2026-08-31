@@ -1596,6 +1596,21 @@ export function createApp(
     } catch { response.status(503).json({ error: 'service_unavailable' }); }
   });
 
+  app.post('/admin/site-identity/assets/:id/replace', rawMediaBody, async (request, response) => {
+    const context = mediaAdminContext(request, response);
+    if (!context || !publicReadRepository) { if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' }); return; }
+    const id = Number(request.params.id);
+    if (!Number.isInteger(id) || id < 1) { response.status(422).json({ error: 'invalid_asset' }); return; }
+    const upload = inspectedUpload(request, response);
+    if (!upload) return;
+    try {
+      const replaced = await publicReadRepository.replaceSiteAsset(id, upload.filename, upload.mimeType, upload.data);
+      if (!replaced) { response.status(404).json({ error: 'not_found' }); return; }
+      await recordAdminAudit(context, 'site_asset_replace', id, { mime_type: upload.mimeType, byte_size: upload.byteSize });
+      response.json({ ok: true, replaced: true, id, asset: { id, filename: upload.filename, mimeType: upload.mimeType, byteSize: upload.byteSize } });
+    } catch { response.status(422).json({ error: 'asset_replace_failed' }); }
+  });
+
   app.get('/api/site-assets/:id', async (request, response) => {
     if (!publicReadRepository) {
       response.status(503).json({ error: 'database_not_configured' });

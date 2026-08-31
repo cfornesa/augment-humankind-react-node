@@ -279,6 +279,7 @@ describe('authentication boundary', () => {
       async updatePublicCopy(copy: Record<string, unknown>) { return Object.keys(copy).every((key) => key === 'portfolio_copy' || key === 'public_art_copy'); },
       async adminSiteAssets() { return { assets: [{ id: 12, assetKey: 'logo', filename: 'logo.png', mimeType: 'image/png', byteSize: 8 }] }; },
       async createSiteAsset(assetKey: string, filename: string, mimeType: string, data: Uint8Array) { return assetKey === 'logo' && filename === 'logo.png' && mimeType === 'image/png' && data.length > 0 ? 12 : 0; },
+      async replaceSiteAsset(id: number, filename: string, mimeType: string, data: Uint8Array) { return id === 12 && filename === 'replacement.png' && mimeType === 'image/png' && data.length > 0; },
       async deleteSiteAsset(id: number) { return id === 12; },
       async adminFeatures() {
         return { features: [
@@ -1320,6 +1321,9 @@ describe('authentication boundary', () => {
     expect((await agent.post('/api/admin/public-copy/save').set('x-csrf-token', csrf).send({ copy: { portfolio_copy: {}, public_art_copy: {} } })).status).toBe(200);
     expect((await agent.get('/api/admin/site-assets')).body.assets[0]).toMatchObject({ assetKey: 'logo', mimeType: 'image/png' });
     expect((await agent.post('/admin/site-identity/assets').set('x-csrf-token', csrf).set('x-asset-key', 'logo').set('x-filename', 'logo.png').set('content-type', 'image/png').send(Buffer.from('not-an-image'))).status).toBe(422);
+    const replacement = await agent.post('/admin/site-identity/assets/12/replace').set('x-csrf-token', csrf).set('x-filename', 'replacement.png').set('content-type', 'image/png').send(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    expect(replacement.status).toBe(200);
+    expect(replacement.body).toMatchObject({ ok: true, replaced: true, id: 12, asset: { filename: 'replacement.png', mimeType: 'image/png' } });
     expect((await agent.post('/admin/site-identity/assets/12/delete').set('x-csrf-token', csrf).send({})).body).toEqual({ ok: true, deleted: true, id: 12 });
   });
 

@@ -61,3 +61,15 @@ administrator, loaded `/admin/site-identity`, rendered all three existing site
 asset image previews through the same-origin endpoint, and produced no browser
 console errors. The temporary local role change used for this check was
 restored to `owner`; no shared-source or production write occurred.
+
+## Additional implementation increment — site-asset replacement
+
+Added the existing admin site-asset replacement flow. The route reuses
+server-side byte inspection and the media-admin CSRF/rate-limit guard, replaces
+the binary and metadata in place while preserving the asset ID/key, records a
+`site_asset_replace` audit event, and returns bounded not-found/validation
+responses. API coverage verifies the replacement response and exact metadata.
+
+Verification: full API suite 176 passed and 7 expected skips; typecheck, build,
+safety, discovery, and diff checks passed. The issue remains open for the
+cross-domain ownership/orphan decision and remaining attachment workflows.

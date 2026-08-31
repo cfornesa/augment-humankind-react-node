@@ -1379,6 +1379,14 @@ export class PublicReadRepository implements AuthRepository {
     return Number((result as { insertId?: number }).insertId ?? 0);
   }
 
+  async replaceSiteAsset(id: number, filename: string, mimeType: string, data: Uint8Array): Promise<boolean> {
+    const [result] = await this.database.query(
+      'UPDATE site_assets SET filename = ?, mime_type = ?, byte_size = ?, data = ?, file_data = ?, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ?',
+      [filename, mimeType, data.length, data, data, id],
+    );
+    return Number((result as { affectedRows?: number }).affectedRows ?? 0) === 1;
+  }
+
   async deleteSiteAsset(id: number): Promise<boolean> {
     const [result] = await this.database.query('DELETE FROM site_assets WHERE id = ?', [id]);
     return Number((result as { affectedRows?: number }).affectedRows ?? 0) === 1;
