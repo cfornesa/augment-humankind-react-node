@@ -93,6 +93,9 @@ Verification for this increment:
 
 - Profile-photo repository lifecycle tests cover ownership-linked replacement,
   prior-asset cleanup, and deletion cleanup.
+- Authenticated API boundary coverage now verifies CSRF-protected profile-photo
+  upload and deletion responses; the authenticated browser surface exposes the
+  upload and remove controls with no console errors.
 - Full API suite with local listener permission: 178 passed, 7 expected skips.
 - `npm run typecheck`, `npm run build`, and `git diff --check`: passed.
 
