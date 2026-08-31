@@ -39,7 +39,7 @@ dependency, then backlog order.
 | 37 | FP-13a common platform OAuth | handed_off | local OAuth lifecycle verified; provider-specific/live evidence |
 | 35 | FP-14a migration backup/recovery | completed | guarded local recovery and 49-table source reconciliation verified; GitHub closed after PR #48 evidence |
 | 36 | FP-16a feature-flag administration | completed | QA PASS, GitHub #36 closed, authenticated persistence/dependency/audit verification complete |
-| 41 | FP-16b site identity/theme/assets | handed_off | local identity/theme/assets implementation verified; remote QA reconciliation remains |
+| 41 | FP-16b site identity/theme/assets | completed | QA PASS, GitHub #41 closed, identity/theme/assets acceptance verified |
 | 42 | FP-16c users/profiles/AI settings | handed_off | local admin foundation verified; remote/provider evidence |
 | 45 | FP-13c WordPress syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
 | 40 | FP-13d Blogger syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
@@ -300,15 +300,15 @@ to GitHub, issue #36 was closed as COMPLETED, and the closure state was
 verified remotely after authenticated persistence, dependency, authorization,
 empty-default, and audit checks.
 
-## Issue handoff — FP-16b/#41
+## Issue completion — FP-16b/#41
 
 The protected React/API site-identity surface covers applicable identity and
 public-copy fields, inspected LONGBLOB asset upload/list/delete, executable
 theme save, named theme defaults, reset, rollback snapshots, and audit paths.
 Bounds, duplicate-key and failure behavior, CSRF/admin authorization, and
 secret-safe responses are covered by the local API suite; snapshots are
-created before replacement. GitHub issue #41 remains open for remote QA
-comment/reconciliation and any deployment-specific asset/runtime evidence.
+created before replacement. QA PASS was posted to GitHub, issue #41 was
+closed as COMPLETED, and the closure state was verified remotely.
 
 ## Issue increment — FP-09a/#31
 
