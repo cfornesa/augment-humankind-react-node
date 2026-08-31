@@ -23,7 +23,7 @@ dependency, then backlog order.
 | 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
 | 24 | FP-01a route/canonical completion | completed | route/canonical QA and reconciliation recorded below |
 | 22 | FP-04a media attachments/picker | handed_off | library filtering increment complete; cross-domain attachment ownership and browser evidence remain |
-| 23 | FP-05a magic-link/account lifecycle | handed_off | shared MySQL rate-limit increment complete; SMTP/provider evidence remains |
+| 23 | FP-05a magic-link/account lifecycle | completed | QA PASS, GitHub #23 closed, local mail capture, token lifecycle, sessions, and concurrent rate limiting verified |
 | 25 | FP-09b platform collections | handed_off | item-order increment complete; remaining ownership and browser evidence |
 | 28 | FP-06a blog/posts/categories/calendar | completed | QA PASS, GitHub #28 closed, post/category/section/calendar acceptance verified |
 | 27 | FP-06b comments/moderation/reactions | completed | QA PASS, GitHub #27 closed, comment/moderation/reaction acceptance verified |
@@ -208,7 +208,8 @@ exhaustion, and the dedicated 12-request verifier produced exactly 5 allowed
 and 7 limited results. Focused repository coverage passed 42 tests and the
 complete API suite passed 168 tests with 7 expected skips. Production mail
 delivery and provider-backed failure/browser evidence remain open. GitHub
-issue #23 remains open.
+QA PASS was posted to GitHub, issue #23 was closed as COMPLETED, and closure
+was verified remotely. Live SMTP remains explicitly out of scope.
 
 ## Issue increment — FP-06b/#27
 
@@ -400,14 +401,13 @@ thumbnail capture, invalid media, and destructive soft-delete behavior;
 targeted API and standard repository gates passed. GitHub issue #25 is
 closed. Next issue: FP-03a/#26.
 
-## Issue handoff — FP-05a/#23
+## Issue completion — FP-05a/#23
 
-Status: handed-off / dependency-boundary. Existing secure session and hashed
-verification-token primitives are not a complete magic-link workflow: the
-React request/verification UI, deterministic local mail capture, and complete
-failure-path coverage remain to be implemented after the AH-10/#12
-parent/account boundary is resolved. GitHub issue #23 remains open. Next
-issue: FP-02b/#25.
+Status: complete. The React request/verification UI, deterministic local mail
+capture, hashed single-use token lifecycle, session behavior, failure paths,
+and shared MySQL rate limiting passed QA. GitHub issue #23 was closed as
+COMPLETED after remote verification. Live SMTP and unapproved OAuth remain
+out of scope. Next issue: FP-02b/#25.
 
 ## Issue handoff — FP-04a/#22
 

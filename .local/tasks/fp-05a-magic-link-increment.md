@@ -30,7 +30,9 @@ remain unchanged.
   allowed and 7 limited results; the unique verification row was cleaned up.
 - Typecheck, diff validation, and repository safety verification passed.
 
-## Remaining boundary
+## Completion
 
-SMTP/provider delivery and browser evidence remain deployment/provider-boundary
-work under FP-08a/#29 and the account-specific release gates.
+The local issue acceptance boundary is complete. SMTP/provider delivery and
+account-specific deployment evidence remain separate work under FP-08a/#29
+and the release gates; live SMTP is explicitly out of scope for #23. GitHub
+issue #23 was closed as COMPLETED after QA evidence and remote verification.
