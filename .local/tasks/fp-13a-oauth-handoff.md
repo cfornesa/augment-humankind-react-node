@@ -1,6 +1,7 @@
 # FP-13a / GitHub #37 — common platform OAuth handoff
 
-Status: handed off / provider-boundary; local provider-registry and callback increment complete.
+Status: complete for the issue's provider-neutral lifecycle boundary; live
+provider configuration remains explicitly out of scope.
 
 Local coverage includes signed and expiring OAuth state, replay protection,
 authorization URL construction, token exchange, profile normalization,
@@ -29,4 +30,5 @@ provider operations fail explicitly rather than claiming success.
 Focused OAuth/config tests (16), callback/API regression tests (86 passed),
 full API tests (173 passed / 7 skipped), typecheck, production build, and
 repository safety verification pass. GitHub
-issue #37 remains open pending provider and deployment gates.
+QA PASS was posted to GitHub, issue #37 was closed as COMPLETED, and closure
+was verified remotely. Provider/deployment gates remain separate work.

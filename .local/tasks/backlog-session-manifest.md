@@ -36,7 +36,7 @@ dependency, then backlog order.
 | 38 | FP-13g Facebook syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
 | 34 | FP-12a accepted AI result persistence | completed | QA PASS, GitHub #34 closed, review-first persistence, provenance, retries, cancellation, and secret safety verified |
 | 39 | FP-13h Instagram syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
-| 37 | FP-13a common platform OAuth | handed_off | local OAuth lifecycle verified; provider-specific/live evidence |
+| 37 | FP-13a common platform OAuth | completed | QA PASS, GitHub #37 closed, shared OAuth lifecycle, encryption, diagnostics, and local provider doubles verified |
 | 35 | FP-14a migration backup/recovery | completed | guarded local recovery and 49-table source reconciliation verified; GitHub closed after PR #48 evidence |
 | 36 | FP-16a feature-flag administration | completed | QA PASS, GitHub #36 closed, authenticated persistence/dependency/audit verification complete |
 | 41 | FP-16b site identity/theme/assets | completed | QA PASS, GitHub #41 closed, identity/theme/assets acceptance verified |
@@ -167,9 +167,9 @@ platform OAuth/token lifecycle in FP-13a/#37, approved Instagram application
 configuration, and authenticated provider verification. No shared/live
 database writes or provider calls were used. GitHub issue #39 remains open.
 
-## Issue handoff — FP-13a/#37
+## Issue completion — FP-13a/#37
 
-Status: handed off / provider-boundary. The local common OAuth lifecycle
+Status: complete for the provider-neutral boundary. The local common OAuth lifecycle
 implements signed, expiring, replay-protected state; callback exchange and
 profile normalization for the configured identity providers; encrypted OAuth
 application metadata; authenticated platform-connection callbacks with
@@ -182,7 +182,9 @@ pass without provider calls.
 Remaining work is provider-specific platform OAuth for the syndication
 providers (including Instagram, LinkedIn, WordPress.com, and Blogger),
 approved application/redirect configuration, and authenticated remote callback
-and provider verification. GitHub issue #37 remains open for that evidence.
+and provider verification remain separate dependent work. QA PASS was posted
+to GitHub, issue #37 was closed as COMPLETED, and closure was verified
+remotely.
 
 ## Issue handoff — FP-13g/#38
 
