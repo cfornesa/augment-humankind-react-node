@@ -18,7 +18,8 @@ React/Vite/TypeScript in `apps/web/`, Express/Node/TypeScript in `apps/api/`,
 and MySQL through `mysql2`. The existing PHP and replacement React/Node
 applications may connect to the same MySQL backend during coexistence.
 Hostinger deployment, authentication providers, and public URL cutover remain
-deferred gates.
+deferred gates. The local production-style entry path is `npm run build` then
+`npm start`; it serves the React build and Node API from one process.
 
 The GitHub remote is configured for this repository. No deployment target is
 configured. The copied `.env` is ignored and must not be exposed, logged,
@@ -44,12 +45,19 @@ npm run build
 npm run dev:verify
 ```
 
+For a production-style single-process check after building:
+
+```bash
+npm run build
+npm start
+```
+
 `npm run dev:verify` starts the local Vite/API pair on an alternate API port,
 checks the API health response and Vite root, and terminates both processes.
 It is a repeatable smoke check for the local development baseline.
 
-For authorized parity inspection only, export the existing PHP app's `DB_*`
-variables in the shell without committing them, then run:
+For authorized parity inspection only, export the shared production MySQL
+database's `DB_*` variables in the shell without committing them, then run:
 
 ```bash
 READ_ONLY_LIVE_DB_CONFIRM=YES npm run db:inspect
