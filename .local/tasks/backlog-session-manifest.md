@@ -40,7 +40,7 @@ dependency, then backlog order.
 | 35 | FP-14a migration backup/recovery | completed | guarded local recovery and 49-table source reconciliation verified; GitHub closed after PR #48 evidence |
 | 36 | FP-16a feature-flag administration | completed | QA PASS, GitHub #36 closed, authenticated persistence/dependency/audit verification complete |
 | 41 | FP-16b site identity/theme/assets | completed | QA PASS, GitHub #41 closed, identity/theme/assets acceptance verified |
-| 42 | FP-16c users/profiles/AI settings | handed_off | local admin foundation verified; remote/provider evidence |
+| 42 | FP-16c users/profiles/AI settings | completed | QA PASS, GitHub #42 closed, admin CRUD/redaction/ownership acceptance verified |
 | 45 | FP-13c WordPress syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
 | 40 | FP-13d Blogger syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
 | 44 | FP-13b Bluesky syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |

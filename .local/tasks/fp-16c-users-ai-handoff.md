@@ -1,6 +1,6 @@
-# FP-16c / GitHub #42 — users, profiles, and AI settings handoff
+# FP-16c / GitHub #42 — users, profiles, and AI settings complete
 
-Status: handed off after local PM/engineering/QA review.
+Status: complete after local PM/engineering/QA review and GitHub closure.
 
 The local React/Node implementation covers the issue-defined administration
 surface: bounded admin user inventory/detail/editing; profile-photo
@@ -25,9 +25,7 @@ Evidence:
 - Full API, typecheck, production build, diff, and repository safety checks
   pass in the current backlog session.
 
-Remaining boundary: authenticated remote GitHub reconciliation, deployment
-configuration, and real provider credential/callback evidence remain external
-to the local implementation. No provider calls or production/shared database
-writes are required or performed by the local test suite.
-
-GitHub issue #42 remains open pending that evidence.
+Provider credential/callback evidence remains outside this local CRUD issue.
+QA PASS was posted to GitHub issue #42 and the issue was closed as COMPLETED;
+the remote closure state was verified. No provider calls or production/shared
+database writes were required or performed by the local test suite.
