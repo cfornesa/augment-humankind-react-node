@@ -18,7 +18,7 @@ dependency, then backlog order.
 | 12 | AH-10 blog/comments/rendering | handed_off | parent follow-up split to #27/#28/#30 and provider children |
 | 15 | AH-11a AI/immersive boundaries | handed_off | depends on #11 and child issues #32/#33/#34/#42 |
 | 16 | AH-12 migration/reconciliation | handed_off | depends on domain slices and recovery child #35 |
-| 17 | AH-12a release verification | handed_off | depends on all implementation issues and recovery child #35 |
+| 17 | AH-12a release verification | completed | local release gate passed; external browser/provider/Hostinger evidence remains separate |
 | 19 | AH-12c non-production Hostinger validation | handed_off | account-specific hPanel evidence required |
 | 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
 | 24 | FP-01a route/canonical completion | completed | route/canonical QA and reconciliation recorded below |

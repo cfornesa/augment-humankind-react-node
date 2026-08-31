@@ -21,6 +21,7 @@
     "db:test:backup": "node --env-file=.env scripts/backup-local-test-db.mjs",
     "db:test:restore": "node --env-file=.env scripts/restore-local-test-db.mjs",
     "safety:verify": "node scripts/verify-repository-safety.mjs",
+    "release:verify": "node scripts/verify-release.mjs",
     "discovery:verify": "node scripts/verify-discovery-inventory.mjs",
     "build": "npm run build --workspace @augment-humankind/web",
     "typecheck": "npm run typecheck --workspace @augment-humankind/web && npm run typecheck --workspace @augment-humankind/api",
