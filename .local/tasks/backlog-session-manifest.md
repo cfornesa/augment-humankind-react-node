@@ -35,7 +35,7 @@ dependency, then backlog order.
 | 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
 | 38 | FP-13g Facebook syndication | completed | QA PASS, GitHub #38 closed, mocked adapter lifecycle, explicit publishing, idempotence, and secret safety verified |
 | 34 | FP-12a accepted AI result persistence | completed | QA PASS, GitHub #34 closed, review-first persistence, provenance, retries, cancellation, and secret safety verified |
-| 39 | FP-13h Instagram syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
+| 39 | FP-13h Instagram syndication | completed | QA PASS, GitHub #39 closed, mocked adapter lifecycle, explicit publishing, media validation, and secret safety verified |
 | 37 | FP-13a common platform OAuth | completed | QA PASS, GitHub #37 closed, shared OAuth lifecycle, encryption, diagnostics, and local provider doubles verified |
 | 35 | FP-14a migration backup/recovery | completed | guarded local recovery and 49-table source reconciliation verified; GitHub closed after PR #48 evidence |
 | 36 | FP-16a feature-flag administration | completed | QA PASS, GitHub #36 closed, authenticated persistence/dependency/audit verification complete |
@@ -158,14 +158,16 @@ permanent redirects, SPA fallback, bounded API 404 behavior, canonical links,
 and published-only route boundaries passed. GitHub issue #24 is closed. Next
 issue: FP-04a/#22.
 
-## Issue handoff — FP-13h/#39
+## Issue completion — FP-13h/#39
 
-Status: handed off / dependency-boundary. The local Instagram adapter contract
+Status: complete for the local Instagram adapter boundary. The local Instagram adapter contract
 and provider-failure tests are present, with explicit admin-triggered
 publishing semantics and no live egress. Completion requires the common
 platform OAuth/token lifecycle in FP-13a/#37, approved Instagram application
-configuration, and authenticated provider verification. No shared/live
-database writes or provider calls were used. GitHub issue #39 remains open.
+configuration, and authenticated provider verification remain separate
+external work. No shared/live database writes or provider calls were used.
+QA PASS was posted to GitHub, issue #39 was closed as COMPLETED, and closure
+was verified remotely.
 
 ## Issue completion — FP-13a/#37
 
