@@ -40,7 +40,12 @@ but no gap-driven implementation or task switching is allowed: changes must
 map to the active issue's acceptance criteria, and the next issue cannot be
 started until the active issue completes PM, engineer, QA, reconciliation, and
 terminal-status gates. If delegation is unavailable, the main session performs
-those roles sequentially and labels each pass explicitly.
+those roles sequentially and labels each pass explicitly. An issue is not
+complete while its actual GitHub issue remains open: after a `## QA: PASS`
+result, the orchestrator must close the GitHub issue, reconcile the linked
+`_docs/tasks.md` entry, and verify the remote issue state before starting
+another issue. If QA does not pass, keep the issue open and record the exact
+next action.
 
 ## Safety rules
 

@@ -27,7 +27,9 @@ Lifecycle
 3. Engineer implements it
 4. QA verifies it
 5. On FAIL, back to step 3 with the QA comment as input
-6. On PASS, close the issue. Do NOT proceed until the issue can be closed.
+6. On PASS, the orchestrator closes the actual GitHub issue, verifies the
+   remote state is CLOSED, and reconciles the linked local task as complete.
+   Do NOT proceed until those closure checks succeed.
 7. Repeat until the backlog is empty OR the specified task is complete. Do not
    create and link a GitHub issue when repository access is available.
 
@@ -36,7 +38,8 @@ Rules
 - Do not skip step 2
 - The engineer does not close the issue
 - QA does not fix the code, only outputs PASS or FAIL
-- The orchestrator closes the issue only after QA outputs PASS
+- The orchestrator closes the actual GitHub issue only after QA outputs PASS,
+  then verifies the remote CLOSED state and updates the local task status.
 
 ## Loop engineering principles
 

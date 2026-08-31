@@ -1,9 +1,11 @@
-# FP-16a / GitHub #36 — feature-flag registry handoff
+# FP-16a / GitHub #36 — feature-flag registry complete
 
 The local admin API and UI cover protected registry listing and persistence,
 known-key validation, empty-database defaults, parent/child dependency rules,
 disabled-create gating, existing-content preservation, CSRF, authorization,
 and audit behavior. The full API suite passes.
 
-The remaining action is remote GitHub QA-comment/reconciliation through the
-authenticated issue connector, which is not available in this environment.
+QA PASS was posted to GitHub issue #36 and the issue was closed as COMPLETED
+after remote state verification. Authenticated local MySQL verification also
+confirmed persistence, parent/child dependency normalization, and the
+feature_flags_update audit event. The temporary QA database was removed.

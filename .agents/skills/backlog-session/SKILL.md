@@ -96,6 +96,13 @@ For every failed or unavailable check, classify the cause. First exhaust the aut
 
 Set the manifest status and reconcile the backlog entry, issue comment, commits, memory links, and next action. An issue is `completed` only when every acceptance criterion and required check passes. Otherwise use `blocked`, `dependency-blocked`, or `handed-off` with evidence.
 
+When QA posts `## QA: PASS` and reconciliation confirms every criterion, the
+orchestrator must close the actual GitHub issue immediately, then verify that
+GitHub reports it closed and update the linked `_docs/tasks.md` entry to
+`complete`. Never advance to another issue or report an issue as completed
+while its GitHub issue is still open. If closure fails, keep the issue open,
+record the exact command/error, and classify the workflow blocker.
+
 Before assigning a terminal status, verify that every blocker has a class, owner/context, exact next action, and an existing/new follow-up issue or an explicit non-actionable/verification-boundary rationale. `handed-off` requires a linked owner issue unless issue creation is pending authorization.
 
 The orchestrator must record the active issue number in the working plan and

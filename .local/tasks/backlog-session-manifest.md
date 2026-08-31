@@ -38,7 +38,7 @@ dependency, then backlog order.
 | 39 | FP-13h Instagram syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
 | 37 | FP-13a common platform OAuth | handed_off | local OAuth lifecycle verified; provider-specific/live evidence |
 | 35 | FP-14a migration backup/recovery | completed | guarded local recovery and 49-table source reconciliation verified; GitHub closed after PR #48 evidence |
-| 36 | FP-16a feature-flag administration | handed_off | local registry/dependency implementation verified; remote QA reconciliation remains |
+| 36 | FP-16a feature-flag administration | completed | QA PASS, GitHub #36 closed, authenticated persistence/dependency/audit verification complete |
 | 41 | FP-16b site identity/theme/assets | handed_off | local identity/theme/assets implementation verified; remote QA reconciliation remains |
 | 42 | FP-16c users/profiles/AI settings | handed_off | local admin foundation verified; remote/provider evidence |
 | 45 | FP-13c WordPress syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
@@ -288,16 +288,17 @@ requires the existing read-only migration evidence and cannot be proven by a
 disposable recovery probe alone. GitHub issue #35 remains open for the final
 reconciliation report.
 
-## Issue handoff — FP-16a/#36
+## Issue completion — FP-16a/#36
 
 The protected feature registry lists and persists only known flags, applies
 legacy parent/child dependency semantics, defaults safely when settings are
 empty, blocks new operations when a feature or required parent is disabled,
 and preserves valid existing content reads/edits/deletes. Authorization, CSRF,
 validation, and `feature_flags_update` audit coverage pass in the API suite.
-The local implementation is complete for the issue scope; GitHub QA-comment
-and remote issue reconciliation remain unavailable through the configured
-connectors. GitHub issue #36 remains open pending that reconciliation.
+The local implementation is complete for the issue scope. QA PASS was posted
+to GitHub, issue #36 was closed as COMPLETED, and the closure state was
+verified remotely after authenticated persistence, dependency, authorization,
+empty-default, and audit checks.
 
 ## Issue handoff — FP-16b/#41
 
