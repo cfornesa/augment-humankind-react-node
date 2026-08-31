@@ -105,6 +105,9 @@ describe('authentication boundary', () => {
       async saveUserProfilePhoto(userId: string, input: { filename: string }) {
         return userId === user.id ? `/api/profile-photos/${input.filename}` : null;
       },
+      async removeUserProfilePhoto(userId: string) {
+        return userId === user.id;
+      },
       async commentTarget() {
         return { itemType: 'post', itemId: 7, postId: 7 };
       },
@@ -503,6 +506,11 @@ describe('authentication boundary', () => {
       .send(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
     expect(photo.status).toBe(200);
     expect(photo.body.imageUrl).toContain('/api/profile-photos/profile-dev-user-');
+    const removed = await agent.post('/api/auth/profile/photo/delete')
+      .set('x-csrf-token', csrf.body.csrfToken)
+      .send({});
+    expect(removed.status).toBe(200);
+    expect(removed.body).toEqual({ ok: true });
   });
 
   it('protects the admin user-profile inventory and edit', async () => {
