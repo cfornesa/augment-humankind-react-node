@@ -14,7 +14,7 @@ dependency, then backlog order.
 | 6 | AH-07 public shell foundation | completed | shell/browser/accessibility QA pass |
 | 7 | AH-07a public routes/canonical parity | completed | route/canonical/redirect QA pass |
 | 10 | AH-09 CMS and media foundation | completed | CMS integrity and QA pass; media lifecycle remains #11 |
-| 11 | AH-09a media lifecycle | implementation-in-progress | additive local native-media ownership migration approved and applied; QA must complete lifecycle evidence and reconcile pre-existing local operational drift |
+| 11 | AH-09a media lifecycle | completed | ownership migration and lifecycle QA pass; GitHub #11 closed; cross-domain attachment work continues in #22 |
 | 12 | AH-10 blog/comments/rendering | completed | QA PASS; child blog/moderation/feed/provider work reconciled; local rich-rendering browser evidence verified |
 | 15 | AH-11a AI/immersive boundaries | completed | child issues #32/#33/#34/#42 completed; provider-free browser/device boundary verified |
 | 16 | AH-12 migration/reconciliation | completed | guarded 41-table/3,594-row local parity rehearsal and full reconciliation passed; GitHub #16 closed |
@@ -95,18 +95,16 @@ navigation/section ordering, optimistic page conflicts, and audit retention
 passed. The unauthenticated editor now reports `authentication_required`.
 Media upload lifecycle remains explicitly scoped to AH-09a/#11.
 
-## Issue handoff — AH-09a/#11
+## Issue completion — AH-09a/#11
 
-Status: implementation in progress after the approved local ownership
-decision. Server-side inspection, bounded uploads, replacement, confirmation,
-deletion, delivery, and disposable local MySQL lifecycle tests pass. The
-additive local `media_files.owner_user_id` migration is applied and new native
-media creation paths stamp the authenticated owner. The production MySQL
-database for augmenthumankind.com remains read-only during this increment and
-is the authoritative shared backend for the existing PHP application and this
-rewrite. Remaining gates are full ownership/lifecycle QA and explicit handling
-of the pre-existing local audit/navigation/user timestamp drift. Child #22
-separately tracks media-to-content attachment behavior.
+Status: completed after criterion-level QA. Server-side inspection, bounded
+uploads, replacement, confirmation, deletion, delivery, and disposable local
+MySQL lifecycle tests pass. The additive local `media_files.owner_user_id`
+migration is applied and new native media creation paths stamp the authenticated
+owner; non-admin/wrong-owner mutation attempts are denied by the server-side
+media-admin boundary. The production MySQL database for augmenthumankind.com
+remained read-only and authoritative throughout this local increment. The
+remaining cross-domain attachment behavior is explicitly tracked by child #22.
 Next issue: AH-10/#12.
 
 ## Issue completion — AH-10/#12
