@@ -504,12 +504,32 @@ function AdminSiteSettingsView() {
 type AdminSiteAsset = { id: number; assetKey: string; filename: string | null; mimeType: string; byteSize: number; url?: string };
 function SiteAssetPreview({ asset }: { asset: AdminSiteAsset }) {
   const [failed, setFailed] = useState(false);
-  const url = asset.url || `/api/site-assets/${asset.id}`;
-  if (failed) return <p className="error" role="alert">Preview unavailable for this asset. The stored file may be missing or invalid.</p>;
-  if (asset.mimeType.startsWith('image/')) return <img className="content-thumbnail" src={url} alt={asset.filename || asset.assetKey} loading="lazy" onError={() => setFailed(true)} />;
-  if (asset.mimeType.startsWith('audio/')) return <audio controls src={url} onError={() => setFailed(true)}><span>Audio preview unavailable.</span></audio>;
-  if (asset.mimeType.startsWith('video/')) return <video className="content-thumbnail" controls src={url} onError={() => setFailed(true)}><span>Video preview unavailable.</span></video>;
-  return <a href={url}>Open stored asset</a>;
+  const [replacement, setReplacement] = useState<File | null>(null);
+  const [message, setMessage] = useState('');
+  const [cacheBust, setCacheBust] = useState(0);
+  const replacementInputRef = useRef<HTMLInputElement>(null);
+  const url = `${asset.url || `/api/site-assets/${asset.id}`}${cacheBust ? `?v=${cacheBust}` : ''}`;
+  async function replace(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!replacement) { setMessage('Choose a replacement file.'); return; }
+    setMessage('Replacing…');
+    try {
+      const csrf = await getAdminCsrf();
+      const response = await fetch(`/admin/site-identity/assets/${asset.id}/replace`, { method: 'POST', headers: { 'content-type': replacement.type || 'application/octet-stream', 'x-filename': replacement.name, 'x-csrf-token': csrf }, credentials: 'same-origin', body: replacement });
+      if (!response.ok) { setMessage(response.status === 404 ? 'This site asset no longer exists.' : 'The site asset could not be replaced.'); return; }
+      setReplacement(null); if (replacementInputRef.current) replacementInputRef.current.value = ''; setCacheBust(Date.now()); setFailed(false); setMessage('Replaced.');
+    } catch { setMessage('The site asset could not be replaced.'); }
+  }
+  const preview = failed
+    ? <p className="error" role="alert">Preview unavailable for this asset. The stored file may be missing or invalid.</p>
+    : asset.mimeType.startsWith('image/')
+      ? <img className="content-thumbnail" src={url} alt={asset.filename || asset.assetKey} loading="lazy" onError={() => setFailed(true)} />
+      : asset.mimeType.startsWith('audio/')
+        ? <audio controls src={url} onError={() => setFailed(true)}><span>Audio preview unavailable.</span></audio>
+        : asset.mimeType.startsWith('video/')
+          ? <video className="content-thumbnail" controls src={url} onError={() => setFailed(true)}><span>Video preview unavailable.</span></video>
+          : <a href={url}>Open stored asset</a>;
+  return <div>{preview}<form className="inline-form" onSubmit={(event) => void replace(event)}><label>Replacement file<input ref={replacementInputRef} required type="file" onChange={(event) => setReplacement(event.target.files?.[0] || null)} /></label><button className="button secondary-button" type="submit" disabled={message === 'Replacing…'}>Replace asset</button></form>{message && <p className={message === 'Replacing…' || message === 'Replaced.' ? 'status' : 'error'} role={message === 'Replacing…' || message === 'Replaced.' ? 'status' : 'alert'}>{message}</p>}</div>;
 }
 function AdminSiteAssetsView() {
   const [assets, setAssets] = useState<AdminSiteAsset[]>([]);

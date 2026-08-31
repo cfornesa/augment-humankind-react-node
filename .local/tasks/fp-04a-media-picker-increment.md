@@ -73,3 +73,8 @@ responses. API coverage verifies the replacement response and exact metadata.
 Verification: full API suite 176 passed and 7 expected skips; typecheck, build,
 safety, discovery, and diff checks passed. The issue remains open for the
 cross-domain ownership/orphan decision and remaining attachment workflows.
+
+Authenticated browser verification also passed on the isolated local stack:
+each existing site asset exposed the `Replace asset` control and the browser
+reported no console errors. Temporary local administrator-role state was
+restored after the check.
