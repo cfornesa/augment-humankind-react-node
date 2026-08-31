@@ -14,7 +14,9 @@ responses. The authenticated admin platform callback now uses its own signed
 redirect path, encrypts access/refresh tokens before persistence, stores only
 non-secret profile metadata, upserts duplicate connections safely, records an
 audit event, and does not create an application login session. Local tests use
-mocks and do not call external providers or write shared/live data.
+mocks and do not call external providers or write shared/live data. The React
+admin now exposes explicit connect controls for supported OAuth providers and
+reports callback success/failure without exposing credentials.
 
 The remaining boundary is provider-specific platform OAuth support and
 verification for the syndication adapters, approved redirect/application

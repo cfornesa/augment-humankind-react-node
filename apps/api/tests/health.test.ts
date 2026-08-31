@@ -741,8 +741,9 @@ describe('authentication boundary', () => {
     const callback = await agent.get(`/admin/platform-connections/auth/google/callback?code=code&state=${encodeURIComponent(startUrl.searchParams.get('state') || '')}`);
     expect(callback.status).toBe(302);
     expect(callback.headers.location).toBe('/admin/platform-connections?connected=google');
-    expect(capturedConnection).toMatchObject({ userId: fixture.user.id, platform: 'google', metadata: expect.stringContaining('google-sub') });
-    expect(String(capturedConnection?.encryptedAccessToken)).not.toContain('google-access');
+    const persisted = capturedConnection as unknown as Record<string, unknown>;
+    expect(persisted).toMatchObject({ userId: fixture.user.id, platform: 'google', metadata: expect.stringContaining('google-sub') });
+    expect(String(persisted.encryptedAccessToken)).not.toContain('google-access');
     expect(fixture.sessions.size).toBe(1);
   });
 
