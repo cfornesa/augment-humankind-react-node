@@ -31,7 +31,7 @@ dependency, then backlog order.
 | 29 | FP-08a provider-backed email delivery | completed | QA PASS, GitHub #29 closed, server-only SMTP, truthful delivery, transient retry, and fail-closed behavior verified |
 | 30 | FP-07a feeds/search/import/jobs | completed | QA PASS, GitHub #30 closed, feed/search/import/job acceptance verified |
 | 31 | FP-09a native exhibits/collections | completed | QA PASS, GitHub #31 closed, exhibit/collection CRUD, ordered media, metadata, assignments, archived status, and authorization verified |
-| 32 | FP-10a artwork runtime/capture/export | handed_off | guarded admin runtime canvas capture increment verified; hardware/browser evidence remains |
+| 32 | FP-10a artwork runtime/capture/export | completed | QA PASS; sandbox runtime asset rendering and guarded PNG capture verified; GitHub #32 closed |
 | 33 | FP-11a immersive permissions/interactions | handed_off | external-track resource cleanup increment verified; browser/device evidence remains |
 | 38 | FP-13g Facebook syndication | completed | QA PASS, GitHub #38 closed, mocked adapter lifecycle, explicit publishing, idempotence, and secret safety verified |
 | 34 | FP-12a accepted AI result persistence | completed | QA PASS, GitHub #34 closed, review-first persistence, provenance, retries, cancellation, and secret safety verified |
@@ -252,17 +252,17 @@ implementation gap was found in this issue; live remote feed/provider and
 deployment scheduling proof remain verification boundaries. GitHub issue #30
 remains open for that evidence.
 
-## Issue handoff — FP-10a/#32
+## Issue completion — FP-10a/#32
 
-Runtime and export acceptance is implemented locally: attached image, model,
-audio, and other media references are resolved into the isolated `srcDoc`
-runtime and rewritten into bounded self-contained ZIP paths; the runtime uses
-opaque-origin sandboxing, restrictive CSP, and explicit permission gates;
-capture and thumbnail paths accept only validated bounded PNG data and return
-truthful unsupported/failure responses. Artifact, runtime, and API tests pass.
-No additional safe gap was found without introducing an unapproved runtime or
-external asset dependency. GitHub issue #32 remains open for hardware/browser
-capture evidence.
+Status: complete. Attached image, model, audio, and other media references are
+resolved into the isolated `srcDoc` runtime and rewritten into bounded
+self-contained ZIP paths. Runtime media is preloaded and inlined as bounded
+data URLs for opaque-origin rendering; capture and thumbnail paths accept only
+validated bounded PNG data and return truthful unsupported/failure responses.
+The browser loaded artwork #123, confirmed the `allow-scripts` sandbox, and
+confirmed a media asset rendered. Artifact, runtime, API, typecheck, build,
+safety, discovery, and diff gates pass. GitHub issue #32 is closed as
+COMPLETED.
 
 ## Issue handoff — FP-11a/#33 (current increment)
 

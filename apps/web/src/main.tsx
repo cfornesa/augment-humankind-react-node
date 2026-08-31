@@ -43,6 +43,37 @@ function pieceRenderDocument(render: ArtPieceRender): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><style>${css}</style></head><body>${html}<script>${script}</script></body></html>`;
 }
 
+function blobDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('invalid_media_data'));
+    reader.onerror = () => reject(reader.error || new Error('media_read_failed'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function prepareRuntimeRender(render: ArtPieceRender): Promise<{ render: ArtPieceRender; failedAssets: number }> {
+  let remainingBytes = 128 * 1024 * 1024;
+  let failedAssets = 0;
+  const media = await Promise.all(render.media.map(async (asset) => {
+    try {
+      const response = await fetch(asset.url, { credentials: 'same-origin' });
+      if (!response.ok) throw new Error('media_fetch_failed');
+      const contentLength = Number(response.headers.get('content-length') || 0);
+      if (contentLength > 64 * 1024 * 1024 || contentLength > remainingBytes) throw new Error('media_too_large');
+      const bytes = await response.arrayBuffer();
+      if (bytes.byteLength > 64 * 1024 * 1024 || bytes.byteLength > remainingBytes) throw new Error('media_too_large');
+      remainingBytes -= bytes.byteLength;
+      const mimeType = response.headers.get('content-type')?.split(';', 1)[0] || asset.mimeType || 'application/octet-stream';
+      return { ...asset, url: await blobDataUrl(new Blob([bytes], { type: mimeType })) };
+    } catch {
+      failedAssets += 1;
+      return asset;
+    }
+  }));
+  return { render: { ...render, media }, failedAssets };
+}
+
 function RuntimePieceView({ render, immersive = false }: { render: ArtPieceRender | null; immersive?: boolean }) {
   if (!render) return <section className="content-panel" aria-labelledby="runtime-piece-heading"><h2 id="runtime-piece-heading">Piece unavailable</h2><p className="empty-state">This interactive piece is not available.</p></section>;
   return <RuntimePieceFrame key={`${render.id}-${render.versionNumber}`} render={render} immersive={immersive} />;
@@ -139,15 +170,25 @@ function ImmersiveInteractionControls({ surfaceRef }: { surfaceRef: RefObject<HT
 function RuntimePieceFrame({ render, immersive }: { render: ArtPieceRender; immersive: boolean }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [runtimeRender, setRuntimeRender] = useState<ArtPieceRender | null>(null);
+  const [failedAssets, setFailedAssets] = useState(0);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const releaseDeviceRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setRuntimeRender(null); setFailedAssets(0); setState('loading');
+    void prepareRuntimeRender(render).then((prepared) => {
+      if (!cancelled) { setRuntimeRender(prepared.render); setFailedAssets(prepared.failedAssets); }
+    }).catch(() => { if (!cancelled) { setRuntimeRender(render); setFailedAssets(render.media.length); } });
+    return () => { cancelled = true; };
+  }, [render]);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => setReducedMotion(media.matches);
     update(); media.addEventListener?.('change', update);
     return () => media.removeEventListener?.('change', update);
   }, []);
-  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-labelledby="runtime-piece-heading"><h1 id="runtime-piece-heading" className="sr-only">{render.title || 'Interactive piece'}</h1>{immersive && <><p className="runtime-piece-status" role="status">Interactive mode is isolated from the site. Camera, microphone, fullscreen, and motion access are requested by the artwork only after visitor interaction and may be unavailable in this browser or context.</p><ImmersiveDeviceControls releaseRef={releaseDeviceRef} /><ImmersiveInteractionControls surfaceRef={surfaceRef} /></>}{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}<div ref={surfaceRef} className="runtime-piece-surface">{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>The isolated runtime could not be loaded. Try the detail page or another compatible browser.</p><a className="button" href={`/pieces/${render.id}`}>View piece details</a></section> : <iframe title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox="allow-scripts" allow="fullscreen; camera; microphone; accelerometer; gyroscope; autoplay" onLoad={() => setState('ready')} onError={() => { releaseDeviceRef.current?.(); setState('failed'); }} srcDoc={pieceRenderDocument(render)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}<p className="runtime-piece-footer"><a href={`/pieces/${render.id}`}>View piece details</a></p></main>;
+  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-labelledby="runtime-piece-heading"><h1 id="runtime-piece-heading" className="sr-only">{render.title || 'Interactive piece'}</h1>{immersive && <><p className="runtime-piece-status" role="status">Interactive mode is isolated from the site. Camera, microphone, fullscreen, and motion access are requested by the artwork only after visitor interaction and may be unavailable in this browser or context.</p><ImmersiveDeviceControls releaseRef={releaseDeviceRef} /><ImmersiveInteractionControls surfaceRef={surfaceRef} /></>}{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}{failedAssets > 0 && <p className="runtime-piece-status" role="status">Some artwork assets could not be loaded; the runtime may be incomplete.</p>}<div ref={surfaceRef} className="runtime-piece-surface">{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>The isolated runtime could not be loaded. Try the detail page or another compatible browser.</p><a className="button" href={`/pieces/${render.id}`}>View piece details</a></section> : runtimeRender && <iframe title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox="allow-scripts" allow="fullscreen; camera; microphone; accelerometer; gyroscope; autoplay" onLoad={() => setState('ready')} onError={() => { releaseDeviceRef.current?.(); setState('failed'); }} srcDoc={pieceRenderDocument(runtimeRender)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}<p className="runtime-piece-footer"><a href={`/pieces/${render.id}`}>View piece details</a></p></main>;
 }
 
 function RuntimeCollectionView({ collection, pieces }: { collection: PortfolioCollection | null; pieces: ArtPiece[] }) {
