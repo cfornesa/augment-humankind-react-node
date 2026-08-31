@@ -12,6 +12,7 @@
     "db:export:live": "node scripts/export-live-db.mjs",
     "db:local:verify": "node --env-file=.env scripts/verify-local-db.mjs",
     "db:concurrency:verify": "node --env-file=.env --import tsx/esm scripts/verify-db-concurrency.mjs",
+    "db:rate-limit:verify": "node --env-file=.env --import tsx/esm scripts/verify-magic-rate-limit.mjs",
     "db:test:reset": "node --env-file=.env scripts/reset-local-test-db.mjs",
     "db:recovery:verify": "node --env-file=.env scripts/verify-local-recovery.mjs",
     "db:migrate:local": "node --env-file=.env scripts/migrate-local-db.mjs",

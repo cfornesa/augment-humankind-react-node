@@ -1,4 +1,4 @@
-import { type Pool } from 'mysql2/promise';
+import { type Pool, type PoolConnection } from 'mysql2/promise';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseConfig } from './config.js';
 import { buildCollectionArtifactArchive, buildPieceArtifactArchive, type ArtifactMedia, type PieceArtifact } from './artifact-export.js';
@@ -7,7 +7,7 @@ import { likePattern, parseSearchQuery, snippet } from './search.js';
 import type { AuthRepository, AuthUser } from './auth.js';
 import { createHash } from 'node:crypto';
 
-export type QueryableDatabase = Pick<Pool, 'query'>;
+export type QueryableDatabase = Pick<Pool, 'query'> & { getConnection?: () => Promise<PoolConnection> };
 
 type SiteSettingsRow = Record<string, unknown>;
 type NavigationRow = Record<string, unknown>;
@@ -683,21 +683,49 @@ export class PublicReadRepository implements AuthRepository {
 
   async consumeRateLimit(scope: string, subject: string, limit: number, windowMs: number): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
     const boundedWindowMs = Math.max(1_000, Math.min(Math.trunc(windowMs), 86_400_000));
+    if (this.database.getConnection) {
+      const connection = await this.database.getConnection();
+      try {
+        await connection.query('INSERT IGNORE INTO rewrite_rate_limits (scope, subject, window_started_at, request_count) VALUES (?, ?, CURRENT_TIMESTAMP(3), 0)', [scope, subject]);
+        await connection.beginTransaction();
+        const [rows] = await connection.query('SELECT window_started_at, request_count FROM rewrite_rate_limits WHERE scope = ? AND subject = ? FOR UPDATE', [scope, subject]);
+        const row = (Array.isArray(rows) ? rows[0] : undefined) as Record<string, unknown> | undefined;
+        const rawStartedAt = row?.window_started_at;
+        const startedAt = rawStartedAt instanceof Date ? rawStartedAt.getTime() : typeof rawStartedAt === 'string' ? Date.parse(rawStartedAt) : Number.NaN;
+        const expired = !row || !Number.isFinite(startedAt) || Date.now() - startedAt >= boundedWindowMs;
+        const count = Number(row?.request_count ?? 0);
+        const allowed = expired || count < limit;
+        if (!row) {
+          throw new Error('rate_limit_row_unavailable');
+        } else if (expired) {
+          await connection.query('UPDATE rewrite_rate_limits SET window_started_at = CURRENT_TIMESTAMP(3), request_count = 1 WHERE scope = ? AND subject = ?', [scope, subject]);
+        } else if (allowed) {
+          await connection.query('UPDATE rewrite_rate_limits SET request_count = request_count + 1 WHERE scope = ? AND subject = ?', [scope, subject]);
+        }
+        await connection.commit();
+        return { allowed, retryAfterSeconds: Math.max(1, Math.ceil(((expired ? Date.now() : startedAt) + boundedWindowMs - Date.now()) / 1000)) };
+      } catch (error) {
+        await connection.rollback().catch(() => undefined);
+        throw error;
+      } finally {
+        connection.release();
+      }
+    }
     const cutoffOffsetMicros = -boundedWindowMs * 1_000;
-    await this.database.query(
+    const [changeResult] = await this.database.query(
       `INSERT INTO rewrite_rate_limits (scope, subject, window_started_at, request_count)
        VALUES (?, ?, CURRENT_TIMESTAMP(3), 1)
        ON DUPLICATE KEY UPDATE
-         request_count = IF(window_started_at <= TIMESTAMPADD(MICROSECOND, ?, CURRENT_TIMESTAMP(3)), 1, request_count + 1),
+         request_count = IF(window_started_at <= TIMESTAMPADD(MICROSECOND, ?, CURRENT_TIMESTAMP(3)), 1, IF(request_count < ?, request_count + 1, request_count)),
          window_started_at = IF(window_started_at <= TIMESTAMPADD(MICROSECOND, ?, CURRENT_TIMESTAMP(3)), CURRENT_TIMESTAMP(3), window_started_at)`,
-      [scope, subject, cutoffOffsetMicros, cutoffOffsetMicros],
+      [scope, subject, cutoffOffsetMicros, limit, cutoffOffsetMicros],
     );
     const [rows] = await this.database.query('SELECT window_started_at, request_count FROM rewrite_rate_limits WHERE scope = ? AND subject = ? LIMIT 1', [scope, subject]);
     const row = (Array.isArray(rows) ? rows[0] : undefined) as Record<string, unknown> | undefined;
     const startedAt = row?.window_started_at instanceof Date ? row.window_started_at.getTime() : Date.now();
     const count = Number(row?.request_count ?? 0);
     const retryAfterSeconds = Math.max(1, Math.ceil((startedAt + boundedWindowMs - Date.now()) / 1000));
-    return { allowed: count <= limit, retryAfterSeconds };
+    return { allowed: Number((changeResult as { affectedRows?: number }).affectedRows ?? 0) > 0 && count <= limit, retryAfterSeconds };
   }
 
   async consumeVerificationToken(tokenHash: string, context: 'member' | 'admin'): Promise<string | null> {

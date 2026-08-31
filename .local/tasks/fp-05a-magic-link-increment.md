@@ -11,8 +11,10 @@ remain unchanged.
 
 - Added the project-owned `rewrite_rate_limits` MySQL table in migration
   `0002-shared-rate-limits.sql`.
-- Added an atomic repository upsert that shares request windows across Node
-  workers and returns bounded retry information.
+- Added a transaction-backed repository operation that seeds the keyed row,
+  locks it with `SELECT ... FOR UPDATE`, shares request windows across Node
+  workers, and returns bounded retry information without race-prone
+  increment-then-select decisions.
 - Magic-link requests use the shared limiter when the repository is available;
   deterministic in-memory fallback remains for isolated test doubles.
 - Applied the migration only to local database `local_augment`.
@@ -24,6 +26,8 @@ remain unchanged.
 - Local DB migration: applied successfully; no production target used.
 - Concurrent local DB probe: 32 requests, 10 pooled connections, queue limit 0,
   read-only verification passed.
+- `npm run db:rate-limit:verify`: 12 concurrent requests produced exactly 5
+  allowed and 7 limited results; the unique verification row was cleaned up.
 - Typecheck, diff validation, and repository safety verification passed.
 
 ## Remaining boundary

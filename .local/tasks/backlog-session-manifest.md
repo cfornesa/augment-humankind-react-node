@@ -164,14 +164,16 @@ The existing local login UI and hashed verification-token primitives were
 verified with route-level tests for normalized issuance, invalid input,
 member/admin context enforcement, single-use consumption, session creation,
 admin allowlisting, and bounded failures. This increment replaces the
-magic-link process-local rate limiter with an atomic MySQL-backed upsert in the
-project-owned `rewrite_rate_limits` table, so concurrent Node workers share
-the same request window. The migration was applied only to local database
+magic-link process-local rate limiter with a transaction-backed MySQL limiter
+using keyed row locking in the project-owned `rewrite_rate_limits` table, so
+concurrent Node workers share the same request window without race-prone
+decisions. The migration was applied only to local database
 `local_augment`; 32 concurrent read probes used the configured pool without
-exhaustion. Focused repository coverage passed 42 tests and the complete API
-suite passed 168 tests with 7 expected skips. Production mail delivery and
-provider-backed failure/browser evidence remain open. GitHub issue #23 remains
-open.
+exhaustion, and the dedicated 12-request verifier produced exactly 5 allowed
+and 7 limited results. Focused repository coverage passed 42 tests and the
+complete API suite passed 168 tests with 7 expected skips. Production mail
+delivery and provider-backed failure/browser evidence remain open. GitHub
+issue #23 remains open.
 
 ## Issue increment — FP-06b/#27
 
