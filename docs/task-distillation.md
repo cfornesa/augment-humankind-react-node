@@ -41,7 +41,8 @@ decision may defer or retire it.
 ## Complete issue manifest
 
 All non-completed entries now have actual GitHub issues. Completed items are
-not duplicated; AH-02 remains open but explicitly deferred.
+not duplicated; AH-02 now has the user-supplied account evidence recorded,
+while AH-12c remains open pending an actual non-production deployment.
 
 | ID | GitHub issue |
 |---|---|
@@ -89,7 +90,7 @@ not duplicated; AH-02 remains open but explicitly deferred.
 | 18 | AH-11a | Add deterministic AI boundaries, camera/audio permissions, immersive fallbacks, and reduced motion. | AH-11, provider/browser decisions | PROPOSED | Engineer / provider-accessibility-browser QA | AI, media, accessibility |
 | 19 | AH-12 | Build repeatable legacy migration and reconciliation with provenance/media integrity. | AH-03, AH-09, AH-09a, AH-10, AH-11 | PROPOSED | Engineer / migration QA | migration, integrity |
 | 20 | AH-12a | Complete security, API, migration, browser, accessibility, backup/restore, and release verification. | Prior implementation items | PROPOSED | QA / engineer fixes findings | security, accessibility, collaboration |
-| 21 | AH-02 | Verify account-specific Hostinger runtime, database, operations, and cron. | Deployment consideration | DEFERRED | PM + engineer / deployment QA | migration; not local-MVP blocker |
+| 21 | AH-02 | Verify account-specific Hostinger runtime, database, operations, and cron. | Deployment consideration | COMPLETE | PM + engineer / deployment QA | deployment-time questions remain explicitly recorded |
 | 22 | AH-12b | Reconcile and maintain the GitHub issue set. | AH-12a, repository-access verification | COMPLETE | PM / CI QA | collaboration |
 | 23 | AH-12c | Validate approved build/start topology and operations on non-production Hostinger. | AH-12b, hPanel evidence | PROPOSED | PM + engineer / deployment QA | migration, security |
 

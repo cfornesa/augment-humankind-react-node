@@ -9,7 +9,7 @@ dependency, then backlog order.
 
 | Issue | Title | Initial status | Order/dependency note |
 |---:|---|---|---|
-| 1 | AH-02 Hostinger runtime and operations evidence | open/deferred | deployment evidence boundary |
+| 1 | AH-02 Hostinger runtime and operations evidence | completed | user-supplied Cloud Startup/account evidence and open-question record; GitHub #1 closed |
 | 4 | AH-05 capability classification | completed | disposition register and QA pass |
 | 6 | AH-07 public shell foundation | completed | shell/browser/accessibility QA pass |
 | 7 | AH-07a public routes/canonical parity | completed | route/canonical/redirect QA pass |
@@ -53,15 +53,12 @@ dependency-blocked, verification-bound, or handed off; its local manifest
 status must still record the exact owner and next action. No later issue may
 be selected until the active issue reaches one of those terminal local states.
 
-## Issue handoff — AH-02/#1
+## Superseded issue handoff — AH-02/#1
 
-Status: handed-off / verification-boundary. The repository contains only
-preliminary hosting documentation; no account-specific hPanel evidence is
-available locally. Owner: deployment PM. Next action: capture redacted
-account-specific Node workflow/version, build/start, environment-variable,
-logs, restart/redeploy, MySQL import, backup, and cron evidence when the
-non-production deployment phase is authorized. This does not block local
-parity implementation.
+Historical status before the user supplied account-specific Cloud Startup
+evidence. This handoff was superseded by the completion entry below; GitHub
+issue #1 is closed. AH-12c/#19 remains open for actual non-production runtime
+verification.
 
 ## Issue handoff — AH-05/#4
 
@@ -174,6 +171,19 @@ route matrix, approved rewrite rows, and handler inventory reconcile exactly;
 permanent redirects, SPA fallback, bounded API 404 behavior, canonical links,
 and published-only route boundaries passed. GitHub issue #24 is closed. Next
 issue: FP-04a/#22.
+
+## Issue completion — AH-02/#1
+
+Status: completed after PM/QA documentation and evidence reconciliation. The
+user confirmed Cloud Startup, the `New Website` Node/React workflow, repository
+assignment, Node `20.x`, secret environment variables, reuse of the existing
+production MySQL database, and automatic deployment from the working
+`node-portfolio` reference. Its checked-in deployment shape records
+`npm install`, `server.bundle.js`, and `node server.bundle.js`; the supplied
+Hostinger screenshot records daily backups, runtime logs, database access, and
+the observed resource/performance panels. Restart/redeploy internals, cron
+execution, import limits, and final process topology remain explicitly open
+questions for AH-12c/#19. GitHub issue #1 was closed after QA PASS.
 
 ## Issue completion — FP-13h/#39
 

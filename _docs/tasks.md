@@ -38,11 +38,13 @@ MySQL limits, backups, environment variables, logs, restarts, and scheduled
 jobs. Acceptance: `docs/hosting-and-database.md` contains account-specific
 evidence or clearly marked open questions.
 
-Next action: follow `docs/pre-implementation-runbook.md` and capture the plan
-name and hPanel values or screenshots, including the Node Web App workflow,
-React/static-build compatibility, environment
-variables, runtime logs, redeploy/restart, MySQL import, and cron behavior;
-public documentation is only preliminary evidence.
+Completed evidence record: `docs/hosting-and-database.md` now captures the
+user-confirmed Cloud Startup/New Website workflow, Node 20.x, secret
+environment variables, existing production MySQL reuse, the working
+`node-portfolio` deployment reference (`npm install`, `server.bundle.js`, and
+auto-deployment), and the supplied resource/operations screenshot. Restart,
+redeploy internals, import limits, cron execution, and final process topology
+remain explicitly marked as deployment-time questions.
 
 ### AH-03 — Reconcile shared database and isolate write tests
 

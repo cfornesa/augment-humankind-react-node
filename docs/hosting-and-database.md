@@ -30,22 +30,38 @@ environment variables, inspect runtime logs, and redeploy. This supports
 investigating the requested shape, but it does not by itself prove that this
 account can serve a React build and long-running API process together.
 
-## Observed evidence from a separate application
+## Account-specific evidence supplied by the user
 
-Screenshots supplied on 2026-08-29 show another application on the user's
-Hostinger account or a similar account. They are evidence only, not setup
-instructions for this repository and not proof of this rewrite's deployment
-configuration. Visible signals include a running Node application with
-auto-deployment, Node `20.x`, custom build/output settings, runtime logs, a
-database connection surface, daily backups, SSL/CDN and malware-protection
-indicators, and account panels showing 200 GB disk, 2,000,000 inodes, and
-10-web-app capacity.
+The user confirmed that this is the Hostinger Cloud Startup account and that
+creating a Node/React application is done through `New Website`, selecting the
+appropriate application option, and assigning the repository. The normal
+runtime selection is Node `20.x`. Environment-variable names and values can be
+entered as Hostinger secrets. An existing production MySQL database is already
+available for this rewrite; no new database should be created for it.
 
-This strengthens the case that Hostinger Node deployment is plausible, but
-does not establish this rewrite's start command, process model, database
-network policy, restore procedure, cron behavior, or available resources.
-Those remain a later deployment gate. The screenshots contain no rewrite
-credentials and are not copied into the repository.
+The user also identified the sibling `node-portfolio` repository as a working
+Node application on the same account. Its checked-in configuration records the
+observed deployment shape: `npm install` for installation,
+`server.bundle.js` as the entry file, and a bundled Express server started with
+`node server.bundle.js`. The user confirmed that commits pushed to its remote
+repository are automatically synchronized by the associated Hostinger Node
+application (auto-deployment). This is a feasibility reference, not an
+instruction to copy its application code or secrets into this rewrite.
+
+The supplied Hostinger screenshot is evidence, not executable instructions.
+It visibly shows daily backups, runtime logs, a database connection surface,
+and plan/resource panels showing 200 GB disk, 2,000,000 inodes, 10 web apps,
+17.74 GB disk usage, 94.7K inode usage, 2 web apps in use, 4% CPU, and 676 MB
+memory at the displayed measurement. It also shows desktop/mobile performance
+scores of 99/81 for that application. These values are recorded as observed
+account evidence and are not treated as limits for this rewrite unless
+Hostinger exposes them as such.
+
+The evidence does not establish this rewrite's final start command, process
+model, database network policy, restore procedure, cron behavior, or failure
+handling. Those remain explicitly marked deployment-time questions. The
+screenshot contains no rewrite credentials and is not copied into the
+repository.
 
 Hostinger's general framework guidance also contains a React caveat focused on
 server-side rendering and VPS requirements. Treat that as a compatibility
