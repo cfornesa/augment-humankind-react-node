@@ -48,12 +48,18 @@ function RuntimePieceView({ render, immersive = false }: { render: ArtPieceRende
   return <RuntimePieceFrame key={`${render.id}-${render.versionNumber}`} render={render} immersive={immersive} />;
 }
 
-function ImmersiveDeviceControls() {
+function ImmersiveDeviceControls({ releaseRef }: { releaseRef: React.MutableRefObject<(() => void) | null> }) {
   const [state, setState] = useState<'idle' | 'requesting' | 'granted' | 'denied' | 'unavailable' | 'insecure'>('idle');
   const [device, setDevice] = useState<'camera' | 'microphone' | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   function release() { streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null; setDevice(null); setState('idle'); }
-  useEffect(() => () => { streamRef.current?.getTracks().forEach((track) => track.stop()); }, []);
+  useEffect(() => {
+    releaseRef.current = release;
+    return () => {
+      releaseRef.current = null;
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, [releaseRef]);
   async function requestDevice(next: 'camera' | 'microphone') {
     release();
     if (!window.isSecureContext) { setState('insecure'); return; }
@@ -126,13 +132,14 @@ function RuntimePieceFrame({ render, immersive }: { render: ArtPieceRender; imme
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [reducedMotion, setReducedMotion] = useState(false);
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const releaseDeviceRef = useRef<(() => void) | null>(null);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => setReducedMotion(media.matches);
     update(); media.addEventListener?.('change', update);
     return () => media.removeEventListener?.('change', update);
   }, []);
-  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-labelledby="runtime-piece-heading"><h1 id="runtime-piece-heading" className="sr-only">{render.title || 'Interactive piece'}</h1>{immersive && <><p className="runtime-piece-status" role="status">Interactive mode is isolated from the site. Camera, microphone, fullscreen, and motion access are requested by the artwork only after visitor interaction and may be unavailable in this browser or context.</p><ImmersiveDeviceControls /><ImmersiveInteractionControls surfaceRef={surfaceRef} /></>}{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}<div ref={surfaceRef} className="runtime-piece-surface">{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>The isolated runtime could not be loaded. Try the detail page or another compatible browser.</p><a className="button" href={`/pieces/${render.id}`}>View piece details</a></section> : <iframe title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox="allow-scripts" allow="fullscreen; camera; microphone; accelerometer; gyroscope; autoplay" onLoad={() => setState('ready')} onError={() => setState('failed')} srcDoc={pieceRenderDocument(render)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}<p className="runtime-piece-footer"><a href={`/pieces/${render.id}`}>View piece details</a></p></main>;
+  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-labelledby="runtime-piece-heading"><h1 id="runtime-piece-heading" className="sr-only">{render.title || 'Interactive piece'}</h1>{immersive && <><p className="runtime-piece-status" role="status">Interactive mode is isolated from the site. Camera, microphone, fullscreen, and motion access are requested by the artwork only after visitor interaction and may be unavailable in this browser or context.</p><ImmersiveDeviceControls releaseRef={releaseDeviceRef} /><ImmersiveInteractionControls surfaceRef={surfaceRef} /></>}{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}<div ref={surfaceRef} className="runtime-piece-surface">{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>The isolated runtime could not be loaded. Try the detail page or another compatible browser.</p><a className="button" href={`/pieces/${render.id}`}>View piece details</a></section> : <iframe title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox="allow-scripts" allow="fullscreen; camera; microphone; accelerometer; gyroscope; autoplay" onLoad={() => setState('ready')} onError={() => { releaseDeviceRef.current?.(); setState('failed'); }} srcDoc={pieceRenderDocument(render)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}<p className="runtime-piece-footer"><a href={`/pieces/${render.id}`}>View piece details</a></p></main>;
 }
 
 function RuntimeCollectionView({ collection, pieces }: { collection: PortfolioCollection | null; pieces: ArtPiece[] }) {

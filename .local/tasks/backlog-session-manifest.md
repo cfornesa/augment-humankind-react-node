@@ -32,7 +32,7 @@ dependency, then backlog order.
 | 30 | FP-07a feeds/search/import/jobs | handed_off | local compatibility implementation verified; remote/deployment evidence remains |
 | 31 | FP-09a native exhibits/collections | handed_off | conditional iframe/content media and exhibit-text AI increments complete; broader ownership and browser evidence remain |
 | 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
-| 33 | FP-11a immersive permissions/interactions | open | child of #15 |
+| 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
 | 38 | FP-13g Facebook syndication | open | depends on OAuth/provider boundary |
 | 34 | FP-12a accepted AI result persistence | open | depends on #15/provider boundary |
 | 39 | FP-13h Instagram syndication | open | depends on OAuth/provider boundary |
@@ -215,6 +215,17 @@ truthful unsupported/failure responses. Artifact, runtime, and API tests pass.
 No additional safe gap was found without introducing an unapproved runtime or
 external asset dependency. GitHub issue #32 remains open for hardware/browser
 capture evidence.
+
+## Issue handoff — FP-11a/#33 (current increment)
+
+Immersive controls now expose explicit secure-context, unavailable-device,
+denied-permission, user-gesture, fullscreen, orientation, and reduced-motion
+states. Camera and microphone tracks are stopped on explicit stop, replacement,
+unmount, and isolated iframe failure; the iframe remains sandboxed and receives
+only the declared capability permissions. Typecheck, production build, diff,
+and full API regression pass. Automated real-browser/device doubles and
+hardware-specific visible checks remain a browser capability boundary; no new
+runtime vendor was introduced. GitHub issue #33 remains open for that evidence.
 
 ## Issue increment — FP-09a/#31
 
