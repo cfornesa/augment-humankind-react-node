@@ -21,17 +21,17 @@ dependency, then backlog order.
 | 17 | AH-12a release verification | handed_off | depends on all implementation issues and recovery child #35 |
 | 19 | AH-12c non-production Hostinger validation | handed_off | account-specific hPanel evidence required |
 | 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
-| 24 | FP-01a route/canonical completion | open | child of #7 |
+| 24 | FP-01a route/canonical completion | completed | route/canonical QA and reconciliation recorded below |
 | 22 | FP-04a media attachments/picker | handed_off | library filtering increment complete; cross-domain attachment ownership and browser evidence remain |
-| 23 | FP-05a magic-link/account lifecycle | open | child of #9/#12 |
+| 23 | FP-05a magic-link/account lifecycle | handed_off | shared MySQL rate-limit increment complete; SMTP/provider evidence remains |
 | 25 | FP-09b platform collections | handed_off | item-order increment complete; remaining ownership and browser evidence |
 | 28 | FP-06a blog/posts/categories/calendar | handed_off | calendar URL/date handling and inline category increment complete; richer content/provider/browser evidence remains |
 | 27 | FP-06b comments/moderation/reactions | handed_off | reaction API alias increment complete; broader moderation parity/browser evidence remains |
 | 26 | FP-03a CMS page/section workflows | handed_off | conditional form-section editor increment complete; broader CMS/browser evidence remains |
-| 29 | FP-08a provider-backed email delivery | open | explicit provider boundary |
-| 30 | FP-07a feeds/search/import/jobs | open | child of #12 |
+| 29 | FP-08a provider-backed email delivery | handed_off | local SMTP implementation verified; provider/deployment evidence remains |
+| 30 | FP-07a feeds/search/import/jobs | handed_off | local compatibility implementation verified; remote/deployment evidence remains |
 | 31 | FP-09a native exhibits/collections | handed_off | conditional iframe/content media and exhibit-text AI increments complete; broader ownership and browser evidence remain |
-| 32 | FP-10a artwork runtime/capture/export | open | child of artwork |
+| 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
 | 33 | FP-11a immersive permissions/interactions | open | child of #15 |
 | 38 | FP-13g Facebook syndication | open | depends on OAuth/provider boundary |
 | 34 | FP-12a accepted AI result persistence | open | depends on #15/provider boundary |
