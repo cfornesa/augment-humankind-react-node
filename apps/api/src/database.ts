@@ -1353,6 +1353,27 @@ export class PublicReadRepository implements AuthRepository {
     })) };
   }
 
+  async siteAsset(id: number): Promise<BinaryMedia | null> {
+    const [rows] = await this.database.query(
+      `SELECT id, filename, mime_type, byte_size, COALESCE(file_data, data) AS binary_data
+         FROM site_assets
+        WHERE id = ?
+        LIMIT 1`,
+      [id],
+    );
+    const asset = (Array.isArray(rows) ? rows[0] : undefined) as Record<string, unknown> | undefined;
+    if (!asset || asset.binary_data == null) return null;
+    return {
+      metadata: {
+        id: Number(asset.id),
+        filename: nullableString(asset, 'filename'),
+        mimeType: String(asset.mime_type ?? 'application/octet-stream'),
+        byteSize: Number(asset.byte_size ?? (asset.binary_data as Uint8Array).length),
+      },
+      data: asset.binary_data as Uint8Array,
+    };
+  }
+
   async createSiteAsset(assetKey: string, filename: string, mimeType: string, data: Uint8Array): Promise<number> {
     const [result] = await this.database.query('INSERT INTO site_assets (asset_key, filename, mime_type, byte_size, data, file_data) VALUES (?, ?, ?, ?, ?, ?)', [assetKey, filename, mimeType, data.length, data, data]);
     return Number((result as { insertId?: number }).insertId ?? 0);

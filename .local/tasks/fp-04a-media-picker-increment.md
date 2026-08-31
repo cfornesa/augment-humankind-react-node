@@ -20,3 +20,25 @@ lifecycle.
 
 Remaining cross-domain attachment mapping, ownership decisions, and browser
 coverage remain tracked under FP-04a/AH-09a.
+
+## Additional completed increment — site-asset delivery and preview
+
+Site assets now have a same-origin `/api/site-assets/:id` delivery endpoint
+backed by the existing `site_assets` LONGBLOB columns. The admin site-asset
+surface exposes image, audio, video, and generic-file previews, with an
+accessible broken-media alert when a stored binary cannot be rendered. The
+endpoint returns bounded invalid-ID/not-found responses and never exposes raw
+database details.
+
+Verification for this increment:
+
+- `npx vitest run tests/database.test.ts`: 46 passed.
+- Full API suite with local listener permission: 176 passed, 7 expected skips.
+- `npm run typecheck`, `npm run build`, `npm run safety:verify`,
+  `npm run discovery:verify`, and `git diff --check`: passed.
+- The unauthenticated browser render confirmed the new Site assets copy and
+  accessible loading/error states; authenticated asset data was not available
+  in the local browser session.
+
+The issue remains open for ownership/orphan reconciliation, remaining
+cross-domain attachment flows, and authenticated browser evidence.

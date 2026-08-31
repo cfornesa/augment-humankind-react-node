@@ -1596,6 +1596,24 @@ export function createApp(
     } catch { response.status(503).json({ error: 'service_unavailable' }); }
   });
 
+  app.get('/api/site-assets/:id', async (request, response) => {
+    if (!publicReadRepository) {
+      response.status(503).json({ error: 'database_not_configured' });
+      return;
+    }
+    const id = Number(request.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      response.status(400).json({ error: 'invalid_site_asset_id' });
+      return;
+    }
+    try {
+      const asset = await publicReadRepository.siteAsset(id);
+      asset ? sendMedia(request, response, asset) : response.status(404).json({ error: 'not_found' });
+    } catch {
+      response.status(503).json({ error: 'service_unavailable' });
+    }
+  });
+
   function themeCodeInput(request: express.Request, response: express.Response) {
     const text = (key: string, max = 750_000): string | null => {
       const value = request.body?.[key];

@@ -447,6 +447,45 @@ describe('profile photo repository reads', () => {
   });
 });
 
+describe('site asset repository reads', () => {
+  it('returns only stored binary site-asset data for delivery', async () => {
+    const database: QueryableDatabase = {
+      async query(sql: string, params?: unknown[]) {
+        expect(sql).toContain('FROM site_assets');
+        expect(sql).toContain('COALESCE(file_data, data)');
+        expect(params).toEqual([9]);
+        return [[{
+          id: 9,
+          asset_key: 'brand-logo',
+          filename: 'logo.png',
+          mime_type: 'image/png',
+          byte_size: 3,
+          binary_data: Buffer.from([1, 2, 3]),
+          data: Buffer.from([4, 5, 6]),
+        }], []];
+      },
+    } as unknown as QueryableDatabase;
+
+    const asset = await new PublicReadRepository(database).siteAsset(9);
+
+    expect(asset?.metadata).toEqual({
+      id: 9,
+      filename: 'logo.png',
+      mimeType: 'image/png',
+      byteSize: 3,
+    });
+    expect(Buffer.from(asset?.data || [])).toEqual(Buffer.from([1, 2, 3]));
+  });
+
+  it('does not deliver an asset without stored binary data', async () => {
+    const database: QueryableDatabase = {
+      async query() { return [[{ id: 9, filename: 'missing.bin', mime_type: 'application/octet-stream', binary_data: null }], []]; },
+    } as unknown as QueryableDatabase;
+
+    await expect(new PublicReadRepository(database).siteAsset(9)).resolves.toBeNull();
+  });
+});
+
 describe('scoped category administration', () => {
   it('creates a normalized unique category without crossing scopes', async () => {
     const calls: Array<{ sql: string; params?: unknown[] }> = [];

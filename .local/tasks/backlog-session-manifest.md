@@ -456,6 +456,15 @@ cross-domain attachment safety and wrong-owner behavior require an explicit
 product/architecture mapping or schema decision. GitHub issue #22 remains
 open. Next issue: FP-05a/#23.
 
+## Issue increment — FP-04a/#22 site-asset delivery
+
+The existing site-asset administration now has same-origin binary delivery and
+accessible image/audio/video/generic previews with truthful broken-media
+states. Repository, full API, typecheck, build, safety, discovery, and diff
+gates passed. Authenticated browser asset data was unavailable in the local
+session, and ownership/orphan reconciliation remains unresolved; GitHub issue
+#22 remains open.
+
 ## Issue completion — FP-01a/#24
 
 Status: completed after route and canonical parity QA. The route inventory,
