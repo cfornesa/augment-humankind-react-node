@@ -1,7 +1,7 @@
 # Hosting and Database Feasibility
 
 Status: local-MVP planning. Hostinger deployment validation is a later release
-gate. The existing PHP MySQL database is the shared application backend during
+gate. The production MySQL database used by the existing PHP application is the shared application backend during
 coexistence and may be configured explicitly for the React/Node runtime; no
 unapproved schema change or destructive operation is authorized by this
 document.
@@ -14,8 +14,8 @@ framework, database engine, authentication provider, or deployment topology.
 
 The intended eventual target is Hostinger Cloud Startup. The currently known
 account facts are sufficient for local planning: environment variables can be
-entered through hPanel and MySQL databases can be created. The existing PHP
-database credentials are already in the copied `.env`. That database remains
+entered through hPanel and MySQL databases can be created. The production MySQL
+credentials are already in the copied `.env`. That database remains
 live: it is the rewrite's authoritative read-only parity source, not a target
 for local writes, tests, imports, or migrations.
 

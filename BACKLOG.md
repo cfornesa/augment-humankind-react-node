@@ -29,7 +29,7 @@ Issues.
 ## Implementation planning
 
 The first implementation target is the secure local boundary in
-`docs/local-mvp-scope.md`. Hostinger deployment and the copied PHP database
+`docs/local-mvp-scope.md`. Hostinger deployment and the copied production MySQL database
 remain outside this implementation phase.
 
 - [completed] AH-06a Scaffold the approved local web/API workspace without a

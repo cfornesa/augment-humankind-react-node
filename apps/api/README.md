@@ -9,5 +9,5 @@ approved read/write compatibility boundaries documented in the root docs. It
 does not perform migrations at startup. MySQL can be configured with the
 preferred `LOCAL_DB_*` variables, explicit `DB_*` variables, or
 `REWRITE_DATABASE_URL`; the combined root dev runner passes the explicit
-configuration through, including the shared PHP/React database target. Each
+configuration through, including the shared production MySQL database target. Each
 Node process uses its own bounded pool and waits for available connections.

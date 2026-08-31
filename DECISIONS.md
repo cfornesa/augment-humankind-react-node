@@ -64,7 +64,7 @@
 - `local_augment` is the configured local rewrite database (MySQL 9.6.0).
 - The disposable `local_augment_test` database was reset from it and the
   rollback-scoped blog, CMS, and media integration suites passed (4 tests).
-- No production PHP database connection or write was used in this verification.
+- No production MySQL connection or write was used in this verification.
 
 ## 2026-08-29 — Admin page editor uses all-status reads
 
@@ -216,7 +216,7 @@
 - The user confirmed that the rewrite must support every database-backed
   function currently possible in the PHP application; no capability is to be
   omitted as a rewrite exception.
-- The live PHP production MySQL database is the authoritative source for
+- The shared production MySQL database used by the PHP application is the authoritative source for
   schema, relationships, content, media, roles, provenance, and observed data
   needed for parity reconciliation.
 - Read-only inspection of that database is authorized for reconciliation using

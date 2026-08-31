@@ -46,7 +46,7 @@ public documentation is only preliminary evidence.
 
 ### AH-03 — Reconcile shared database and isolate write tests
 
-Owner: engineer. Use the shared PHP/MySQL database as the authoritative parity
+Owner: engineer. Use the shared production MySQL database as the authoritative parity
 backend during coexistence, while creating a separate disposable-test target
 for destructive verification. Acceptance: controlled shared-runtime access,
 non-production safeguards, repeatable verification, and concurrent connection
