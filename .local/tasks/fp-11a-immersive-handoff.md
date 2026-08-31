@@ -7,10 +7,12 @@ unmount, runtime iframe failure, and an externally ended device track. The
 generated piece remains isolated by the sandbox/CSP boundary.
 
 Typecheck, production build, diff validation, and full API regression pass.
-Real device/browser permission doubles and hardware-specific visible checks
-remain external capability evidence; no provider or runtime vendor was added.
+The dependency-free device doubles cover secure-context/media-API fallback,
+permission denial, idempotent release, and externally ended tracks. The local
+browser visibly exposes the user-gesture controls and explicit idle state; no
+provider or runtime vendor was added.
 
-Implementation increment QA: `npm run typecheck`, `npm run build`, `npm test`
-(174 passed, 7 skipped), `npm run safety:verify`, `npm run discovery:verify`,
-and `git diff --check` all passed. The issue remains open for deterministic
-device doubles and visible browser evidence.
+Completion QA: `npm run typecheck`, `npm run build`, `npm test` (174 passed, 7
+skipped), `npm run --workspace @augment-humankind/web test` (4 passed),
+`npm run safety:verify`, `npm run discovery:verify`, and `git diff --check` all
+passed. GitHub issue #33 is closed as COMPLETED.

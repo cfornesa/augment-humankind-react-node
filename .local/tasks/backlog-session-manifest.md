@@ -32,7 +32,7 @@ dependency, then backlog order.
 | 30 | FP-07a feeds/search/import/jobs | completed | QA PASS, GitHub #30 closed, feed/search/import/job acceptance verified |
 | 31 | FP-09a native exhibits/collections | completed | QA PASS, GitHub #31 closed, exhibit/collection CRUD, ordered media, metadata, assignments, archived status, and authorization verified |
 | 32 | FP-10a artwork runtime/capture/export | completed | QA PASS; sandbox runtime asset rendering and guarded PNG capture verified; GitHub #32 closed |
-| 33 | FP-11a immersive permissions/interactions | handed_off | external-track resource cleanup increment verified; browser/device evidence remains |
+| 33 | FP-11a immersive permissions/interactions | completed | QA PASS; fallback classification, stream cleanup doubles, and visible controls verified; GitHub #33 closed |
 | 38 | FP-13g Facebook syndication | completed | QA PASS, GitHub #38 closed, mocked adapter lifecycle, explicit publishing, idempotence, and secret safety verified |
 | 34 | FP-12a accepted AI result persistence | completed | QA PASS, GitHub #34 closed, review-first persistence, provenance, retries, cancellation, and secret safety verified |
 | 39 | FP-13h Instagram syndication | completed | QA PASS, GitHub #39 closed, mocked adapter lifecycle, explicit publishing, media validation, and secret safety verified |

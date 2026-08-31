@@ -3,6 +3,7 @@ import type { RefObject } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { sanitizeRichHtml } from './rich-content.js';
+import { bindStreamLifecycle, deviceAvailability, permissionFailure } from './immersive-device.js';
 
 type SiteResponse = {
   site: {
@@ -83,13 +84,11 @@ function ImmersiveDeviceControls({ releaseRef }: { releaseRef: React.MutableRefO
   const [state, setState] = useState<'idle' | 'requesting' | 'granted' | 'denied' | 'unavailable' | 'insecure'>('idle');
   const [device, setDevice] = useState<'camera' | 'microphone' | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const streamReleaseRef = useRef<(() => void) | null>(null);
   function release() {
-    const stream = streamRef.current;
-    stream?.getTracks().forEach((track) => { track.removeEventListener('ended', handleTrackEnded); track.stop(); });
+    streamReleaseRef.current?.();
+    streamReleaseRef.current = null;
     streamRef.current = null; setDevice(null); setState('idle');
-  }
-  function handleTrackEnded() {
-    release();
   }
   useEffect(() => {
     releaseRef.current = release;
@@ -97,15 +96,16 @@ function ImmersiveDeviceControls({ releaseRef }: { releaseRef: React.MutableRefO
   }, [releaseRef]);
   async function requestDevice(next: 'camera' | 'microphone') {
     release();
-    if (!window.isSecureContext) { setState('insecure'); return; }
-    if (!navigator.mediaDevices?.getUserMedia) { setState('unavailable'); return; }
+    const availability = deviceAvailability(window.isSecureContext, Boolean(navigator.mediaDevices?.getUserMedia));
+    if (availability !== 'available') { setState(availability); return; }
     setState('requesting');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: next === 'camera', audio: next === 'microphone' });
-      stream.getTracks().forEach((track) => track.addEventListener('ended', handleTrackEnded, { once: true }));
-      streamRef.current = stream; setDevice(next); setState('granted');
+      streamRef.current = stream;
+      streamReleaseRef.current = bindStreamLifecycle(stream, () => { streamReleaseRef.current = null; streamRef.current = null; setDevice(null); setState('idle'); });
+      setDevice(next); setState('granted');
     }
-    catch (error) { setState(error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError') ? 'denied' : 'unavailable'); }
+    catch (error) { setState(permissionFailure(error instanceof DOMException ? error.name : undefined)); }
   }
   const status = state === 'requesting' ? 'Waiting for browser permission…' : state === 'granted' ? `${device === 'camera' ? 'Camera' : 'Microphone'} access is active.` : state === 'denied' ? 'Permission was denied. You can try again from a user gesture.' : state === 'insecure' ? 'Camera and microphone require a secure browser context.' : state === 'unavailable' ? 'This browser or device cannot provide that capability.' : 'Permission is requested only after you choose a device.';
   return <section className="runtime-device-controls" aria-labelledby="runtime-device-heading"><h2 id="runtime-device-heading">Optional device access</h2><p className="runtime-piece-status" role="status" aria-live="polite">{status}</p><div className="runtime-device-actions"><button className="button secondary-button" type="button" disabled={state === 'requesting'} onClick={() => void requestDevice('camera')}>Enable camera</button><button className="button secondary-button" type="button" disabled={state === 'requesting'} onClick={() => void requestDevice('microphone')}>Enable microphone</button>{state === 'granted' && <button className="button danger-button" type="button" onClick={release}>Stop access</button>}</div></section>;
