@@ -26,7 +26,7 @@ dependency, then backlog order.
 | 23 | FP-05a magic-link/account lifecycle | handed_off | shared MySQL rate-limit increment complete; SMTP/provider evidence remains |
 | 25 | FP-09b platform collections | handed_off | item-order increment complete; remaining ownership and browser evidence |
 | 28 | FP-06a blog/posts/categories/calendar | completed | QA PASS, GitHub #28 closed, post/category/section/calendar acceptance verified |
-| 27 | FP-06b comments/moderation/reactions | handed_off | reaction API alias increment complete; broader moderation parity/browser evidence remains |
+| 27 | FP-06b comments/moderation/reactions | completed | QA PASS, GitHub #27 closed, comment/moderation/reaction acceptance verified |
 | 26 | FP-03a CMS page/section workflows | handed_off | conditional form-section editor increment complete; broader CMS/browser evidence remains |
 | 29 | FP-08a provider-backed email delivery | handed_off | local SMTP implementation verified; provider/deployment evidence remains |
 | 30 | FP-07a feeds/search/import/jobs | handed_off | local compatibility implementation verified; remote/deployment evidence remains |
@@ -373,13 +373,12 @@ server-only. Live provider-backed delivery requires an approved provider,
 credential boundary, timeout/retry contract, and non-production authority.
 GitHub issue #29 remains open. Next issue: FP-07a/#30.
 
-## Issue handoff — FP-06b/#27
+## Issue completion — FP-06b/#27
 
-Status: handed-off / dependency-boundary. The existing post comment and
-moderation primitives do not yet provide complete React comment forms for
-pieces, exhibits, and exhibit collections, nor complete reaction parity and
-deleted-item exclusion coverage. Parent AH-10/#12 remains handed off. GitHub
-issue #27 remains open. Next issue: FP-08a/#29.
+Status: complete. React comment forms cover posts, pieces, exhibits, and
+exhibit collections; protected moderation/reaction operations, ownership,
+CSRF, rate limits, deletion, and public filtering are verified by QA PASS.
+GitHub issue #27 was closed as COMPLETED and the remote state was verified.
 
 ## Issue completion — FP-03a/#26
 

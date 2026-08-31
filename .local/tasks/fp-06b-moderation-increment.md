@@ -1,7 +1,6 @@
-# FP-06b / GitHub #27 — Moderation increment
+# FP-06b / GitHub #27 — Comments, moderation, and reactions complete
 
-Status: implementation increment complete; issue remains open for broader
-moderation parity and browser evidence.
+Status: complete after full acceptance QA and GitHub closure.
 
 ## Completed increment
 
@@ -15,5 +14,4 @@ CSRF, validation, not-found, and permanent-deletion behavior.
 - `npm test`: passed — 166 tests; 7 expected skips.
 - Existing reaction inventory/moderation route coverage remains passing.
 
-Remaining comment/reaction moderation parity and browser evidence remain
-tracked under FP-06b/AH-10.
+QA PASS was posted to GitHub issue #27 and the issue was closed as COMPLETED.
