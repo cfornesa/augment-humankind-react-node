@@ -1,6 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
 import type { ErrorRequestHandler } from 'express';
 import { readConfig, type AppConfig } from './config.js';
 import type {
@@ -74,9 +75,11 @@ export function createApp(
   contactMailSender?: ContactMailSender,
 ) {
   const app = express();
+  const webDistDir = config.webDistDir ? resolve(config.webDistDir) : undefined;
 
   app.disable('x-powered-by');
   app.use(helmet());
+  if (webDistDir) app.use(express.static(webDistDir, { index: 'index.html' }));
   app.use(express.json({ limit: config.jsonBodyLimit }));
   const rawMediaBody = express.raw({ type: '*/*', limit: '64mb' });
 
@@ -4639,6 +4642,18 @@ export function createApp(
   app.get('/:slug/feed.json', (request, response) => { void renderPageFeed(request, response, request.params.slug, 'json'); });
   app.get('/p/:slug/feed.xml', (request, response) => { response.redirect(301, `/${request.params.slug}/feed.xml`); });
   app.get('/p/:slug/feed.json', (request, response) => { response.redirect(301, `/${request.params.slug}/feed.json`); });
+
+  if (webDistDir) {
+    app.use((request, response, next) => {
+      if (request.method !== 'GET' || request.path.startsWith('/api/') || request.path.startsWith('/media/') || request.path.startsWith('/image/') || !request.accepts('html')) {
+        next();
+        return;
+      }
+      response.sendFile('index.html', { root: webDistDir }, (error) => {
+        if (error) next(error);
+      });
+    });
+  }
 
   app.use((_request, response) => {
     response.status(404).json({ error: 'not_found' });

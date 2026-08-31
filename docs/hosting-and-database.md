@@ -81,10 +81,12 @@ target remains required for automated destructive and migration verification.
 The repository's local production-readiness gate has been exercised without
 contacting Hostinger: `npm run release:verify` passed typecheck, API tests, the
 web build, repository safety, discovery inventory, and development smoke. The
-smoke verifier started the API and React/Vite processes on disposable dynamic
-loopback ports, confirmed `/health` and the web origin, and cleaned up both
-processes. This proves the local build/start boundary only; it is not evidence
-of Hostinger runtime behavior.
+single-process production entry path is `npm run build && npm start`; a fresh
+local run served `/`, `/admin/pages`, and built assets, returned 200 from
+`/health`, and preserved JSON 404 responses for unknown `/api/*` routes. The
+development smoke verifier also started and cleaned up the API and React/Vite
+processes on disposable loopback ports. This proves the local build/start
+boundary only; it is not evidence of Hostinger runtime behavior.
 
 ## Questions to answer before Hostinger deployment
 

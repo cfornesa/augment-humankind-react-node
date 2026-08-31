@@ -3,6 +3,7 @@ import { z } from 'zod';
 const environmentSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
   JSON_BODY_LIMIT: z.string().trim().min(1).default('1mb'),
+  WEB_DIST_DIR: z.string().trim().min(1).optional(),
   REWRITE_DATABASE_URL: z.string().trim().min(1).optional(),
   LOCAL_DB_HOST: z.string().trim().min(1).optional(),
   LOCAL_DB_PORT: z.coerce.number().int().min(1).max(65_535).default(3306),
@@ -65,6 +66,7 @@ export type DatabaseConfig = {
 export type AppConfig = {
   port: number;
   jsonBodyLimit: string;
+  webDistDir?: string;
   database: 'configured' | 'not_configured';
   databaseConfig?: DatabaseConfig;
   databasePool?: {
@@ -190,6 +192,7 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
   return {
     port: parsed.data.PORT,
     jsonBodyLimit: parsed.data.JSON_BODY_LIMIT,
+    webDistDir: parsed.data.WEB_DIST_DIR,
     database: databaseConfig ? 'configured' : 'not_configured',
     databaseConfig,
     databasePool,
@@ -229,6 +232,7 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
 export function startupSummary(config: AppConfig): string {
   return JSON.stringify({
     port: config.port,
+    webDistDir: config.webDistDir ? '<configured>' : undefined,
     jsonBodyLimit: config.jsonBodyLimit,
     database: config.database,
     databasePool: config.databasePool,

@@ -1,4 +1,7 @@
 import request from 'supertest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { readConfig, startupSummary } from '../src/config.js';
@@ -12,6 +15,22 @@ describe('GET /health', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok', service: 'api', database: 'not_configured' });
+  });
+
+  it('serves the built React shell and preserves JSON API 404s in single-process mode', async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'augment-web-'));
+    writeFileSync(join(directory, 'index.html'), '<!doctype html><html><body><div id="root">built shell</div></body></html>');
+    try {
+      const app = createApp({ ...readConfig(), webDistDir: relative(process.cwd(), directory) });
+      const shell = await request(app).get('/admin/pages').set('accept', 'text/html');
+      expect(shell.status).toBe(200);
+      expect(shell.text).toContain('id="root"');
+      const api404 = await request(app).get('/api/does-not-exist').set('accept', 'text/html');
+      expect(api404.status).toBe(404);
+      expect(api404.body).toEqual({ error: 'not_found' });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 });
 
