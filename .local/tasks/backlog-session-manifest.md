@@ -25,7 +25,7 @@ dependency, then backlog order.
 | 22 | FP-04a media attachments/picker | handed_off | library filtering increment complete; cross-domain attachment ownership and browser evidence remain |
 | 23 | FP-05a magic-link/account lifecycle | handed_off | shared MySQL rate-limit increment complete; SMTP/provider evidence remains |
 | 25 | FP-09b platform collections | handed_off | item-order increment complete; remaining ownership and browser evidence |
-| 28 | FP-06a blog/posts/categories/calendar | handed_off | calendar URL/date handling and inline category increment complete; richer content/provider/browser evidence remains |
+| 28 | FP-06a blog/posts/categories/calendar | completed | QA PASS, GitHub #28 closed, post/category/section/calendar acceptance verified |
 | 27 | FP-06b comments/moderation/reactions | handed_off | reaction API alias increment complete; broader moderation parity/browser evidence remains |
 | 26 | FP-03a CMS page/section workflows | handed_off | conditional form-section editor increment complete; broader CMS/browser evidence remains |
 | 29 | FP-08a provider-backed email delivery | handed_off | local SMTP implementation verified; provider/deployment evidence remains |
