@@ -35,7 +35,16 @@ dependency, then backlog order.
 | 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
 | 38 | FP-13g Facebook syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
 | 34 | FP-12a accepted AI result persistence | handed_off | local review/acceptance paths complete; provider/browser evidence remains |
-| 39 | FP-13h Instagram syndication | open | depends on OAuth/provider boundary |
+| 39 | FP-13h Instagram syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
+
+## Issue handoff — FP-13h/#39
+
+Status: handed off / dependency-boundary. The local Instagram adapter contract
+and provider-failure tests are present, with explicit admin-triggered
+publishing semantics and no live egress. Completion requires the common
+platform OAuth/token lifecycle in FP-13a/#37, approved Instagram application
+configuration, and authenticated provider verification. No shared/live
+database writes or provider calls were used. GitHub issue #39 remains open.
 | 37 | FP-13a common platform OAuth | open | provider/capability boundary |
 | 35 | FP-14a migration backup/recovery | handed_off | local rollback/recovery verified; complete live reconciliation evidence remains |
 | 36 | FP-16a feature-flag administration | handed_off | local registry/dependency implementation verified; remote QA reconciliation remains |
