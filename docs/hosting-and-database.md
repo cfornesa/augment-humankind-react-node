@@ -76,6 +76,16 @@ by PHP. It must never be printed, committed, or bundled, but the React/Node
 runtime must be able to use it during coexistence. A separate disposable test
 target remains required for automated destructive and migration verification.
 
+## Local pre-deployment verification
+
+The repository's local production-readiness gate has been exercised without
+contacting Hostinger: `npm run release:verify` passed typecheck, API tests, the
+web build, repository safety, discovery inventory, and development smoke. The
+smoke verifier started the API and React/Vite processes on disposable dynamic
+loopback ports, confirmed `/health` and the web origin, and cleaned up both
+processes. This proves the local build/start boundary only; it is not evidence
+of Hostinger runtime behavior.
+
 ## Questions to answer before Hostinger deployment
 
 1. Which Hostinger plan is active, and does it provide a supported Node.js

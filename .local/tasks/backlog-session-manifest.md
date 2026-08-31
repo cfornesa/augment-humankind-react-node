@@ -150,13 +150,14 @@ was performed. Next issue: AH-12c/#19.
 
 ## Issue handoff — AH-12c/#19
 
-Status: handed-off / verification-boundary. Local topology and environment
-safety are documented, but Hostinger is production-only for this account and
+Status: handed-off / verification-boundary. Local topology, environment
+safety, build/start, and smoke verification are documented and pass through
+`npm run release:verify`; Hostinger is production-only for this account and
 the user has not authorized a deployment window. Deployment PM/QA must capture
 account-specific evidence and verify the production runtime, restart/redeploy,
 MySQL, backups, cron, and React/API security behavior when authorized. Next
-action: explicit deployment authorization; no separate non-production target
-is expected.
+action: explicit production deployment authorization; no separate
+non-production target is expected.
 
 ## Issue completion — FP-02a/#21
 
