@@ -186,5 +186,7 @@ QA: deployment verification.
 
 Validate Node runtime, build/start commands, environment variables, logs,
 restarts, backups, MySQL access, cron, and React/API topology using redacted
-account evidence. Acceptance: deployment is documented and tested in a
-non-production target before any domain or production database action.
+account evidence. Hostinger is production-only for this account, so the
+acceptance gate is documented/local readiness first and controlled production
+validation only after explicit deployment authorization; a separate
+non-production target is not assumed.

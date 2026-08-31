@@ -42,7 +42,9 @@ decision may defer or retire it.
 
 All non-completed entries now have actual GitHub issues. Completed items are
 not duplicated; AH-02 now has the user-supplied account evidence recorded,
-while AH-12c remains open pending an actual non-production deployment.
+while AH-12c remains open pending an explicitly authorized production
+deployment-validation window; Hostinger does not provide a separate
+non-production target for this account.
 
 | ID | GitHub issue |
 |---|---|
@@ -92,7 +94,7 @@ while AH-12c remains open pending an actual non-production deployment.
 | 20 | AH-12a | Complete security, API, migration, browser, accessibility, backup/restore, and release verification. | Prior implementation items | PROPOSED | QA / engineer fixes findings | security, accessibility, collaboration |
 | 21 | AH-02 | Verify account-specific Hostinger runtime, database, operations, and cron. | Deployment consideration | COMPLETE | PM + engineer / deployment QA | deployment-time questions remain explicitly recorded |
 | 22 | AH-12b | Reconcile and maintain the GitHub issue set. | AH-12a, repository-access verification | COMPLETE | PM / CI QA | collaboration |
-| 23 | AH-12c | Validate approved build/start topology and operations on non-production Hostinger. | AH-12b, hPanel evidence | PROPOSED | PM + engineer / deployment QA | migration, security |
+| 23 | AH-12c | Validate approved build/start topology and operations on production Hostinger when authorized. | AH-12b, hPanel evidence, explicit deployment authorization | PROPOSED | PM + engineer / deployment QA | migration, security; no separate non-production target |
 
 ## Criterion-ready definitions
 

@@ -19,7 +19,7 @@ dependency, then backlog order.
 | 15 | AH-11a AI/immersive boundaries | completed | child issues #32/#33/#34/#42 completed; provider-free browser/device boundary verified |
 | 16 | AH-12 migration/reconciliation | completed | guarded 41-table/3,594-row local parity rehearsal and full reconciliation passed; GitHub #16 closed |
 | 17 | AH-12a release verification | completed | local release gate passed; external browser/provider/Hostinger evidence remains separate |
-| 19 | AH-12c non-production Hostinger validation | handed_off | account-specific hPanel evidence required |
+| 19 | AH-12c production Hostinger validation | handed_off | Hostinger is production-only; explicit deployment authorization and controlled validation window required |
 | 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
 | 24 | FP-01a route/canonical completion | completed | route/canonical QA and reconciliation recorded below |
 | 22 | FP-04a media attachments/picker | completed | owner-by-owner attachment matrix, confirmed-only pickers, lifecycle coverage, local parity reconciliation, and browser/API QA passed; GitHub #22 closed |
@@ -57,8 +57,9 @@ be selected until the active issue reaches one of those terminal local states.
 
 Historical status before the user supplied account-specific Cloud Startup
 evidence. This handoff was superseded by the completion entry below; GitHub
-issue #1 is closed. AH-12c/#19 remains open for actual non-production runtime
-verification.
+issue #1 is closed. AH-12c/#19 remains open for actual production runtime
+verification after explicit deployment authorization; no separate
+non-production Hostinger target exists for this account.
 
 ## Issue handoff — AH-05/#4
 
@@ -150,9 +151,12 @@ was performed. Next issue: AH-12c/#19.
 ## Issue handoff — AH-12c/#19
 
 Status: handed-off / verification-boundary. Local topology and environment
-safety are documented, but non-production Hostinger evidence is unavailable.
-Deployment PM/QA must supply account-specific hPanel evidence before this
-issue can be verified. Next issue: FP-02a/#21.
+safety are documented, but Hostinger is production-only for this account and
+the user has not authorized a deployment window. Deployment PM/QA must capture
+account-specific evidence and verify the production runtime, restart/redeploy,
+MySQL, backups, cron, and React/API security behavior when authorized. Next
+action: explicit deployment authorization; no separate non-production target
+is expected.
 
 ## Issue completion — FP-02a/#21
 
