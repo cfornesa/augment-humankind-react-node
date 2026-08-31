@@ -29,7 +29,7 @@ dependency, then backlog order.
 | 27 | FP-06b comments/moderation/reactions | completed | QA PASS, GitHub #27 closed, comment/moderation/reaction acceptance verified |
 | 26 | FP-03a CMS page/section workflows | handed_off | conditional form-section editor increment complete; broader CMS/browser evidence remains |
 | 29 | FP-08a provider-backed email delivery | handed_off | local SMTP implementation verified; provider/deployment evidence remains |
-| 30 | FP-07a feeds/search/import/jobs | handed_off | local compatibility implementation verified; remote/deployment evidence remains |
+| 30 | FP-07a feeds/search/import/jobs | completed | QA PASS, GitHub #30 closed, feed/search/import/job acceptance verified |
 | 31 | FP-09a native exhibits/collections | handed_off | conditional iframe/content media and exhibit-text AI increments complete; broader ownership and browser evidence remain |
 | 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
 | 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
@@ -228,7 +228,7 @@ provider-specific acceptance, and deployment/browser evidence are external
 verification boundaries; no credentials are available or required for local
 tests. GitHub issue #29 remains open for that evidence.
 
-## Issue handoff — FP-07a/#30
+## Issue completion — FP-07a/#30
 
 The issue-defined feed, search, import, and job surface is implemented locally:
 Atom/JSON Feed/mf2 and legacy export/category/page aliases are covered with
@@ -359,11 +359,10 @@ evidence boundary.
 
 ## Issue handoff — FP-07a/#30
 
-Status: handed-off / dependency-boundary. Local feed, search, import, and
-scheduled-publishing primitives exist, but complete legacy alias, refresh,
-moderation, audit, idempotence, retry, and failure-path reconciliation waits
-on AH-10/#12 and AH-10a/#13. GitHub issue #30 remains open. Next issue:
-FP-09a/#31.
+Status: complete. Feed/export aliases, bounded search, SSRF-safe refresh/import,
+pending moderation, scheduled publishing, audit, idempotence, retry, and
+failure paths passed QA. GitHub issue #30 was closed as COMPLETED and the
+remote state was verified.
 
 ## Issue handoff — FP-08a/#29
 
