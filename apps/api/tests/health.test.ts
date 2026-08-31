@@ -1900,6 +1900,9 @@ describe('API boundaries', () => {
       mediaAsset: async (id: number) => id === 8
         ? { metadata: { id: 8, mimeType: 'image/png', byteSize: png.length, filename: 'asset.png' }, data: png }
         : null,
+      siteAsset: async (id: number) => id === 9
+        ? { metadata: { id: 9, mimeType: 'image/svg+xml', byteSize: 6, filename: 'logo.svg' }, data: Buffer.from('<svg/>') }
+        : null,
       mediaAssetByFilename: async (filename: string) => filename === 'asset.png'
         ? { metadata: { id: 8, mimeType: 'image/png', byteSize: png.length, filename }, data: png }
         : null,
@@ -1929,6 +1932,12 @@ describe('API boundaries', () => {
     const asset = await request(app).get('/api/media-assets/8');
     expect(asset.status).toBe(200);
     expect(asset.headers['content-type']).toContain('image/png');
+    const siteAsset = await request(app).get('/api/site-assets/9');
+    expect(siteAsset.status).toBe(200);
+    expect(siteAsset.headers['content-type']).toContain('image/svg+xml');
+    expect(siteAsset.body).toEqual(Buffer.from('<svg/>'));
+    expect((await request(app).get('/api/site-assets/0')).status).toBe(400);
+    expect((await request(app).get('/api/site-assets/404')).status).toBe(404);
     const byFilename = await request(app).get('/api/media/asset.png');
     expect(byFilename.status).toBe(200);
     const collections = await request(app).get('/api/media/asset.png/collections');
