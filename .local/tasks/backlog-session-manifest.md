@@ -22,7 +22,7 @@ dependency, then backlog order.
 | 19 | AH-12c non-production Hostinger validation | handed_off | account-specific hPanel evidence required |
 | 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
 | 24 | FP-01a route/canonical completion | completed | route/canonical QA and reconciliation recorded below |
-| 22 | FP-04a media attachments/picker | handed_off | library filtering increment complete; cross-domain attachment ownership and browser evidence remain |
+| 22 | FP-04a media attachments/picker | dependency-blocked | profile-photo ownership/replacement increment complete; cross-domain attachment ownership mapping and remaining browser/workflow evidence require an explicit architecture decision |
 | 23 | FP-05a magic-link/account lifecycle | completed | QA PASS, GitHub #23 closed, local mail capture, token lifecycle, sessions, and concurrent rate limiting verified |
 | 25 | FP-09b platform collections | handed_off | item-order increment complete; remaining ownership and browser evidence |
 | 28 | FP-06a blog/posts/categories/calendar | completed | QA PASS, GitHub #28 closed, post/category/section/calendar acceptance verified |
@@ -467,6 +467,15 @@ tests pass. The authoritative media tables lack per-record ownership, so
 cross-domain attachment safety and wrong-owner behavior require an explicit
 product/architecture mapping or schema decision. GitHub issue #22 remains
 open. Next issue: FP-05a/#23.
+
+## Issue increment — FP-04a/#22 profile-photo lifecycle
+
+The profile-photo repository now persists `user_id`, transactionally updates
+the active user's image pointer when a pool connection is available, removes
+prior owned replacement assets, and deletes all owned assets on removal. The
+focused repository tests and full API suite pass. GitHub issue #22 remains
+open and dependency-blocked pending the cross-domain ownership mapping and
+remaining applicable attachment workflows.
 
 ## Issue increment — FP-04a/#22 site-asset delivery
 
