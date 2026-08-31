@@ -50,6 +50,7 @@ describe('authentication boundary', () => {
     const featureFlags = new Map<string, boolean>();
     let capturedVersionInput: Record<string, unknown> | null = null;
     let scheduledPublished = false;
+    let recordedSyndicationResult = false;
     const repository: AuthRepository = {
       async findUserById(userId) {
         return userId === user.id ? user : null;
@@ -386,6 +387,23 @@ describe('authentication boundary', () => {
         scheduledPublished = true;
         return [901];
       },
+      async syndicationPublishInput(id: number) {
+        return id === 901 ? {
+          syndicationId: id,
+          postId: 7,
+          platform: 'facebook',
+          status: 'synced' as const,
+          externalId: 'facebook-post-1',
+          externalUrl: 'https://www.facebook.com/example-page/posts/post-1',
+          accessToken: null,
+          metadata: {},
+          post: { title: 'Published post', content: '<p>Published</p>', content_format: 'html' },
+        } : null;
+      },
+      async recordSyndicationResult() {
+        recordedSyndicationResult = true;
+        return true;
+      },
       async recordAuditEvent(event: { scope: string }) {
         auditScopes.push(event.scope);
       },
@@ -400,7 +418,7 @@ describe('authentication boundary', () => {
       production: false,
       adminEmails: ['dev@example.test'],
     }, undefined, publicRepository, repository, async (message) => { capturedMail.push(message); });
-    return { app, repository, publicRepository, sessions, verificationTokens, user, auditScopes, featureFlags, capturedMail, getCapturedVersionInput: () => capturedVersionInput };
+    return { app, repository, publicRepository, sessions, verificationTokens, user, auditScopes, featureFlags, capturedMail, getCapturedVersionInput: () => capturedVersionInput, getRecordedSyndicationResult: () => recordedSyndicationResult };
   }
 
   it('issues and consumes single-use member magic links while enforcing context', async () => {
@@ -688,6 +706,20 @@ describe('authentication boundary', () => {
     expect(planned.body).toMatchObject({ ok: true, platform: 'wordpress_self', credentialFields: ['encrypted_access_token'] });
     expect(planned.body.requests[0]).toMatchObject({ method: 'POST', url: 'https://blog.example.test/wp-json/wp/v2/posts', headers: { Authorization: '<redacted>' } });
     expect(JSON.stringify(planned.body)).not.toContain('<server-decrypted-credential>');
+  });
+
+  it('makes repeated successful syndication requests idempotent without another provider call', async () => {
+    const fixture = authFixture();
+    const app = createApp({ port: 3001, jsonBodyLimit: '1mb', database: 'configured', sessionSecret: '01234567890123456789012345678901', devAuthUserId: fixture.user.id, production: false, adminEmails: ['dev@example.test'], aiSettingsEncryptionKey: '01234567890123456789012345678901' }, undefined, fixture.publicRepository, fixture.repository);
+    const agent = request.agent(app);
+    await agent.post('/api/auth/dev-login').send({});
+    const csrf = await agent.get('/api/auth/csrf');
+    const body = { canonicalUrl: 'https://site.example.test/blog/posts/7' };
+    const first = await agent.post('/api/admin/post-syndications/901/publish').set('x-csrf-token', csrf.body.csrfToken).send(body);
+    const repeated = await agent.post('/api/admin/post-syndications/901/publish').set('x-csrf-token', csrf.body.csrfToken).send(body);
+    expect(first.body).toEqual({ ok: true, id: 901, status: 'synced', externalId: 'facebook-post-1', externalUrl: 'https://www.facebook.com/example-page/posts/post-1', idempotent: true });
+    expect(repeated.body).toEqual(first.body);
+    expect(fixture.getRecordedSyndicationResult()).toBe(false);
   });
 
   it('protects read-only theme code and snapshot history', async () => {

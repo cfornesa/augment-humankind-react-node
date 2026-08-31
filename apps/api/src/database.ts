@@ -1080,22 +1080,24 @@ export class PublicReadRepository implements AuthRepository {
     return Number((result as { affectedRows?: number }).affectedRows ?? 0) === 1;
   }
 
-  async syndicationPublishInput(id: number): Promise<{ syndicationId: number; postId: number; platform: string; accessToken: string | null; metadata: Record<string, unknown>; post: Record<string, unknown> } | null> {
+  async syndicationPublishInput(id: number): Promise<{ syndicationId: number; postId: number; platform: string; status: 'pending' | 'failed' | 'synced'; externalId: string | null; externalUrl: string | null; accessToken: string | null; metadata: Record<string, unknown>; post: Record<string, unknown> } | null> {
     const [rows] = await this.database.query(`
-      SELECT ps.id AS syndication_id, ps.post_id, pc.platform, pc.encrypted_access_token,
+      SELECT ps.id AS syndication_id, ps.post_id, ps.status, ps.external_id, ps.external_url,
+             pc.platform, pc.encrypted_access_token,
              pc.metadata, p.title, p.content, p.content_format, p.featured_image_url,
              p.social_post_drafts
         FROM post_syndications ps
         JOIN platform_connections pc ON pc.id = ps.platform_connection_id
         JOIN posts p ON p.id = ps.post_id
-       WHERE ps.id = ? AND ps.status = 'pending' AND pc.enabled = 1
+       WHERE ps.id = ? AND ps.status IN ('pending', 'failed', 'synced') AND pc.enabled = 1
        LIMIT 1`, [id]);
     const row = (Array.isArray(rows) ? rows[0] : undefined) as Record<string, unknown> | undefined;
     if (!row) return null;
     let metadata: Record<string, unknown> = {};
     if (typeof row.metadata === 'string') { try { const parsed = JSON.parse(row.metadata); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) metadata = parsed as Record<string, unknown>; } catch { /* malformed metadata is handled by the adapter */ } }
     else if (row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)) metadata = row.metadata as Record<string, unknown>;
-    return { syndicationId: Number(row.syndication_id), postId: Number(row.post_id), platform: String(row.platform ?? ''), accessToken: row.encrypted_access_token == null ? null : String(row.encrypted_access_token), metadata, post: { title: row.title, content: row.content, content_format: row.content_format, featured_image_url: row.featured_image_url, social_post_drafts: row.social_post_drafts } };
+    const status = row.status === 'failed' || row.status === 'synced' ? row.status : 'pending';
+    return { syndicationId: Number(row.syndication_id), postId: Number(row.post_id), platform: String(row.platform ?? ''), status, externalId: row.external_id == null ? null : String(row.external_id), externalUrl: row.external_url == null ? null : String(row.external_url), accessToken: row.encrypted_access_token == null ? null : String(row.encrypted_access_token), metadata, post: { title: row.title, content: row.content, content_format: row.content_format, featured_image_url: row.featured_image_url, social_post_drafts: row.social_post_drafts } };
   }
 
   async recordSyndicationResult(id: number, result: { status: 'synced' | 'failed'; externalId?: string | null; externalUrl?: string | null; errorMessage?: string | null }): Promise<boolean> {

@@ -1321,6 +1321,10 @@ export function createApp(
     try {
       const input = await publicReadRepository.syndicationPublishInput(id);
       if (!input) { response.status(404).json({ error: 'syndication_not_found' }); return; }
+      if (input.status === 'synced') {
+        response.json({ ok: true, id, status: 'synced', externalId: input.externalId, externalUrl: input.externalUrl, idempotent: true });
+        return;
+      }
       if (!['instagram', 'blogger', 'facebook', 'substack', 'bluesky', 'wordpress_com', 'wordpress_self', 'linkedin'].includes(input.platform)) { response.status(422).json({ error: 'unsupported_publish_platform' }); return; }
       const accessToken = input.accessToken ? decryptSecret(input.accessToken, config.aiSettingsEncryptionKey) : null;
       const payload = syndicationPayloadFromPost(input.post, canonicalUrl, typeof request.body?.siteTitle === 'string' ? request.body.siteTitle.trim() : null);
