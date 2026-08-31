@@ -38,7 +38,7 @@ dependency, then backlog order.
 | 39 | FP-13h Instagram syndication | open | depends on OAuth/provider boundary |
 | 37 | FP-13a common platform OAuth | open | provider/capability boundary |
 | 35 | FP-14a migration backup/recovery | handed_off | local rollback/recovery verified; complete live reconciliation evidence remains |
-| 36 | FP-16a feature-flag administration | open | admin foundation |
+| 36 | FP-16a feature-flag administration | handed_off | local registry/dependency implementation verified; remote QA reconciliation remains |
 | 41 | FP-16b site identity/theme/assets | open | admin foundation |
 | 42 | FP-16c users/profiles/AI settings | open | admin foundation |
 | 45 | FP-13c WordPress syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
@@ -252,6 +252,17 @@ The complete 49-table/590-column relationship/media/ownership reconciliation
 requires the existing read-only migration evidence and cannot be proven by a
 disposable recovery probe alone. GitHub issue #35 remains open for the final
 reconciliation report.
+
+## Issue handoff — FP-16a/#36
+
+The protected feature registry lists and persists only known flags, applies
+legacy parent/child dependency semantics, defaults safely when settings are
+empty, blocks new operations when a feature or required parent is disabled,
+and preserves valid existing content reads/edits/deletes. Authorization, CSRF,
+validation, and `feature_flags_update` audit coverage pass in the API suite.
+The local implementation is complete for the issue scope; GitHub QA-comment
+and remote issue reconciliation remain unavailable through the configured
+connectors. GitHub issue #36 remains open pending that reconciliation.
 
 ## Issue increment — FP-09a/#31
 
