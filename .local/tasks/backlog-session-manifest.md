@@ -37,7 +37,7 @@ dependency, then backlog order.
 | 34 | FP-12a accepted AI result persistence | handed_off | local review/acceptance paths complete; provider/browser evidence remains |
 | 39 | FP-13h Instagram syndication | open | depends on OAuth/provider boundary |
 | 37 | FP-13a common platform OAuth | open | provider/capability boundary |
-| 35 | FP-14a migration backup/recovery | open | depends on #16 |
+| 35 | FP-14a migration backup/recovery | handed_off | local rollback/recovery verified; complete live reconciliation evidence remains |
 | 36 | FP-16a feature-flag administration | open | admin foundation |
 | 41 | FP-16b site identity/theme/assets | open | admin foundation |
 | 42 | FP-16c users/profiles/AI settings | open | admin foundation |
@@ -240,6 +240,18 @@ prompt bodies are not persisted. Provider cancellation follows request abort,
 retry behavior is bounded, and invalid responses never report success. Full
 API, typecheck, build, diff, and safety verification pass. Real provider and
 browser acceptance remain external boundaries; GitHub issue #34 remains open.
+
+## Issue handoff — FP-14a/#35
+
+Guarded local recovery verification passes against `local_augment_test`:
+rollback, restore, interrupted-import resume, and idempotent import all pass
+with connection-scoped cleanup. The local MySQL identity probe passes for
+`local_augment` (MySQL 9.6.0), and recovery/backup/reset/restore tooling refuses
+non-loopback or non-disposable targets and requires explicit confirmation.
+The complete 49-table/590-column relationship/media/ownership reconciliation
+requires the existing read-only migration evidence and cannot be proven by a
+disposable recovery probe alone. GitHub issue #35 remains open for the final
+reconciliation report.
 
 ## Issue increment — FP-09a/#31
 
