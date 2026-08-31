@@ -264,7 +264,7 @@ confirmed a media asset rendered. Artifact, runtime, API, typecheck, build,
 safety, discovery, and diff gates pass. GitHub issue #32 is closed as
 COMPLETED.
 
-## Issue handoff — FP-11a/#33 (current increment)
+## Superseded issue handoff — FP-11a/#33 (historical increment)
 
 Immersive controls now expose explicit secure-context, unavailable-device,
 denied-permission, user-gesture, fullscreen, orientation, and reduced-motion
@@ -273,7 +273,9 @@ unmount, and isolated iframe failure; the iframe remains sandboxed and receives
 only the declared capability permissions. Typecheck, production build, diff,
 and full API regression pass. Automated real-browser/device doubles and
 hardware-specific visible checks remain a browser capability boundary; no new
-runtime vendor was introduced. GitHub issue #33 remains open for that evidence.
+runtime vendor was introduced. This historical checkpoint was superseded by
+the completed device-double and browser verification; GitHub issue #33 is
+closed as COMPLETED.
 
 ## Issue completion — FP-12a/#34
 
@@ -341,7 +343,7 @@ secret-safe configuration exist, but accepted-result persistence, complete
 provenance, rollback, cancellation, and retry workflows remain unresolved
 under AH-11a/#15. GitHub issue #34 remains open. Next issue: FP-14a/#35.
 
-## Issue handoff — FP-11a/#33
+## Superseded issue handoff — FP-11a/#33
 
 Implementation increment: device tracks now register an `ended` handler so an
 external browser/device shutdown releases the remaining stream, clears the
@@ -349,16 +351,18 @@ active-device state, and returns the controls to idle. Stop, replacement,
 unmount, denial, and iframe-failure cleanup remain intact. Typecheck, build,
 full API tests (174 passed, 7 skipped), safety, discovery, and diff gates
 passed. Deterministic device doubles and visible browser evidence remain
-open; GitHub issue #33 remains open.
+open at that checkpoint; the later verification completed the issue. GitHub
+issue #33 is closed as COMPLETED.
 
-## Issue handoff — FP-11a/#33
+## Superseded issue handoff — FP-11a/#33
 
 Status: handed-off / capability-boundary. Complete immersive camera,
 microphone, fullscreen, orientation, hand/navigation, audio, and device-double
-behavior remains unresolved under AH-11a/#15. GitHub issue #33 remains open.
+behavior remained unresolved at that checkpoint under AH-11a/#15. The later
+verification completed the issue; GitHub issue #33 is closed as COMPLETED.
 Next issue: FP-12a/#34.
 
-## Issue handoff — FP-10a/#32
+## Superseded issue handoff — FP-10a/#32
 
 Implementation increment: the admin editor now renders saved source in the
 existing opaque-origin sandboxed runtime preview and offers guarded canvas
@@ -366,16 +370,18 @@ capture through the existing bounded PNG thumbnail endpoint. Missing canvases,
 unsupported browser export, and unsaved artwork are reported truthfully; the
 existing PNG upload fallback remains available. `npm test` passed (174 passed,
 7 skipped); typecheck, build, safety, discovery, and diff checks passed. This
-increment does not claim hardware/device capture or browser capability proof;
-GitHub issue #32 remains open.
+increment did not claim hardware/device capture or browser capability proof;
+the later runtime verification completed the issue. GitHub issue #32 is
+closed as COMPLETED.
 
-## Issue handoff — FP-10a/#32
+## Superseded issue handoff — FP-10a/#32
 
 Status: handed-off / capability-boundary. Provider-free export/runtime
 primitives exist, but complete asset resolution, canvas/scene capture,
 iframe permission/origin behavior, and media ownership safety require the
 unresolved AH-09a/#11 and AH-11a/#15 decisions. GitHub issue #32 remains
-open. Next issue: FP-11a/#33.
+open at that checkpoint. The later runtime verification completed the issue;
+GitHub issue #32 is closed as COMPLETED.
 
 ## Issue handoff — FP-09a/#31
 
