@@ -14,7 +14,7 @@ dependency, then backlog order.
 | 6 | AH-07 public shell foundation | completed | shell/browser/accessibility QA pass |
 | 7 | AH-07a public routes/canonical parity | completed | route/canonical/redirect QA pass |
 | 10 | AH-09 CMS and media foundation | completed | CMS integrity and QA pass; media lifecycle remains #11 |
-| 11 | AH-09a media lifecycle | handed_off | ownership mapping decision required; child #22 tracks attachments |
+| 11 | AH-09a media lifecycle | dependency-blocked | child #22 lifecycle evidence is substantially complete; native media ownership requires the additive local/shared-schema decision before wrong-owner and migration criteria can pass |
 | 12 | AH-10 blog/comments/rendering | completed | QA PASS; child blog/moderation/feed/provider work reconciled; local rich-rendering browser evidence verified |
 | 15 | AH-11a AI/immersive boundaries | completed | child issues #32/#33/#34/#42 completed; provider-free browser/device boundary verified |
 | 16 | AH-12 migration/reconciliation | completed | guarded 41-table/3,594-row local parity rehearsal and full reconciliation passed; GitHub #16 closed |
@@ -467,6 +467,16 @@ tests pass. The authoritative media tables lack per-record ownership, so
 cross-domain attachment safety and wrong-owner behavior require an explicit
 product/architecture mapping or schema decision. GitHub issue #22 remains
 open. Next issue: FP-05a/#23.
+
+## Issue handoff — AH-09a/#11 ownership dependency
+
+Status: dependency-blocked. Existing upload inspection, bounds, delivery,
+replacement, deletion, and failure handling are covered by the rewrite and
+child #22 evidence. Native `media_files` still lacks an owner relation, so
+wrong-owner enforcement and ownership-preserving migration cannot be verified
+until the additive `owner_user_id` schema decision is explicitly approved.
+Next action: approve and apply the guarded local migration, then run the full
+ownership and reconciliation QA suite. GitHub issue #11 remains open.
 
 ## Issue increment — FP-04a/#22 profile-photo lifecycle
 
