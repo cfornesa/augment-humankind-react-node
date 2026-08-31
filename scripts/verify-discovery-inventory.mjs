@@ -186,7 +186,7 @@ const expected = {
   route_catalog: 323,
   // Two approved route rows were added after the original catalog baseline;
   // keep the explicit delta visible so future route additions fail loudly.
-  route_matrix: 323 + 76,
+  route_matrix: 323 + 77,
   approved_rewrite_route_rows: 109,
   route_handlers: 323,
   source_tables: 49,
