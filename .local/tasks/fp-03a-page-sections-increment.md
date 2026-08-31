@@ -1,7 +1,8 @@
 # FP-03a / GitHub #26 — CMS page-section increment
 
-Status: implementation increment complete; issue remains open for broader CMS
-browser and rich-content parity evidence.
+Status: complete. The implementation increment was followed by the broader
+CMS page/section workflow QA recorded in the backlog manifest. GitHub issue
+#26 is closed as COMPLETED.
 
 ## Completed increment
 
@@ -21,4 +22,5 @@ wrapper-class, CSRF, and server-side validation behavior is preserved.
 - `npm run discovery:verify`: passed; route matrix baseline reconciled at 399
   rows with all other inventory dimensions matching.
 
-Remaining CMS rich-content/browser evidence remains tracked under FP-03a/AH-09.
+The local task is complete within the approved React/Node/MySQL boundary;
+external deployment evidence remains a separate verification boundary.
