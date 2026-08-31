@@ -1147,33 +1147,52 @@ export class PublicReadRepository implements AuthRepository {
   }
 
   async saveUserProfilePhoto(userId: string, input: { filename: string; mimeType: string; data: Uint8Array }): Promise<string | null> {
-    const [userRows] = await this.database.query(
-      `SELECT id FROM users WHERE id = ? AND status = 'active' LIMIT 1`,
-      [userId],
-    );
-    if (!Array.isArray(userRows) || userRows.length === 0) return null;
-    await this.database.query(
-      `INSERT INTO profile_photo_assets (filename, mime_type, file_data, created_at)
-       VALUES (?, ?, ?, CURRENT_TIMESTAMP)`,
-      [input.filename, input.mimeType, input.data],
-    );
-    const imageUrl = `/api/profile-photos/${encodeURIComponent(input.filename)}`;
-    await this.database.query(
-      `UPDATE users SET image = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'active'`,
-      [imageUrl, userId],
-    );
-    return imageUrl;
+    const connection = this.database.getConnection ? await this.database.getConnection() : null;
+    const database = connection ?? this.database;
+    try {
+      if (connection) await connection.beginTransaction();
+      const [userRows] = await database.query(
+        `SELECT id, image FROM users WHERE id = ? AND status = 'active' LIMIT 1`,
+        [userId],
+      );
+      const user = (Array.isArray(userRows) ? userRows[0] : undefined) as Record<string, unknown> | undefined;
+      if (!user) {
+        if (connection) await connection.rollback();
+        return null;
+      }
+      await database.query(
+        `INSERT INTO profile_photo_assets (user_id, filename, mime_type, file_data, uploaded_at)
+         VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP(3))`,
+        [userId, input.filename, input.mimeType, input.data],
+      );
+      const imageUrl = `/api/profile-photos/${encodeURIComponent(input.filename)}`;
+      const [updateResult] = await database.query(
+        `UPDATE users SET image = ?, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ? AND status = 'active'`,
+        [imageUrl, userId],
+      );
+      if (Number((updateResult as { affectedRows?: number }).affectedRows ?? 0) !== 1) {
+        throw new Error('profile_photo_user_update_failed');
+      }
+      await database.query(
+        `DELETE FROM profile_photo_assets WHERE user_id = ? AND filename <> ?`,
+        [userId, input.filename],
+      );
+      if (connection) await connection.commit();
+      return imageUrl;
+    } catch (error) {
+      if (connection) await connection.rollback().catch(() => undefined);
+      throw error;
+    } finally {
+      connection?.release();
+    }
   }
 
   async removeUserProfilePhoto(userId: string): Promise<boolean> {
     const [userRows] = await this.database.query('SELECT image FROM users WHERE id = ? AND status = \'active\' LIMIT 1', [userId]);
     const user = (Array.isArray(userRows) ? userRows[0] : undefined) as Record<string, unknown> | undefined;
     if (!user) return false;
-    const image = nullableString(user, 'image');
-    const prefix = '/api/profile-photos/';
-    const filename = image?.startsWith(prefix) ? decodeURIComponent(image.slice(prefix.length)) : null;
     await this.database.query('UPDATE users SET image = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = \'active\'', [userId]);
-    if (filename) await this.database.query('DELETE FROM profile_photo_assets WHERE filename = ?', [filename]);
+    await this.database.query('DELETE FROM profile_photo_assets WHERE user_id = ?', [userId]);
     return true;
   }
 

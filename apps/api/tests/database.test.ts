@@ -447,6 +447,42 @@ describe('profile photo repository reads', () => {
   });
 });
 
+describe('profile photo repository lifecycle', () => {
+  it('stores ownership and removes prior assets after replacing the user pointer', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const database: QueryableDatabase = {
+      async query(sql: string, params?: unknown[]) {
+        calls.push({ sql, params });
+        if (sql.includes('SELECT id, image FROM users')) return [[{ id: 'user-1', image: '/api/profile-photos/old.png' }], []];
+        if (sql.startsWith('UPDATE users')) return [{ affectedRows: 1 }, []];
+        return [{ affectedRows: 1, insertId: 22 }, []];
+      },
+    } as unknown as QueryableDatabase;
+
+    await expect(new PublicReadRepository(database).saveUserProfilePhoto('user-1', {
+      filename: 'new.png', mimeType: 'image/png', data: Buffer.from([1, 2, 3]),
+    })).resolves.toBe('/api/profile-photos/new.png');
+
+    expect(calls[1].sql).toContain('INSERT INTO profile_photo_assets (user_id, filename');
+    expect(calls[1].params).toEqual(['user-1', 'new.png', 'image/png', Buffer.from([1, 2, 3])]);
+    expect(calls[3].sql).toContain('DELETE FROM profile_photo_assets WHERE user_id = ? AND filename <> ?');
+    expect(calls[3].params).toEqual(['user-1', 'new.png']);
+  });
+
+  it('deletes all owned assets when removing the active photo', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const database: QueryableDatabase = { async query(sql: string, params?: unknown[]) {
+      calls.push({ sql, params });
+      if (sql.startsWith('SELECT image')) return [[{ image: '/api/profile-photos/old.png' }], []];
+      return [{ affectedRows: 1 }, []];
+    } } as unknown as QueryableDatabase;
+
+    await expect(new PublicReadRepository(database).removeUserProfilePhoto('user-1')).resolves.toBe(true);
+    expect(calls[2].sql).toContain('DELETE FROM profile_photo_assets WHERE user_id = ?');
+    expect(calls[2].params).toEqual(['user-1']);
+  });
+});
+
 describe('site asset repository reads', () => {
   it('returns only stored binary site-asset data for delivery', async () => {
     const database: QueryableDatabase = {

@@ -78,3 +78,24 @@ Authenticated browser verification also passed on the isolated local stack:
 each existing site asset exposed the `Replace asset` control and the browser
 reported no console errors. Temporary local administrator-role state was
 restored after the check.
+
+## Additional implementation increment — profile-photo replacement and deletion
+
+Profile-photo writes now persist the owning `user_id` required by the approved
+`profile_photo_assets` schema. Replacement updates the active user's image
+pointer and removes that user's prior owned photo assets after the replacement
+is successful; when a pool connection is available, the write is transactional.
+Deletion clears the user pointer and removes all assets owned by that user,
+including orphaned prior replacements. The admin and self-service routes both
+reuse this repository lifecycle.
+
+Verification for this increment:
+
+- Profile-photo repository lifecycle tests cover ownership-linked replacement,
+  prior-asset cleanup, and deletion cleanup.
+- Full API suite with local listener permission: 178 passed, 7 expected skips.
+- `npm run typecheck`, `npm run build`, and `git diff --check`: passed.
+
+The issue remains open for the unresolved cross-domain attachment ownership
+mapping, remaining applicable attachment workflows, and any final browser
+coverage required by the acceptance criteria.
