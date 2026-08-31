@@ -36,31 +36,7 @@ dependency, then backlog order.
 | 38 | FP-13g Facebook syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
 | 34 | FP-12a accepted AI result persistence | handed_off | local review/acceptance paths complete; provider/browser evidence remains |
 | 39 | FP-13h Instagram syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
-
-## Issue handoff — FP-13h/#39
-
-Status: handed off / dependency-boundary. The local Instagram adapter contract
-and provider-failure tests are present, with explicit admin-triggered
-publishing semantics and no live egress. Completion requires the common
-platform OAuth/token lifecycle in FP-13a/#37, approved Instagram application
-configuration, and authenticated provider verification. No shared/live
-database writes or provider calls were used. GitHub issue #39 remains open.
 | 37 | FP-13a common platform OAuth | handed_off | local OAuth lifecycle verified; provider-specific/live evidence |
-
-## Issue handoff — FP-13a/#37
-
-Status: handed off / provider-boundary. The local common OAuth lifecycle
-implements signed, expiring, replay-protected state; callback exchange and
-profile normalization for the configured identity providers; encrypted OAuth
-application metadata; redacted connection diagnostics; token refresh; and
-revocation with explicit unsupported-provider errors. Protected refresh and
-revoke operations persist only encrypted token material and audit outcomes.
-Local OAuth and API tests pass without provider calls.
-
-Remaining work is provider-specific platform OAuth for the syndication
-providers (including Instagram, LinkedIn, WordPress.com, and Blogger),
-approved application/redirect configuration, and authenticated remote callback
-and provider verification. GitHub issue #37 remains open for that evidence.
 | 35 | FP-14a migration backup/recovery | handed_off | local rollback/recovery verified; complete live reconciliation evidence remains |
 | 36 | FP-16a feature-flag administration | handed_off | local registry/dependency implementation verified; remote QA reconciliation remains |
 | 41 | FP-16b site identity/theme/assets | handed_off | local identity/theme/assets implementation verified; remote QA reconciliation remains |
@@ -181,6 +157,30 @@ route matrix, approved rewrite rows, and handler inventory reconcile exactly;
 permanent redirects, SPA fallback, bounded API 404 behavior, canonical links,
 and published-only route boundaries passed. GitHub issue #24 is closed. Next
 issue: FP-04a/#22.
+
+## Issue handoff — FP-13h/#39
+
+Status: handed off / dependency-boundary. The local Instagram adapter contract
+and provider-failure tests are present, with explicit admin-triggered
+publishing semantics and no live egress. Completion requires the common
+platform OAuth/token lifecycle in FP-13a/#37, approved Instagram application
+configuration, and authenticated provider verification. No shared/live
+database writes or provider calls were used. GitHub issue #39 remains open.
+
+## Issue handoff — FP-13a/#37
+
+Status: handed off / provider-boundary. The local common OAuth lifecycle
+implements signed, expiring, replay-protected state; callback exchange and
+profile normalization for the configured identity providers; encrypted OAuth
+application metadata; redacted connection diagnostics; token refresh; and
+revocation with explicit unsupported-provider errors. Protected refresh and
+revoke operations persist only encrypted token material and audit outcomes.
+Local OAuth and API tests pass without provider calls.
+
+Remaining work is provider-specific platform OAuth for the syndication
+providers (including Instagram, LinkedIn, WordPress.com, and Blogger),
+approved application/redirect configuration, and authenticated remote callback
+and provider verification. GitHub issue #37 remains open for that evidence.
 
 ## Issue handoff — FP-13g/#38
 
