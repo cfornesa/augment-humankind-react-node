@@ -3,8 +3,8 @@
 ## Goal
 
 Provide a repeatable, guarded migration and local parity rehearsal for the
-React/Node rewrite while treating the existing PHP/MySQL database as a
-read-only source during coexistence.
+React/Node rewrite while treating the production MySQL database shared by the
+existing PHP site as a read-only source during coexistence.
 
 ## Acceptance criteria
 
@@ -36,5 +36,5 @@ read-only source during coexistence.
 ## Constraints
 
 - Keep source access read-only and local synchronization explicitly allowlisted.
-- Never modify `legacy/` or run writes against the shared PHP/MySQL database.
+- Never modify `legacy/` or run writes against the production MySQL database.
 - Use bounded binary writes and preserve source timestamps and JSON semantics.

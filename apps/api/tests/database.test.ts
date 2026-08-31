@@ -483,6 +483,19 @@ describe('profile photo repository lifecycle', () => {
   });
 });
 
+describe('native media ownership', () => {
+  it('records the authenticated owner while preserving nullable ownership for imports', async () => {
+    let params: unknown[] | undefined;
+    const database: QueryableDatabase = { async query(_sql: string, values?: unknown[]) {
+      params = values;
+      return [{ insertId: 44 }, []];
+    } } as unknown as QueryableDatabase;
+
+    await expect(new PublicReadRepository(database).createMediaFile(Buffer.from([1, 2]), 'image/png', 'cover.png', 'user-1')).resolves.toBe(44);
+    expect(params?.[0]).toBe('user-1');
+  });
+});
+
 describe('site asset repository reads', () => {
   it('returns only stored binary site-asset data for delivery', async () => {
     const database: QueryableDatabase = {

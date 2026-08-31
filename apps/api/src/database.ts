@@ -4344,13 +4344,13 @@ export class PublicReadRepository implements AuthRepository {
     };
   }
 
-  async createMediaFile(data: Uint8Array, mimeType: string, filename: string): Promise<number> {
+  async createMediaFile(data: Uint8Array, mimeType: string, filename: string, ownerUserId: string | null = null): Promise<number> {
     const title = filename.replace(/\.[^.]+$/, '').slice(0, 255) || null;
     const [result] = await this.database.query(
       `INSERT INTO media_files
-        (data, mime_type, byte_size, original_name, title, status, confirmed_at)
-       VALUES (?, ?, ?, ?, ?, 'draft', NULL)`,
-      [Buffer.from(data), mimeType, data.byteLength, filename.slice(0, 255) || null, title],
+        (owner_user_id, data, mime_type, byte_size, original_name, title, status, confirmed_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'draft', NULL)`,
+      [ownerUserId, Buffer.from(data), mimeType, data.byteLength, filename.slice(0, 255) || null, title],
     );
     return Number((result as { insertId?: number }).insertId);
   }

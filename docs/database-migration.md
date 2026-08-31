@@ -35,7 +35,7 @@ loads only the explicitly configured `LOCAL_DB_*` connection, requires
 checksum in `rewrite_schema_migrations`, and rolls back a migration when its
 SQL fails. Re-running the command is idempotent and refuses an edited checksum.
 It does not run against the coexistence `DB_*` target and must never be used
-for the live PHP database.
+for the production MySQL database shared by the existing PHP site.
 
 1. Measure source database size and record the measurement without exposing
    credentials. The guarded metadata audit is recorded in
@@ -102,6 +102,10 @@ identified tables are:
   `feed_sources`, `feed_items_seen`, `feed_import_items`, `comments`,
   `reactions`, `post_syndications`.
 - Media: `media_files`, `media_assets`, `profile_photo_assets`.
+- Local rewrite migration `0004-media-file-ownership.sql` adds nullable
+  `media_files.owner_user_id` with an index and `users` foreign key. New native
+  uploads populate it; legacy/imported rows remain `NULL` until an explicitly
+  reviewed ownership backfill is approved.
 - Portfolio: `exhibits`, `exhibit_media_items`, `exhibit_categories`,
   `collections`, `collection_exhibits`.
 - Art platform: `art_pieces`, `art_piece_versions`,

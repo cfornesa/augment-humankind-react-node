@@ -59,11 +59,12 @@ deterministic provider doubles, no real OAuth credentials, no real AI keys,
 and no real syndication. Real external services enter only through separate
 approved tasks with documented data exposure and cleanup procedures.
 
-Native media writes are currently admin-bound because the legacy
-`media_files`/`media_assets` schema has no per-record owner relation. The
-approved MVP accepts the legacy `owner` administrator role only in the native
-media guard; it does not claim user-level ownership until an explicit mapping
-is designed and approved.
+Native media writes remain admin-bound, and new `media_files` rows now carry a
+nullable `owner_user_id` relation through the approved additive local migration.
+Existing legacy/imported rows remain nullable so coexistence is preserved; the
+media-admin guard still controls administration, while the owner relation
+supports ownership-aware lifecycle and wrong-owner verification for new native
+uploads.
 
 The local rich-post view uses a dependency-free browser allowlist before
 inserting stored HTML into the DOM. It permits semantic text/media elements,

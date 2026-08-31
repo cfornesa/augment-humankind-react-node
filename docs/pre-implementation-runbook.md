@@ -2,7 +2,7 @@
 
 This runbook is the handoff from discovery to architecture approval. It is
 deliberately written so an agent cannot accidentally connect the rewrite to
-the live PHP database or install an unapproved dependency.
+the production MySQL database or install an unapproved dependency.
 
 ## Completed locally
 
@@ -54,7 +54,7 @@ Only after explicit naming approval:
    drafts, versions, provenance, and media hashes.
 
 Stop immediately if the selected database name, host, credential, or command
-could refer to the live PHP database. Do not run setup scripts from `legacy/`
+could refer to the production MySQL database. Do not run setup scripts from `legacy/`
 until their target is independently confirmed as non-production.
 
 ## Gate B — Architecture review — complete for the local stack
@@ -75,7 +75,7 @@ media storage, public API contracts, and schema remain separate approval gates.
 
 The approved local stack and isolated `local_augment`/`local_augment_test`
 targets authorize database-backed local MVP implementation and write-path
-verification. The live PHP database remains read-only and is used only through
+verification. The production MySQL database remains read-only and is used only through
 the guarded parity inspector or explicitly bounded read probes. Authentication
 providers, schema changes, external delivery, and Hostinger deployment remain
 separate approval gates. The local product slices must remain compatible with

@@ -2403,7 +2403,7 @@ export function createApp(
     try { upload = inspectMediaUpload('collection-thumbnail.png', 'image/png', data); }
     catch (error) { if (error instanceof MediaInspectionError) { response.status(error.code === 'upload_too_large' ? 413 : 422).json({ error: error.code }); return; } response.status(422).json({ error: 'invalid_thumbnail_data' }); return; }
     try {
-      const mediaId = await publicReadRepository.createMediaFile(upload.data, upload.mimeType, upload.filename);
+      const mediaId = await publicReadRepository.createMediaFile(upload.data, upload.mimeType, upload.filename, context.user.id);
       const updated = await publicReadRepository.updatePlatformCollectionThumbnail(id, `/image/${mediaId}`);
       if (!updated) { response.status(404).json({ error: 'not_found' }); return; }
       response.json({ ok: true, url: `/image/${mediaId}` });
@@ -3221,7 +3221,7 @@ export function createApp(
       return;
     }
     try {
-      const mediaId = await publicReadRepository.createMediaFile(upload.data, upload.mimeType, upload.filename);
+      const mediaId = await publicReadRepository.createMediaFile(upload.data, upload.mimeType, upload.filename, context.user.id);
       const updated = await publicReadRepository.updateArtPieceThumbnail(id, `/image/${mediaId}`, null);
       if (!updated) { response.status(404).json({ error: 'not_found' }); return; }
       response.json({ ok: true, url: `/image/${mediaId}` });
@@ -4183,7 +4183,7 @@ export function createApp(
     if (!url || url.length > 2048) { response.status(422).json({ error: 'invalid_remote_url' }); return; }
     try {
       const upload = await fetchRemoteImage(url);
-      const id = await publicReadRepository.createMediaFile(upload.data, upload.mimeType, upload.filename);
+      const id = await publicReadRepository.createMediaFile(upload.data, upload.mimeType, upload.filename, context.user.id);
       response.status(201).json({ ok: true, asset: { id, status: 'draft', mimeType: upload.mimeType, byteSize: upload.byteSize, filename: upload.filename } });
     } catch (error) {
       const code = error instanceof MediaInspectionError ? error.code : 'remote_fetch_failed';
@@ -4203,7 +4203,7 @@ export function createApp(
     if (feature && !await requireFeatureForCreate(feature, context, response)) return;
     if (request.path === '/admin/media/poster-upload' && !upload.mimeType.startsWith('image/')) { response.status(422).json({ error: 'poster_must_be_image' }); return; }
     try {
-      const id = await publicReadRepository.createMediaFile(upload.data, upload.mimeType, upload.filename);
+      const id = await publicReadRepository.createMediaFile(upload.data, upload.mimeType, upload.filename, context.user.id);
       response.status(201).json({ ok: true, media: { id, status: 'draft', mimeType: upload.mimeType, byteSize: upload.byteSize, filename: upload.filename } });
     } catch {
       response.status(503).json({ error: 'storage_unavailable' });

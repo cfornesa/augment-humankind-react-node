@@ -47,6 +47,12 @@ const excludedTables = new Set([
   'user_ai_vendor_settings',
   'post_syndications',
 ]);
+// Local-only columns are additive rewrite concerns. They must be explicit so
+// parity checks cannot accidentally hide an unrelated schema divergence.
+const approvedLocalColumns = new Map([
+  ['media_files', new Set(['owner_user_id'])],
+]);
+const approvedLocalForeignKeys = new Set(['media_files_owner_user_id_fk']);
 const binaryTypes = new Set(['binary', 'varbinary', 'tinyblob', 'blob', 'mediumblob', 'longblob']);
 const field = (row, name) => row[name] ?? row[name.toUpperCase()] ?? row[name.toLowerCase()];
 
@@ -183,16 +189,19 @@ try {
   const localNames = new Set(localSchema.names);
   const comparableTables = sourceSchema.names.filter((name) => !excludedTables.has(name) && localNames.has(name));
   const missingTables = sourceSchema.names.filter((name) => !excludedTables.has(name) && !localNames.has(name));
-  const unexpectedMissingSensitiveTables = [...excludedTables].filter((name) => sourceNames.has(name) && localNames.has(name));
+  const presentSensitiveTables = [...excludedTables].filter((name) => sourceNames.has(name) && localNames.has(name));
+  const missingSensitiveTables = [...excludedTables].filter((name) => sourceNames.has(name) && !localNames.has(name));
   const allowedLocalTables = new Set(['rewrite_schema_migrations', 'rewrite_rate_limits']);
   const extraTables = localSchema.names.filter((name) => !sourceNames.has(name) && !allowedLocalTables.has(name));
   const tables = [];
   for (const table of comparableTables) {
     const columns = columnDifferences(sourceSchema.byTable.get(table), localSchema.byTable.get(table));
+    const approvedColumns = approvedLocalColumns.get(table) || new Set();
+    columns.extra = columns.extra.filter((name) => !approvedColumns.has(name));
     const sourceRows = await rowCount(source, table);
     const localRows = await rowCount(local, table);
     const sourceContent = await contentDigest(source, table, sourceSchema.byTable.get(table) || []);
-    const localContent = await contentDigest(local, table, localSchema.byTable.get(table) || []);
+    const localContent = await contentDigest(local, table, sourceSchema.byTable.get(table) || []);
     tables.push({ table, columns, sourceRows, localRows, sourceContent, localContent });
   }
   const media = [];
@@ -209,14 +218,14 @@ try {
   const mediaMismatches = media.filter((entry) => entry.source.sha256 !== entry.local.sha256 || entry.source.bytes !== entry.local.bytes || entry.source.values !== entry.local.values);
   const comparableForeignKeys = (keys) => keys.filter((key) => !excludedTables.has(key.table) && !excludedTables.has(key.referencedTable));
   const comparableSourceForeignKeys = sortForeignKeys(comparableForeignKeys(sourceForeignKeys));
-  const comparableLocalForeignKeys = sortForeignKeys(comparableForeignKeys(localForeignKeys));
+  const comparableLocalForeignKeys = sortForeignKeys(comparableForeignKeys(localForeignKeys).filter((key) => !approvedLocalForeignKeys.has(key.constraint)));
   const foreignKeyMismatches = JSON.stringify(comparableSourceForeignKeys) === JSON.stringify(comparableLocalForeignKeys) ? [] : [{ source: comparableSourceForeignKeys, local: comparableLocalForeignKeys }];
   console.log(JSON.stringify({
     ok: missingTables.length === 0 && schemaMismatches.length === 0 && rowMismatches.length === 0 && contentMismatches.length === 0 && mediaMismatches.length === 0 && foreignKeyMismatches.length === 0 && extraTables.length === 0,
     readOnly: true,
     source: { identity: sourceIdentity, tableCount: sourceSchema.names.length, excludedTables: [...excludedTables].filter((name) => sourceNames.has(name)) },
     local: { identity: localIdentity, tableCount: localSchema.names.length },
-    disposition: { comparableTables: comparableTables.length, missingTables, unexpectedMissingSensitiveTables, extraTables },
+    disposition: { comparableTables: comparableTables.length, missingTables, presentSensitiveTables, missingSensitiveTables, extraTables, approvedLocalColumns: Object.fromEntries([...approvedLocalColumns].map(([table, columns]) => [table, [...columns]])), approvedLocalForeignKeys: [...approvedLocalForeignKeys] } ,
     foreignKeys: { source: comparableSourceForeignKeys, local: comparableLocalForeignKeys },
     tables,
     media,

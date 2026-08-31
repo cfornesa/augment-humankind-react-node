@@ -53,7 +53,7 @@ The local parity database contained the legacy `users` table but lacked the
 `sessions` table required by the existing Node authentication repository. Added
 the project-owned `0003-local-auth-sessions.sql` migration using the legacy
 session shape, so local development authentication can be verified without
-writing the shared PHP database. This is a local backend prerequisite for the
+writing the production MySQL database. This is a local backend prerequisite for the
 authenticated #22 browser evidence, not an ownership/schema decision for media.
 
 Verification: the isolated local stack authenticated the configured local
@@ -102,3 +102,21 @@ Verification for this increment:
 The issue remains open for the unresolved cross-domain attachment ownership
 mapping, remaining applicable attachment workflows, and any final browser
 coverage required by the acceptance criteria.
+
+## Ownership decision approved for local implementation
+
+The additive local `media_files.owner_user_id` migration is now approved by
+the project owner. It preserves nullable ownership for legacy/imported rows,
+stamps new native uploads with the authenticated owner, and enables the
+remaining wrong-owner and orphan-lifecycle verification without changing the
+production MySQL database in this step.
+
+The source boundary is the production MySQL database for augmenthumankind.com,
+currently shared by the existing PHP application and the React/Node rewrite;
+there is no separate PHP database. The guarded reconciliation confirmed that
+the ownership migration preserves all 41 comparable source tables and media
+bytes. It also recorded pre-existing local-only drift in three operational
+areas: three newer production audit rows and `updated_at` differences on two
+navigation rows and one user row. These are not migration failures and remain
+subject to explicit local synchronization approval rather than being silently
+overwritten.

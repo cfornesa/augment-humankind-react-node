@@ -14,7 +14,7 @@ dependency, then backlog order.
 | 6 | AH-07 public shell foundation | completed | shell/browser/accessibility QA pass |
 | 7 | AH-07a public routes/canonical parity | completed | route/canonical/redirect QA pass |
 | 10 | AH-09 CMS and media foundation | completed | CMS integrity and QA pass; media lifecycle remains #11 |
-| 11 | AH-09a media lifecycle | dependency-blocked | child #22 lifecycle evidence is substantially complete; native media ownership requires the additive local/shared-schema decision before wrong-owner and migration criteria can pass |
+| 11 | AH-09a media lifecycle | implementation-in-progress | additive local native-media ownership migration approved and applied; QA must complete lifecycle evidence and reconcile pre-existing local operational drift |
 | 12 | AH-10 blog/comments/rendering | completed | QA PASS; child blog/moderation/feed/provider work reconciled; local rich-rendering browser evidence verified |
 | 15 | AH-11a AI/immersive boundaries | completed | child issues #32/#33/#34/#42 completed; provider-free browser/device boundary verified |
 | 16 | AH-12 migration/reconciliation | completed | guarded 41-table/3,594-row local parity rehearsal and full reconciliation passed; GitHub #16 closed |
@@ -22,7 +22,7 @@ dependency, then backlog order.
 | 19 | AH-12c non-production Hostinger validation | handed_off | account-specific hPanel evidence required |
 | 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
 | 24 | FP-01a route/canonical completion | completed | route/canonical QA and reconciliation recorded below |
-| 22 | FP-04a media attachments/picker | dependency-blocked | profile-photo ownership/replacement increment complete; cross-domain attachment ownership mapping and remaining browser/workflow evidence require an explicit architecture decision |
+| 22 | FP-04a media attachments/picker | implementation-in-progress | additive local native-media ownership migration approved and applied; remaining attachment/workflow QA and local parity-drift reconciliation are explicit gates |
 | 23 | FP-05a magic-link/account lifecycle | completed | QA PASS, GitHub #23 closed, local mail capture, token lifecycle, sessions, and concurrent rate limiting verified |
 | 25 | FP-09b platform collections | handed_off | item-order increment complete; remaining ownership and browser evidence |
 | 28 | FP-06a blog/posts/categories/calendar | completed | QA PASS, GitHub #28 closed, post/category/section/calendar acceptance verified |
@@ -97,12 +97,16 @@ Media upload lifecycle remains explicitly scoped to AH-09a/#11.
 
 ## Issue handoff — AH-09a/#11
 
-Status: handed-off / dependency-boundary. Server-side inspection, bounded
-uploads, replacement, confirmation, deletion, delivery, and disposable local
-MySQL lifecycle tests pass. The authoritative media tables have no per-record
-owner relation, so the wrong-owner criterion cannot be satisfied honestly
-without an explicit ownership/schema decision. Owner: product/architecture
-decision. Child #22 separately tracks media-to-content attachment behavior.
+Status: implementation in progress after the approved local ownership
+decision. Server-side inspection, bounded uploads, replacement, confirmation,
+deletion, delivery, and disposable local MySQL lifecycle tests pass. The
+additive local `media_files.owner_user_id` migration is applied and new native
+media creation paths stamp the authenticated owner. The production MySQL
+database for augmenthumankind.com remains read-only during this increment and
+is the authoritative shared backend for the existing PHP application and this
+rewrite. Remaining gates are full ownership/lifecycle QA and explicit handling
+of the pre-existing local audit/navigation/user timestamp drift. Child #22
+separately tracks media-to-content attachment behavior.
 Next issue: AH-10/#12.
 
 ## Issue completion — AH-10/#12

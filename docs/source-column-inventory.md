@@ -2,8 +2,9 @@
 
 This inventory is mechanically derived from the read-only SQL artifacts under
 `legacy/` and is now supplemented by a read-only live-schema snapshot. The
-live PHP/MySQL database is the authoritative parity source; no feature may be
-omitted because it is absent from the legacy SQL snapshot. Bracketed values are
+production MySQL database is the authoritative parity source; the existing PHP
+site is one client of it, and no feature may be omitted because it is absent
+from the legacy SQL snapshot. Bracketed values are
 conservative baseline dispositions for migration review; AH-12 must confirm
 them against the approved target schema and isolated write fixtures.
 
