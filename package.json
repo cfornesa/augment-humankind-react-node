@@ -9,6 +9,8 @@
     "dev": "node --env-file=.env scripts/dev.mjs",
     "dev:verify": "node --env-file=.env scripts/verify-dev.mjs",
     "db:inspect": "node scripts/reconcile-live-schema.mjs",
+    "db:reconcile:local": "node --env-file=.env scripts/reconcile-local-parity.mjs",
+    "db:sync:local": "node --env-file=.env scripts/sync-local-parity.mjs",
     "db:export:live": "node scripts/export-live-db.mjs",
     "db:local:verify": "node --env-file=.env scripts/verify-local-db.mjs",
     "db:concurrency:verify": "node --env-file=.env --import tsx/esm scripts/verify-db-concurrency.mjs",

@@ -50,6 +50,11 @@ for the live PHP database.
    syndication-credential tables from local copies; record an export checksum,
    timestamp, schema version, and provenance.
 4. Import only into the isolated rewrite-development database.
+   `LOCAL_DB_SYNC_CONFIRM=YES LOCAL_DB_SYNC_TABLES=audit_log_events npm run
+   db:sync:local` performs an explicitly allowlisted refresh transactionally
+   from the guarded read-only source. Credential/session tables, wildcard
+   selection, non-loopback targets, and same-named source/target databases are
+   refused.
 5. Reset the disposable test database with `npm run db:test:reset`; it copies
    only from the local rewrite database.
 6. Verify row counts, foreign keys, ownership, timestamps, slugs, redirects,
