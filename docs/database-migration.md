@@ -54,7 +54,10 @@ for the live PHP database.
    db:sync:local` performs an explicitly allowlisted refresh transactionally
    from the guarded read-only source. Credential/session tables, wildcard
    selection, non-loopback targets, and same-named source/target databases are
-   refused.
+   refused. Binary columns are written in bounded chunks to respect the local
+   server's packet limit, while each chunk explicitly preserves the source
+   `updated_at` value. Driver-returned JSON objects are serialized as JSON
+   strings before insert so JSON validation constraints remain intact.
 5. Reset the disposable test database with `npm run db:test:reset`; it copies
    only from the local rewrite database.
 6. Verify row counts, foreign keys, ownership, timestamps, slugs, redirects,
@@ -188,3 +191,12 @@ unique source key: the batch is rolled back, replayed, and replayed again with
 no duplicate rows. Its `idempotentImport: passed` result is local disposable
 database evidence only; it does not replace the eventual full 49-table import
 and reconciliation rehearsal.
+
+The full guarded local parity rehearsal was completed on 2026-08-31. An
+explicit allowlist refreshed 41 non-sensitive comparable tables from the
+read-only source into `local_augment`, totaling 3,594 rows, and reported no
+row-count mismatches. The follow-up reconciliation reported zero missing or
+unexpected tables, zero normalized schema differences, zero row differences,
+zero content-digest differences, zero foreign-key differences, and zero media
+byte-hash differences. The local-only `rewrite_schema_migrations` and
+`rewrite_rate_limits` tables are expected rewrite-owned additions.

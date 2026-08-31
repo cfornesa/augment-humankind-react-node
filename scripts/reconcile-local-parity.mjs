@@ -106,6 +106,53 @@ async function rowCount(connection, table) {
   return Number(rows[0]?.count || 0);
 }
 
+async function foreignKeys(connection) {
+  const [rows] = await connection.query(`
+    SELECT table_name, column_name, constraint_name, referenced_table_name,
+           referenced_column_name
+      FROM information_schema.key_column_usage
+     WHERE table_schema = DATABASE() AND referenced_table_name IS NOT NULL
+     ORDER BY table_name, constraint_name, ordinal_position
+  `);
+  return rows.map((row) => {
+    const value = row;
+    return {
+      table: String(field(value, 'table_name')),
+      column: String(field(value, 'column_name')),
+      constraint: String(field(value, 'constraint_name')),
+      referencedTable: String(field(value, 'referenced_table_name')),
+      referencedColumn: String(field(value, 'referenced_column_name')),
+    };
+  });
+}
+
+function canonicalValue(value) {
+  if (Buffer.isBuffer(value)) return { type: 'buffer', base64: value.toString('base64') };
+  if (value instanceof Uint8Array) return { type: 'buffer', base64: Buffer.from(value).toString('base64') };
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'bigint') return `${value}n`;
+  if (typeof value === 'object') return JSON.stringify(value);
+  return value;
+}
+
+function sortForeignKeys(keys) {
+  return [...keys].sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
+}
+
+async function contentDigest(connection, table, tableColumns) {
+  const primaryColumns = tableColumns.filter((column) => column.key === 'PRI').map((column) => identifier(column.name));
+  const orderBy = primaryColumns.length > 0 ? ` ORDER BY ${primaryColumns.join(', ')}` : '';
+  const [rows] = await connection.query(`SELECT * FROM ${identifier(table)}${orderBy}`);
+  const digest = createHash('sha256');
+  for (const row of rows) {
+    const values = tableColumns.map((column) => canonicalValue(row[column.name] ?? row[column.name.toUpperCase()] ?? row[column.name.toLowerCase()]));
+    const encoded = JSON.stringify(values);
+    digest.update(`${encoded.length}:`);
+    digest.update(encoded);
+  }
+  return { rows: rows.length, sha256: digest.digest('hex') };
+}
+
 async function binaryDigest(connection, table, column) {
   const [rows] = await connection.query(`SELECT ${identifier(column.name)} AS value FROM ${identifier(table)}`);
   const digest = createHash('sha256');
@@ -130,16 +177,23 @@ try {
   const [localIdentity] = await local.query('SELECT DATABASE() AS database_name, VERSION() AS mysql_version');
   const sourceSchema = await schema(source);
   const localSchema = await schema(local);
+  const sourceForeignKeys = await foreignKeys(source);
+  const localForeignKeys = await foreignKeys(local);
   const sourceNames = new Set(sourceSchema.names);
   const localNames = new Set(localSchema.names);
   const comparableTables = sourceSchema.names.filter((name) => !excludedTables.has(name) && localNames.has(name));
   const missingTables = sourceSchema.names.filter((name) => !excludedTables.has(name) && !localNames.has(name));
   const unexpectedMissingSensitiveTables = [...excludedTables].filter((name) => sourceNames.has(name) && localNames.has(name));
-  const extraTables = localSchema.names.filter((name) => !sourceNames.has(name) && name !== 'rewrite_schema_migrations');
+  const allowedLocalTables = new Set(['rewrite_schema_migrations', 'rewrite_rate_limits']);
+  const extraTables = localSchema.names.filter((name) => !sourceNames.has(name) && !allowedLocalTables.has(name));
   const tables = [];
   for (const table of comparableTables) {
     const columns = columnDifferences(sourceSchema.byTable.get(table), localSchema.byTable.get(table));
-    tables.push({ table, columns, sourceRows: await rowCount(source, table), localRows: await rowCount(local, table) });
+    const sourceRows = await rowCount(source, table);
+    const localRows = await rowCount(local, table);
+    const sourceContent = await contentDigest(source, table, sourceSchema.byTable.get(table) || []);
+    const localContent = await contentDigest(local, table, localSchema.byTable.get(table) || []);
+    tables.push({ table, columns, sourceRows, localRows, sourceContent, localContent });
   }
   const media = [];
   for (const table of comparableTables) {
@@ -150,19 +204,25 @@ try {
     }
   }
   const rowMismatches = tables.filter((entry) => entry.sourceRows !== entry.localRows).map(({ table, sourceRows, localRows }) => ({ table, sourceRows, localRows }));
+  const contentMismatches = tables.filter((entry) => entry.sourceContent.sha256 !== entry.localContent.sha256 || entry.sourceContent.rows !== entry.localContent.rows).map(({ table, sourceContent, localContent }) => ({ table, sourceContent, localContent }));
   const schemaMismatches = tables.filter((entry) => entry.columns.missing.length || entry.columns.extra.length || entry.columns.changed.length);
   const mediaMismatches = media.filter((entry) => entry.source.sha256 !== entry.local.sha256 || entry.source.bytes !== entry.local.bytes || entry.source.values !== entry.local.values);
+  const comparableForeignKeys = (keys) => keys.filter((key) => !excludedTables.has(key.table) && !excludedTables.has(key.referencedTable));
+  const comparableSourceForeignKeys = sortForeignKeys(comparableForeignKeys(sourceForeignKeys));
+  const comparableLocalForeignKeys = sortForeignKeys(comparableForeignKeys(localForeignKeys));
+  const foreignKeyMismatches = JSON.stringify(comparableSourceForeignKeys) === JSON.stringify(comparableLocalForeignKeys) ? [] : [{ source: comparableSourceForeignKeys, local: comparableLocalForeignKeys }];
   console.log(JSON.stringify({
-    ok: missingTables.length === 0 && schemaMismatches.length === 0 && rowMismatches.length === 0 && mediaMismatches.length === 0,
+    ok: missingTables.length === 0 && schemaMismatches.length === 0 && rowMismatches.length === 0 && contentMismatches.length === 0 && mediaMismatches.length === 0 && foreignKeyMismatches.length === 0 && extraTables.length === 0,
     readOnly: true,
     source: { identity: sourceIdentity, tableCount: sourceSchema.names.length, excludedTables: [...excludedTables].filter((name) => sourceNames.has(name)) },
     local: { identity: localIdentity, tableCount: localSchema.names.length },
     disposition: { comparableTables: comparableTables.length, missingTables, unexpectedMissingSensitiveTables, extraTables },
+    foreignKeys: { source: comparableSourceForeignKeys, local: comparableLocalForeignKeys },
     tables,
     media,
-    mismatches: { schema: schemaMismatches, rows: rowMismatches, media: mediaMismatches },
+    mismatches: { schema: schemaMismatches, rows: rowMismatches, content: contentMismatches, foreignKeys: foreignKeyMismatches, media: mediaMismatches },
   }, null, 2));
-  if (missingTables.length || schemaMismatches.length || rowMismatches.length || mediaMismatches.length) process.exitCode = 1;
+  if (missingTables.length || schemaMismatches.length || rowMismatches.length || contentMismatches.length || foreignKeyMismatches.length || mediaMismatches.length) process.exitCode = 1;
 } finally {
   await Promise.all([source.end(), local.end()]);
 }

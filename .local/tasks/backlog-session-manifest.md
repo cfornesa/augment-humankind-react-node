@@ -17,7 +17,7 @@ dependency, then backlog order.
 | 11 | AH-09a media lifecycle | handed_off | ownership mapping decision required; child #22 tracks attachments |
 | 12 | AH-10 blog/comments/rendering | completed | QA PASS; child blog/moderation/feed/provider work reconciled; local rich-rendering browser evidence verified |
 | 15 | AH-11a AI/immersive boundaries | completed | child issues #32/#33/#34/#42 completed; provider-free browser/device boundary verified |
-| 16 | AH-12 migration/reconciliation | handed_off | depends on domain slices and recovery child #35 |
+| 16 | AH-12 migration/reconciliation | completed | guarded 41-table/3,594-row local parity rehearsal and full reconciliation passed; GitHub #16 closed |
 | 17 | AH-12a release verification | completed | local release gate passed; external browser/provider/Hostinger evidence remains separate |
 | 19 | AH-12c non-production Hostinger validation | handed_off | account-specific hPanel evidence required |
 | 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
@@ -128,12 +128,18 @@ gates passed. Real provider credentials, hardware-specific permissions, and
 deployment evidence remain explicitly out of scope. GitHub issue #15 is
 closed as COMPLETED. Next issue: AH-12/#16.
 
-## Issue handoff — AH-12/#16
+## Issue completion — AH-12/#16
 
-Status: handed-off / dependency-boundary. Safe migration documentation and
-repository-safety checks exist, but complete import/reconciliation evidence
-must wait for unresolved media, blog, artwork, AI/immersive, and recovery
-boundaries. No production migration was run. Next issue: AH-12a/#17.
+Status: complete within the approved local coexistence boundary. Versioned
+local migrations are ordered, checksum-protected, and idempotent. The guarded
+allowlist rehearsal refreshed 41 non-sensitive comparable tables and 3,594
+rows into loopback `local_augment` from read-only source access. Reconciliation
+passed with zero missing/unexpected tables, schema differences, row-count
+differences, content-digest differences, foreign-key differences, or media
+byte-hash differences. Chunked binary writes preserve source timestamps and
+JSON values are serialized safely. No production migration or shared-source
+write was performed. GitHub issue #16 is closed as COMPLETED. Next issue:
+AH-12a/#17.
 
 ## Issue handoff — AH-12a/#17
 

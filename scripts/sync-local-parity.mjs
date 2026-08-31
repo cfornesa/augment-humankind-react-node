@@ -25,6 +25,12 @@ if (!/^[A-Za-z0-9_]+$/.test(process.env.LOCAL_DB_NAME)) {
 }
 
 const quote = (value) => `\`${String(value).replaceAll('`', '``')}\``;
+const normalizeValue = (value) => {
+  if (value === null || value === undefined) return null;
+  if (Buffer.isBuffer(value) || value instanceof Uint8Array) return value;
+  if (typeof value === 'object') return JSON.stringify(value);
+  return value;
+};
 const source = await mysql.createConnection({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 3306),
@@ -66,10 +72,14 @@ async function tableNames(connection) {
 
 async function columns(connection, table) {
   const [rows] = await connection.query(
-    `SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position`,
+    `SELECT column_name, data_type, column_key FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position`,
     [table],
   );
-  return rows.map((row) => String(row.column_name ?? row.COLUMN_NAME));
+  return rows.map((row) => ({
+    name: String(row.column_name ?? row.COLUMN_NAME),
+    dataType: String(row.data_type ?? row.DATA_TYPE).toLowerCase(),
+    key: String(row.column_key ?? row.COLUMN_KEY),
+  }));
 }
 
 async function count(connection, table) {
@@ -96,14 +106,33 @@ try {
     const tableColumns = await columns(source, table);
     const [rows] = await source.query(`SELECT * FROM ${quote(table)}`);
     await local.query(`DELETE FROM ${quote(table)}`);
-    const columnSql = tableColumns.map(quote).join(', ');
-    const placeholders = `(${tableColumns.map(() => '?').join(', ')})`;
-    for (let offset = 0; offset < rows.length; offset += 100) {
-      const batch = rows.slice(offset, offset + 100);
-      await local.query(
-        `INSERT INTO ${quote(table)} (${columnSql}) VALUES ${batch.map(() => placeholders).join(', ')}`,
-        batch.flatMap((row) => tableColumns.map((column) => row[column] ?? row[column.toUpperCase()] ?? null)),
-      );
+    const columnSql = tableColumns.map((column) => quote(column.name)).join(', ');
+    const binaryColumns = tableColumns.filter((column) => ['tinyblob', 'blob', 'mediumblob', 'longblob', 'binary', 'varbinary'].includes(column.dataType));
+    const primaryColumns = tableColumns.filter((column) => column.key === 'PRI');
+    const updatedAtColumn = tableColumns.find((column) => column.name === 'updated_at');
+    if (binaryColumns.length > 0 && primaryColumns.length === 0) throw new Error(`Cannot chunk binary synchronization without a primary key: ${table}`);
+    for (const row of rows) {
+      const rawValueFor = (column) => row[column.name] ?? row[column.name.toUpperCase()] ?? row[column.name.toLowerCase()] ?? null;
+      const valueFor = (column) => normalizeValue(rawValueFor(column));
+      const insertValues = tableColumns.map((column) => binaryColumns.includes(column) ? null : valueFor(column));
+      await local.query(`INSERT INTO ${quote(table)} (${columnSql}) VALUES (${tableColumns.map(() => '?').join(', ')})`, insertValues);
+      if (binaryColumns.length === 0) continue;
+      const whereSql = primaryColumns.map((column) => `${quote(column.name)} <=> ?`).join(' AND ');
+      const whereValues = primaryColumns.map(valueFor);
+      for (const column of binaryColumns) {
+        const value = rawValueFor(column);
+        if (value === null) continue;
+        const bytes = Buffer.isBuffer(value) ? value : Buffer.from(value);
+        const chunkSize = 1024 * 1024;
+        for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+          const chunk = bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length));
+          const expression = offset === 0 ? '?' : `CONCAT(${quote(column.name)}, ?)`;
+          const timestampSql = updatedAtColumn ? `, ${quote(updatedAtColumn.name)} = ?` : '';
+          const timestampValue = updatedAtColumn ? rawValueFor(updatedAtColumn) : undefined;
+          const timestampValues = updatedAtColumn ? [timestampValue] : [];
+          await local.query(`UPDATE ${quote(table)} SET ${quote(column.name)} = ${expression}${timestampSql} WHERE ${whereSql}`, [chunk, ...timestampValues, ...whereValues]);
+        }
+      }
     }
     results.push({ table, rows: rows.length });
   }
