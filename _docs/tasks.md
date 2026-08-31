@@ -99,7 +99,8 @@ Decision: React/Vite/TypeScript, Express/Node/TypeScript, MySQL through
 server-side sessions with secure cookies and CSRF, and deterministic local
 integration doubles. See `DECISIONS.md` and `docs/dependencies.md`.
 
-Hostinger deployment and the production PHP database remain separate gates.
+Hostinger deployment and account-specific production MySQL operations remain
+separate gates.
 
 The test stack and release evidence must follow `docs/testing-strategy.md`.
 Security controls and their evidence must follow `docs/security-model.md`.
@@ -247,8 +248,8 @@ optimistic-concurrency controls now compare
 the protected read timestamp and reject stale writes before navigation or
 slug-history side effects. Transactional real-database media lifecycle QA
 passes against the
-disposable `local_augment_test` target; the live PHP database remains
-read-only.
+disposable `local_augment_test` target; the shared production MySQL database
+remains read-only.
 
 Page-section create, edit, delete, and reorder APIs are also implemented with
 bounded content/metadata, parent-page scoping, required-section protection,

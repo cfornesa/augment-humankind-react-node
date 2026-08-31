@@ -14,7 +14,7 @@ dependency, then backlog order.
 | 6 | AH-07 public shell foundation | completed | shell/browser/accessibility QA pass |
 | 7 | AH-07a public routes/canonical parity | completed | route/canonical/redirect QA pass |
 | 10 | AH-09 CMS and media foundation | completed | CMS integrity and QA pass; media lifecycle remains #11 |
-| 11 | AH-09a media lifecycle | completed | ownership migration and lifecycle QA pass; GitHub #11 closed; cross-domain attachment work continues in #22 |
+| 11 | AH-09a media lifecycle | completed | ownership migration and lifecycle QA pass; GitHub #11 closed; cross-domain attachment work completed in #22 |
 | 12 | AH-10 blog/comments/rendering | completed | QA PASS; child blog/moderation/feed/provider work reconciled; local rich-rendering browser evidence verified |
 | 15 | AH-11a AI/immersive boundaries | completed | child issues #32/#33/#34/#42 completed; provider-free browser/device boundary verified |
 | 16 | AH-12 migration/reconciliation | completed | guarded 41-table/3,594-row local parity rehearsal and full reconciliation passed; GitHub #16 closed |
@@ -461,42 +461,33 @@ and shared MySQL rate limiting passed QA. GitHub issue #23 was closed as
 COMPLETED after remote verification. Live SMTP and unapproved OAuth remain
 out of scope. Next issue: FP-02b/#25.
 
-## Issue handoff — FP-04a/#22
+## Superseded issue handoff — FP-04a/#22
 
-Status: handed-off / ownership-boundary. Media inspection, bounded storage,
-replacement, confirmation, delivery, deletion, and disposable local MySQL
-tests pass. The authoritative media tables lack per-record ownership, so
-cross-domain attachment safety and wrong-owner behavior require an explicit
-product/architecture mapping or schema decision. GitHub issue #22 remains
-open. Next issue: FP-05a/#23.
+Historical status before the approved local ownership migration and completed
+attachment matrix. This handoff was superseded by the completion entry below;
+GitHub issue #22 is closed.
 
-## Issue handoff — AH-09a/#11 ownership dependency
+## Superseded issue handoff — AH-09a/#11 ownership dependency
 
-Status: dependency-blocked. Existing upload inspection, bounds, delivery,
-replacement, deletion, and failure handling are covered by the rewrite and
-child #22 evidence. Native `media_files` still lacks an owner relation, so
-wrong-owner enforcement and ownership-preserving migration cannot be verified
-until the additive `owner_user_id` schema decision is explicitly approved.
-Next action: approve and apply the guarded local migration, then run the full
-ownership and reconciliation QA suite. GitHub issue #11 remains open.
+Historical status before the user-approved additive local migration. This
+handoff was superseded by the completed ownership migration and QA entry;
+GitHub issue #11 is closed.
 
 ## Issue increment — FP-04a/#22 profile-photo lifecycle
 
 The profile-photo repository now persists `user_id`, transactionally updates
 the active user's image pointer when a pool connection is available, removes
 prior owned replacement assets, and deletes all owned assets on removal. The
-focused repository tests and full API suite pass. GitHub issue #22 remains
-open and dependency-blocked pending the cross-domain ownership mapping and
-remaining applicable attachment workflows.
+focused repository tests and full API suite pass. This increment was completed
+under GitHub issue #22; the issue is now closed.
 
 ## Issue increment — FP-04a/#22 site-asset delivery
 
 The existing site-asset administration now has same-origin binary delivery and
 accessible image/audio/video/generic previews with truthful broken-media
-states. Repository, full API, typecheck, build, safety, discovery, and diff
-gates passed. Authenticated browser asset data was unavailable in the local
-session, and ownership/orphan reconciliation remains unresolved; GitHub issue
-#22 remains open.
+states. This increment was completed under GitHub issue #22; its earlier
+session limitation was resolved by the authenticated local browser QA recorded
+in the completion entry below.
 
 ## Issue completion — FP-04a/#22
 
