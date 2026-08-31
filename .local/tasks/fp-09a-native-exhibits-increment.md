@@ -31,7 +31,7 @@ existing admin validation boundary.
 - `npm run discovery:verify` passed.
 - `npm test` passed: 173 tests passed, 7 expected skips.
 
-## Handoff
+## Completion
 
 QA passed for the issue acceptance boundary. The React editor exposes the
 remaining collection/status controls, while the existing API and database

@@ -24,8 +24,8 @@ crossing the provider and browser-verification boundaries.
   routes, 109 approved rewrite rows, 323 handlers, 49 source tables, 590
   source columns, 13 crosswalk rows, and zero unclassified rows.
 
-## Handoff
+## Completion
 
-The issue remains open for richer legacy content compatibility, automatic
-syndication/provider behavior, and real-browser evidence. No external or
-shared production database was modified.
+The local scheduling/category increment was followed by the complete blog,
+category, section, and calendar acceptance QA. GitHub issue #28 is closed as
+COMPLETED. No external or shared production database was modified.

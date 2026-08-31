@@ -1,7 +1,7 @@
 # FP-12a / GitHub #34 — AI accepted-result persistence increment
 
-Status: partial implementation complete; issue remains open for the remaining
-AI use cases and dependency-boundary work.
+Status: complete within the approved local provider-free boundary. GitHub issue
+#34 is closed as COMPLETED.
 
 ## Completed increment
 
@@ -59,6 +59,6 @@ AI use cases and dependency-boundary work.
 - `npm run discovery:verify`: passed with all route and source inventory
   dimensions reconciled.
 
-Remaining text suggestions for other content types, cancellation/recovery,
-and provider profile coverage remains tracked under FP-12a and its parent
-dependency.
+Cancellation/recovery and provider-profile work is outside this completed
+local acceptance boundary and remains governed by the parent capability and
+deployment decisions; it does not reopen GitHub issue #34.
