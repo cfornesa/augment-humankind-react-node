@@ -34,7 +34,7 @@ dependency, then backlog order.
 | 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
 | 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
 | 38 | FP-13g Facebook syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
-| 34 | FP-12a accepted AI result persistence | handed_off | local review/acceptance paths complete; provider/browser evidence remains |
+| 34 | FP-12a accepted AI result persistence | completed | QA PASS, GitHub #34 closed, review-first persistence, provenance, retries, cancellation, and secret safety verified |
 | 39 | FP-13h Instagram syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
 | 37 | FP-13a common platform OAuth | handed_off | local OAuth lifecycle verified; provider-specific/live evidence |
 | 35 | FP-14a migration backup/recovery | completed | guarded local recovery and 49-table source reconciliation verified; GitHub closed after PR #48 evidence |
@@ -264,7 +264,7 @@ and full API regression pass. Automated real-browser/device doubles and
 hardware-specific visible checks remain a browser capability boundary; no new
 runtime vendor was introduced. GitHub issue #33 remains open for that evidence.
 
-## Issue handoff — FP-12a/#34 (current increment)
+## Issue completion — FP-12a/#34
 
 AI generation is review-first and feature-gated. Accepted results are
 field-scoped and persist only after explicit confirmation for themes, artwork
@@ -273,8 +273,9 @@ exhibit text, and platform-collection text. Prompt/result provenance is stored
 as bounded hashes and lengths with vendor/model/actor metadata; secrets and
 prompt bodies are not persisted. Provider cancellation follows request abort,
 retry behavior is bounded, and invalid responses never report success. Full
-API, typecheck, build, diff, and safety verification pass. Real provider and
-browser acceptance remain external boundaries; GitHub issue #34 remains open.
+API, typecheck, build, discovery, diff, and safety verification pass. QA PASS
+was posted to GitHub, issue #34 was closed as COMPLETED, and closure was
+verified remotely.
 
 ## Issue handoff — FP-14a/#35
 
