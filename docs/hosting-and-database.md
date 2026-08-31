@@ -1,8 +1,10 @@
 # Hosting and Database Feasibility
 
-Status: local-MVP planning. No deployment, production connection, or database
-import is authorized by this document. Hostinger deployment validation is a
-later release gate.
+Status: local-MVP planning. Hostinger deployment validation is a later release
+gate. The production MySQL database used by the existing PHP application is the shared application backend during
+coexistence and may be configured explicitly for the React/Node runtime; no
+unapproved schema change or destructive operation is authorized by this
+document.
 
 The rewrite must be a React application hosted on Hostinger, with a secure
 Node.js backend and a proper database. This repository does not yet encode a
@@ -12,9 +14,10 @@ framework, database engine, authentication provider, or deployment topology.
 
 The intended eventual target is Hostinger Cloud Startup. The currently known
 account facts are sufficient for local planning: environment variables can be
-entered through hPanel and MySQL databases can be created. The existing PHP
-database credentials are already in the copied `.env`, but that database is
-treated as live and is not a rewrite target.
+entered through hPanel and MySQL databases can be created. The production MySQL
+credentials are already in the copied `.env`. That database remains
+live: it is the rewrite's authoritative read-only parity source, not a target
+for local writes, tests, imports, or migrations.
 
 Public Hostinger documentation describes managed Node.js applications and
 MySQL support for Web/Cloud hosting. Published plan limits are directional
@@ -27,22 +30,38 @@ environment variables, inspect runtime logs, and redeploy. This supports
 investigating the requested shape, but it does not by itself prove that this
 account can serve a React build and long-running API process together.
 
-## Observed evidence from a separate application
+## Account-specific evidence supplied by the user
 
-Screenshots supplied on 2026-08-29 show another application on the user's
-Hostinger account or a similar account. They are evidence only, not setup
-instructions for this repository and not proof of this rewrite's deployment
-configuration. Visible signals include a running Node application with
-auto-deployment, Node `20.x`, custom build/output settings, runtime logs, a
-database connection surface, daily backups, SSL/CDN and malware-protection
-indicators, and account panels showing 200 GB disk, 2,000,000 inodes, and
-10-web-app capacity.
+The user confirmed that this is the Hostinger Cloud Startup account and that
+creating a Node/React application is done through `New Website`, selecting the
+appropriate application option, and assigning the repository. The normal
+runtime selection is Node `20.x`. Environment-variable names and values can be
+entered as Hostinger secrets. An existing production MySQL database is already
+available for this rewrite; no new database should be created for it.
 
-This strengthens the case that Hostinger Node deployment is plausible, but
-does not establish this rewrite's start command, process model, database
-network policy, restore procedure, cron behavior, or available resources.
-Those remain a later deployment gate. The screenshots contain no rewrite
-credentials and are not copied into the repository.
+The user also identified the sibling `node-portfolio` repository as a working
+Node application on the same account. Its checked-in configuration records the
+observed deployment shape: `npm install` for installation,
+`server.bundle.js` as the entry file, and a bundled Express server started with
+`node server.bundle.js`. The user confirmed that commits pushed to its remote
+repository are automatically synchronized by the associated Hostinger Node
+application (auto-deployment). This is a feasibility reference, not an
+instruction to copy its application code or secrets into this rewrite.
+
+The supplied Hostinger screenshot is evidence, not executable instructions.
+It visibly shows daily backups, runtime logs, a database connection surface,
+and plan/resource panels showing 200 GB disk, 2,000,000 inodes, 10 web apps,
+17.74 GB disk usage, 94.7K inode usage, 2 web apps in use, 4% CPU, and 676 MB
+memory at the displayed measurement. It also shows desktop/mobile performance
+scores of 99/81 for that application. These values are recorded as observed
+account evidence and are not treated as limits for this rewrite unless
+Hostinger exposes them as such.
+
+The evidence does not establish this rewrite's final start command, process
+model, database network policy, restore procedure, cron behavior, or failure
+handling. Those remain explicitly marked deployment-time questions. The
+screenshot contains no rewrite credentials and is not copied into the
+repository.
 
 Hostinger's general framework guidance also contains a React caveat focused on
 server-side rendering and VPS requirements. Treat that as a compatibility
@@ -52,10 +71,22 @@ build served by a managed Node web app is accepted, rather than assuming that
 
 ## Safety boundary
 
-The target `.env` was copied from the live PHP application and is therefore
-treated as production access. It must never be used for local writes, tests,
-imports, or development processes. Separate rewrite-development and
-disposable-test MySQL databases are required.
+Ignored database configuration contains the shared MySQL backend currently used
+by PHP. It must never be printed, committed, or bundled, but the React/Node
+runtime must be able to use it during coexistence. A separate disposable test
+target remains required for automated destructive and migration verification.
+
+## Local pre-deployment verification
+
+The repository's local production-readiness gate has been exercised without
+contacting Hostinger: `npm run release:verify` passed typecheck, API tests, the
+web build, repository safety, discovery inventory, and development smoke. The
+single-process production entry path is `npm run build && npm start`; a fresh
+local run served `/`, `/admin/pages`, and built assets, returned 200 from
+`/health`, and preserved JSON 404 responses for unknown `/api/*` routes. The
+development smoke verifier also started and cleaned up the API and React/Vite
+processes on disposable loopback ports. This proves the local build/start
+boundary only; it is not evidence of Hostinger runtime behavior.
 
 ## Questions to answer before Hostinger deployment
 

@@ -14,3 +14,15 @@ Keep evidence attached to the task and decision it supports. Do not convert a
 passing narrow test into a broad readiness claim, and do not repeat a closed
 investigation without new evidence.
 
+The selected GitHub issue is the unit of implementation. Distillation may
+discover, deduplicate, groom, and order work, but must hand off before code
+changes begin. The backlog session must complete PM, engineer, QA, and
+reconciliation for that issue and reach a terminal status before selecting the
+next issue. Newly noticed gaps remain follow-up work unless they are already
+covered by the active issue's acceptance criteria.
+
+Git metadata writes may be denied by the default workspace sandbox even when
+repository and GitHub permissions are valid. When the user has requested the
+operation, retry the narrowly scoped Git command with elevated execution
+approval. A pull request is a separate external write: create it only on an
+explicit request and through authenticated GitHub access.

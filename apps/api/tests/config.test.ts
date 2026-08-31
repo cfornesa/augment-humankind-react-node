@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { readConfig } from '../src/config.js';
+
+describe('configuration boundaries', () => {
+  it('keeps a partial SMTP setup disabled during local development', () => {
+    const config = readConfig({ SMTP_HOST: 'smtp.hostinger.com', SMTP_PORT: '465' });
+    expect(config.smtp).toBeUndefined();
+  });
+
+  it('rejects a partial SMTP setup in production', () => {
+    expect(() => readConfig({
+      NODE_ENV: 'production',
+      SMTP_HOST: 'smtp.hostinger.com',
+      SMTP_PORT: '465',
+    })).toThrow('SMTP_HOST and SMTP_FROM are required');
+  });
+
+  it('returns a complete SMTP setup without exposing unrelated configuration', () => {
+    const config = readConfig({
+      SMTP_HOST: 'smtp.example.test',
+      SMTP_PORT: '465',
+      SMTP_FROM: 'no-reply@example.test',
+      SMTP_SECURE: 'true',
+    });
+    expect(config.smtp).toEqual({
+      host: 'smtp.example.test',
+      port: 465,
+      from: 'no-reply@example.test',
+      secure: true,
+      user: undefined,
+      password: undefined,
+    });
+  });
+
+  it('maps optional platform OAuth credentials', () => {
+    const config = readConfig({
+      WORDPRESS_COM_CLIENT_ID: 'wp-client', WORDPRESS_COM_CLIENT_SECRET: 'wp-secret',
+      BLOGGER_CLIENT_ID: 'blogger-client', BLOGGER_CLIENT_SECRET: 'blogger-secret',
+      LINKEDIN_CLIENT_ID: 'linkedin-client', LINKEDIN_CLIENT_SECRET: 'linkedin-secret',
+      INSTAGRAM_CLIENT_ID: 'instagram-client', INSTAGRAM_CLIENT_SECRET: 'instagram-secret',
+    });
+    expect(config.oauthClientIds).toMatchObject({ wordpress_com: 'wp-client', blogger: 'blogger-client', linkedin: 'linkedin-client', instagram: 'instagram-client' });
+    expect(config.oauthClientSecrets).toMatchObject({ wordpress_com: 'wp-secret', blogger: 'blogger-secret', linkedin: 'linkedin-secret', instagram: 'instagram-secret' });
+  });
+});

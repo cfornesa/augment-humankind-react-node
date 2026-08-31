@@ -23,6 +23,16 @@ React/Node implementation to change internally.
 behavior. Any change to a public URL, API contract, schema, OAuth provider, or
 external service exits this crosswalk and requires a separate approval gate.
 
+## Implementation interpretation
+
+The legacy PHP application, its router/controllers, the checked-in schema and
+migrations, and the approved live-database read evidence are the authoritative
+behavior blueprint for every preserved capability. A row described as pending
+or unreviewed means that the React/Node adaptation and its verification are
+unfinished; it does not mean that the capability is impossible or retired.
+Each such row remains an implementation target until the corresponding
+behavior is adapted, tested, and recorded as complete.
+
 ## Route and API handling rule
 
 The 323 legacy route declarations are the compatibility baseline. Public
@@ -31,12 +41,15 @@ flows, admin actions, and cron endpoints must each receive a disposition and
 acceptance test. A React route is not permission to change the public URL; a
 Node API route is not permission to change the legacy response contract.
 
-The initial core slice should prioritize the public shell and the read-only
-site/page/navigation APIs. Authentication and write APIs follow only after
-their authorization, CSRF, validation, and ownership contracts are reviewed.
+The initial core slice prioritized the public shell and read APIs. Current work
+proceeds through the remaining authenticated writes, browser surfaces, jobs,
+provider boundaries, and compatibility endpoints using the same legacy
+blueprint. Authentication, CSRF, validation, ownership, destructive-action,
+and external-service safeguards remain part of implementation acceptance; they
+are not reasons to omit a preserved capability.
 
 ## Explicit deferrals
 
-Hostinger deployment, domain reuse/cutover, public GitHub publication, new
-OAuth/provider configuration, and nonessential platform tooling are deferred
-until the local secure MVP passes the release checklist.
+Hostinger deployment, domain reuse/cutover, new OAuth/provider configuration,
+and nonessential platform tooling are deferred until the local secure MVP
+passes the release checklist. GitHub issue reconciliation is required now.

@@ -2,28 +2,72 @@
 
 ## Safety boundary
 
-The copied target `.env` is treated as live production access because it was
-copied from the PHP application. It must not be loaded by local development,
-tests, migration experiments, or imports. Do not print, inspect, commit, or
-package its secret values.
+The user confirmed that the rewrite must support every database-backed function
+currently possible in the PHP application. The MySQL database currently used
+by PHP is therefore the authoritative parity backend and the intended
+React/Node backend during coexistence. Its credentials remain in ignored
+environment/configuration storage and must never be printed, committed, or
+packaged. Explicitly authorized application reads and writes may target it;
+automated destructive tests, fixture cleanup, and migration experiments must
+target a disposable database.
 
-The rewrite requires two separately named MySQL targets: a persistent rewrite
-development database and a disposable test database. Their credentials must
-be supplied through separate local environment files or secret storage after
-explicit approval. No database is created during this documentation phase.
+The rewrite may inspect the existing database to reconcile the complete schema,
+relationships, records, media, and behavior. A separate test target remains
+required for write, migration, rollback, and destructive failure-path
+verification.
+
+The preferred isolated test target uses `LOCAL_DB_HOST`, optional
+`LOCAL_DB_PORT` (default `3306`), `LOCAL_DB_NAME`, `LOCAL_DB_USER`, and
+`LOCAL_DB_PASS` against the developer's own MySQL installation. These variables are distinct from the shared runtime
+`DB_*` configuration and are passed to the API by the normal local dev runner.
+The deterministic disposable
+test database is reset with `npm run db:test:reset`. `.env.example` is the
+tracked template; the working copy must be an
+ignored file such as `.env.local`. `npm run db:local:verify` performs one
+connection check uses only the `LOCAL_DB_*` variables; the shared runtime uses
+explicit `DB_*` values.
 
 ## Controlled migration sequence
 
+The rewrite-owned local migration runner is `npm run db:migrate:local`. It
+loads only the explicitly configured `LOCAL_DB_*` connection, requires
+`LOCAL_DB_MIGRATION_CONFIRM=YES`, records each applied SQL file and SHA-256
+checksum in `rewrite_schema_migrations`, and rolls back a migration when its
+SQL fails. Re-running the command is idempotent and refuses an edited checksum.
+It does not run against the coexistence `DB_*` target and must never be used
+for the production MySQL database shared by the existing PHP site.
+
 1. Measure source database size and record the measurement without exposing
-   credentials.
-2. Perform a read-only export from the legacy database using a dedicated
-   least-privilege account.
-3. Record an export checksum, timestamp, schema version, and provenance.
-4. Import into the isolated rewrite-development database.
-5. Load a sanitized fixture or disposable copy into the test database.
+   credentials. The guarded metadata audit is recorded in
+   `docs/live-db-readonly-audit.md`; its current schema has 49 tables, 590
+   columns, and 40 foreign-key columns.
+2. Perform a read-only export from the legacy database using the guarded
+   `READ_ONLY_LIVE_DB_CONFIRM=YES npm run db:export:live` procedure. The
+   current implementation uses the installed `mysql2` driver because the
+   source server requires an authentication plugin unavailable to the local
+   Homebrew `mysqldump` client.
+3. Exclude session, verification-token, OAuth, platform-token, AI-key, and
+   syndication-credential tables from local copies; record an export checksum,
+   timestamp, schema version, and provenance.
+4. Import only into the isolated rewrite-development database.
+   `LOCAL_DB_SYNC_CONFIRM=YES LOCAL_DB_SYNC_TABLES=audit_log_events npm run
+   db:sync:local` performs an explicitly allowlisted refresh transactionally
+   from the guarded read-only source. Credential/session tables, wildcard
+   selection, non-loopback targets, and same-named source/target databases are
+   refused. Binary columns are written in bounded chunks to respect the local
+   server's packet limit, while each chunk explicitly preserves the source
+   `updated_at` value. Driver-returned JSON objects are serialized as JSON
+   strings before insert so JSON validation constraints remain intact.
+5. Reset the disposable test database with `npm run db:test:reset`; it copies
+   only from the local rewrite database.
 6. Verify row counts, foreign keys, ownership, timestamps, slugs, redirects,
    drafts, version history, provenance, and media byte hashes.
 7. Repeat the import to prove idempotency or document intentional reset steps.
+
+For local mutation tests, run `npm run db:test:reset`. This command resets only
+the deterministic disposable database named `${LOCAL_DB_NAME}_test`, copies
+tables from the already-sanitized local rewrite database, and never reads
+`DB_*` or the live PHP target.
 
 Identity and content should be preserved for parity, but session material,
 password-reset tokens, OAuth access/refresh tokens, provider secrets, and
@@ -58,6 +102,10 @@ identified tables are:
   `feed_sources`, `feed_items_seen`, `feed_import_items`, `comments`,
   `reactions`, `post_syndications`.
 - Media: `media_files`, `media_assets`, `profile_photo_assets`.
+- Local rewrite migration `0004-media-file-ownership.sql` adds nullable
+  `media_files.owner_user_id` with an index and `users` foreign key. New native
+  uploads populate it; legacy/imported rows remain `NULL` until an explicitly
+  reviewed ownership backfill is approved.
 - Portfolio: `exhibits`, `exhibit_media_items`, `exhibit_categories`,
   `collections`, `collection_exhibits`.
 - Art platform: `art_pieces`, `art_piece_versions`,
@@ -89,6 +137,28 @@ target table/column, and verification query. This is especially important for
 platform-source IDs, legacy usernames, slugs, media blobs, generated code,
 OAuth/provider records, and version history.
 
+## Ordered setup-manifest reconciliation
+
+The following index reconciles the source table domains above with the ordered
+steps in `legacy/scripts/setup-database.php`. It is a source mapping, not
+permission to execute the legacy setup script or connect to its database.
+Column-level transformations remain an explicit migration gate.
+
+| Source setup order | Setup step | Mapped domains |
+|---:|---|---|
+| 1 | `schema.sql` | Admin identities, media, blog categories, exhibits, collections, pages, sections, navigation |
+| 2 | `2026-06-14-platform-assimilation` | Users, accounts, sessions, tokens, feeds, posts, comments, reactions, settings, media assets, AI settings, connections, art pieces, versions, collections |
+| 3–6 | Comments polymorphic; admin IA/canonical origin; AI personas; operational hardening | Comments/reactions; admin identity; AI personas; rate limits/audit events |
+| 7–11 | Media draft confirm; portfolio status; version AI attribution/generation mode/sonic params | Media, exhibits/collections, art-piece versions and provenance |
+| 12–18 | Camera overlay, camera placement, camera controls, version media refs, auth providers, sonic cleanup, exhibit media kind | Art-piece runtime metadata, media refs, provider identities, exhibit media |
+| 19–24 | Version draft attempts; site CSS/theme columns; theme snapshots/code; post sections; portfolio taxonomy/order | Version attempts, site/theme, post sections, art-piece taxonomy/order |
+| 25–29 | System-page identity; page description/meta; forms and starter templates; search indexes | Redirects, page metadata, forms, newsletter subscribers, starter templates, search |
+
+The source mapping is complete at the setup-step/domain level. Before AH-12,
+the engineer must review the conservative column-level dispositions in
+`docs/source-column-inventory.md` against the approved target schema and
+disposable fixtures, then attach the resulting queries and evidence to AH-12.
+
 ## Required migration test evidence
 
 The eventual migration suite must cover repeatability, foreign-key integrity,
@@ -103,4 +173,39 @@ SQL, and setup helpers under `legacy/`, but no database dump/archive intended
 for import. Treat every SQL file as reference until its order and target are
 confirmed. The copied root `.env` exists locally but is ignored and untracked;
 it must never be included in a dump, archive, build context, or migration
-artifact.
+artifact. The guarded live read-only metadata audit and export have been run.
+The sanitized export was imported only into the local rewrite target; no live
+import, migration, or write was performed.
+
+The disposable restore path was re-run twice on 2026-08-29: both resets
+recreated 41 tables in `local_augment_test`, and the rollback-scoped blog,
+CMS, and media integration suites passed (4 tests). This is repeatability
+evidence for the local target only; it is not production cutover evidence.
+
+Local test-database backups report a SHA-256 digest. A restore may be pinned
+to an independently recorded digest with `LOCAL_DB_BACKUP_SHA256`; a mismatch
+is rejected before any restore statements run. Both commands remain restricted
+to the explicitly named local `_test` database and loopback database hosts.
+Reset and recovery verification use the same loopback guard, so setting local
+environment variable names to a remote or production host cannot authorize a
+write.
+
+The guarded recovery verifier also simulates an interrupted import batch with a
+unique source key: the batch is rolled back, replayed, and replayed again with
+no duplicate rows. Its `idempotentImport: passed` result is local disposable
+database evidence only; it does not replace the eventual full 49-table import
+and reconciliation rehearsal.
+
+The full guarded local parity rehearsal was completed on 2026-08-31. An
+explicit allowlist refreshed 41 non-sensitive comparable tables from the
+read-only source into `local_augment`, totaling 3,594 rows, and reported no
+row-count mismatches. The follow-up reconciliation reported zero missing or
+unexpected tables, zero normalized schema differences, zero row differences,
+zero content-digest differences, zero foreign-key differences, and zero media
+byte-hash differences. The local-only `rewrite_schema_migrations` and
+`rewrite_rate_limits` tables are expected rewrite-owned additions.
+
+The local-only `sessions` table is now also created by the ordered
+`0003-local-auth-sessions.sql` migration. It matches the existing legacy
+session shape and is required by the Node authentication repository; the
+excluded source session rows remain intentionally unsynchronized.
