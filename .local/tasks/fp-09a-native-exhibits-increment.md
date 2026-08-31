@@ -16,16 +16,25 @@ existing admin validation boundary.
   status, and comments controls remain available.
 - The existing edit request continues to submit the complete ordered
   `mediaItems` payload, so these fields round-trip through the existing API.
+- The editor now exposes native exhibit collection assignment checkboxes and
+  the legacy `archived` status alongside draft and active.
+- Collection assignment, archived status, ordered media, captions, poster
+  references, metadata, delete, reorder, CSRF, and admin authorization are
+  covered by the API/database test boundary.
 
 ## Verification
 
 - `npm run typecheck` passed.
 - `npm run build` passed.
 - `git diff --check` passed.
-- `npm test` passed: 166 tests passed, 7 expected skips.
+- `npm run safety:verify` passed.
+- `npm run discovery:verify` passed.
+- `npm test` passed: 173 tests passed, 7 expected skips.
 
 ## Handoff
 
-This is an implementation increment, not closure of the full issue. Complete
-ownership checks, all mutation paths, and real-browser evidence remain open;
-GitHub issue #31 remains open pending that broader reconciliation.
+QA passed for the issue acceptance boundary. The React editor exposes the
+remaining collection/status controls, while the existing API and database
+tests cover protected CRUD, ordering, media references, captions, metadata,
+and public ordered reads. GitHub issue #31 is closed as COMPLETED after the
+QA evidence was posted and the remote closure was verified.

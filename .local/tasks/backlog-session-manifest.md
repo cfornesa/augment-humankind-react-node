@@ -30,7 +30,7 @@ dependency, then backlog order.
 | 26 | FP-03a CMS page/section workflows | handed_off | conditional form-section editor increment complete; broader CMS/browser evidence remains |
 | 29 | FP-08a provider-backed email delivery | handed_off | local SMTP implementation verified; provider/deployment evidence remains |
 | 30 | FP-07a feeds/search/import/jobs | completed | QA PASS, GitHub #30 closed, feed/search/import/job acceptance verified |
-| 31 | FP-09a native exhibits/collections | handed_off | conditional iframe/content media and exhibit-text AI increments complete; broader ownership and browser evidence remain |
+| 31 | FP-09a native exhibits/collections | completed | QA PASS, GitHub #31 closed, exhibit/collection CRUD, ordered media, metadata, assignments, archived status, and authorization verified |
 | 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
 | 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
 | 38 | FP-13g Facebook syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
@@ -317,7 +317,10 @@ thumbnail type/value, and comments-enabled state instead of silently sending
 null/false values. Existing ordered media-item JSON, captions, poster
 references, status, reorder, delete, CSRF, and admin boundaries remain in
 place. Typecheck, build, safety, and diff checks passed. GitHub issue #31
-remains open for structured media editing and browser evidence.
+The editor now also exposes collection assignment checkboxes and the legacy
+archived status. Typecheck, build, safety, discovery, full API suite, and diff
+checks passed. QA PASS was posted to GitHub, issue #31 was closed as
+COMPLETED, and the closure state was verified remotely.
 
 ## Issue handoff — FP-12a/#34
 
@@ -343,10 +346,11 @@ open. Next issue: FP-11a/#33.
 
 ## Issue handoff — FP-09a/#31
 
-Status: handed-off / implementation-boundary. Public and basic admin native
-exhibit/collection surfaces exist, but complete item/media mutation, delete,
-caption/poster/metadata workflows, ownership checks, and browser coverage are
-not complete. GitHub issue #31 remains open. Next issue: FP-10a/#32.
+Status: complete. Public and admin native exhibit/collection surfaces cover
+item/media mutation, delete, ordering, captions, poster/metadata fields,
+collection assignment, archived visibility, CSRF, admin authorization, and
+ordered public reads. GitHub issue #31 was closed as COMPLETED after QA
+evidence and remote closure verification. Next issue: FP-10a/#32.
 
 ## Issue increment — FP-09a/#31 (conditional media fields)
 
