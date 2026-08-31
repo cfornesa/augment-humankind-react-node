@@ -22,7 +22,7 @@ dependency, then backlog order.
 | 19 | AH-12c non-production Hostinger validation | handed_off | account-specific hPanel evidence required |
 | 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
 | 24 | FP-01a route/canonical completion | completed | route/canonical QA and reconciliation recorded below |
-| 22 | FP-04a media attachments/picker | implementation-in-progress | additive local native-media ownership migration approved and applied; remaining attachment/workflow QA and local parity-drift reconciliation are explicit gates |
+| 22 | FP-04a media attachments/picker | completed | owner-by-owner attachment matrix, confirmed-only pickers, lifecycle coverage, local parity reconciliation, and browser/API QA passed; GitHub #22 closed |
 | 23 | FP-05a magic-link/account lifecycle | completed | QA PASS, GitHub #23 closed, local mail capture, token lifecycle, sessions, and concurrent rate limiting verified |
 | 25 | FP-09b platform collections | handed_off | item-order increment complete; remaining ownership and browser evidence |
 | 28 | FP-06a blog/posts/categories/calendar | completed | QA PASS, GitHub #28 closed, post/category/section/calendar acceptance verified |
@@ -497,6 +497,22 @@ states. Repository, full API, typecheck, build, safety, discovery, and diff
 gates passed. Authenticated browser asset data was unavailable in the local
 session, and ownership/orphan reconciliation remains unresolved; GitHub issue
 #22 remains open.
+
+## Issue completion — FP-04a/#22
+
+Status: completed after criterion-level QA. `docs/media-attachment-matrix.md`
+maps every legacy media owner to its React/Node workflow and marks forms as
+non-binary at the source boundary. Pages, posts, artwork versions, exhibits,
+native and platform collections, site assets, and profile photos have tested
+attach/preview/replace/detach/trash/restore/permanent-delete coverage where
+applicable. Confirmed-only selection is enforced in the UI and API; byte/type
+bounds, ownership, orphan handling, failed-storage behavior, broken-media
+states, and accessibility metadata passed. The approved additive
+`media_files.owner_user_id` migration is local-only, while the API retains a
+legacy-schema fallback so the React/Node app can coexist with the PHP client
+against the shared production MySQL schema until production migration is
+planned. Local reconciliation found only pre-existing, explicitly preserved
+`updated_at`/audit drift. GitHub issue #22 was closed after QA PASS.
 
 ## Issue completion — FP-01a/#24
 

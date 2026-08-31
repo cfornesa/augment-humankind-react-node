@@ -120,3 +120,7 @@ areas: three newer production audit rows and `updated_at` differences on two
 navigation rows and one user row. These are not migration failures and remain
 subject to explicit local synchronization approval rather than being silently
 overwritten.
+
+The complete owner-by-owner scope and applicability decision is recorded in
+`docs/media-attachment-matrix.md`; this is an existing-issue artifact for
+FP-04a/#22, not a new task.

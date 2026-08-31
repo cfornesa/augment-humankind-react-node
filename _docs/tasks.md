@@ -238,7 +238,8 @@ unit-tested. Approved native media delivery, inspected draft-first upload,
 confirmation, replacement, soft deletion, and permanent deletion are also
 implemented against the existing `media_files` LONGBLOB shape. Native media
 ownership is implemented for #11 through the approved local additive owner
-relation; full cross-domain attachment mapping remains open in FP-04a/#22.
+relation; FP-04a/#22 completed the cross-domain attachment mapping and
+confirmed-only picker workflows.
 Page creation now records the
 authenticated author in `pages.author_user_id`, and the protected admin read
 exposes that attribution without adding it to public responses. Page edit

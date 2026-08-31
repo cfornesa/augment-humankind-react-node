@@ -494,6 +494,19 @@ describe('native media ownership', () => {
     await expect(new PublicReadRepository(database).createMediaFile(Buffer.from([1, 2]), 'image/png', 'cover.png', 'user-1')).resolves.toBe(44);
     expect(params?.[0]).toBe('user-1');
   });
+
+  it('falls back to the shared legacy schema when ownership is not yet migrated', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const database: QueryableDatabase = { async query(sql: string, values?: unknown[]) {
+      calls.push({ sql, params: values });
+      if (calls.length === 1) throw Object.assign(new Error('Unknown column owner_user_id'), { code: 'ER_BAD_FIELD_ERROR' });
+      return [{ insertId: 45 }, []];
+    } } as unknown as QueryableDatabase;
+
+    await expect(new PublicReadRepository(database).createMediaFile(Buffer.from([1, 2]), 'image/png', 'cover.png', 'user-1')).resolves.toBe(45);
+    expect(calls[1].sql).not.toContain('owner_user_id');
+    expect(calls[1].params).toEqual([Buffer.from([1, 2]), 'image/png', 2, 'cover.png', 'cover']);
+  });
 });
 
 describe('site asset repository reads', () => {

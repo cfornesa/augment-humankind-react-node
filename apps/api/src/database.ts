@@ -4346,12 +4346,30 @@ export class PublicReadRepository implements AuthRepository {
 
   async createMediaFile(data: Uint8Array, mimeType: string, filename: string, ownerUserId: string | null = null): Promise<number> {
     const title = filename.replace(/\.[^.]+$/, '').slice(0, 255) || null;
-    const [result] = await this.database.query(
-      `INSERT INTO media_files
-        (owner_user_id, data, mime_type, byte_size, original_name, title, status, confirmed_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'draft', NULL)`,
-      [ownerUserId, Buffer.from(data), mimeType, data.byteLength, filename.slice(0, 255) || null, title],
-    );
+    const values = [Buffer.from(data), mimeType, data.byteLength, filename.slice(0, 255) || null, title];
+    let result;
+    try {
+      const [ownedResult] = await this.database.query(
+        `INSERT INTO media_files
+          (owner_user_id, data, mime_type, byte_size, original_name, title, status, confirmed_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'draft', NULL)`,
+        [ownerUserId, ...values],
+      );
+      result = ownedResult;
+    } catch (error) {
+      // The coexistence production schema may predate the additive local
+      // ownership migration. Retry only for the specific missing-column
+      // condition; all other storage/constraint failures remain truthful.
+      const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
+      if (code !== 'ER_BAD_FIELD_ERROR') throw error;
+      const [legacyResult] = await this.database.query(
+        `INSERT INTO media_files
+          (data, mime_type, byte_size, original_name, title, status, confirmed_at)
+         VALUES (?, ?, ?, ?, ?, 'draft', NULL)`,
+        values,
+      );
+      result = legacyResult;
+    }
     return Number((result as { insertId?: number }).insertId);
   }
 
