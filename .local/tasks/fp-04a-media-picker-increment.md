@@ -39,6 +39,10 @@ Verification for this increment:
 - The unauthenticated browser render confirmed the new Site assets copy and
   accessible loading/error states; authenticated asset data was not available
   in the local browser session.
+- Express-level site-asset delivery tests now verify successful SVG bytes and
+  content type plus bounded invalid-ID and missing-asset responses (commit
+  `456defb`). The full API suite remains green at 176 passed and 7 expected
+  skips.
 
 The issue remains open for ownership/orphan reconciliation, remaining
 cross-domain attachment flows, and authenticated browser evidence.
