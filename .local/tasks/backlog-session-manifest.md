@@ -40,7 +40,7 @@ dependency, then backlog order.
 | 35 | FP-14a migration backup/recovery | handed_off | local rollback/recovery verified; complete live reconciliation evidence remains |
 | 36 | FP-16a feature-flag administration | handed_off | local registry/dependency implementation verified; remote QA reconciliation remains |
 | 41 | FP-16b site identity/theme/assets | handed_off | local identity/theme/assets implementation verified; remote QA reconciliation remains |
-| 42 | FP-16c users/profiles/AI settings | open | admin foundation |
+| 42 | FP-16c users/profiles/AI settings | handed_off | local admin foundation verified; remote/provider evidence |
 | 45 | FP-13c WordPress syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
 | 40 | FP-13d Blogger syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
 | 44 | FP-13b Bluesky syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
