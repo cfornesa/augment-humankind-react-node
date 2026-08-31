@@ -13,7 +13,7 @@
 | Browser | Visible checks for routing, editing, media, camera/audio permissions, immersive fallback, accessibility, reduced motion | Browser |
 | Secrets | `.env` ignored, untracked, absent from bundles/artifacts/archive procedures | Security |
 | Hosting | hPanel runtime, database, backups, env vars, logs, restart, scheduler, and limits confirmed | Deployment readiness |
-| Publication | Secure local MVP complete before optional private GitHub publication/issues | Release |
+| Publication | Actionable backlog reconciled to actual GitHub issues with valid links and CI visibility | Release |
 
 Hostinger deployment, domain reuse, and production migration require a later
 explicit approval even if all local acceptance rows pass.

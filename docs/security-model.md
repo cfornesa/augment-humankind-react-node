@@ -17,20 +17,25 @@ does not select a security package or hosting configuration.
 ## Trust boundaries
 
 1. Browser to same-origin React/API boundary.
-2. Node API to isolated MySQL database.
+2. Node API to the explicitly configured shared MySQL database used by the
+   PHP application during coexistence.
 3. Node server to approved external providers.
 4. Admin/operator to privileged CMS actions.
-5. Local development/test environment to copied legacy reference.
+5. Local development/test environment to the read-only legacy code reference,
+   shared database, and disposable test database.
 6. Hostinger hPanel secret, process, log, backup, and database controls.
 
-The copied target `.env` is outside the trusted development boundary because
-it may address the live PHP database. It must never be loaded by the rewrite.
+The shared database target is an explicit runtime boundary: both PHP and
+React/Node may connect to it during coexistence. Credentials remain outside
+source control and automated destructive tests use a disposable database.
+Pool sizing must account for every concurrently running Node process plus the
+PHP application's connection usage.
 
 ## Required controls
 
 | Threat | Required control | Verification |
 |---|---|---|
-| Live DB writes from local work | Separate database names/credentials and startup guardrails | Negative connection test and environment audit |
+| Unplanned shared-DB writes | Explicit runtime target, operator authorization, and disposable test target | Environment audit and targeted integration verification |
 | Credential leakage | Ignore env files; server-only secrets; redacted logs/artifacts | Git, bundle, archive, and log scans |
 | Session theft/CSRF | Secure HttpOnly cookies, SameSite policy, TLS, CSRF protection, rotation/invalidation | Browser/API negative tests |
 | Account takeover | OAuth state/redirect validation, allowlists, hashed single-use magic links, rate limits | Auth failure matrix |
@@ -42,12 +47,39 @@ it may address the live PHP database. It must never be loaded by the rewrite.
 | Public URL breakage | Preserve routes/redirects and require approval before removal | Route matrix and redirect tests |
 | Camera/audio privacy loss | Explicit permission, local default, visible state, recoverable denial | Visible browser permission checks |
 
+The React public shell also validates database-backed CTA and navigation URLs
+at render time, allowing only HTTP(S) destinations and adding `noopener` to
+new-tab links. This is defense in depth alongside server-side validation of
+admin-managed navigation values.
+
 ## MVP security boundary
 
 The first local MVP should use isolated databases, local test identities,
 deterministic provider doubles, no real OAuth credentials, no real AI keys,
 and no real syndication. Real external services enter only through separate
 approved tasks with documented data exposure and cleanup procedures.
+
+Native media writes remain admin-bound, and new `media_files` rows now carry a
+nullable `owner_user_id` relation through the approved additive local migration.
+Existing legacy/imported rows remain nullable so coexistence is preserved; the
+media-admin guard still controls administration, while the owner relation
+supports ownership-aware lifecycle and wrong-owner verification for new native
+uploads.
+
+The local rich-post view uses a dependency-free browser allowlist before
+inserting stored HTML into the DOM. It permits semantic text/media elements,
+keeps only `alt`, `title`, and same-origin `href`/`src` values, and adds
+`noreferrer noopener` to permitted new-tab links. Scripts, inline event/style
+attributes, unsafe protocols, and external resources are discarded. This is a
+local read-rendering boundary; it does not authorize arbitrary HTML in new
+write APIs or establish production security readiness by itself.
+
+Existing deterministic login, comment-write, and admin-write endpoints also
+use bounded in-process rate limits keyed by request address and operation
+scope. The local deterministic login hook allows five attempts per minute;
+comment writes allow thirty and admin writes allow one hundred twenty. Excess
+requests receive HTTP 429 with a Retry-After header. A shared store remains
+required before multi-process deployment.
 
 ## Hostinger questions
 

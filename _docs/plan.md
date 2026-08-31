@@ -21,16 +21,17 @@ collections, immersive surfaces, and AI boundaries.
 5. Approve the React/Node/MySQL/auth/media/test architecture.
 
 No dependency installation, schema change, OAuth configuration, public API
-contract, database import, deployment, domain cutover, or GitHub publication
-occurs before its applicable gate is approved.
+contract, database import, deployment, or domain cutover occurs before its
+applicable gate is approved. GitHub issue reconciliation is now required once
+authenticated repository access is valid.
 
 ## Delivery sequence
 
 Use `_docs/tasks.md` as the canonical task map and retain the PM -> engineer ->
 QA workflow in `_docs/process.md`. Each vertical slice must pass migration,
 API, browser, accessibility, security, and failure-path checks appropriate to
-its scope. The local secure MVP is the first release target; GitHub and
-Hostinger are later phases.
+its scope. The local secure MVP is the first release target; Hostinger remains
+a later phase, while GitHub backlog reconciliation is active now.
 
 See `docs/legacy-inventory.md`, `docs/behavior-crosswalk.md`,
 `docs/database-migration.md`, `docs/architecture-gate.md`, and

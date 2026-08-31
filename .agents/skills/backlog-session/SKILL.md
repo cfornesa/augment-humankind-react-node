@@ -7,6 +7,27 @@ description: Process every remaining open backlog issue for one project sequenti
 
 Use this skill when the user asks to work through a project backlog and its GitHub issues. A session is a complete run for one project: discover every remaining open backlog issue, process issues one at a time in dependency order, and leave every issue with a terminal status. Never claim the project batch is complete when a required gate was skipped.
 
+Invoking this skill is authorization to process the entire discovered backlog
+for the project sequentially. Do not ask for separate approval before moving
+from one issue to the next; advance automatically after the current issue's
+full lifecycle reaches a terminal status. Pause only for a genuine blocker,
+missing authority required for the requested operation, or new user direction.
+
+## Non-negotiable issue unit
+
+The selected GitHub issue is the unit of implementation. Do not implement a
+gap, feature, route, or “next best” improvement merely because exploration
+found it. Every code change must be mapped to the currently selected issue's
+acceptance criterion before editing. If it is not covered, stop, classify it,
+and link it to an existing issue or create a criterion-ready follow-up through
+the discovery gate; do not absorb it into the current issue.
+
+Do not select the next issue until the current issue has completed the full
+PM -> engineer -> QA -> reconciliation loop and has a terminal status. A
+passing focused test or an implementation comment is not a terminal status.
+The issue must have criterion-level QA evidence, reconciled task/backlog
+state, and the required GitHub state before advancing.
+
 ## Scope and invariants
 
 - Work in exactly one project per session. If the project is unclear, ask before changing files.
@@ -75,7 +96,20 @@ For every failed or unavailable check, classify the cause. First exhaust the aut
 
 Set the manifest status and reconcile the backlog entry, issue comment, commits, memory links, and next action. An issue is `completed` only when every acceptance criterion and required check passes. Otherwise use `blocked`, `dependency-blocked`, or `handed-off` with evidence.
 
+When QA posts `## QA: PASS` and reconciliation confirms every criterion, the
+orchestrator must close the actual GitHub issue immediately, then verify that
+GitHub reports it closed and update the linked `_docs/tasks.md` entry to
+`complete`. Never advance to another issue or report an issue as completed
+while its GitHub issue is still open. If closure fails, keep the issue open,
+record the exact command/error, and classify the workflow blocker.
+
 Before assigning a terminal status, verify that every blocker has a class, owner/context, exact next action, and an existing/new follow-up issue or an explicit non-actionable/verification-boundary rationale. `handed-off` requires a linked owner issue unless issue creation is pending authorization.
+
+The orchestrator must record the active issue number in the working plan and
+reconfirm it before each implementation edit and each QA command. If
+delegation is unavailable, the main session may perform PM, engineer, and QA
+sequentially, but it must label those passes explicitly and must not collapse
+them into a single gap-driven pass.
 
 ## Batch completion pass
 

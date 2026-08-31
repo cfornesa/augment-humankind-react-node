@@ -1,9 +1,21 @@
 # Rewrite constraints
 
-CONSTRAINT: The legacy snapshot is read-only reference material. Do not modify
-its implementation, use its credentials, connect to its live database, or
-treat its deployment files as rewrite configuration.
+CONSTRAINT: The legacy snapshot remains read-only reference material. Do not
+modify its implementation or treat its deployment files as rewrite
+configuration. The live PHP production MySQL database is the authoritative
+parity source and may be inspected read-only using its existing credentials;
+credentials must remain in ignored environment/configuration storage and never
+in source or logs.
 SCOPE: React, Node, database, migration, test, and deployment work.
+SET: 2026-08-29
+
+CONSTRAINT: The rewrite must implement the complete database capability set of
+the current PHP application; no database-backed feature may be omitted merely
+because it is difficult to reconcile. Production inspection is read-only.
+Automated tests, fixture cleanup, imports, migrations, schema changes, and
+destructive operations must use an isolated target or receive separate
+explicit approval with a verified backup.
+SCOPE: Database access, parity, migrations, tests, and release safety.
 SET: 2026-08-29
 
 CONSTRAINT: Hostinger is the requested deployment target, but its exact plan
@@ -17,9 +29,10 @@ contract, or external vendor is irreversible until explicitly reviewed.
 SCOPE: Architecture and implementation decisions.
 SET: 2026-08-29
 
-CONSTRAINT: The phrase “GitHub issues” means actual issues in the new
-repository's GitHub Issues tab. Local markdown roadmaps are staging material
-only and do not satisfy issue creation or issue linkage.
+CONSTRAINT: The phrase “GitHub issues” means actual issues in this repository's
+GitHub Issues tab. Local markdown roadmaps are staging material and must be
+reconciled with issue URLs. Issue creation is authorized for backlog
+reconciliation when authenticated repository access is valid.
 SCOPE: Repository publication, backlog sessions, task tracking, and release
 workflow.
 SET: 2026-08-29

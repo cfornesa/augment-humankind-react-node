@@ -7,6 +7,20 @@ description: Discover, deduplicate, groom, and reconcile all actionable backlog 
 
 Use this skill to turn a user request, review feedback, failures, or readiness findings into a reconciled project backlog. It is batch-aware and idempotent: do not create duplicate GitHub issues or memory topics when an existing record already covers the work.
 
+## Boundary with implementation
+
+Task distillation is a discovery, deduplication, grooming, and ordering
+pass—not an implementation pass. Its output is a reconciled issue manifest
+and next-issue handoff for `backlog-session`. Do not edit application code,
+add tests, run implementation changes, or switch to a newly discovered gap
+after distillation. A gap becomes implementation work only when it is mapped
+to the currently selected GitHub issue by the backlog-session PM pass.
+
+The issue is the unit of work: do not replace an issue with a smaller feature
+slice because that slice is easier to implement. If an issue contains
+independent criteria, groom the complete issue and keep all criteria in its
+acceptance matrix; split or reuse issues only through the discovery gate.
+
 ## Discovery and reconciliation
 
 1. Identify exactly one project and read its `tasks.md`, relevant plan, `_docs/process.md`, and applicable acceptance criteria and constraints.
@@ -18,6 +32,11 @@ Use this skill to turn a user request, review feedback, failures, or readiness f
    `tasks.md`, existing memory topics, related PRs, and the user's evidence.
 4. Build or update an issue manifest containing issue number, URL, goal, dependencies, priority/order, duplicate links, scope, and status.
 5. Order work by dependencies, then backlog order, then priority. Mark already-completed, duplicate, blocked, and dependency-blocked items explicitly.
+
+Return the ordered manifest to `backlog-session` without beginning the
+engineer pass. The first implementation action must be the PM grooming pass
+for the selected issue, and the next issue remains out of scope until the
+selected issue reaches terminal status.
 
 ## Gap and blocker triage
 

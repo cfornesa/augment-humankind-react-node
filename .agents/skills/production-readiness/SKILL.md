@@ -22,6 +22,14 @@ Assess separately:
 1. Load the complete issue manifest and reconcile it with `tasks.md`, GitHub, memory, open PRs, commits, and the current worktree.
 2. Apply the project discovery gate and identify missing backlog entries, duplicate issues, stale statuses, unresolved dependencies, and unverified acceptance criteria.
 3. Run the documented readiness checks appropriate to the project and record exact commands, environment, results, and limitations.
+   For this rewrite, the local deployment/readiness gate must include the
+   three root npm verification commands `npm run typecheck`, `npm run test`,
+   and `npm run build`. Each command must execute successfully from a clean,
+   dependency-installed checkout; a focused test or a user-operated terminal
+   session does not substitute for any of these requirements. The local
+   development smoke command `npm run dev` remains required when assessing
+   local web-app deployment, but is not counted among these three verification
+   commands.
 4. Classify each finding as completed, blocker, dependency-blocker, verification boundary, follow-up, or non-actionable context.
 5. Link each finding to the relevant issue and memory topic. Before creating a new issue or topic, check for an existing record.
 6. Reconcile all surfaces before exit: backlog, GitHub issue state/comments, PR state, commits, memory, and readiness report.

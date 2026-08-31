@@ -8,12 +8,19 @@ but every task below is specific to the React/Node rewrite.
 
 - Product-slice implementation must follow the legacy inventory and behavior
   crosswalk; database-independent workspace scaffolding is allowed first.
+- The PHP and React/Node applications may connect concurrently to the same
+  MySQL database during replacement. The API runtime must use an explicit,
+  bounded, queued connection-pool configuration sized for the aggregate worker
+  budget; only disposable fixtures may be used for automated destructive tests.
 - No dependency may be installed until `docs/architecture-gate.md` is
   approved and `docs/dependencies.md` is updated.
-- No local process may write to the database named by the copied `.env`.
+- Do not use copied credential files implicitly; shared-database writes require
+  an explicit runtime configuration and targeted operator authorization.
 - Public URL changes, schema changes, OAuth configuration, public API
   contracts, and external vendors require explicit approval.
-- GitHub issue linkage is deferred because this repository is not published.
+- GitHub issues are required for actionable work; each task must link to its
+  actual issue once authenticated repository access is verified.
+- Reconciled manifest: `docs/task-distillation.md` (local staging only).
 
 ## Discovery tasks
 
@@ -31,21 +38,28 @@ MySQL limits, backups, environment variables, logs, restarts, and scheduled
 jobs. Acceptance: `docs/hosting-and-database.md` contains account-specific
 evidence or clearly marked open questions.
 
-Next action: follow `docs/pre-implementation-runbook.md` and capture the plan
-name and hPanel values or screenshots, including the Node Web App workflow,
-React/static-build compatibility, environment
-variables, runtime logs, redeploy/restart, MySQL import, and cron behavior;
-public documentation is only preliminary evidence.
+Completed evidence record: `docs/hosting-and-database.md` now captures the
+user-confirmed Cloud Startup/New Website workflow, Node 20.x, secret
+environment variables, existing production MySQL reuse, the working
+`node-portfolio` deployment reference (`npm install`, `server.bundle.js`, and
+auto-deployment), and the supplied resource/operations screenshot. Restart,
+redeploy internals, import limits, cron execution, and final process topology
+remain explicitly marked as deployment-time questions.
 
-### AH-03 — Isolate development databases
+### AH-03 — Reconcile shared database and isolate write tests
 
-Owner: engineer. Create separate rewrite-development and disposable-test
-database targets only after their names and credentials are explicitly
-approved. Acceptance: controlled read-only export/import procedure,
-non-production safeguards, and repeatable verification are documented.
+Owner: engineer. Use the shared production MySQL database as the authoritative parity
+backend during coexistence, while creating a separate disposable-test target
+for destructive verification. Acceptance: controlled shared-runtime access,
+non-production safeguards, repeatable verification, and concurrent connection
+pool behavior are documented. Shared-database inspection and explicitly
+authorized application writes remain distinct from automated test writes.
 
-Next action: approve database names and obtain separate credentials through
-hPanel; do not reuse the copied `.env`.
+Completed locally: the approved read-only source was exported through the
+guarded `mysql2` exporter into the local rewrite database, and the deterministic
+`<LOCAL_DB_NAME>_test` target can be reset from that sanitized local copy with
+`npm run db:test:reset`. Do not use the live target for tests, imports, or
+migrations.
 
 ### AH-04 — Inventory the legacy application
 
@@ -53,7 +67,11 @@ Owner: PM + engineer. Catalog routes, redirects, APIs, roles, content,
 media, artwork, collections, admin functions, flags, jobs, algorithms, and
 tests. Acceptance: `docs/legacy-inventory.md` is reviewed against the source.
 
-Next action: enrich `docs/route-matrix.md` using the exact declarations in
+Next action: reconcile the live schema snapshot in
+`docs/source-column-inventory.md` (49 live tables and 590 live columns versus
+the previously incomplete 48-table/533-column source inventory, including the
+live-only `art_piece_categories` junction table), then enrich
+`docs/route-matrix.md` using the exact declarations in
 `docs/legacy-route-catalog.md` and handlers in
 `docs/legacy-route-handlers.md` with status/redirect, auth, content type, and
 acceptance evidence; reconcile the column-level schema map against the
@@ -65,9 +83,11 @@ Owner: PM. Classify every capability as preserve, redesign internally, defer,
 or retire, with acceptance evidence and approval gates. Acceptance:
 `docs/behavior-crosswalk.md` has no unclassified core capability.
 
-Next action: review the preserve/redesign/defer/retire classifications and
-identify any behavior that requires an explicit URL, API, schema, OAuth, or
-vendor approval.
+Completed: the supplemental AH-05 disposition register in
+`docs/ah04-ah05-decision-matrix.md` classifies every inventory capability,
+names its evidence or approval boundary, and preserves uncertain provider,
+browser, export, and deployment work as explicit follow-up. GitHub issue #4
+is closed; implementation continues through the linked issues.
 
 ### AH-06 — Approve the architecture — complete
 
@@ -81,7 +101,8 @@ Decision: React/Vite/TypeScript, Express/Node/TypeScript, MySQL through
 server-side sessions with secure cookies and CSRF, and deterministic local
 integration doubles. See `DECISIONS.md` and `docs/dependencies.md`.
 
-Hostinger deployment and the production PHP database remain separate gates.
+Hostinger deployment and account-specific production MySQL operations remain
+separate gates.
 
 The test stack and release evidence must follow `docs/testing-strategy.md`.
 Security controls and their evidence must follow `docs/security-model.md`.
@@ -95,11 +116,12 @@ the API has a health endpoint; startup never reads or connects to the copied
 production `.env`; and no Hostinger deployment is performed.
 
 Completed: workspace manifests, Vite React shell, Express health endpoint, API
-test, and `scripts/dev.mjs` are present. `npm install`, `npm run build`,
-`npm run typecheck`, `npm run test`, and a local `npm run dev` smoke test pass.
-Next action: add the first approved public-shell slice after PM/QA review, then
-create the isolated rewrite-development and disposable-test database targets
-before database-backed features.
+test, database configuration boundary, and `scripts/dev.mjs` are present.
+The approved read-only `/api/site`, `/api/navigation`, and `/api/pages` slice
+now passes database-double tests and live smoke checks. The React shell,
+canonical routes, browser QA, and remaining database-backed features are still
+open; create isolated rewrite-development and disposable-test targets before
+write, migration, or destructive verification.
 
 ### AH-06b — Keep the local workspace reproducible — complete
 
@@ -109,7 +131,7 @@ scripts provide the documented `npm install`, `npm run dev`, `npm run build`,
 clean install, passing checks, and local frontend/API smoke test recorded in
 the current handoff.
 
-### AH-06c — Establish local configuration and logging boundaries — active
+### AH-06c — Establish local configuration and logging boundaries — complete
 
 Owner: engineer; QA: security review. Add safe configuration parsing, redacted
 startup diagnostics, request error handling, bounded JSON payloads, and a
@@ -118,43 +140,289 @@ missing optional local configuration gives truthful errors, secrets never
 appear in logs or bundles, and startup remains database-independent until an
 explicitly named rewrite database is configured.
 
-Next action: PM groom AH-06c, then have the engineer implement it and QA verify
-it before the public-shell slice.
+Completed: explicit rewrite-only configuration parsing, redacted startup
+diagnostics, bounded JSON/error responses, and separate API/database health
+boundaries are implemented and covered by API regression tests. QA passed on
+GitHub issue #5. Next action: proceed to the approved public-shell slice after
+AH-04 and AH-05 are ready.
 
 ## Core-first implementation sequence
+
+### INFRA-01 — Shared MySQL concurrency and coexistence runtime
+
+Status: complete; [GitHub #47](https://github.com/cfornesa/augment-humankind-react-node/issues/47).
+The PHP and React/Node applications are concurrent clients of the same MySQL
+backend during replacement. The API accepts an explicit shared target, uses a
+configurable queued pool per Node process, validates aggregate worker budget,
+and reserves destructive verification for disposable data. Local connection,
+transactional integration, concurrency, and repository gates pass; actual
+deployment capacity remains a verification boundary.
 
 The first implementation gate is defined in `docs/local-mvp-scope.md`.
 
 ### AH-07 — Public shell and canonical content
 
+Status: complete for this issue's shell foundation; GitHub issue #6 is closed.
+Browser QA covered populated, empty, loading, not-found, keyboard-focus, and
+375px responsive states with no visible console errors; the shell includes a
+skip-to-main link and reduced-motion CSS behavior. Broader route parity remains
+in AH-07a and its dependent issues.
+
 React shell, site settings, navigation, public pages, canonical URLs, and
 redirect behavior.
+
+Current implementation slice: the Editorial shell consumes the approved
+site/navigation/pages read APIs, including sanitized published page sections;
+system navigation items preserve their configured URL when no page slug is
+available, preventing valid links from collapsing to `/`;
+deterministic legacy redirects are covered
+for `/feeds`, the portfolio archive aliases, and portfolio category aliases;
+unknown API paths return bounded 404 JSON; and the shell renders a not-found
+state for unknown public page paths. The approved blog/category read slice
+also covers bounded posts, post detail, categories, and category-post queries.
+Public page `contentHtml` is now preserved additively beside the plain-text
+projection and rendered only through the React allowlist sanitizer; the
+protected editor round-trips stored HTML. Full route, comments, feed, media, portfolio, browser, and
+slug-history coverage remains open in AH-07a/AH-10.
+
+The protected site-settings boundary now supports bounded reads and updates of
+non-secret `site_settings` identity fields; executable theme code and provider
+credentials remain excluded.
+
+The protected site-identity surface also exposes active theme code and
+permanent snapshot history from the existing theme tables. Approved theme
+upsert, reset, snapshot-before-save, and revert writes are implemented with
+admin/CSRF protection and bounded code fields; AI theme generation/refinement
+remain separate provider work.
+
+### AH-07b — Approved read API and typed client — complete
+
+The documented shell/read contracts, bounded errors and payloads, anonymous
+validation coverage, and typed React response models passed QA. GitHub issue
+#8 is closed; remaining route and domain parity work remains in the dependent
+issues above.
 
 ### AH-08 — Identity and authorization
 
 Sessions, authentication providers, profiles, admin authorization, protected
 content, secure cookies, CSRF, and rate limits.
 
+Current implementation slice: the public `/user/{username}` profile view and
+bounded profile API expose only public profile, post, piece, and comment
+summaries. Database-backed session lookup/creation and revocation, secure
+session cookies, signed CSRF tokens, session inspection, logout, and a
+development-only deterministic login hook are now implemented. Real
+OAuth/magic-link delivery and protected operations outside the current slice
+remain open.
+
+The AH-08 acceptance criteria passed QA and GitHub issue #9 is closed. OAuth
+and magic-link delivery, shared multi-process rate limiting, and any remaining
+protected operation remain separate follow-up work.
+
+Existing deterministic login, comment-write, and admin-write operations now
+have bounded local rate limits with HTTP 429 and Retry-After responses. A
+shared rate-limit store remains a release-readiness concern for multi-process
+hosting.
+
 ### AH-09 — CMS and media
+
+Status: complete for the AH-09/#10 CMS-integrity boundary; GitHub issue #10 is
+closed. Media upload lifecycle remains AH-09a/#11.
 
 Pages, drafts, system-page protections, navigation ordering, media metadata,
 uploads, content inspection, and media delivery.
+
+Current implementation slice: admin page create, edit, and soft-delete are
+available through bounded Node APIs. Slugs are normalized and reserved route
+names are rejected; renamed pages record slug-history redirects; drafts remain
+private; and the `home`, `about`, and `contact` system pages cannot be deleted.
+Sections, navigation ordering, and CMS audit retention are implemented and
+unit-tested. Approved native media delivery, inspected draft-first upload,
+confirmation, replacement, soft deletion, and permanent deletion are also
+implemented against the existing `media_files` LONGBLOB shape. Native media
+ownership is implemented for #11 through the approved local additive owner
+relation; FP-04a/#22 completed the cross-domain attachment mapping and
+confirmed-only picker workflows.
+Page creation now records the
+authenticated author in `pages.author_user_id`, and the protected admin read
+exposes that attribution without adding it to public responses. Page edit
+optimistic-concurrency controls now compare
+the protected read timestamp and reject stale writes before navigation or
+slug-history side effects. Transactional real-database media lifecycle QA
+passes against the
+disposable `local_augment_test` target; the shared production MySQL database
+remains read-only.
+
+Page-section create, edit, delete, and reorder APIs are also implemented with
+bounded content/metadata, parent-page scoping, required-section protection,
+and admin session/CSRF checks. The local React surface now provides `/admin/pages`
+for authenticated page selection, metadata create/edit, soft deletion, and
+content-section add/remove operations; it intentionally exposes no public
+admin link and reports unauthenticated or unavailable states visibly. The
+same surface now edits section heading/content and reorders sections through
+the protected APIs while required-section deletion remains server-protected.
+The authenticated `/admin/media` surface now provides inspected raw-file upload,
+required alt-text confirmation, safe image previews, and soft/permanent
+deletion controls; replacement now follows the same inspected draft-first and
+reconfirmation lifecycle. Media-to-content attachment remains open.
+Form-backed page sections now load active display-safe `forms` and ordered
+`form_fields` metadata and render bounded controls in public pages; newsletter
+submissions now use a bounded, duplicate-safe persistence path. The local page
+editor assigns existing managed forms to sections, and the protected forms
+editor manages form metadata, recipient configuration, and fields. Contact/
+email submission delivery remains open until an approved SMTP boundary exists.
 
 ### AH-10 — Blog and publishing
 
 Posts, categories, comments, feeds, search, scheduled publishing, and
 human-initiated syndication with truthful provider failures.
 
+Current implementation slice: published post listing/detail, active blog
+categories, category detail, category-post listing, category Atom/JSON feed
+aliases, and bounded Atom, JSON Feed, and mf2 read outputs are available
+through anonymous read APIs and the React blog views. Comments, search,
+scheduled-publishing jobs,
+human-initiated syndication, and richer feed/content compatibility remain
+open.
+
+The protected post editor now loads active drafts and blog categories and
+replaces validated `post_categories` assignments without touching portfolio
+taxonomy. Category side effects and richer write-side validation remain open.
+
+The legacy `/export.json` and `/export/json` aliases now return the same
+bounded published JSON Feed contract as the canonical JSON feed read.
+
+The AH-10a feeds/search/scheduled-job subset passed QA and GitHub issue #13 is
+closed. The related moderation and provider child work was completed through
+the issue-specific backlog. Published rich HTML now renders through the
+dependency-free same-origin allowlist sanitizer and was verified in the local
+browser; no executable external embeds are accepted.
+
+The local React surface now also provides direct-address `/admin/posts` for
+authenticated post create/edit/soft-delete. It reuses the existing protected
+Node write APIs, supports draft, published, and scheduled submissions, and
+reports authentication and validation failures visibly. The protected admin
+post list includes active draft, published, and scheduled records. The editor
+loads blog categories and replaces validated post-category assignments without
+touching portfolio taxonomy.
+
+The current read slice now also includes legacy-compatible public comment reads
+for posts, art pieces, exhibits, and exhibit collections. The React detail
+views render those comments. The first authenticated comment-write slice is
+now implemented for post, art-piece, exhibit, and exhibit-collection creation
+plus owner-only edit and soft-delete. It requires the session/CSRF boundary,
+bounds content to 1–500 characters, and preserves the legacy honeypot behavior.
+Moderation and richer account/provider behavior remain open. Transactional
+local-MySQL coverage verifies draft privacy, due scheduled publication, and
+post soft deletion without persisting test rows.
+
+`GET /api/posts/{id}/full` also preserves the complete stored published-post
+content contract. Published post detail views render that content through the
+dependency-free same-origin allowlist in `apps/web/src/rich-content.ts`;
+executable embedded iframe behavior remains intentionally excluded by the
+approved security boundary.
+
+The initial admin post-write slice now supports create, edit, and soft-delete
+through the Node API. It requires an authenticated admin session and CSRF
+token, validates title/content/status/scheduling, keeps drafts and scheduled
+posts out of public reads, and does not invoke syndication or category/section
+side effects yet. Admin comment moderation also supports a bounded active
+comment list and admin-only soft deletion through the approved API boundary.
+The React client exposes that moderation boundary at `/admin/comments`,
+including clear unauthenticated/error states and a move-to-trash action.
+
+The scheduled-publishing slice now provides a secret-protected
+`/api/cron/publish-posts` job. It promotes due scheduled posts idempotently,
+returns the transitioned ids, and records success/failure outcomes through the
+legacy `audit_log_events` schema. Manual feed ingestion now uses the same
+SSRF-safe importer, idempotent pending-import workflow, source status updates,
+and audit evidence; automatic refresh and external syndication remain separate
+parity work.
+
+Admin navigation management now supports external-item creation with safe
+HTTP(S) URLs, external label/target changes, visibility toggles, visible and
+hidden ordering, and external-item deletion. Page and system navigation items
+remain protected from external-only mutations; page-save synchronization is
+implemented through the existing page-navigation boundary.
+
+Form management now supports authenticated `/admin/forms` metadata
+list/create/edit operations while excluding recipient addresses, reCAPTCHA,
+and provider secrets. Public form display and newsletter submission are also
+implemented. Form-field list/create/edit/delete is now available with bounded
+options and ordering; recipient configuration, SMTP/provider delivery, and
+admin-only recipient email configuration now uses the existing schema column.
+SMTP/provider delivery remains future work; confirmed image attachment is
+available for post featured images and artwork version media references.
+
 ### AH-11 — Artwork and immersive surfaces
 
 Artwork, versions, AI boundaries, exhibits, collections, exports, camera/audio
 permission states, and reduced-motion/accessibility behavior.
 
+Current implementation slice: safe active art-piece listing/detail,
+non-draft version-history, platform-collection detail, and ordered item reads
+are available through bounded anonymous APIs.
+The React client also renders portfolio, piece-detail, collection-detail, and
+exhibit-discovery views from those safe APIs and links to the complete ZIP
+downloads.
+The piece-detail view now also renders the selected current version through
+`GET /api/art-pieces/{id}/render` in an opaque-origin sandbox with restrictive
+CSP, preserving the legacy interactive-runtime capability without granting
+the stored artwork access to the parent session.
+The bounded deterministic ZIP primitive in `docs/export-format.md` is also
+available for complete HTML/CSS/JavaScript and binary-asset exports, and the
+repository can assemble a selected piece version from the live schema through
+read-only queries, including collection-wide assembly for active art pieces
+and standalone media assets. The dedicated piece and collection ZIP download
+routes are implemented; binary media access, remaining collection item types,
+immersive behavior, and AI/provider boundaries remain open.
+
+Admin piece create, metadata edit, provider-free append-only source-version
+creation, soft deletion, and version lifecycle management are now implemented.
+Version lifecycle includes bounded edit, current-version selection, safe
+deletion guards, and provider-free forking into an owned draft. HTML/CSS/
+JavaScript source is bounded and stored as version provenance. Version create/
+edit now accepts bounded structured media references into the existing
+`art_piece_version_media_refs` relation; AI generation, category assignment,
+and immersive behavior remain open. Protected artwork category assignment now
+uses the existing portfolio taxonomy relation; AI generation and immersive
+behavior remain open. A protected all-status artwork admin list is now
+available for the local editor, and `/admin/pieces` now exposes bounded
+artwork create/edit/soft-delete controls plus the portfolio-category picker.
+The editor also loads approved media metadata for version references when
+source code is supplied.
+The editor also displays bounded version-history metadata, including draft
+attempt status and notes, through a protected admin read route; source code
+and binary media are excluded from that response.
+Disposable MySQL integration coverage verifies form metadata/field lifecycle
+and artwork category assignment against `local_augment_test` with rollback.
+The post editor can also attach confirmed image media through the existing
+featured-image URL field using same-origin `/media/{id}` references.
+The page editor now uses a protected all-status page list so drafts are
+available locally without changing public page visibility.
+
+The same safe read boundary now includes active exhibit listing, detail, and
+ordered item metadata reads. A live read-only smoke test verified the detail
+and item endpoints against the approved production database; direct binary
+media delivery and rich embedded-surface rendering remain separate security
+and export decisions. The approved `/portfolio/exhibits` discovery route and
+`/portfolio/exhibit/:slug` detail view now render exhibit metadata, approved
+same-origin image media, and labeled non-image items.
+The Vite development server proxies the approved `/media/*` and `/image/*`
+binary routes to the local API, and browser smoke verified three real exhibit
+images loaded successfully. The narrowly scoped archive proxy was also
+verified with a header-only request returning `200 application/zip` and an
+attachment disposition for a real local piece.
+Platform collection details now expose ordered art-piece links and safe
+thumbnails without requesting the exhibit-only comment endpoint.
+
 ### AH-12 — Migration reconciliation and release readiness
 
 Repeatable migration, route-by-route parity, backup/restore, security checks,
 browser evidence, and Hostinger deployment readiness. Domain cutover remains
-a separately approved phase.
+a separately approved phase. The repository now has a dependency-free
+`npm run safety:verify` scan for Git-visible secret and artifact boundaries;
+database import/restore, browser, and deployment evidence remain open.
 
 ## Verification ownership
 
