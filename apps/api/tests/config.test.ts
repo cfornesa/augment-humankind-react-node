@@ -31,4 +31,15 @@ describe('configuration boundaries', () => {
       password: undefined,
     });
   });
+
+  it('maps optional platform OAuth credentials', () => {
+    const config = readConfig({
+      WORDPRESS_COM_CLIENT_ID: 'wp-client', WORDPRESS_COM_CLIENT_SECRET: 'wp-secret',
+      BLOGGER_CLIENT_ID: 'blogger-client', BLOGGER_CLIENT_SECRET: 'blogger-secret',
+      LINKEDIN_CLIENT_ID: 'linkedin-client', LINKEDIN_CLIENT_SECRET: 'linkedin-secret',
+      INSTAGRAM_CLIENT_ID: 'instagram-client', INSTAGRAM_CLIENT_SECRET: 'instagram-secret',
+    });
+    expect(config.oauthClientIds).toMatchObject({ wordpress_com: 'wp-client', blogger: 'blogger-client', linkedin: 'linkedin-client', instagram: 'instagram-client' });
+    expect(config.oauthClientSecrets).toMatchObject({ wordpress_com: 'wp-secret', blogger: 'blogger-secret', linkedin: 'linkedin-secret', instagram: 'instagram-secret' });
+  });
 });

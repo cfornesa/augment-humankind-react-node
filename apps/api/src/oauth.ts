@@ -5,6 +5,10 @@ export const oauthProviders = {
   google: { authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth', scopes: ['openid', 'email', 'profile'] },
   microsoft: { authorizationUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize', scopes: ['openid', 'email', 'profile', 'User.Read'] },
   facebook: { authorizationUrl: 'https://www.facebook.com/v20.0/dialog/oauth', scopes: ['email', 'public_profile'] },
+  wordpress_com: { authorizationUrl: 'https://public-api.wordpress.com/oauth2/authorize', scopes: ['global'] },
+  blogger: { authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth', scopes: ['openid', 'email', 'profile', 'https://www.googleapis.com/auth/blogger'] },
+  linkedin: { authorizationUrl: 'https://www.linkedin.com/oauth/v2/authorization', scopes: ['openid', 'profile', 'email', 'w_member_social'] },
+  instagram: { authorizationUrl: 'https://www.facebook.com/v20.0/dialog/oauth', scopes: ['pages_show_list', 'instagram_basic', 'instagram_content_publish'] },
 } as const;
 
 export type OAuthProvider = keyof typeof oauthProviders;
@@ -114,7 +118,10 @@ function tokenEndpoint(provider: OAuthProvider): string {
   return provider === 'github' ? 'https://github.com/login/oauth/access_token'
     : provider === 'google' ? 'https://oauth2.googleapis.com/token'
       : provider === 'microsoft' ? 'https://login.microsoftonline.com/common/oauth2/v2.0/token'
-        : 'https://graph.facebook.com/v20.0/oauth/access_token';
+        : provider === 'wordpress_com' ? 'https://public-api.wordpress.com/oauth2/token'
+          : provider === 'linkedin' ? 'https://www.linkedin.com/oauth/v2/accessToken'
+            : provider === 'blogger' ? 'https://oauth2.googleapis.com/token'
+              : 'https://graph.facebook.com/v20.0/oauth/access_token';
 }
 
 function tokenResult(payload: unknown): OAuthTokenResult {
@@ -164,8 +171,8 @@ export async function revokeOAuthToken(
   clientSecret: string,
 ): Promise<void> {
   if (!accessToken.trim()) throw new Error('oauth_access_token_missing');
-  const url = provider === 'google' ? 'https://oauth2.googleapis.com/revoke'
-    : provider === 'facebook' ? 'https://graph.facebook.com/v20.0/me/permissions'
+  const url = provider === 'google' || provider === 'blogger' ? 'https://oauth2.googleapis.com/revoke'
+    : provider === 'facebook' || provider === 'instagram' ? 'https://graph.facebook.com/v20.0/me/permissions'
       : provider === 'github' ? `https://api.github.com/applications/${encodeURIComponent(clientId)}/token`
         : null;
   if (!url) throw new Error('oauth_revoke_unsupported');
@@ -192,11 +199,15 @@ export async function fetchOAuthProfile(provider: OAuthProvider, code: string, c
     if (!subject || typeof profile.login !== 'string') throw new Error('oauth_profile_invalid');
     return { providerSubject: subject, email, displayName: typeof profile.name === 'string' && profile.name ? profile.name : profile.login, avatarUrl: typeof profile.avatar_url === 'string' ? profile.avatar_url : null, login: profile.login };
   }
-  const profileUrl = provider === 'google' ? 'https://openidconnect.googleapis.com/v1/userinfo' : provider === 'microsoft' ? 'https://graph.microsoft.com/oidc/userinfo' : 'https://graph.facebook.com/v20.0/me?fields=id,name,email,picture.type(large)';
+  const profileUrl = provider === 'google' || provider === 'blogger' ? 'https://openidconnect.googleapis.com/v1/userinfo'
+    : provider === 'microsoft' ? 'https://graph.microsoft.com/oidc/userinfo'
+      : provider === 'wordpress_com' ? 'https://public-api.wordpress.com/rest/v1.1/me'
+        : provider === 'linkedin' ? 'https://api.linkedin.com/v2/userinfo'
+          : 'https://graph.facebook.com/v20.0/me?fields=id,name,email,username,picture.type(large)';
   const profile = jsonPayload(await oauthRequest(profileUrl, { headers }));
   const subject = profile.sub == null ? profile.id == null ? '' : String(profile.id) : String(profile.sub);
   const email = typeof profile.email === 'string' ? profile.email : null;
-  if (!subject || (provider !== 'facebook' && !email)) throw new Error('oauth_profile_invalid');
+  if (!subject || (!['facebook', 'instagram'].includes(provider) && !email)) throw new Error('oauth_profile_invalid');
   const picture = jsonPayload(profile.picture); const pictureData = jsonPayload(picture.data);
   return { providerSubject: subject, email, displayName: typeof profile.name === 'string' && profile.name ? profile.name : email || `${provider} user`, avatarUrl: typeof profile.picture === 'string' ? profile.picture : typeof pictureData.url === 'string' ? pictureData.url : null };
 }

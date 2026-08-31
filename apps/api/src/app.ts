@@ -1398,7 +1398,7 @@ export function createApp(
     if (!config.aiSettingsEncryptionKey) { response.status(409).json({ error: 'platform_encryption_key_unconfigured' }); return; }
     const id = Number(request.params.id);
     if (!Number.isInteger(id) || id < 1) { response.status(422).json({ error: 'invalid_platform_connection' }); return; }
-    const providerNames = new Set<OAuthProvider>(['github', 'google', 'microsoft', 'facebook']);
+    const providerNames = new Set<OAuthProvider>(['github', 'google', 'microsoft', 'facebook', 'wordpress_com', 'blogger', 'linkedin', 'instagram']);
     try {
       const connection = await publicReadRepository.platformConnectionOAuthInput(id);
       if (!connection) { response.status(404).json({ error: 'not_found' }); return; }

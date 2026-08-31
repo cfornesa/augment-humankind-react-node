@@ -44,6 +44,27 @@ describe('OAuth contract', () => {
     expect(url.searchParams.get('state')).toBe('state');
   });
 
+  it('supports platform OAuth authorization and token endpoints through the shared contract', async () => {
+    const wordpressUrl = new URL(buildOAuthAuthorizationUrl('wordpress_com', 'client-id', 'http://localhost/callback', 'state'));
+    expect(wordpressUrl.origin).toBe('https://public-api.wordpress.com');
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ access_token: 'linkedin-access', expires_in: 900 }) });
+    vi.stubGlobal('fetch', fetchMock);
+    await exchangeOAuthCode('linkedin', 'code', 'client', 'secret', 'http://localhost/callback');
+    expect(fetchMock.mock.calls[0][0]).toBe('https://www.linkedin.com/oauth/v2/accessToken');
+  });
+
+  it('normalizes mocked platform profiles without exposing access tokens', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'access-token' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ sub: 'linkedin-sub', email: 'person@example.test', name: 'Person' }) });
+    vi.stubGlobal('fetch', fetchMock);
+    const profile = await fetchOAuthProfile('linkedin', 'code', 'client', 'secret', 'http://localhost/auth/linkedin/callback');
+    expect(profile).toMatchObject({
+      providerSubject: 'linkedin-sub', email: 'person@example.test', displayName: 'Person',
+    });
+    expect(JSON.stringify(profile)).not.toContain('access-token');
+  });
+
   it('binds OAuth state to a short-lived signed browser value', () => {
     const state = createOAuthState('google', '/login', 'test-secret', 1_700_000_000_000);
     expect(state.split('.')).toHaveLength(2);
