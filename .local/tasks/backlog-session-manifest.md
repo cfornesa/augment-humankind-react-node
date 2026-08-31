@@ -34,7 +34,7 @@ dependency, then backlog order.
 | 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
 | 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
 | 38 | FP-13g Facebook syndication | open | depends on OAuth/provider boundary |
-| 34 | FP-12a accepted AI result persistence | open | depends on #15/provider boundary |
+| 34 | FP-12a accepted AI result persistence | handed_off | local review/acceptance paths complete; provider/browser evidence remains |
 | 39 | FP-13h Instagram syndication | open | depends on OAuth/provider boundary |
 | 37 | FP-13a common platform OAuth | open | provider/capability boundary |
 | 35 | FP-14a migration backup/recovery | open | depends on #16 |
@@ -226,6 +226,18 @@ only the declared capability permissions. Typecheck, production build, diff,
 and full API regression pass. Automated real-browser/device doubles and
 hardware-specific visible checks remain a browser capability boundary; no new
 runtime vendor was introduced. GitHub issue #33 remains open for that evidence.
+
+## Issue handoff — FP-12a/#34 (current increment)
+
+AI generation is review-first and feature-gated. Accepted results are
+field-scoped and persist only after explicit confirmation for themes, artwork
+alt text, media titles/alt text, page sections, blog post sections, native
+exhibit text, and platform-collection text. Prompt/result provenance is stored
+as bounded hashes and lengths with vendor/model/actor metadata; secrets and
+prompt bodies are not persisted. Provider cancellation follows request abort,
+retry behavior is bounded, and invalid responses never report success. Full
+API, typecheck, build, diff, and safety verification pass. Real provider and
+browser acceptance remain external boundaries; GitHub issue #34 remains open.
 
 ## Issue increment — FP-09a/#31
 
