@@ -37,15 +37,15 @@ dependency, then backlog order.
 | 34 | FP-12a accepted AI result persistence | handed_off | local review/acceptance paths complete; provider/browser evidence remains |
 | 39 | FP-13h Instagram syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
 | 37 | FP-13a common platform OAuth | handed_off | local OAuth lifecycle verified; provider-specific/live evidence |
-| 35 | FP-14a migration backup/recovery | completed | guarded local recovery and 49-table source reconciliation verified; remote GitHub close pending |
+| 35 | FP-14a migration backup/recovery | completed | guarded local recovery and 49-table source reconciliation verified; GitHub closed after PR #48 evidence |
 | 36 | FP-16a feature-flag administration | handed_off | local registry/dependency implementation verified; remote QA reconciliation remains |
 | 41 | FP-16b site identity/theme/assets | handed_off | local identity/theme/assets implementation verified; remote QA reconciliation remains |
 | 42 | FP-16c users/profiles/AI settings | handed_off | local admin foundation verified; remote/provider evidence |
-| 45 | FP-13c WordPress syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
-| 40 | FP-13d Blogger syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
-| 44 | FP-13b Bluesky syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
-| 43 | FP-13e Substack syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
-| 46 | FP-13f LinkedIn syndication | handed_off | implementation and QA complete; GitHub reconciliation requires the authenticated issue connector |
+| 45 | FP-13c WordPress syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
+| 40 | FP-13d Blogger syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
+| 44 | FP-13b Bluesky syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
+| 43 | FP-13e Substack syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
+| 46 | FP-13f LinkedIn syndication | completed | implementation and QA evidence published in PR #48; GitHub closed |
 | 47 | INFRA-01 shared MySQL concurrency | completed | closed before this manifest run |
 
 Terminal-status rule: an issue remains open on GitHub when it is
