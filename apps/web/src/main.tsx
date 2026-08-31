@@ -1309,7 +1309,7 @@ function LocalLoginView() {
 }
 
 type UserSettingsProfile = { id: string; name: string | null; username: string | null; image: string | null; bio: string; website: string | null };
-const userStyleKeys = ['theme', 'palette', 'color_background', 'color_foreground', 'color_background_dark', 'color_foreground_dark', 'color_primary', 'color_primary_foreground', 'color_secondary', 'color_secondary_foreground', 'color_accent', 'color_accent_foreground', 'color_muted', 'color_muted_foreground', 'color_destructive', 'color_destructive_foreground'];
+const userStyleKeys = ['color_background', 'color_foreground', 'color_background_dark', 'color_foreground_dark', 'color_primary', 'color_primary_foreground', 'color_secondary', 'color_secondary_foreground', 'color_accent', 'color_accent_foreground', 'color_muted', 'color_muted_foreground', 'color_destructive', 'color_destructive_foreground'];
 
 function UserSettingsView() {
   const [profile, setProfile] = useState<UserSettingsProfile | null>(null);
