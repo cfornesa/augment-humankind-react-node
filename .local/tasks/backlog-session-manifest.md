@@ -31,7 +31,7 @@ dependency, then backlog order.
 | 29 | FP-08a provider-backed email delivery | completed | QA PASS, GitHub #29 closed, server-only SMTP, truthful delivery, transient retry, and fail-closed behavior verified |
 | 30 | FP-07a feeds/search/import/jobs | completed | QA PASS, GitHub #30 closed, feed/search/import/job acceptance verified |
 | 31 | FP-09a native exhibits/collections | completed | QA PASS, GitHub #31 closed, exhibit/collection CRUD, ordered media, metadata, assignments, archived status, and authorization verified |
-| 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
+| 32 | FP-10a artwork runtime/capture/export | handed_off | guarded admin runtime canvas capture increment verified; hardware/browser evidence remains |
 | 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
 | 38 | FP-13g Facebook syndication | completed | QA PASS, GitHub #38 closed, mocked adapter lifecycle, explicit publishing, idempotence, and secret safety verified |
 | 34 | FP-12a accepted AI result persistence | completed | QA PASS, GitHub #34 closed, review-first persistence, provenance, retries, cancellation, and secret safety verified |
@@ -344,6 +344,17 @@ Status: handed-off / capability-boundary. Complete immersive camera,
 microphone, fullscreen, orientation, hand/navigation, audio, and device-double
 behavior remains unresolved under AH-11a/#15. GitHub issue #33 remains open.
 Next issue: FP-12a/#34.
+
+## Issue handoff — FP-10a/#32
+
+Implementation increment: the admin editor now renders saved source in the
+existing opaque-origin sandboxed runtime preview and offers guarded canvas
+capture through the existing bounded PNG thumbnail endpoint. Missing canvases,
+unsupported browser export, and unsaved artwork are reported truthfully; the
+existing PNG upload fallback remains available. `npm test` passed (174 passed,
+7 skipped); typecheck, build, safety, discovery, and diff checks passed. This
+increment does not claim hardware/device capture or browser capability proof;
+GitHub issue #32 remains open.
 
 ## Issue handoff — FP-10a/#32
 
