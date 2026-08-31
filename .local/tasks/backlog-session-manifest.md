@@ -33,7 +33,7 @@ dependency, then backlog order.
 | 31 | FP-09a native exhibits/collections | completed | QA PASS, GitHub #31 closed, exhibit/collection CRUD, ordered media, metadata, assignments, archived status, and authorization verified |
 | 32 | FP-10a artwork runtime/capture/export | handed_off | local runtime/export implementation verified; hardware/browser evidence remains |
 | 33 | FP-11a immersive permissions/interactions | handed_off | permission/resource cleanup implemented; browser/device evidence remains |
-| 38 | FP-13g Facebook syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
+| 38 | FP-13g Facebook syndication | completed | QA PASS, GitHub #38 closed, mocked adapter lifecycle, explicit publishing, idempotence, and secret safety verified |
 | 34 | FP-12a accepted AI result persistence | completed | QA PASS, GitHub #34 closed, review-first persistence, provenance, retries, cancellation, and secret safety verified |
 | 39 | FP-13h Instagram syndication | handed_off | depends on FP-13a/#37 OAuth and external approval |
 | 37 | FP-13a common platform OAuth | completed | QA PASS, GitHub #37 closed, shared OAuth lifecycle, encryption, diagnostics, and local provider doubles verified |
@@ -186,14 +186,16 @@ and provider verification remain separate dependent work. QA PASS was posted
 to GitHub, issue #37 was closed as COMPLETED, and closure was verified
 remotely.
 
-## Issue handoff — FP-13g/#38
+## Issue completion — FP-13g/#38
 
-Status: handed off / dependency-boundary. The local Facebook adapter contract
+Status: complete for the local Facebook adapter boundary. The local Facebook adapter contract
 and provider-failure tests are present, with explicit admin-triggered
 publishing semantics and no live egress. Completion requires the common
 platform OAuth/token lifecycle in FP-13a/#37, approved Facebook application
-configuration, and authenticated provider verification. No shared/live
-database writes or provider calls were used. GitHub issue #38 remains open.
+configuration, and authenticated provider verification remain separate
+external work. No shared/live database writes or provider calls were used.
+QA PASS was posted to GitHub, issue #38 was closed as COMPLETED, and closure
+was verified remotely.
 
 ## Issue increment — FP-05a/#23
 
