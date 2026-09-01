@@ -42,4 +42,11 @@ describe('configuration boundaries', () => {
     expect(config.oauthClientIds).toMatchObject({ wordpress_com: 'wp-client', blogger: 'blogger-client', linkedin: 'linkedin-client', instagram: 'instagram-client' });
     expect(config.oauthClientSecrets).toMatchObject({ wordpress_com: 'wp-secret', blogger: 'blogger-secret', linkedin: 'linkedin-secret', instagram: 'instagram-secret' });
   });
+
+  it('selects PostgreSQL from the Replit-style DATABASE_URL without exposing credentials', () => {
+    const config = readConfig({ DATABASE_URL: 'postgresql://rewrite:local-secret@localhost:5432/augment' });
+    expect(config.databaseConfig).toEqual({
+      dialect: 'postgres', host: 'localhost', port: 5432, database: 'augment', user: 'rewrite', password: 'local-secret',
+    });
+  });
 });

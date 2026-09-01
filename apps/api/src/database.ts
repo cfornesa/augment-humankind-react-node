@@ -1,13 +1,13 @@
-import { type Pool, type PoolConnection } from 'mysql2/promise';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseConfig } from './config.js';
+import type { CompatConnection, CompatQuery } from './postgres-compat.js';
 import { buildCollectionArtifactArchive, buildPieceArtifactArchive, type ArtifactMedia, type PieceArtifact } from './artifact-export.js';
 import type { ArchiveFile } from './archive.js';
 import { likePattern, parseSearchQuery, snippet } from './search.js';
 import type { AuthRepository, AuthUser } from './auth.js';
 import { createHash } from 'node:crypto';
 
-export type QueryableDatabase = Pick<Pool, 'query'> & { getConnection?: () => Promise<PoolConnection> };
+export type QueryableDatabase = { query: CompatQuery; getConnection?: () => Promise<CompatConnection> };
 
 type SiteSettingsRow = Record<string, unknown>;
 type NavigationRow = Record<string, unknown>;

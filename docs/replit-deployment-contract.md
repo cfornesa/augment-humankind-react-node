@@ -36,8 +36,9 @@ Values must be supplied through Replit Secrets (or the equivalent isolated
 environment mechanism during local verification). This record intentionally
 contains names only:
 
-- Database: `REWRITE_DATABASE_URL` or the complete `DB_HOST`, `DB_PORT`,
-  `DB_NAME`, `DB_USER`, `DB_PASS` set selected by #54.
+- Database: Replit's PostgreSQL `DATABASE_URL` secret. Explicit `DB_HOST`,
+  `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` with `DB_DIALECT=postgres` are
+  supported for isolated verification only.
 - Application security: `SESSION_SECRET`, `CRON_SECRET`, and
   `AI_SETTINGS_ENCRYPTION_KEY` when encrypted provider settings are enabled.
 - Optional provider credentials: each configured `*_CLIENT_ID` and
