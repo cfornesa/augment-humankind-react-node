@@ -203,7 +203,8 @@ The legacy `Admin/TrashController` supports every soft-deleted CMS/media type
 and per-domain empty actions; the rewrite's React recycle bin still disables
 bulk emptying and only exposes page permanent deletion. The issue contains the
 complete criterion matrix, safety constraints, and disposable-database/browser
-verification requirements.
+verification requirements. Implemented and QA-passed on 2026-08-31; the issue
+was closed after focused API, typecheck, and build verification.
 
 ### FP-17b — Apply persisted public copy, theme tokens, and theme code in the React runtime
 
@@ -211,4 +212,6 @@ Tracked in [GitHub #50](https://github.com/cfornesa/augment-humankind-react-node
 The rewrite has admin storage and editing boundaries, but the visitor shell
 does not yet consume the persisted public-copy structure or active theme CSS,
 HTML, JS, and tokens. The issue contains the required runtime security
-boundary and browser/accessibility verification requirements.
+boundary and browser/accessibility verification requirements. It remains open
+and dependency-blocked pending an explicit security/public-runtime boundary
+decision; no implementation has started.

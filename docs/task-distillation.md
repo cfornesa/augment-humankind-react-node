@@ -258,14 +258,15 @@ are criterion-ready and authorized; neither was implemented in this pass.
 
 | Issue | URL | Backlog entry | Dependencies | Scope | Status | Blocker/follow-up | Owner/next action |
 |---|---|---|---|---|---|---|---|
-| #49 FP-17a | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/49) | `_docs/tasks.md`, `docs/github-issues.md` | AH-09/#10, AH-09a/#11, AH-10/#12, AH-11/#14 | Cross-domain CMS trash UI/API and isolated verification | open | none; implementation-defect | Engineer: PM-groom, implement, QA, reconcile |
-| #50 FP-17b | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | `_docs/tasks.md`, `docs/github-issues.md` | AH-07/#6, #21, #41 | Persisted public copy/theme runtime application | open | none; implementation-defect | Engineer: PM-groom after #49, implement, QA, reconcile |
+| #49 FP-17a | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/49) | `_docs/tasks.md`, `docs/github-issues.md` | AH-09/#10, AH-09a/#11, AH-10/#12, AH-11/#14 | Cross-domain CMS trash UI/API and isolated verification | closed / QA PASS | Focused API test, typecheck, and build passed; full suite sandbox bind failure classified separately | Reconciled: GitHub issue closed after QA comment |
+| #50 FP-17b | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | `_docs/tasks.md`, `docs/github-issues.md` | AH-07/#6, #21, #41 | Persisted public copy/theme runtime application | dependency-blocked | Requires explicit security/public-runtime boundary for custom HTML/JS/CSS | Owner: approve boundary, then rerun PM grooming and engineering |
 | #19 AH-12c | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/19) | `_docs/tasks.md`, `docs/github-issues.md` | AH-12b/#18, hPanel evidence, deployment authorization | Hostinger production topology and operations | open | verification-boundary: no authorized deployment window | PM/engineer: document local readiness; await explicit deployment authorization |
 
-Order is #49 → #50 → #19: parity implementation precedes deployment
-validation, and #49 is listed first because its CMS deletion boundary is the
-earliest actionable dependency. The 46 closed issues (#1–#18 and #20–#47)
-remain reconciled historical records, not backlog-session work. The merge PR
-#48 is not an issue. Distillation counts: 3 open issues discovered, 2 new
-actionable follow-ups created, 0 duplicates, 0 pending-authorization items,
-and 0 unclassified gaps.
+Order was #49 → #50 → #19: parity implementation precedes deployment
+validation, and #49 was listed first because its CMS deletion boundary was the
+earliest actionable dependency. The 46 historical issues (#1–#18 and #20–#47)
+remain reconciled closed records, and #49 is now closed after QA. The merge PR
+#48 is not an issue. Final distillation counts: 3 open issues at discovery, 2
+new actionable follow-ups created, 0 duplicates, 0 pending-authorization
+items, and 0 unclassified gaps. Backlog-session terminal statuses: 1 closed,
+2 dependency-blocked.
