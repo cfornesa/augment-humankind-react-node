@@ -430,7 +430,7 @@ The sibling PHP application audit found two additional implementation defects;
 both are now criterion-ready GitHub issues and must remain in the backlog:
 
 - FP-17a — [GitHub #49](https://github.com/cfornesa/augment-humankind-react-node/issues/49): complete cross-domain trash restore, purge, and per-domain empty workflows. Implemented and QA-passed on 2026-08-31; GitHub issue closed after focused verification.
-- FP-17b — [GitHub #50](https://github.com/cfornesa/augment-humankind-react-node/issues/50): apply persisted public copy, theme tokens, and active theme code in the visitor React runtime. Dependency-blocked pending explicit security/public-runtime boundary approval; no implementation started.
+- FP-17b — [GitHub #50](https://github.com/cfornesa/augment-humankind-react-node/issues/50): apply persisted public copy, theme tokens, and active theme code in the visitor React runtime. Complete after the approved opaque-origin sandbox/CSP boundary, bounded public-copy projection, deterministic light/dark token application, browser/security regression evidence, and GitHub QA PASS; issue closed.
 
 Distillation evidence and the duplicate report are maintained in
 `docs/task-distillation.md` and `docs/full-parity-task-proposal.md`.

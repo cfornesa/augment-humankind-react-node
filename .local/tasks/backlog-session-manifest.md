@@ -17,24 +17,23 @@ session edits (`main...origin/main [ahead 2, behind 1]`).
 
 | Issue | URL | Backlog entry | Dependencies | Scope | Status | Blocker class / follow-up issue | Owner / next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| #50 | [FP-17b](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | FP-17b in `_docs/tasks.md`; runtime follow-up to FP-16b/#41 | Explicit security/public-runtime boundary approval | Persisted public copy, theme tokens/mode, and bounded custom CSS/HTML/JS visitor runtime | dependency-blocked | Dependency blocker: approval and reviewed boundary are absent; no follow-up issue needed because the prerequisite is part of #50's stated constraint | Owner/security reviewer: approve and record CSP/origin isolation, sanitizer/sandbox, capability, diagnostics, and accessibility boundary; then re-groom and implement |
+| #50 | [FP-17b](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | FP-17b in `_docs/tasks.md`; runtime follow-up to FP-16b/#41 | Approved security/public-runtime boundary | Persisted public copy, theme tokens/mode, and bounded custom CSS/HTML/JS visitor runtime | completed | No remaining blocker; bounded opaque-origin sandbox/CSP boundary documented and verified | Reconciled: QA PASS posted, GitHub issue closed, local task map updated; no next action |
 
-PM and QA comments were posted to GitHub #50. Engineering made no application
-changes because the dependency gate is unresolved. QA recorded `## QA: FAIL`
-with criterion-level unavailable/blocked evidence; no focused or full suite was
-run against an unimplemented result.
+PM and QA comments were posted to GitHub #50. Engineering implemented the
+approved boundary and committed the scoped result. QA recorded `## QA: PASS`
+with criterion-level API, browser, accessibility, security, and full-suite
+evidence. GitHub #50 was closed and verified remotely.
 
-## Issue handoff — FP-17b/#50
+## Issue completion — FP-17b/#50
 
-Status: dependency-blocked after PM grooming, engineering triage, and QA
-review. The acceptance criteria are checkable and the issue is the sole open
-issue in this repository, but the custom CSS/HTML/JS visitor-runtime boundary
-requires explicit security/public-runtime approval before implementation. No
-application code, dependency, schema, public URL, or shared/production
-database was changed. PM and QA evidence is recorded on GitHub #50. Next
-action: obtain the named boundary approval, update the issue/task with the
-approved capabilities and isolation model, then restart the PM -> engineer ->
-QA loop. This is a terminal dependency-blocked status for this session.
+Status: completed after PM grooming, engineering, QA, and reconciliation. The
+approved public runtime applies bounded copy and theme tokens in the parent
+shell, while custom CSS/HTML/JS stays in an opaque-origin sandbox with
+restrictive CSP and truthful fail-closed behavior. API/browser/security and
+full repository checks passed; memory and compatibility docs were updated.
+QA PASS was posted to GitHub #50, the issue was closed with `completed`, and
+the closed state was verified remotely. No shared/production database writes
+were performed.
 
 | Issue | Title | Initial status | Order/dependency note |
 |---:|---|---|---|
