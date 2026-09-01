@@ -58,9 +58,9 @@ export function parseCookies(header: string | undefined): Record<string, string>
 export function cookieHeader(
   name: string,
   value: string,
-  options: { httpOnly?: boolean; maxAge?: number; secure: boolean },
+  options: { httpOnly?: boolean; maxAge?: number; secure: boolean; sameSite?: 'Lax' | 'None' },
 ): string {
-  const parts = [`${name}=${encodeURIComponent(value)}`, 'Path=/', 'SameSite=Lax'];
+  const parts = [`${name}=${encodeURIComponent(value)}`, 'Path=/', `SameSite=${options.sameSite || 'Lax'}`];
   if (options.httpOnly) parts.push('HttpOnly');
   if (options.maxAge !== undefined) parts.push(`Max-Age=${options.maxAge}`);
   if (options.secure) parts.push('Secure');

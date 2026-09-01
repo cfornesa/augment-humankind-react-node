@@ -6,6 +6,7 @@ import { createSmtpMailSender } from './mail.js';
 
 const config = readConfig();
 const port = config.port;
+const host = config.host || '0.0.0.0';
 const pool = config.databaseConfig ? createDatabasePool(config.databaseConfig, config.databasePool) : undefined;
 const publicReadRepository = pool ? new PublicReadRepository(pool) : undefined;
 const smtpMailSender = config.smtp ? createSmtpMailSender(config.smtp) : undefined;
@@ -18,7 +19,7 @@ const app = createApp(
   smtpMailSender ? async (message) => smtpMailSender({ ...message, context: 'contact' }) : undefined,
 );
 
-const server = app.listen(port, () => {
+const server = app.listen(port, host, () => {
   console.log(`API listening: ${startupSummary(config)}`);
 });
 
