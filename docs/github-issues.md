@@ -191,6 +191,27 @@ acceptance gate is documented/local readiness first and controlled production
 validation only after explicit deployment authorization; a separate
 non-production target is not assumed.
 
+### AH-13 — Evaluate Replit as a scalable publication target
+
+Tracked in [GitHub #51](https://github.com/cfornesa/augment-humankind-react-node/issues/51).
+Depends on AH-12a and AH-12b. Compare Hostinger Node + existing MySQL, Replit
+Autoscale/Reserved VM plus its supported production database, and Appwrite
+Cloud using account-specific evidence. Scalability, portability, and security
+are first-class criteria alongside cost, persistence, media, domains, logs,
+restarts, health checks, scheduled jobs, and database lifecycle. No deployment,
+vendor adoption, schema change, or production data write is included.
+
+### AH-14 — Plan and verify reversible migration of existing MySQL content
+
+Tracked in [GitHub #52](https://github.com/cfornesa/augment-humankind-react-node/issues/52).
+Depends on AH-13 and the completed AH-12 local migration machinery. Inventory
+and preserve exact pages, sections, navigation, copy, styles/themes, media,
+slugs, redirects, versions, and approved content. Define in-place versus
+separate-database operation, rehearse sanitized export/import against
+disposable data, compare content/media/style hashes and renderings, prove
+rollback/idempotence, and prepare a cutover checklist. No production
+migration or domain cutover is included.
+
 ## Residual CMS parity follow-ups — 2026-08-31
 
 The read-only comparison with the sibling PHP application found two gaps after

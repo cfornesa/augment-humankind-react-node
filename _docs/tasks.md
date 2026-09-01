@@ -416,6 +416,33 @@ attachment disposition for a real local piece.
 Platform collection details now expose ordered art-piece links and safe
 thumbnails without requesting the exhibit-only comment endpoint.
 
+### AH-13 — Evaluate Replit as a scalable publication target
+
+Status: proposed; [GitHub #51](https://github.com/cfornesa/augment-humankind-react-node/issues/51).
+Determine whether existing Replit React experience and available publication
+options justify changing the first production target from Hostinger. Compare
+Hostinger Node + existing MySQL, Replit Autoscale/Reserved VM + its supported
+production database, and Appwrite Cloud. Capture account-specific evidence for
+secrets, domains, logs, restarts, persistence, scheduled jobs, health checks,
+and costs/limits. No deployment, vendor adoption, production write, or data
+migration occurs in this investigation.
+
+Next action: collect redacted evidence from the existing Replit applications
+and the current Hostinger Node workflow, then make an explicit target decision.
+
+### AH-14 — Verify reversible migration of existing content to the selected host
+
+Status: dependency-blocked by AH-13; [GitHub #52](https://github.com/cfornesa/augment-humankind-react-node/issues/52).
+Inventory and reconcile the existing MySQL-backed pages, sections, navigation,
+copy, styles/themes, media, slugs, redirects, versions, and approved user
+content for the selected runtime. Define in-place versus separate-database
+operation, preserve relationships and hashes, rehearse export/import against
+disposable data, prove rollback/idempotence, and produce a redacted go/no-go
+report. Production cutover and shared-database writes remain out of scope.
+
+Next action: after AH-13 selects or stages a target, build the source-to-target
+mapping matrix and disposable migration rehearsal.
+
 ### AH-12 — Migration reconciliation and release readiness
 
 Repeatable migration, route-by-route parity, backup/restore, security checks,

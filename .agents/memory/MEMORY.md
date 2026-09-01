@@ -15,6 +15,7 @@ This is the authoritative durable-memory index for the React/Node rewrite.
 - ai-and-provider-failures.md
 - collaboration-and-verification.md
 - theme-runtime-boundary.md
+- hosting-target-and-data-portability.md
 
 PHP/MySQL/Replit/Django implementation details are historical unless explicitly
 reviewed as a product contract or migration requirement. Pending work belongs
