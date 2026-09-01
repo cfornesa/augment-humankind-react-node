@@ -46,7 +46,7 @@ import { fetchFeed, parseFeedXml } from './feed-ingest.js';
 import { buildOgPostPng } from './og-image.js';
 import { parseStructuredAiPieceResult, parseStructuredAiThemeResult, runAiOperation, type AiOperation } from './ai-provider.js';
 import {
-  cookieHeader,
+  cookieHeader as makeCookieHeader,
   createCsrfToken,
   createOpaqueToken,
   hashSessionToken,
@@ -79,6 +79,18 @@ export function createApp(
 
   app.disable('x-powered-by');
   app.use(helmet());
+  const allowedOrigins = new Set(config.corsAllowedOrigins || []);
+  app.use((request, response, next) => {
+    const origin = request.header('origin');
+    if (!origin || !allowedOrigins.has(origin)) { next(); return; }
+    response.setHeader('Access-Control-Allow-Origin', origin);
+    response.setHeader('Access-Control-Allow-Credentials', 'true');
+    response.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token');
+    response.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    response.setHeader('Vary', 'Origin');
+    if (request.method === 'OPTIONS') { response.status(204).end(); return; }
+    next();
+  });
   if (webDistDir) app.use(express.static(webDistDir, { index: 'index.html' }));
   app.use(express.json({ limit: config.jsonBodyLimit }));
   const rawMediaBody = express.raw({ type: '*/*', limit: '64mb' });
@@ -86,6 +98,12 @@ export function createApp(
   type AuthContext = { user: AuthUser; rawToken: string; sessionHash: string };
   type AuthRequest = express.Request & { authContext?: AuthContext };
   const secureCookies = Boolean(config.production);
+  const crossOriginCookies = allowedOrigins.size > 0;
+  const cookieHeader = (name: string, value: string, options: { httpOnly?: boolean; maxAge?: number; secure: boolean }) => makeCookieHeader(name, value, {
+    ...options,
+    secure: options.secure || crossOriginCookies,
+    sameSite: crossOriginCookies ? 'None' : 'Lax',
+  });
   const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
   const oauthStateReplayGuard = new OAuthStateReplayGuard();
 

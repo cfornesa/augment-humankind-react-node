@@ -9,6 +9,7 @@
     "dev": "node --env-file=.env scripts/dev.mjs",
     "start": "node scripts/start.mjs",
     "dev:verify": "node --env-file=.env scripts/verify-dev.mjs",
+    "replit:verify": "npm run build && node scripts/verify-replit-runtime.mjs",
     "db:inspect": "node scripts/reconcile-live-schema.mjs",
     "db:reconcile:local": "node --env-file=.env scripts/reconcile-local-parity.mjs",
     "db:sync:local": "node --env-file=.env scripts/sync-local-parity.mjs",

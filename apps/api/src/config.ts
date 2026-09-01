@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const environmentSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
+  HOST: z.string().trim().min(1).default('0.0.0.0'),
   JSON_BODY_LIMIT: z.string().trim().min(1).default('1mb'),
   WEB_DIST_DIR: z.string().trim().min(1).optional(),
   REWRITE_DATABASE_URL: z.string().trim().min(1).optional(),
@@ -23,6 +24,7 @@ const environmentSchema = z.object({
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(3_600_000).default(60_000),
   DB_WORKER_COUNT: z.coerce.number().int().min(1).max(100).default(1),
   DB_CONNECTION_BUDGET: z.coerce.number().int().min(1).max(10_000).optional(),
+  CORS_ALLOWED_ORIGINS: z.string().trim().optional(),
   SESSION_SECRET: z.string().trim().min(32).optional(),
   DEV_AUTH_USER_ID: z.string().trim().min(1).optional(),
   CRON_SECRET: z.string().trim().min(32).optional(),
@@ -68,6 +70,7 @@ export type DatabaseConfig = {
 
 export type AppConfig = {
   port: number;
+  host?: string;
   jsonBodyLimit: string;
   webDistDir?: string;
   database: 'configured' | 'not_configured';
@@ -85,6 +88,7 @@ export type AppConfig = {
   cronSecret?: string;
   aiSettingsEncryptionKey?: string;
   production?: boolean;
+  corsAllowedOrigins?: string[];
   oauthClientIds?: Record<string, string>;
   oauthClientSecrets?: Record<string, string>;
   adminEmails?: string[];
@@ -199,6 +203,7 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
 
   return {
     port: parsed.data.PORT,
+    host: parsed.data.HOST,
     jsonBodyLimit: parsed.data.JSON_BODY_LIMIT,
     webDistDir: parsed.data.WEB_DIST_DIR,
     database: databaseConfig ? 'configured' : 'not_configured',
@@ -209,6 +214,9 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
     cronSecret: parsed.data.CRON_SECRET,
     aiSettingsEncryptionKey: parsed.data.AI_SETTINGS_ENCRYPTION_KEY || parsed.data.PLATFORM_AI_SETTINGS_ENCRYPTION_KEY,
     production: parsed.data.NODE_ENV === 'production',
+    corsAllowedOrigins: parsed.data.CORS_ALLOWED_ORIGINS
+      ? parsed.data.CORS_ALLOWED_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean)
+      : undefined,
     oauthClientIds: Object.fromEntries([
       ['github', parsed.data.GITHUB_CLIENT_ID],
       ['google', parsed.data.GOOGLE_CLIENT_ID],

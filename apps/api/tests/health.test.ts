@@ -17,6 +17,17 @@ describe('GET /health', () => {
     expect(response.body).toEqual({ status: 'ok', service: 'api', database: 'not_configured' });
   });
 
+  it('supports exact split-origin CORS preflight without wildcard access', async () => {
+    const app = createApp({ port: 3001, host: '0.0.0.0', jsonBodyLimit: '1mb', database: 'not_configured', corsAllowedOrigins: ['https://web.example.test'] });
+    const allowed = await request(app).options('/api/auth/csrf').set('origin', 'https://web.example.test');
+    const rejected = await request(app).options('/api/auth/csrf').set('origin', 'https://other.example.test');
+    expect(allowed.status).toBe(204);
+    expect(allowed.headers['access-control-allow-origin']).toBe('https://web.example.test');
+    expect(allowed.headers['access-control-allow-credentials']).toBe('true');
+    expect(rejected.status).toBe(404);
+    expect(rejected.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
   it('serves the built React shell and preserves JSON API 404s in single-process mode', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'augment-web-'));
     writeFileSync(join(directory, 'index.html'), '<!doctype html><html><body><div id="root">built shell</div></body></html>');

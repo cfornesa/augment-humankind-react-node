@@ -9,6 +9,26 @@ dependency, then backlog order.
 
 ## Complete-backlog audit — 2026-09-01
 
+## Current backlog-session run — 2026-09-01
+
+Authenticated GitHub discovery found four remaining open issues in this
+repository. They are ordered by dependency and backlog order. The worktree
+was already dirty in documentation/memory files before this run; those files
+are user-owned pre-existing changes and were preserved. No application code,
+dependency, schema, production database, or deployment state was changed.
+
+| Issue | URL | Backlog entry | Dependencies | Scope | Status | Blocker class / follow-up issue | Owner / next action |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| #51 | [AH-13](https://github.com/cfornesa/augment-humankind-react-node/issues/51) | AH-13 in `_docs/tasks.md` | User-approved Replit/PostgreSQL direction | Replit runtime and local deployment contract | closed / QA PASS | No implementation blocker; account-specific observations are later deployment evidence | Reconciled: GitHub closed after QA PASS |
+| #52 | [AH-14](https://github.com/cfornesa/augment-humankind-react-node/issues/52) | AH-14 in `_docs/tasks.md` | #51 contract complete, local migration machinery | Reversible content migration rehearsal | closed / QA PASS | No platform-selection blocker; final PostgreSQL execution is #54-linked follow-up | Reconciled: GitHub closed after QA PASS |
+| #53 | [AH-16](https://github.com/cfornesa/augment-humankind-react-node/issues/53) | AH-16 in `_docs/tasks.md` | #51 contract grooming | Portable Replit runtime and split-origin boundary | active / QA in progress | Deployment-account evidence is a later production-readiness gate | QA: verify runtime/browser/deployment matrix |
+| #54 | [AH-15](https://github.com/cfornesa/augment-humankind-react-node/issues/54) | AH-15 in `_docs/tasks.md` | #51 contract complete, #52 migration mapping | PostgreSQL compatibility | verification-bound | Full disposable application-dataset PostgreSQL route/concurrency/parity gate | QA: run isolated Replit PostgreSQL dataset checks |
+
+The four-issue run now has #51 and #52 reconciled closed after engineering and
+QA. #54 is verification-bound and #53 is in QA; #19
+is closed as not planned and moved to durable memory as historical Hostinger
+context.
+
 Authenticated GitHub discovery found one remaining open issue in this
 repository: [#50](https://github.com/cfornesa/augment-humankind-react-node/issues/50).
 All other repository issues discovered in the audit are closed; issues from
@@ -47,7 +67,6 @@ were performed.
 | 15 | AH-11a AI/immersive boundaries | completed | child issues #32/#33/#34/#42 completed; provider-free browser/device boundary verified |
 | 16 | AH-12 migration/reconciliation | completed | guarded 41-table/3,594-row local parity rehearsal and full reconciliation passed; GitHub #16 closed |
 | 17 | AH-12a release verification | completed | local release gate passed; external browser/provider/Hostinger evidence remains separate |
-| 19 | AH-12c production Hostinger validation | handed_off | Hostinger is production-only; explicit deployment authorization and controlled validation window required |
 | 21 | FP-02a shell/forms/responsive completion | handed_off | managed-form checkbox rendering/submission increment complete; full multi-viewport/browser evidence remains |
 | 24 | FP-01a route/canonical completion | completed | route/canonical QA and reconciliation recorded below |
 | 22 | FP-04a media attachments/picker | completed | owner-by-owner attachment matrix, confirmed-only pickers, lifecycle coverage, local parity reconciliation, and browser/API QA passed; GitHub #22 closed |
@@ -85,9 +104,8 @@ be selected until the active issue reaches one of those terminal local states.
 
 Historical status before the user supplied account-specific Cloud Startup
 evidence. This handoff was superseded by the completion entry below; GitHub
-issue #1 is closed. AH-12c/#19 remains open for actual production runtime
-verification after explicit deployment authorization; no separate
-non-production Hostinger target exists for this account.
+issue #1 is closed. Hostinger is retained only as current-PHP hosting context;
+it is not the rewrite deployment target.
 
 ## Issue handoff — AH-05/#4
 
@@ -174,18 +192,7 @@ AH-12a/#17.
 Status: handed-off / release-gate dependency. The reproducible local checks
 pass where applicable, but complete release evidence waits for all domain
 issues and backup/recovery rehearsal. No production deployment or migration
-was performed. Next issue: AH-12c/#19.
-
-## Issue handoff — AH-12c/#19
-
-Status: handed-off / verification-boundary. Local topology, environment
-safety, single-process build/start, and smoke verification are documented and
-pass through `npm run release:verify`; Hostinger is production-only for this account and
-the user has not authorized a deployment window. Deployment PM/QA must capture
-account-specific evidence and verify the production runtime, restart/redeploy,
-MySQL, backups, cron, and React/API security behavior when authorized. Next
-action: explicit production deployment authorization; no separate
-non-production target is expected.
+was performed. Next issue: #51 under the approved Replit/PostgreSQL path.
 
 ## Issue completion — FP-02a/#21
 
@@ -215,8 +222,9 @@ production MySQL database, and automatic deployment from the working
 `npm install`, `server.bundle.js`, and `node server.bundle.js`; the supplied
 Hostinger screenshot records daily backups, runtime logs, database access, and
 the observed resource/performance panels. Restart/redeploy internals, cron
-execution, import limits, and final process topology remain explicitly open
-questions for AH-12c/#19. GitHub issue #1 was closed after QA PASS.
+execution, import limits, and final process topology are historical Hostinger
+context only; they are not rewrite acceptance work. GitHub issue #1 was closed
+after QA PASS.
 
 ## Issue completion — FP-13h/#39
 

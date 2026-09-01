@@ -416,23 +416,24 @@ attachment disposition for a real local piece.
 Platform collection details now expose ordered art-piece links and safe
 thumbnails without requesting the exhibit-only comment endpoint.
 
-### AH-13 — Evaluate Replit as a scalable publication target
+### AH-13 — Confirm Replit production architecture and deployment prerequisites
 
-Status: proposed; [GitHub #51](https://github.com/cfornesa/augment-humankind-react-node/issues/51).
-Determine whether existing Replit React experience and available publication
-options justify changing the first production target from Hostinger. Compare
-Hostinger Node + existing MySQL, Replit Autoscale/Reserved VM + its supported
-production database, and Appwrite Cloud. Capture account-specific evidence for
-secrets, domains, logs, restarts, persistence, scheduled jobs, health checks,
-and costs/limits. No deployment, vendor adoption, production write, or data
-migration occurs in this investigation.
+Status: complete — PM grooming, engineering, QA, and reconciliation complete; [GitHub #51](https://github.com/cfornesa/augment-humankind-react-node/issues/51) is closed.
+Replit with PostgreSQL is the approved primary architecture. Define the
+concrete runtime, secrets, storage, jobs, security, portability, and local
+verification contract for the existing React/Node application. Account-specific
+plan limits and deployment-operation observations are later deployment evidence,
+not prerequisites for local implementation. No deployment, vendor adoption,
+production write, or data migration occurs in this task.
 
-Next action: collect redacted evidence from the existing Replit applications
-and the current Hostinger Node workflow, then make an explicit target decision.
+Completed: `docs/replit-deployment-contract.md` records the approved contract;
+`npm run release:verify` passed all six local checks; QA PASS was posted to
+GitHub and the issue was closed. See
+`.local/tasks/ah-13-replit-runtime-contract.md`.
 
-### AH-14 — Verify reversible migration of existing content to the selected host
+### AH-14 — Verify reversible migration of existing content to the selected Replit runtime
 
-Status: dependency-blocked by AH-13; [GitHub #52](https://github.com/cfornesa/augment-humankind-react-node/issues/52).
+Status: complete — PM grooming, engineering, QA, and reconciliation complete; [GitHub #52](https://github.com/cfornesa/augment-humankind-react-node/issues/52) is closed.
 Inventory and reconcile the existing MySQL-backed pages, sections, navigation,
 copy, styles/themes, media, slugs, redirects, versions, and approved user
 content for the selected runtime. Define in-place versus separate-database
@@ -440,13 +441,47 @@ operation, preserve relationships and hashes, rehearse export/import against
 disposable data, prove rollback/idempotence, and produce a redacted go/no-go
 report. Production cutover and shared-database writes remain out of scope.
 
-Next action: after AH-13 selects or stages a target, build the source-to-target
-mapping matrix and disposable migration rehearsal.
+Completed: `docs/migration-mapping-matrix.md` and the redacted
+`docs/migration-rehearsal-report.md` record the mapping and disposable
+rehearsal. QA PASS was posted to GitHub and the issue was closed.
+
+### AH-15 — Provide PostgreSQL persistence compatibility for the Replit target
+
+Status: verification-bound after engineering; [GitHub #54](https://github.com/cfornesa/augment-humankind-react-node/issues/54) remains open for full disposable PostgreSQL dataset QA.
+Inventory the MySQL-only driver and SQL/schema behavior. Implement the approved
+Replit PostgreSQL strategy with equivalent
+transactions, locking, upserts, timestamps, JSON, binary media, constraints,
+rollback, concurrency, and exact content/style/theme/media reconciliation.
+Existing Hostinger MySQL remains authoritative; no production writes or schema
+changes are included.
+
+Completed: PostgreSQL runtime selection, `pg` compatibility adapter, mapped
+upserts/date arithmetic/error codes, ordered dialect-specific migrations,
+guarded migration runner, and dependency records are committed in `73fdfe6`
+and `bdfc693`. API, typecheck, web build, disposable migration idempotence,
+and composite-key adapter smoke evidence passed. Next action is full
+application-dataset PostgreSQL route, concurrency, rollback, and parity QA
+against an isolated Replit PostgreSQL target; never the shared MySQL source.
+
+### AH-16 — Implement a portable Replit runtime and split frontend/API boundary
+
+Status: engineering complete / QA in progress; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53).
+Make the API explicitly Replit-compatible for interface/port, long-running
+health checks, production secrets, logs, restart/redeploy, durable media,
+scheduled jobs, and rollback. Add a secure explicit API-origin boundary so
+same-origin and split-origin deployments can consume the same API without
+weakening cookies, CSRF, CORS, OAuth callbacks, public URLs, or downloads.
+
+Completed locally: explicit Replit binding and `.replit` settings, build-time
+`VITE_API_ORIGIN`, exact-origin CORS/preflight, cross-origin cookie handling,
+redacted runtime verification, and full API regression checks. Next action:
+verify deployment-account behavior and restart/rollback evidence during the
+production-readiness gate.
 
 ### AH-12 — Migration reconciliation and release readiness
 
 Repeatable migration, route-by-route parity, backup/restore, security checks,
-browser evidence, and Hostinger deployment readiness. Domain cutover remains
+browser evidence, and Replit deployment readiness. Domain cutover remains
 a separately approved phase. The repository now has a dependency-free
 `npm run safety:verify` scan for Git-visible secret and artifact boundaries;
 database import/restore, browser, and deployment evidence remain open.

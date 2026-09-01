@@ -5,6 +5,18 @@ import './styles.css';
 import { sanitizeRichHtml } from './rich-content.js';
 import { bindStreamLifecycle, deviceAvailability, permissionFailure } from './immersive-device.js';
 
+const configuredApiOrigin = (import.meta.env.VITE_API_ORIGIN || '').trim().replace(/\/$/u, '');
+const fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+  if (!configuredApiOrigin) return window.fetch(input, init);
+  const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const resolved = new URL(rawUrl, window.location.origin);
+  const target = resolved.origin === window.location.origin
+    ? `${configuredApiOrigin}${resolved.pathname}${resolved.search}${resolved.hash}`
+    : resolved.href;
+  const credentials = target.startsWith(`${configuredApiOrigin}/`) && init?.credentials === 'same-origin' ? 'include' : init?.credentials;
+  return window.fetch(target, credentials ? { ...init, credentials } : init);
+};
+
 type SiteResponse = {
   site: {
     title: string;

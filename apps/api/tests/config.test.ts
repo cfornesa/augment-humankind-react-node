@@ -49,4 +49,11 @@ describe('configuration boundaries', () => {
       dialect: 'postgres', host: 'localhost', port: 5432, database: 'augment', user: 'rewrite', password: 'local-secret',
     });
   });
+
+  it('uses Replit defaults and parses exact split-origin allowlists', () => {
+    const config = readConfig({ DATABASE_URL: 'postgresql://rewrite:local-secret@localhost/augment', CORS_ALLOWED_ORIGINS: 'https://web.example.test, https://preview.example.test' });
+    expect(config.host).toBe('0.0.0.0');
+    expect(config.databaseConfig?.port).toBe(5432);
+    expect(config.corsAllowedOrigins).toEqual(['https://web.example.test', 'https://preview.example.test']);
+  });
 });

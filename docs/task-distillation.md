@@ -28,10 +28,11 @@ GitHub enumeration was verified with `gh auth status`, `gh repo view`, and
 `gh issue list --state all --limit 100 --json number,title,url,state,labels,body`.
 The active `cfornesa` account is authenticated through the keychain, the exact
 private repository is `cfornesa/augment-humankind-react-node`, Issues are
-enabled, and 23 project issues are present, including AH-13/#51 and AH-14/#52.
-AH-06c/#5 and AH-12b/#18 are closed; #19, #51, and #52 are open with their
-documented blockers. No credential values belong in chat, source, or this
-manifest.
+enabled, and 25 project issues are present, including AH-13/#51, AH-14/#52,
+AH-16/#53, and AH-15/#54. AH-06c/#5 and AH-12b/#18 are closed; #51, #52,
+#53, and #54 are the open rewrite issues. Former Hostinger issue #19 is closed
+as not planned and retained only in durable memory. No credential
+values belong in chat, source, or this manifest.
 
 ### Interpretation of pending parity rows
 
@@ -44,14 +45,26 @@ decision may defer or retire it.
 
 ## Complete issue manifest
 
+## Backlog-session reconciliation — 2026-09-01
+
+The current authenticated audit found four open issues: #51, #52, #53, and
+#54. The former Hostinger issue #19 is closed as not planned and is retained
+only in durable memory. #51 is ready for PM
+grooming under the user-approved Replit/PostgreSQL decision; #52, #53, and #54
+are ready for sequential implementation after the #51 contract-grooming pass.
+No duplicate or new actionable follow-up was discovered, and no application
+implementation or dependency change was started. The full
+terminal-status manifest and exact next actions are recorded in
+`.local/tasks/backlog-session-manifest.md`.
+
 All non-completed entries now have actual GitHub issues. Completed items are
 not duplicated; AH-02 now has the user-supplied account evidence recorded,
-while AH-12c remains open pending an explicitly authorized production
-deployment-validation window; Hostinger does not provide a separate
-non-production target for this account. The 2026-09-01 distillation added
-AH-13/#51 for a Replit/Hostinger/Appwrite target decision and AH-14/#52 for a
-reversible exact-content migration plan; both are open and no implementation
-was started.
+while the former AH-12c/#19 Hostinger alternative is closed as not planned and
+is not part of the rewrite backlog. The 2026-09-01 distillation added
+AH-13/#51 for the selected Replit architecture and deployment prerequisites and AH-14/#52 for a
+reversible exact-content migration plan; AH-15/#54 and AH-16/#53 now capture
+the PostgreSQL and portable-runtime implementation gaps. All four are open and
+no implementation was started.
 
 | ID | GitHub issue |
 |---|---|
@@ -73,7 +86,10 @@ was started.
 | AH-12 | [#16](https://github.com/cfornesa/augment-humankind-react-node/issues/16) |
 | AH-12a | [#17](https://github.com/cfornesa/augment-humankind-react-node/issues/17) |
 | AH-12b | [#18](https://github.com/cfornesa/augment-humankind-react-node/issues/18) (closed) |
-| AH-12c | [#19](https://github.com/cfornesa/augment-humankind-react-node/issues/19) |
+| AH-13 | [#51](https://github.com/cfornesa/augment-humankind-react-node/issues/51) |
+| AH-14 | [#52](https://github.com/cfornesa/augment-humankind-react-node/issues/52) |
+| AH-15 | [#54](https://github.com/cfornesa/augment-humankind-react-node/issues/54) |
+| AH-16 | [#53](https://github.com/cfornesa/augment-humankind-react-node/issues/53) |
 | INFRA-01 | [#47](https://github.com/cfornesa/augment-humankind-react-node/issues/47) |
 
 | Order | ID | Goal | Dependencies | Status | Owner / QA | Linked durable topics |
@@ -101,14 +117,15 @@ was started.
 | 20 | AH-12a | Complete security, API, migration, browser, accessibility, backup/restore, and release verification. | Prior implementation items | PROPOSED | QA / engineer fixes findings | security, accessibility, collaboration |
 | 21 | AH-02 | Verify account-specific Hostinger runtime, database, operations, and cron. | Deployment consideration | COMPLETE | PM + engineer / deployment QA | deployment-time questions remain explicitly recorded |
 | 22 | AH-12b | Reconcile and maintain the GitHub issue set. | AH-12a, repository-access verification | COMPLETE | PM / CI QA | collaboration |
-| 23 | AH-12c | Validate approved build/start topology and operations on production Hostinger when authorized. | AH-12b, hPanel evidence, explicit deployment authorization | PROPOSED | PM + engineer / deployment QA | migration, security; no separate non-production target |
-| 24 | AH-13 | Evaluate Replit as a scalable publication target and define the hosting decision. | AH-12a, AH-12b, account-specific platform evidence | OPEN | PM + engineer / deployment-data QA | verification-boundary until Replit account evidence is captured | Collect redacted evidence and complete the platform comparison |
-| 25 | AH-14 | Plan and verify reversible migration of existing MySQL content to the selected host. | AH-13, AH-12/#16 local migration machinery, AH-12c if Hostinger remains selected | DEPENDENCY-BLOCKED | engineer / migration-data QA | dependency-blocked by target decision; no production writes | Build mapping matrix after AH-13 |
+| 24 | AH-13 | Confirm Replit production architecture and deployment prerequisites. | User-approved Replit/PostgreSQL direction | READY | PM + engineer / deployment-data QA | Account-specific deployment observations are a later release gate | Groom and document the local Replit runtime contract |
+| 25 | AH-14 | Plan and verify reversible migration of existing MySQL content to the selected Replit runtime. | AH-13 contract grooming, AH-12/#16 local migration machinery | READY | engineer / migration-data QA | Implementation dependency only; no production writes | Build mapping matrix after #51 grooming |
+| 26 | AH-16 | Implement a portable Replit runtime and split frontend/API boundary. | AH-13 contract grooming | IN PROGRESS | engineer / deployment-security-browser QA | Deployment-account evidence is a later production-readiness gate | Runtime, origin, secret, media, and job verification |
+| 27 | AH-15 | Provide PostgreSQL persistence compatibility for the Replit target. | AH-13 contract grooming, AH-14 mapping | VERIFICATION-BOUND | engineer / PostgreSQL-migration QA | Full disposable application-dataset PostgreSQL route/concurrency/parity gate | Run isolated Replit PostgreSQL dataset checks |
 
 ## Criterion-ready definitions
 
 The complete implementation definitions for AH-06b, AH-06c, and AH-07 through
-AH-12c are in `docs/github-issues.md`. The discovery definitions below close
+AH-12 are in `docs/github-issues.md`. The discovery definitions below close
 the only missing criterion-ready coverage.
 
 Before changing discovery evidence, run `npm run discovery:verify`. It checks
@@ -199,7 +216,7 @@ compatibility facts, and AH-05 converts them into approved scope. AH-06c then
 closes the local runtime/security boundary. The shell and typed API precede
 identity and writes; CMS/media precede publishing/artwork; migration waits for
 all domains; release verification waits for implementation. AH-02, AH-12b,
-and AH-12c are later deployment/publication gates.
+and Replit deployment verification is a later publication gate.
 
 ## Blocker triage and follow-up decisions
 
@@ -256,7 +273,8 @@ catalog, and existing closed-issue criteria. Previously created parity issues
 
 The durable hosting/data-portability constraint is recorded in
 `hosting-target-and-data-portability.md`, linked from `MEMORY.md` and issues
-#19, #51, and #52. Existing `legacy-product-contracts.md`,
+#51, #52, #53, and #54. Hostinger current-PHP context is recorded only in that
+memory topic. Existing `legacy-product-contracts.md`,
 `content-and-data-integrity.md`, `deterministic-rendering.md`,
 `media-and-runtime-lifecycle.md`, `accessibility-and-browser-evidence.md`, and
 `security-and-secrets.md` cover the remaining constraints. The two new issues
@@ -268,16 +286,19 @@ are criterion-ready and authorized; neither was implemented in this pass.
 |---|---|---|---|---|---|---|---|
 | #49 FP-17a | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/49) | `_docs/tasks.md`, `docs/github-issues.md` | AH-09/#10, AH-09a/#11, AH-10/#12, AH-11/#14 | Cross-domain CMS trash UI/API and isolated verification | closed / QA PASS | Focused API test, typecheck, and build passed; full suite sandbox bind failure classified separately | Reconciled: GitHub issue closed after QA comment |
 | #50 FP-17b | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | `_docs/tasks.md`, `docs/github-issues.md` | AH-07/#6, #21, #41 | Persisted public copy/theme runtime application | completed / QA PASS | Approved opaque-origin sandbox/CSP boundary implemented and verified | Reconciled: GitHub issue closed after QA PASS |
-| #19 AH-12c | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/19) | `_docs/tasks.md`, `docs/github-issues.md` | AH-12b/#18, hPanel evidence, deployment authorization | Hostinger production topology and operations | open | verification-boundary: no authorized deployment window | PM/engineer: document local readiness; await explicit deployment authorization |
-| #51 AH-13 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/51) | `_docs/tasks.md`, `docs/github-issues.md` | AH-12a/#17, AH-12b/#18, account-specific platform evidence | Replit/Hostinger/Appwrite scalability, portability, security, and target decision | open | verification-boundary: Replit account evidence and target choice unavailable in repository | PM/engineer: collect redacted platform evidence and complete comparison |
-| #52 AH-14 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/52) | `_docs/tasks.md`, `docs/github-issues.md` | AH-13/#51, AH-12/#16 local migration machinery | Reversible exact-content migration to selected host | dependency-blocked | dependency-blocked by target decision; no production writes | Engineer/QA: build mapping matrix and disposable rehearsal after #51 |
+| #51 AH-13 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/51) | `_docs/tasks.md`, `docs/github-issues.md`, `.local/tasks/ah-13-replit-runtime-contract.md` | User-approved Replit/PostgreSQL direction | Replit runtime and local deployment contract | closed / QA PASS | Account-specific observations are later deployment evidence, not implementation prerequisites | Reconciled: GitHub closed after QA PASS |
+| #52 AH-14 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/52) | `_docs/tasks.md`, `docs/github-issues.md` | #51 contract complete, AH-12/#16 local migration machinery | Reversible exact-content migration to Replit PostgreSQL | closed / QA PASS | Final PostgreSQL execution is linked to #54; no platform-selection blocker | Reconciled: GitHub closed after QA PASS |
+| #54 AH-15 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/54) | `_docs/tasks.md`, `docs/github-issues.md` | #51 contract complete, #52 mapping | PostgreSQL driver/schema/query compatibility | VERIFICATION-BOUND | Full disposable application-dataset PostgreSQL route/concurrency/parity gate | QA: run isolated Replit PostgreSQL dataset checks |
+| #53 AH-16 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/53) | `_docs/tasks.md`, `docs/github-issues.md` | #51 contract grooming | Replit runtime and portable split frontend/API boundary | IN PROGRESS | Deployment-account evidence is a later production-readiness gate | QA: verify runtime/origin/security/media/job matrix |
 
-Order was #49 → #50 → #19 → #51 → #52: parity implementation precedes
-deployment validation, the hosting target decision precedes target data
-migration, and AH-14 is dependency-blocked until AH-13 chooses or stages a
-target. The 46 historical issues (#1–#18 and #20–#47) remain reconciled closed
+Order was #49 → #50 → #51 → #52 → (#53 and #54 in parallel). Former #19 was
+closed as not planned and moved to durable memory: parity implementation precedes the
+Replit deployment contract, the confirmed contract precedes exact-content data
+migration, and the runtime and PostgreSQL tracks can then proceed in parallel.
+The historical issues (#1–#18 and #20–#47) remain reconciled closed
 records, and #49/#50 are closed after QA. The merge PR #48 is not an issue.
-Final distillation counts for this pass: 1 existing deployment issue, 2 new
-actionable follow-ups, 0 duplicates, 0 pending-authorization items, and 0
-unclassified gaps. Backlog-session handoff: process #19, #51, then #52 in
-dependency order; #52 cannot start before #51 reaches a target decision.
+Final distillation counts for this pass: 2 open issues, 0 duplicates, 0
+pending-authorization items, and 0 unclassified gaps. The corrected order is
+#51 and #52 reconciled closed, then #54, followed by #53 as their implementation dependencies permit;
+#19 is not part of the rewrite backlog. Account-specific Replit
+deployment evidence remains a later release gate.

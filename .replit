@@ -1,0 +1,7 @@
+run = "npm start"
+entrypoint = "apps/api/src/server.ts"
+
+[deployment]
+build = ["npm run build"]
+run = ["npm start"]
+deploymentTarget = "cloudrun"
