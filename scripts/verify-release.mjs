@@ -55,7 +55,7 @@ const report = {
   generatedAt: new Date().toISOString(),
   checks: results,
   skipped: checks.slice(results.length).map(([name]) => name),
-  externalEvidence: ['browser/device hardware', 'live provider credentials/egress', 'Hostinger deployment', 'production cutover'],
+  externalEvidence: ['browser/device hardware', 'live provider credentials/egress', 'published Replit deployment', 'production cutover'],
 };
 if (process.env.RELEASE_REPORT_FILE) {
   fs.writeFileSync(process.env.RELEASE_REPORT_FILE, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });
