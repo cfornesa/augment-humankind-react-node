@@ -1,5 +1,6 @@
-import mysql, { type Pool } from 'mysql2/promise';
+import mysql, { type Pool as MysqlPool } from 'mysql2/promise';
 import type { DatabaseConfig } from './config.js';
+import { createPostgresPool, type CompatPool } from './postgres-compat.js';
 
 export type DatabasePoolSettings = {
   connectionLimit: number;
@@ -33,10 +34,13 @@ export function databasePoolOptions(config: DatabaseConfig, settings: DatabasePo
   };
 }
 
-export function createDatabasePool(config: DatabaseConfig, settings: DatabasePoolSettings = defaultDatabasePoolSettings): Pool {
+export type DatabasePool = MysqlPool | CompatPool;
+
+export function createDatabasePool(config: DatabaseConfig, settings: DatabasePoolSettings = defaultDatabasePoolSettings): DatabasePool {
+  if (config.dialect === 'postgres') return createPostgresPool(config, settings);
   return mysql.createPool(databasePoolOptions(config, settings));
 }
 
-export async function probeDatabase(pool: Pick<Pool, 'query'>): Promise<void> {
+export async function probeDatabase(pool: Pick<DatabasePool, 'query'>): Promise<void> {
   await pool.query('SELECT 1');
 }

@@ -6,8 +6,9 @@ the repository root with `npm run dev`, or use `npm run dev --workspace
 
 The API supports the database-independent `GET /health` route plus the
 approved read/write compatibility boundaries documented in the root docs. It
-does not perform migrations at startup. MySQL can be configured with the
+does not perform migrations at startup. Replit PostgreSQL is configured with
+`DATABASE_URL` (or `DB_DIALECT=postgres` plus explicit `DB_*` variables). MySQL
+remains available for the read-only coexistence/migration source through the
 preferred `LOCAL_DB_*` variables, explicit `DB_*` variables, or
-`REWRITE_DATABASE_URL`; the combined root dev runner passes the explicit
-configuration through, including the shared production MySQL database target. Each
-Node process uses its own bounded pool and waits for available connections.
+`REWRITE_DATABASE_URL`. Each Node process uses its own bounded pool and waits
+for available connections.

@@ -5,6 +5,8 @@ const environmentSchema = z.object({
   JSON_BODY_LIMIT: z.string().trim().min(1).default('1mb'),
   WEB_DIST_DIR: z.string().trim().min(1).optional(),
   REWRITE_DATABASE_URL: z.string().trim().min(1).optional(),
+  DATABASE_URL: z.string().trim().min(1).optional(),
+  DB_DIALECT: z.enum(['mysql', 'postgres']).default('mysql'),
   LOCAL_DB_HOST: z.string().trim().min(1).optional(),
   LOCAL_DB_PORT: z.coerce.number().int().min(1).max(65_535).default(3306),
   LOCAL_DB_NAME: z.string().trim().min(1).optional(),
@@ -56,6 +58,7 @@ const environmentSchema = z.object({
 });
 
 export type DatabaseConfig = {
+  dialect?: 'mysql' | 'postgres';
   host: string;
   port: number;
   database: string;
@@ -96,12 +99,14 @@ function parseDatabaseUrl(value: string): DatabaseConfig {
   } catch {
     throw new Error('Invalid local database URL');
   }
-  if (!['mysql:', 'mariadb:'].includes(url.protocol) || !url.hostname || !url.username || !url.pathname.slice(1)) {
+  if (!['mysql:', 'mariadb:', 'postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname || !url.username || !url.pathname.slice(1)) {
     throw new Error('Invalid local database URL');
   }
-  const port = url.port ? Number(url.port) : 3306;
+  const isPostgres = ['postgres:', 'postgresql:'].includes(url.protocol);
+  const port = url.port ? Number(url.port) : (isPostgres ? 5432 : 3306);
   if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error('Invalid local database URL');
   return {
+    dialect: isPostgres ? 'postgres' : 'mysql',
     host: url.hostname,
     port,
     database: decodeURIComponent(url.pathname.slice(1)),
@@ -137,6 +142,7 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
     && parsed.data.DB_PASS !== undefined;
   const databaseConfig: DatabaseConfig | undefined = hasCompleteLocalDatabaseConfig
     ? {
+        dialect: parsed.data.DB_DIALECT,
         host: parsed.data.LOCAL_DB_HOST!,
         port: parsed.data.LOCAL_DB_PORT,
         database: parsed.data.LOCAL_DB_NAME!,
@@ -145,12 +151,14 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
       }
     : hasDatabaseConfig
     ? {
+        dialect: parsed.data.DB_DIALECT,
         host: parsed.data.DB_HOST!,
         port: parsed.data.DB_PORT,
         database: parsed.data.DB_NAME!,
         user: parsed.data.DB_USER!,
         password: parsed.data.DB_PASS!,
       }
+    : parsed.data.DATABASE_URL ? parseDatabaseUrl(parsed.data.DATABASE_URL)
     : parsed.data.REWRITE_DATABASE_URL ? parseDatabaseUrl(parsed.data.REWRITE_DATABASE_URL) : undefined;
   const databasePool = {
     connectionLimit: parsed.data.DB_POOL_SIZE,

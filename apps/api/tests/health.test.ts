@@ -2337,7 +2337,7 @@ describe('API boundaries', () => {
 
     expect(config.database).toBe('configured');
     expect(config.databaseConfig).toEqual({
-      host: 'db.example.test', port: 3307, database: 'rewrite_db', user: 'rewrite', password: 'p@ss',
+      dialect: 'mysql', host: 'db.example.test', port: 3307, database: 'rewrite_db', user: 'rewrite', password: 'p@ss',
     });
     expect(startupSummary(config)).not.toContain('p@ss');
   });

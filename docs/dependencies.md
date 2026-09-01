@@ -1,7 +1,8 @@
 # Dependencies
 
-The local stack was approved on 2026-08-29. Hostinger deployment is deferred;
-these dependencies are for local development and testing only. Versions below
+The local stack was approved on 2026-08-29. Replit with PostgreSQL became the
+approved rewrite target on 2026-09-01; Hostinger remains only the current PHP
+application's migration source. Versions below
 are the registry versions checked at approval time and will be pinned by the
 lockfile during installation.
 
@@ -14,6 +15,7 @@ lockfile during installation.
 | Vite | 8.2.2 | Frontend dev server and production bundler | None by itself | Frontend build/dev workflow breaks | Another local bundler |
 | Express | 5.2.1 | Node HTTP API framework | Request data stays on the configured server | API routing/middleware requires adaptation | Fastify or NestJS, subject to a new decision |
 | `mysql2` | 3.24.2 | MySQL driver | Only data sent to the explicitly configured MySQL host | Database access requires adaptation | Another MySQL driver or native SQL client |
+| `pg` | 8.23.0 | PostgreSQL driver and bounded connection pool for the approved Replit target | Only parameterized data sent to the explicitly configured PostgreSQL host | PostgreSQL persistence cannot connect or preserve transaction semantics | Another PostgreSQL client or project-owned protocol adapter |
 | Zod | 4.5.2 | Runtime request/config validation | None by itself | Validation adapters require updates | Project-owned validation or another local validator |
 | Helmet | 8.3.0 | Security response headers | None by itself | Header configuration requires review | Explicit project-owned headers |
 | `sharp` | 0.34.3 | Local rasterization of deterministic Open Graph cards | None; rendering is performed in the API process | PNG card generation requires this native image runtime | Keep the approved SVG fallback or use another locally installed PNG renderer |
@@ -24,9 +26,10 @@ during coexistence. The guarded `npm run db:inspect` utility remains a
 read-only inspection tool; it is not the runtime configuration path.
 
 The API prefers the four-variable local target
-(`LOCAL_DB_HOST`, `LOCAL_DB_NAME`, `LOCAL_DB_USER`, `LOCAL_DB_PASS`) and also
-accepts explicit `DB_*` variables or a validated `REWRITE_DATABASE_URL` using
-the `mysql://` or `mariadb://` schemes. The root dev runner passes only the
+(`LOCAL_DB_HOST`, `LOCAL_DB_NAME`, `LOCAL_DB_USER`, `LOCAL_DB_PASS`) for the
+coexistence MySQL source. The Replit runtime uses its `DATABASE_URL` secret,
+which accepts `postgres://` or `postgresql://`; explicit `DB_*` variables may
+also be used with `DB_DIALECT=postgres`. The root dev runner passes only the
 explicit database configuration through to the API. Pool sizing is
 configurable per process with `DB_POOL_SIZE`; `DB_WORKER_COUNT` and optional
 `DB_CONNECTION_BUDGET` make the aggregate connection budget explicit, while
@@ -41,6 +44,7 @@ mysql2 waits for available connections by default.
 | `tsx` | 4.23.12 | Local TypeScript execution for the API |
 | Vitest | 4.1.11 | Unit and API test runner |
 | Supertest | 7.2.2 | In-process HTTP API tests |
+| `@types/pg` | 8.23.1 | TypeScript declarations for the PostgreSQL driver |
 
 Type packages are development-only declarations and do not transmit data.
 
