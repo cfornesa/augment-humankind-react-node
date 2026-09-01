@@ -7,6 +7,35 @@ a time; #47/INFRA-01 was completed first. The remaining open issue inventory
 was fetched from the authenticated GitHub repository and is ordered by
 dependency, then backlog order.
 
+## Complete-backlog audit — 2026-09-01
+
+Authenticated GitHub discovery found one remaining open issue in this
+repository: [#50](https://github.com/cfornesa/augment-humankind-react-node/issues/50).
+All other repository issues discovered in the audit are closed; issues from
+other accessible repositories were excluded. The worktree was clean before
+session edits (`main...origin/main [ahead 2, behind 1]`).
+
+| Issue | URL | Backlog entry | Dependencies | Scope | Status | Blocker class / follow-up issue | Owner / next action |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| #50 | [FP-17b](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | FP-17b in `_docs/tasks.md`; runtime follow-up to FP-16b/#41 | Explicit security/public-runtime boundary approval | Persisted public copy, theme tokens/mode, and bounded custom CSS/HTML/JS visitor runtime | dependency-blocked | Dependency blocker: approval and reviewed boundary are absent; no follow-up issue needed because the prerequisite is part of #50's stated constraint | Owner/security reviewer: approve and record CSP/origin isolation, sanitizer/sandbox, capability, diagnostics, and accessibility boundary; then re-groom and implement |
+
+PM and QA comments were posted to GitHub #50. Engineering made no application
+changes because the dependency gate is unresolved. QA recorded `## QA: FAIL`
+with criterion-level unavailable/blocked evidence; no focused or full suite was
+run against an unimplemented result.
+
+## Issue handoff — FP-17b/#50
+
+Status: dependency-blocked after PM grooming, engineering triage, and QA
+review. The acceptance criteria are checkable and the issue is the sole open
+issue in this repository, but the custom CSS/HTML/JS visitor-runtime boundary
+requires explicit security/public-runtime approval before implementation. No
+application code, dependency, schema, public URL, or shared/production
+database was changed. PM and QA evidence is recorded on GitHub #50. Next
+action: obtain the named boundary approval, update the issue/task with the
+approved capabilities and isolation model, then restart the PM -> engineer ->
+QA loop. This is a terminal dependency-blocked status for this session.
+
 | Issue | Title | Initial status | Order/dependency note |
 |---:|---|---|---|
 | 1 | AH-02 Hostinger runtime and operations evidence | completed | user-supplied Cloud Startup/account evidence and open-question record; GitHub #1 closed |
