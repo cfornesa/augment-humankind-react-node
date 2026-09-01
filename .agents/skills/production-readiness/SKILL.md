@@ -14,7 +14,7 @@ Assess separately:
 - local web-app deployment;
 - approved-browser and CI verification;
 - intended functionality against the project backlog;
-- Replit publication, when that scenario is in scope;
+- Hostinger Node.js apppublication, when that scenario is in scope;
 - production readiness, when explicitly requested or required by session completion.
 
 ## Procedure
