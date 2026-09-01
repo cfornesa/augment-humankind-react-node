@@ -190,3 +190,25 @@ account evidence. Hostinger is production-only for this account, so the
 acceptance gate is documented/local readiness first and controlled production
 validation only after explicit deployment authorization; a separate
 non-production target is not assumed.
+
+## Residual CMS parity follow-ups — 2026-08-31
+
+The read-only comparison with the sibling PHP application found two gaps after
+reconciling the closed full-parity children:
+
+### FP-17a — Complete cross-domain CMS trash restore, purge, and empty workflows
+
+Tracked in [GitHub #49](https://github.com/cfornesa/augment-humankind-react-node/issues/49).
+The legacy `Admin/TrashController` supports every soft-deleted CMS/media type
+and per-domain empty actions; the rewrite's React recycle bin still disables
+bulk emptying and only exposes page permanent deletion. The issue contains the
+complete criterion matrix, safety constraints, and disposable-database/browser
+verification requirements.
+
+### FP-17b — Apply persisted public copy, theme tokens, and theme code in the React runtime
+
+Tracked in [GitHub #50](https://github.com/cfornesa/augment-humankind-react-node/issues/50).
+The rewrite has admin storage and editing boundaries, but the visitor shell
+does not yet consume the persisted public-copy structure or active theme CSS,
+HTML, JS, and tokens. The issue contains the required runtime security
+boundary and browser/accessibility verification requirements.

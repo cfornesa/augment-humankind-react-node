@@ -6,6 +6,9 @@ reconciliation; it is not itself a GitHub issue. Issue creation is supported
 from this repository when access is valid. The connector created the original
 roadmap issues and the later full-parity children. This pass additionally
 created issue #47 for the shared-MySQL concurrency/runtime configuration gap.
+The 2026-08-31 parity audit also created #49 for cross-domain CMS trash
+workflows and #50 for applying persisted public copy/theme data in the visitor
+runtime.
 
 ## Evidence and tooling boundary
 
@@ -232,3 +235,37 @@ for the independently implementable gaps recorded in
 `docs/full-parity-task-proposal.md`. Existing AH issues remain open parent
 records; no parent was closed or reopened, and no implementation was
 triggered. The created-issue manifest is maintained in the proposal document.
+
+## 2026-08-31 CMS parity audit follow-ups
+
+The sibling `/Users/Fornesus/Code/augment-humankind` PHP repository was
+compared read-only with the rewrite's API/UI, route matrix, legacy controller
+catalog, and existing closed-issue criteria. Previously created parity issues
+#21–#47 were rechecked as covered/closed. Two distinct omissions were found:
+
+| ID | GitHub issue | Current behavior | Desired behavior | Class | Order |
+|---|---|---|---|---|---:|
+| FP-17a | [#49](https://github.com/cfornesa/augment-humankind-react-node/issues/49) | API trash primitives exist, but the React recycle bin explicitly disables bulk emptying and only exposes permanent deletion for pages. | Match legacy restore, purge, and per-domain empty-trash behavior for all supported content/media types. | implementation-defect | 1 |
+| FP-17b | [#50](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | Admin theme/public-copy data is stored and editable, but visitor React output uses hardcoded copy/fixed CSS and does not apply active theme code. | Apply approved persisted copy, tokens, and safely bounded active theme runtime behavior to public pages. | implementation-defect | 2 (technically independent) |
+
+No new durable memory topic was needed: existing `legacy-product-contracts.md`,
+`content-and-data-integrity.md`, `deterministic-rendering.md`,
+`media-and-runtime-lifecycle.md`, `accessibility-and-browser-evidence.md`, and
+`security-and-secrets.md` cover the discovered constraints. The two new issues
+are criterion-ready and authorized; neither was implemented in this pass.
+
+## Current ordered issue manifest for backlog-session
+
+| Issue | URL | Backlog entry | Dependencies | Scope | Status | Blocker/follow-up | Owner/next action |
+|---|---|---|---|---|---|---|---|
+| #49 FP-17a | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/49) | `_docs/tasks.md`, `docs/github-issues.md` | AH-09/#10, AH-09a/#11, AH-10/#12, AH-11/#14 | Cross-domain CMS trash UI/API and isolated verification | open | none; implementation-defect | Engineer: PM-groom, implement, QA, reconcile |
+| #50 FP-17b | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | `_docs/tasks.md`, `docs/github-issues.md` | AH-07/#6, #21, #41 | Persisted public copy/theme runtime application | open | none; implementation-defect | Engineer: PM-groom after #49, implement, QA, reconcile |
+| #19 AH-12c | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/19) | `_docs/tasks.md`, `docs/github-issues.md` | AH-12b/#18, hPanel evidence, deployment authorization | Hostinger production topology and operations | open | verification-boundary: no authorized deployment window | PM/engineer: document local readiness; await explicit deployment authorization |
+
+Order is #49 → #50 → #19: parity implementation precedes deployment
+validation, and #49 is listed first because its CMS deletion boundary is the
+earliest actionable dependency. The 46 closed issues (#1–#18 and #20–#47)
+remain reconciled historical records, not backlog-session work. The merge PR
+#48 is not an issue. Distillation counts: 3 open issues discovered, 2 new
+actionable follow-ups created, 0 duplicates, 0 pending-authorization items,
+and 0 unclassified gaps.

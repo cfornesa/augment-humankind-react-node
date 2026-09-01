@@ -340,10 +340,12 @@ issue was closed or reopened.
 
 ## Read-only GitHub reconciliation
 
-Checked 2026-08-30 with the authenticated `gh` GitHub flow against the exact
+Checked 2026-08-31 with the authenticated GitHub connector against the exact
 private repository `cfornesa/augment-humankind-react-node` (Issues enabled).
-The tab currently contains 46 issues: 37 open and 9 closed. No existing parent
-issue state was changed during this reconciliation.
+Issues #1–#47 were fetched individually; #48 is a merge pull request, and the
+new parity audit issues are #49 and #50. The current issue set has 49 issues:
+3 open (#19, #49, #50) and 46 closed. No existing issue state was changed
+during this reconciliation.
 
 ### Existing coverage and required follow-ups
 
@@ -479,3 +481,22 @@ the existing Issues tab already contains an equivalent criterion-level issue.
 | FP-16a | [#36](https://github.com/cfornesa/augment-humankind-react-node/issues/36) |
 | FP-16b | [#41](https://github.com/cfornesa/augment-humankind-react-node/issues/41) |
 | FP-16c | [#42](https://github.com/cfornesa/augment-humankind-react-node/issues/42) |
+
+## 2026-08-31 residual CMS parity audit
+
+The follow-up comparison found two gaps not covered by the closed #21–#47
+children. The legacy recycle bin supports cross-domain restore, purge, and
+per-domain empty actions, while the rewrite UI explicitly disables bulk empty
+operations. The legacy visitor shell also applies stored public-copy, color,
+theme-code, footer, and custom runtime fields, while the rewrite currently
+stores/administers those fields without applying them to visitor React output.
+
+These are criterion-ready and reconciled as:
+
+| Task | Issue | Dependency/order |
+|---|---|---|
+| FP-17a — Cross-domain CMS trash restore/purge/empty | [#49](https://github.com/cfornesa/augment-humankind-react-node/issues/49) | First; parent links AH-09/#10, AH-09a/#11, AH-10/#12, AH-11/#14 |
+| FP-17b — Public copy/theme runtime application | [#50](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | Second; parent links AH-07/#6, FP-02a/#21, FP-16b/#41 |
+
+No existing issue duplicated either criterion. No code or tests were changed
+by the audit.

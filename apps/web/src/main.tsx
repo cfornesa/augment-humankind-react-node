@@ -1512,6 +1512,12 @@ function AdminCategoriesView() {
 
 type AdminTrashItem = { type: string; id: number; label: string; deletedAt: string | null };
 
+const trashTypeLabels: Record<string, string> = {
+  page: 'Pages', exhibit: 'Exhibits', 'art-medium': 'Portfolio categories', category: 'Blog categories',
+  collection: 'Collections', media: 'Media files', media_asset: 'Media assets', post: 'Posts', comment: 'Comments',
+};
+const trashTypeOrder = ['page', 'exhibit', 'art-medium', 'category', 'collection', 'media', 'media_asset', 'post', 'comment'];
+
 function AdminTrashView() {
   const [items, setItems] = useState<AdminTrashItem[]>([]);
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
@@ -1529,15 +1535,28 @@ function AdminTrashView() {
     if (!response.ok) { setMessage('The item could not be restored.'); return; }
     await load();
   }
-  async function hardDeletePage(item: AdminTrashItem) {
-    if (item.type !== 'page' || !csrfToken || !window.confirm('Permanently delete this page?')) return;
-    const response = await fetch(`/admin/pages/${item.id}/hard-delete`, { method: 'POST', headers: { 'x-csrf-token': csrfToken }, credentials: 'same-origin', body: '{}' });
-    if (!response.ok) { setMessage('The page could not be permanently deleted.'); return; }
-    await load();
+  async function purge(item: AdminTrashItem) {
+    if (!csrfToken || !window.confirm(`Permanently delete ${item.label}? This cannot be undone.`)) return;
+    setMessage(`Deleting ${item.label}…`);
+    const response = await fetch('/api/admin/trash/purge', { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin', body: JSON.stringify({ type: item.type, id: item.id }) });
+    if (!response.ok) { setMessage('The item could not be permanently deleted.'); return; }
+    await load(); setMessage('Item permanently deleted.');
+  }
+  async function empty(type: string) {
+    if (!csrfToken) return;
+    const label = trashTypeLabels[type] || type;
+    if (!window.confirm(`Permanently delete every trashed item in ${label}? This cannot be undone.`)) return;
+    setMessage(`Emptying ${label}…`);
+    const types = type === 'media' ? ['media', 'media_asset'] : [type];
+    for (const targetType of types) {
+      const response = await fetch('/api/admin/trash/empty', { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin', body: JSON.stringify({ type: targetType }) });
+      if (!response.ok) { setMessage(`${label} could not be emptied completely.`); await load(); return; }
+    }
+    await load(); setMessage(`${label} emptied.`);
   }
   if (message && !csrfToken) return <section className="content-panel" aria-labelledby="admin-trash-heading"><h2 id="admin-trash-heading">Recycle bin</h2><p className={message.endsWith('…') ? 'status' : 'error'} role={message.endsWith('…') ? 'status' : 'alert'}>{message}</p></section>;
   if (!csrfToken) return null;
-  return <section className="content-panel admin-pages" aria-labelledby="admin-trash-heading"><div className="section-heading"><p className="eyebrow">Administration</p><h2 id="admin-trash-heading">Recycle bin</h2></div>{items.length === 0 ? <p className="empty-state">The recycle bin is empty.</p> : <ul className="item-list">{items.map((item) => <li className="page-card" key={`${item.type}-${item.id}`}><strong>{item.label}</strong><small> · {item.type} · {item.deletedAt || 'deleted'}</small><button className="button secondary-button" type="button" onClick={() => void restore(item)}>Restore</button>{item.type === 'page' && <button className="button danger-button" type="button" onClick={() => void hardDeletePage(item)}>Delete permanently</button>}</li>)}</ul>}<p className="muted">Bulk empty-trash operations remain disabled in this local slice.</p><p><a href="/">Return to site</a></p>{message && <p className="status" role="status">{message}</p>}</section>;
+  return <section className="content-panel admin-pages" aria-labelledby="admin-trash-heading"><div className="section-heading"><p className="eyebrow">Administration</p><h2 id="admin-trash-heading">Recycle bin</h2></div><p className="muted">Trash is grouped by content type. Permanent deletion is restricted to trashed rows.</p>{items.length === 0 ? <p className="empty-state">The recycle bin is empty.</p> : <ul className="item-list">{items.map((item) => <li className="page-card" key={`${item.type}-${item.id}`}><strong>{item.label}</strong><small> · {trashTypeLabels[item.type] || item.type} · {item.deletedAt || 'deleted'}</small><button className="button secondary-button" type="button" onClick={() => void restore(item)}>Restore</button><button className="button danger-button" type="button" onClick={() => void purge(item)}>Delete permanently</button></li>)}</ul>}<div className="page-list"><h3>Empty trash by type</h3>{trashTypeOrder.filter((type) => items.some((item) => item.type === type)).map((type) => <button className="button danger-button" key={type} type="button" onClick={() => void empty(type)}>Empty {trashTypeLabels[type]}</button>)}</div><p><a href="/">Return to site</a></p>{message && <p className="status" role="status">{message}</p>}</section>;
 }
 
 type AdminFeedSource = { id: number; name: string; authorName: string | null; feedUrl: string; cadence: string; enabled: boolean; lastFetchedAt: string | null; nextFetchAt: string | null; lastStatus: string | null; lastError: string | null; itemsImported: number };

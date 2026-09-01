@@ -2027,11 +2027,12 @@ export function createApp(
     if (!target) return;
     try {
       const restored = await publicReadRepository.restoreTrash(target.type, target.id);
+      if (restored) await recordAdminAudit(context, 'trash_restore', target.id, { trash_type: target.type });
       response.status(restored ? 200 : 404).json(restored ? { ok: true, restored: true, ...target } : { error: 'not_found' });
     } catch { response.status(503).json({ error: 'service_unavailable' }); }
   });
 
-  app.post('/admin/trash/purge', async (request, response) => {
+  app.post(['/api/admin/trash/purge', '/admin/trash/purge'], async (request, response) => {
     const context = adminContext(request, response);
     if (!context || !publicReadRepository) {
       if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' });
@@ -2042,6 +2043,7 @@ export function createApp(
     if (!target) return;
     try {
       const deleted = await publicReadRepository.purgeTrash(target.type, target.id);
+      if (deleted) await recordAdminAudit(context, 'trash_purge', target.id, { trash_type: target.type });
       response.status(deleted ? 200 : 404).json(deleted ? { ok: true, deleted: true, ...target } : { error: 'not_found' });
     } catch { response.status(503).json({ error: 'service_unavailable' }); }
   });
@@ -2055,6 +2057,7 @@ export function createApp(
     if (!config.sessionSecret || !verifyRequestCsrf(request, context.sessionHash, config.sessionSecret)) { response.status(403).json({ error: 'csrf_invalid' }); return; }
     try {
       const deleted = await publicReadRepository.emptyTrash(type);
+      await recordAdminAudit(context, 'trash_empty', type, { trash_type: type, deleted });
       response.json({ ok: true, deleted, type });
     } catch { response.status(503).json({ error: 'service_unavailable' }); }
   }

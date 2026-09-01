@@ -424,6 +424,17 @@ a separately approved phase. The repository now has a dependency-free
 `npm run safety:verify` scan for Git-visible secret and artifact boundaries;
 database import/restore, browser, and deployment evidence remain open.
 
+## Residual CMS parity follow-ups — 2026-08-31
+
+The sibling PHP application audit found two additional implementation defects;
+both are now criterion-ready GitHub issues and must remain in the backlog:
+
+- FP-17a — [GitHub #49](https://github.com/cfornesa/augment-humankind-react-node/issues/49): complete cross-domain trash restore, purge, and per-domain empty workflows. The current React recycle bin explicitly disables bulk emptying and only exposes page permanent deletion.
+- FP-17b — [GitHub #50](https://github.com/cfornesa/augment-humankind-react-node/issues/50): apply persisted public copy, theme tokens, and active theme code in the visitor React runtime. The current public shell still uses hardcoded copy/fixed CSS for these fields.
+
+Distillation evidence and the duplicate report are maintained in
+`docs/task-distillation.md` and `docs/full-parity-task-proposal.md`.
+
 ## Verification ownership
 
 PM maintains scope and acceptance evidence. Engineers implement only approved
