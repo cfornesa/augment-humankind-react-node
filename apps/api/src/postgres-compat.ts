@@ -50,6 +50,22 @@ function replaceQuestionMarks(sql: string): string {
   return result;
 }
 
+function mapPostgresError(error: unknown): unknown {
+  if (!error || typeof error !== 'object' || !('code' in error)) return error;
+  const mappedCodes: Record<string, string> = {
+    '23505': 'ER_DUP_ENTRY',
+    '23503': 'ER_NO_REFERENCED_ROW_2',
+    '23514': 'ER_CHECK_CONSTRAINT_VIOLATED',
+    '22P02': 'ER_TRUNCATED_WRONG_VALUE',
+    '40001': 'ER_LOCK_DEADLOCK',
+    '40P01': 'ER_LOCK_DEADLOCK',
+    '55P03': 'ER_LOCK_WAIT_TIMEOUT',
+  };
+  const code = mappedCodes[String((error as { code?: unknown }).code)];
+  if (code) (error as { code: string }).code = code;
+  return error;
+}
+
 export function translateMySqlQuery(sql: string): string {
   let translated = sql
     .replaceAll('`', '"')
@@ -58,6 +74,7 @@ export function translateMySqlQuery(sql: string): string {
     .replace(/\bVALUES\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)/giu, 'EXCLUDED.$1')
     .replace(/\bCURRENT_TIMESTAMP\(3\)/giu, 'CURRENT_TIMESTAMP(3)')
     .replace(/\bNOW\(\)/giu, 'CURRENT_TIMESTAMP')
+    .replace(/DATE_ADD\(CURRENT_TIMESTAMP\(3\),\s*INTERVAL\s+(\d+)\s+(HOUR|DAY|WEEK|MONTH)\)/giu, "CURRENT_TIMESTAMP(3) + INTERVAL '$1 $2'")
     .replace(/\bTINYINT\(1\)/giu, 'INTEGER')
     .replace(/\bUNSIGNED\b/giu, '')
     .replace(/\s+COLLATE\s+[A-Za-z0-9_]+/giu, '')
@@ -132,7 +149,11 @@ export function createPostgresPool(config: { host: string; port: number; databas
   });
   const queryOn = async (client: Pick<pg.PoolClient, 'query'>, sourceSql: string, values: unknown[] = []): Promise<[any[], CompatResult]> => {
     const sql = metadataQuery(sourceSql) || withReturning(translateMySqlQuery(sourceSql));
-    return resultFrom(await client.query(sql, values), /^\s*INSERT\s+INTO\b/iu.test(sql));
+    try {
+      return resultFrom(await client.query(sql, values), /^\s*INSERT\s+INTO\b/iu.test(sql));
+    } catch (error) {
+      throw mapPostgresError(error);
+    }
   };
   return {
     query: (sql, values) => queryOn(pool, sql, values),
