@@ -88,6 +88,62 @@ development smoke verifier also started and cleaned up the API and React/Vite
 processes on disposable loopback ports. This proves the local build/start
 boundary only; it is not evidence of Hostinger runtime behavior.
 
+## Production-readiness assessment — 2026-09-01
+
+Result: **not production-ready for Hostinger publication**. The local web-app
+release gate is green, but the account-specific deployment gate is incomplete.
+
+The repository's production shape is compatible with the documented Node.js
+workflow: `npm run build` produces `apps/web/dist`, and `npm start` launches the
+Express process through `scripts/start.mjs`, which passes `WEB_DIST_DIR` to the
+API. The API accepts Hostinger-style `DB_*` variables or an explicit MySQL
+`REWRITE_DATABASE_URL`, and serves the React build and API from one process.
+These are locally verified repository facts, not a Hostinger deployment proof.
+
+The current GitHub reconciliation leaves only [AH-12c/#19](https://github.com/cfornesa/augment-humankind-react-node/issues/19)
+open. Its required Hostinger evidence is still missing: a controlled account
+validation of the exact build/start settings, secret loading, restart and
+redeploy behavior, MySQL connectivity, backups/imports, cron, runtime health,
+and same-origin cookie/CORS/CSRF behavior. No GitHub Actions workflow run is
+associated with the current local HEAD (`bd0162307e3535e674b7d5b466ffc933246360fe`),
+so CI evidence for these local commits is also not claimed.
+
+The exact next action is to obtain explicit authorization for a controlled
+Hostinger validation window, then capture redacted evidence for every AH-12c
+criterion without creating a database, changing schema, cutting over a domain,
+or writing shared production data. Until that occurs, the release may be
+considered locally reproducible but must not be labeled Hostinger- or
+production-ready.
+
+## Hosting-option clarification — 2026-09-01
+
+The account-specific Hostinger workflow is more concrete than the earlier
+generic feasibility language implied. The owner can select the install command
+and start/entry file in hPanel, load secrets directly into Hostinger, and use
+the existing Hostinger MySQL database. The rewrite's compatible settings are
+therefore `npm install`, `npm run build`, and `npm start` (with the Node entry
+path resolved through `scripts/start.mjs`), subject to the controlled runtime
+validation listed above.
+
+React does not make PostgreSQL intrinsically more native than MySQL. The
+database is consumed by the Node/API layer; the meaningful trade-off is the
+cost and risk of migrating this rewrite's existing MySQL-compatible SQL,
+shared-database parity, and data before gaining another platform's scaling
+model.
+
+Replit is the strongest scalability candidate if the project accepts a
+database and deployment migration: its current publishing model offers
+Autoscale for variable traffic and Reserved VM for continuously running
+workloads, and its published filesystem is not a durable data store. Appwrite
+Education is a valuable available option, but using Appwrite as the primary
+backend would replace or substantially rework the current Express/MySQL
+backend, authentication, storage, and operational boundaries; it is not a
+drop-in host for this repository. The recommended sequence is therefore to
+keep Hostinger as the lowest-risk first publication target, preserve a portable
+HTTP/API and environment boundary, and evaluate Replit Autoscale or Appwrite
+only as an intentional migration when traffic, cost, or operational needs
+justify it.
+
 ## Questions to answer before Hostinger deployment
 
 1. Which Hostinger plan is active, and does it provide a supported Node.js

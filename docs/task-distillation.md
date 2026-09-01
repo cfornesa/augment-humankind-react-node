@@ -28,9 +28,10 @@ GitHub enumeration was verified with `gh auth status`, `gh repo view`, and
 `gh issue list --state all --limit 100 --json number,title,url,state,labels,body`.
 The active `cfornesa` account is authenticated through the keychain, the exact
 private repository is `cfornesa/augment-humankind-react-node`, Issues are
-enabled, and 19 roadmap issues are present. AH-06c/#5 and AH-12b/#18 are
-closed; the remaining issues are open with their documented blockers. No
-credential values belong in chat, source, or this manifest.
+enabled, and 23 project issues are present, including AH-13/#51 and AH-14/#52.
+AH-06c/#5 and AH-12b/#18 are closed; #19, #51, and #52 are open with their
+documented blockers. No credential values belong in chat, source, or this
+manifest.
 
 ### Interpretation of pending parity rows
 
@@ -47,7 +48,10 @@ All non-completed entries now have actual GitHub issues. Completed items are
 not duplicated; AH-02 now has the user-supplied account evidence recorded,
 while AH-12c remains open pending an explicitly authorized production
 deployment-validation window; Hostinger does not provide a separate
-non-production target for this account.
+non-production target for this account. The 2026-09-01 distillation added
+AH-13/#51 for a Replit/Hostinger/Appwrite target decision and AH-14/#52 for a
+reversible exact-content migration plan; both are open and no implementation
+was started.
 
 | ID | GitHub issue |
 |---|---|
@@ -98,6 +102,8 @@ non-production target for this account.
 | 21 | AH-02 | Verify account-specific Hostinger runtime, database, operations, and cron. | Deployment consideration | COMPLETE | PM + engineer / deployment QA | deployment-time questions remain explicitly recorded |
 | 22 | AH-12b | Reconcile and maintain the GitHub issue set. | AH-12a, repository-access verification | COMPLETE | PM / CI QA | collaboration |
 | 23 | AH-12c | Validate approved build/start topology and operations on production Hostinger when authorized. | AH-12b, hPanel evidence, explicit deployment authorization | PROPOSED | PM + engineer / deployment QA | migration, security; no separate non-production target |
+| 24 | AH-13 | Evaluate Replit as a scalable publication target and define the hosting decision. | AH-12a, AH-12b, account-specific platform evidence | OPEN | PM + engineer / deployment-data QA | verification-boundary until Replit account evidence is captured | Collect redacted evidence and complete the platform comparison |
+| 25 | AH-14 | Plan and verify reversible migration of existing MySQL content to the selected host. | AH-13, AH-12/#16 local migration machinery, AH-12c if Hostinger remains selected | DEPENDENCY-BLOCKED | engineer / migration-data QA | dependency-blocked by target decision; no production writes | Build mapping matrix after AH-13 |
 
 ## Criterion-ready definitions
 
@@ -248,10 +254,12 @@ catalog, and existing closed-issue criteria. Previously created parity issues
 | FP-17a | [#49](https://github.com/cfornesa/augment-humankind-react-node/issues/49) | API trash primitives exist, but the React recycle bin explicitly disables bulk emptying and only exposes permanent deletion for pages. | Match legacy restore, purge, and per-domain empty-trash behavior for all supported content/media types. | implementation-defect | 1 |
 | FP-17b | [#50](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | Admin theme/public-copy data is stored and editable, but visitor React output uses hardcoded copy/fixed CSS and does not apply active theme code. | Apply approved persisted copy, tokens, and safely bounded active theme runtime behavior to public pages. | implementation-defect | 2 (technically independent) |
 
-No new durable memory topic was needed: existing `legacy-product-contracts.md`,
+The durable hosting/data-portability constraint is recorded in
+`hosting-target-and-data-portability.md`, linked from `MEMORY.md` and issues
+#19, #51, and #52. Existing `legacy-product-contracts.md`,
 `content-and-data-integrity.md`, `deterministic-rendering.md`,
 `media-and-runtime-lifecycle.md`, `accessibility-and-browser-evidence.md`, and
-`security-and-secrets.md` cover the discovered constraints. The two new issues
+`security-and-secrets.md` cover the remaining constraints. The two new issues
 are criterion-ready and authorized; neither was implemented in this pass.
 
 ## Current ordered issue manifest for backlog-session
@@ -261,12 +269,15 @@ are criterion-ready and authorized; neither was implemented in this pass.
 | #49 FP-17a | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/49) | `_docs/tasks.md`, `docs/github-issues.md` | AH-09/#10, AH-09a/#11, AH-10/#12, AH-11/#14 | Cross-domain CMS trash UI/API and isolated verification | closed / QA PASS | Focused API test, typecheck, and build passed; full suite sandbox bind failure classified separately | Reconciled: GitHub issue closed after QA comment |
 | #50 FP-17b | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | `_docs/tasks.md`, `docs/github-issues.md` | AH-07/#6, #21, #41 | Persisted public copy/theme runtime application | completed / QA PASS | Approved opaque-origin sandbox/CSP boundary implemented and verified | Reconciled: GitHub issue closed after QA PASS |
 | #19 AH-12c | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/19) | `_docs/tasks.md`, `docs/github-issues.md` | AH-12b/#18, hPanel evidence, deployment authorization | Hostinger production topology and operations | open | verification-boundary: no authorized deployment window | PM/engineer: document local readiness; await explicit deployment authorization |
+| #51 AH-13 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/51) | `_docs/tasks.md`, `docs/github-issues.md` | AH-12a/#17, AH-12b/#18, account-specific platform evidence | Replit/Hostinger/Appwrite scalability, portability, security, and target decision | open | verification-boundary: Replit account evidence and target choice unavailable in repository | PM/engineer: collect redacted platform evidence and complete comparison |
+| #52 AH-14 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/52) | `_docs/tasks.md`, `docs/github-issues.md` | AH-13/#51, AH-12/#16 local migration machinery | Reversible exact-content migration to selected host | dependency-blocked | dependency-blocked by target decision; no production writes | Engineer/QA: build mapping matrix and disposable rehearsal after #51 |
 
-Order was #49 → #50 → #19: parity implementation precedes deployment
-validation, and #49 was listed first because its CMS deletion boundary was the
-earliest actionable dependency. The 46 historical issues (#1–#18 and #20–#47)
-remain reconciled closed records, and #49 is now closed after QA. The merge PR
-#48 is not an issue. Final distillation counts: 3 open issues at discovery, 2
-new actionable follow-ups created, 0 duplicates, 0 pending-authorization
-items, and 0 unclassified gaps. Backlog-session terminal statuses: 1 closed,
-2 dependency-blocked.
+Order was #49 → #50 → #19 → #51 → #52: parity implementation precedes
+deployment validation, the hosting target decision precedes target data
+migration, and AH-14 is dependency-blocked until AH-13 chooses or stages a
+target. The 46 historical issues (#1–#18 and #20–#47) remain reconciled closed
+records, and #49/#50 are closed after QA. The merge PR #48 is not an issue.
+Final distillation counts for this pass: 1 existing deployment issue, 2 new
+actionable follow-ups, 0 duplicates, 0 pending-authorization items, and 0
+unclassified gaps. Backlog-session handoff: process #19, #51, then #52 in
+dependency order; #52 cannot start before #51 reaches a target decision.
