@@ -176,6 +176,21 @@ function effectiveFeatureEnabled(key: string, stored: Record<string, unknown>, v
   return storedFeatureEnabled(stored[key]) && definition.requires.every((parent) => effectiveFeatureEnabled(parent, stored, nextVisiting));
 }
 
+function publicCopyValue(value: unknown, depth = 0): unknown {
+  if (depth > 4) return undefined;
+  if (typeof value === 'string') return value.slice(0, 2_000);
+  if (typeof value === 'number' || typeof value === 'boolean') return value;
+  if (Array.isArray(value)) return value.slice(0, 100).map((item) => publicCopyValue(item, depth + 1)).filter((item) => item !== undefined);
+  if (!value || typeof value !== 'object') return undefined;
+  const output: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value).slice(0, 100)) {
+    if (/password|secret|token|credential|api[_-]?key|private/i.test(key)) continue;
+    const safe = publicCopyValue(item, depth + 1);
+    if (safe !== undefined) output[key.slice(0, 100)] = safe;
+  }
+  return output;
+}
+
 export type UserProfileWriteInput = {
   name: string | null;
   bio: string | null;
@@ -1223,6 +1238,26 @@ export class PublicReadRepository implements AuthRepository {
       light: {} as Record<string, string>,
       dark: {} as Record<string, string>,
     };
+    let settingsJson: Record<string, unknown> = {};
+    const rawSettingsJson = settings?.settings_json;
+    if (typeof rawSettingsJson === 'string') {
+      try {
+        const parsed: unknown = JSON.parse(rawSettingsJson);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) settingsJson = parsed as Record<string, unknown>;
+      } catch { /* malformed public-copy state fails closed to defaults */ }
+    } else if (rawSettingsJson && typeof rawSettingsJson === 'object' && !Array.isArray(rawSettingsJson)) {
+      settingsJson = rawSettingsJson as Record<string, unknown>;
+    }
+    const publicCopy = {
+      portfolio: publicCopyValue(settingsJson.portfolio_copy) || {},
+      publicArt: publicCopyValue(settingsJson.public_art_copy) || {},
+    };
+    const runtimeValues = {
+      css: value('custom_css'),
+      js: value('custom_js'),
+      html: value('custom_html_body'),
+    };
+    const runtimeTooLarge = Object.values(runtimeValues).some((item) => item.length > 750_000);
     for (const token of [
       'background', 'foreground', 'primary', 'primary_foreground',
       'secondary', 'secondary_foreground', 'accent', 'accent_foreground',
@@ -1249,6 +1284,13 @@ export class PublicReadRepository implements AuthRepository {
         },
         cta: { label: nullable('cta_label'), href: nullable('cta_href') },
         colors,
+        publicCopy,
+        themeRuntime: runtimeTooLarge ? { status: 'rejected', error: 'theme_runtime_too_large' } : {
+          status: 'ready',
+          css: runtimeValues.css,
+          js: runtimeValues.js,
+          html: runtimeValues.html,
+        },
         feeds: { atom: '/feed.xml', json: '/feed.json', mf2: '/feeds/mf2' },
       },
     };

@@ -1538,6 +1538,14 @@ describe('API boundaries', () => {
             hero_subheading: 'A public description',
             default_theme_mode: 'dark',
             color_primary: '#123456',
+            color_primary_dark: '#abcdef',
+            settings_json: JSON.stringify({
+              portfolio_copy: { heading: 'Portfolio words', nested: { footer_copy: 'Portfolio footer' }, secret_token: 'must-not-leak' },
+              public_art_copy: { site_eyebrow: 'Public art words' },
+            }),
+            custom_css: '.custom { color: red; }',
+            custom_js: 'document.body.dataset.runtime = "ready";',
+            custom_html_body: '<p>Theme body</p>',
           }], []];
         }
         if (sql.includes('navigation_items')) {
@@ -1596,7 +1604,14 @@ describe('API boundaries', () => {
     const pages = await request(app).get('/api/pages');
 
     expect(site.status).toBe(200);
-    expect(site.body.site).toMatchObject({ title: 'Example Site', defaultThemeMode: 'dark' });
+    expect(site.body.site).toMatchObject({
+      title: 'Example Site',
+      defaultThemeMode: 'dark',
+      colors: { light: { primary: '#123456' }, dark: { primary: '#abcdef' } },
+      publicCopy: { portfolio: { heading: 'Portfolio words', nested: { footer_copy: 'Portfolio footer' } }, publicArt: { site_eyebrow: 'Public art words' } },
+      themeRuntime: { status: 'ready', css: '.custom { color: red; }', js: 'document.body.dataset.runtime = "ready";', html: '<p>Theme body</p>' },
+    });
+    expect(JSON.stringify(site.body)).not.toContain('must-not-leak');
     expect(navigation.body.navigation).toEqual([{
       id: 1,
       source_type: 'external',

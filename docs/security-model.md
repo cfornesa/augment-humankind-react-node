@@ -52,6 +52,26 @@ at render time, allowing only HTTP(S) destinations and adding `noopener` to
 new-tab links. This is defense in depth alongside server-side validation of
 admin-managed navigation values.
 
+## Approved public theme-runtime boundary
+
+The approved #50 visitor-runtime boundary keeps persisted custom theme code
+out of the parent React document. The public `/api/site` response may expose
+only the bounded `portfolio_copy`/`public_art_copy` projection and the active
+theme metadata, validated light/dark tokens, and size-bounded custom runtime.
+The React shell applies copy and token values directly; custom CSS, HTML, and
+JavaScript render only in an opaque-origin `iframe` with `sandbox="allow-scripts"`
+and a restrictive `default-src 'none'` CSP. The frame receives no
+`allow-same-origin`, parent session, form submission, network, or nested-frame
+capability. Runtime values over 750,000 characters or runtime failures fail
+closed with a visible status while the default shell remains active. Script and
+style end tags are escaped before `srcDoc` construction, and no stored runtime
+content is inserted into the parent DOM.
+
+This boundary is intentionally narrower than the legacy application: external
+providers and executable parent-shell customization remain unsupported. Any
+future capability expansion requires a new security review and regression
+evidence.
+
 ## MVP security boundary
 
 The first local MVP should use isolated databases, local test identities,

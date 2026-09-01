@@ -12,6 +12,12 @@ type SiteResponse = {
     canonicalPublicUrl?: string | null;
     logo?: { light: string | null; dark: string | null; layout: string };
     cta: { label: string | null; href: string | null };
+    theme?: string;
+    palette?: string;
+    defaultThemeMode?: 'system' | 'light' | 'dark';
+    colors?: { light: Record<string, string>; dark: Record<string, string> };
+    publicCopy?: { portfolio: Record<string, unknown>; publicArt: Record<string, unknown> };
+    themeRuntime?: { status: 'ready'; css: string; js: string; html: string } | { status: 'rejected'; error: string };
   };
 };
 type NavigationItem = { id: number; label: string; url: string; target: string | null; isVisible?: boolean; sortOrder?: number };
@@ -33,6 +39,40 @@ type PublicProfile = { user: { id: number; name: string; username: string; image
 type ContentState = { site: SiteResponse | null; navigation: NavigationItem[]; pages: Page[]; posts: BlogPost[]; categories: BlogCategory[]; pieces: ArtPiece[]; collections: PortfolioCollection[]; nativeCollections: NativeCollection[]; exhibits: Exhibit[]; searchResults: SearchResult[]; comments: PublicComment[]; profile: PublicProfile | null; selectedPost: BlogPost | null; fullPostContent: string | null; selectedPiece: ArtPiece | null; selectedRender: ArtPieceRender | null; selectedCollection: PortfolioCollection | null; selectedNativeCollection: NativeCollection | null; selectedExhibit: Exhibit | null; loading: boolean; error: string | null };
 
 const initialState: ContentState = { site: null, navigation: [], pages: [], categories: [], posts: [], pieces: [], collections: [], nativeCollections: [], exhibits: [], searchResults: [], comments: [], profile: null, selectedPost: null, fullPostContent: null, selectedPiece: null, selectedRender: null, selectedCollection: null, selectedNativeCollection: null, selectedExhibit: null, loading: true, error: null };
+
+function publicCopyText(copy: Record<string, unknown> | undefined, keys: string[], fallback: string): string {
+  let value: unknown = copy;
+  for (const key of keys) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return fallback;
+    value = (value as Record<string, unknown>)[key];
+  }
+  return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+}
+
+function safeThemeToken(value: string): string | null {
+  const normalized = value.trim();
+  if (!normalized || normalized.length > 200 || /[;{}]/u.test(normalized)) return null;
+  return /^-?\d+(?:\.\d+)?\s+(?:\d+(?:\.\d+)?%?)\s+(?:\d+(?:\.\d+)?%?)$/u.test(normalized) ? `hsl(${normalized})` : normalized;
+}
+
+function themeRuntimeDocument(runtime: { css: string; js: string; html: string }): string {
+  const css = runtime.css.replace(/<\/style/giu, '<\\/style');
+  const js = runtime.js.replace(/<\/script/giu, '<\\/script');
+  const html = runtime.html.replace(/<\/script/giu, '<\\/script');
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><style>${css}</style></head><body>${html}<script>window.addEventListener('error',()=>parent.postMessage({type:'theme-runtime-error'},'*'));try{${js}}catch{parent.postMessage({type:'theme-runtime-error'},'*')}</script></body></html>`;
+}
+
+function ThemeRuntimeFrame({ runtime }: { runtime: SiteResponse['site']['themeRuntime'] }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => { if (event.data?.type === 'theme-runtime-error') setFailed(true); };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+  if (!runtime || runtime.status === 'rejected' || (!runtime.css && !runtime.js && !runtime.html)) return runtime?.status === 'rejected' ? <p className="runtime-piece-status" role="status">Custom site theme is unavailable; the saved runtime exceeded the safe size limit.</p> : null;
+  if (failed) return <p className="runtime-piece-status" role="status">Custom site theme could not be loaded safely; the default theme remains active.</p>;
+  return <section className="theme-runtime" aria-label="Custom site theme"><iframe title="Custom site theme" sandbox="allow-scripts" srcDoc={themeRuntimeDocument(runtime)} onError={() => setFailed(true)} /></section>;
+}
 
 function pieceRenderDocument(render: ArtPieceRender): string {
   const resolveAssets = (source: string) => render.media.reduce((value, media) => {
@@ -284,6 +324,7 @@ function PortfolioView({
   comments,
   render,
   categories,
+  copy,
 }: {
   path: string;
   piece: ArtPiece | null;
@@ -297,6 +338,7 @@ function PortfolioView({
   comments: PublicComment[];
   render: ArtPieceRender | null;
   categories: BlogCategory[];
+  copy?: Record<string, unknown>;
 }) {
   const pieceRoute = path.match(/^\/pieces\/(\d+)$/);
   const collectionRoute = path.match(/^\/collections\/([a-z0-9-]+)$/);
@@ -305,19 +347,19 @@ function PortfolioView({
   const artMediaRoute = path.match(/^\/portfolio\/art-media\/([a-z0-9-]+)$/);
   const artMediaCategory = artMediaRoute ? categories.find((category) => category.slug === artMediaRoute[1]) : null;
   const artMediaPieces = artMediaCategory ? pieces.filter((item) => item.categories.some((category) => category.slug === artMediaCategory.slug)) : [];
-  const heading = pieceRoute ? piece?.title || 'Piece not found'
+  const heading = pieceRoute ? piece?.title || publicCopyText(copy, ['piece_not_found'], 'Piece not found')
       : collectionRoute ? collection?.name || 'Collection not found'
       : nativeCollectionRoute ? nativeCollection?.name || 'Collection not found'
       : exhibitRoute ? exhibit?.title || 'Exhibit not found'
       : artMediaRoute ? artMediaCategory?.name || 'Art medium not found'
-      : path === '/portfolio/pieces' || path === '/pieces' ? 'Art pieces'
-      : path === '/portfolio/exhibit-collections' ? 'Exhibit Collections'
-        : path === '/portfolio/platform-collections' || path === '/collections' ? 'Platform Collections'
-          : path === '/portfolio/exhibits' ? 'Exhibits' : 'Portfolio';
+      : path === '/portfolio/pieces' || path === '/pieces' ? publicCopyText(copy, ['pieces_heading'], 'Art pieces')
+      : path === '/portfolio/exhibit-collections' ? publicCopyText(copy, ['exhibit_collections_heading'], 'Exhibit Collections')
+        : path === '/portfolio/platform-collections' || path === '/collections' ? publicCopyText(copy, ['platform_collections_heading'], 'Platform Collections')
+          : path === '/portfolio/exhibits' ? publicCopyText(copy, ['exhibits_heading'], 'Exhibits') : publicCopyText(copy, ['heading'], 'Portfolio');
 
   return (
     <section className="content-panel portfolio-panel" aria-labelledby="portfolio-heading">
-      <div className="section-heading"><p className="eyebrow">Art platform</p><h2 id="portfolio-heading">{heading}</h2></div>
+      <div className="section-heading"><p className="eyebrow">{publicCopyText(copy, ['eyebrow'], 'Art platform')}</p><h2 id="portfolio-heading">{heading}</h2></div>
       {pieceRoute ? piece ? <article className="piece-detail"><p className="page-kind">{piece.engine || 'Art piece'} · {piece.versionCount} versions</p><p>{piece.description || 'No public description is available.'}</p>{piece.currentVersion && <p className="section-content">Current version {piece.currentVersion.versionNumber} · {piece.currentVersion.validationStatus || 'validated'}</p>}{render && <section className="piece-runtime" aria-labelledby="piece-runtime-heading"><h3 id="piece-runtime-heading">Interactive piece</h3><iframe title={`${piece.title || 'Artwork'} interactive preview`} className="piece-runtime-frame" sandbox="allow-scripts" srcDoc={pieceRenderDocument(render)} /></section>}<a className="button" href={`/pieces/${piece.id}/download`}>Download complete piece</a>{piece.commentsEnabled && <CommentsView comments={comments} endpoint={`/api/pieces/${piece.id}/comments`} />}</article> : <p className="empty-state">That piece is not available.</p>
         : collectionRoute ? collection ? <article className="collection-detail"><p className="page-kind">{collection.itemCount} items</p><p>{collection.description || 'No public description is available.'}</p><CollectionItems items={collection.items || []} pieces={pieces} /><a className="button" href={`/collections/${collection.slug}/download`}>Download complete collection</a>{collection.commentsEnabled && <CommentsView comments={comments} endpoint={`/api/collections/${collection.slug}/comments`} />}</article> : <p className="empty-state">That collection is not available.</p>
           : nativeCollectionRoute ? nativeCollection ? <article className="collection-detail"><p className="page-kind">{nativeCollection.exhibitCount} exhibits</p><p>{nativeCollection.description || 'No public description is available.'}</p>{nativeCollection.exhibits?.map((item) => <p key={item.id}><a href={`/portfolio/exhibit/${item.slug}`}>{item.title}</a></p>)}{nativeCollection.commentsEnabled && <CommentsView comments={comments} endpoint={`/api/exhibit-collections/${nativeCollection.slug}/comments`} />}<a href="/portfolio/exhibit-collections">Back to exhibit collections</a></article> : <p className="empty-state">That collection is not available.</p>
@@ -1828,6 +1870,32 @@ function App() {
   useEffect(() => { void loadContent(); }, [loadContent]);
   const title = state.site?.site.title || 'Augment Humankind';
   const description = state.site?.site.description || 'A local-first content system.';
+  const publicCopy = state.site?.site.publicCopy;
+  useEffect(() => {
+    const root = document.documentElement;
+    const mode = state.site?.site.defaultThemeMode || 'system';
+    const allowedTokens = ['background', 'foreground', 'primary', 'primary_foreground', 'secondary', 'secondary_foreground', 'accent', 'accent_foreground', 'muted', 'muted_foreground', 'destructive', 'destructive_foreground'];
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTokens = () => {
+      const effectiveMode = mode === 'system' ? (media.matches ? 'dark' : 'light') : mode;
+      root.dataset.themeMode = effectiveMode;
+      const tokens = state.site?.site.colors?.[effectiveMode] || {};
+      for (const token of allowedTokens) {
+        const value = tokens[token];
+        const property = `--color-${token.replaceAll('_', '-')}`;
+        const safeValue = typeof value === 'string' ? safeThemeToken(value) : null;
+        if (safeValue) root.style.setProperty(property, safeValue);
+        else root.style.removeProperty(property);
+      }
+    };
+    applyTokens();
+    media.addEventListener?.('change', applyTokens);
+    return () => {
+      media.removeEventListener?.('change', applyTokens);
+      delete root.dataset.themeMode;
+      for (const token of allowedTokens) root.style.removeProperty(`--color-${token.replaceAll('_', '-')}`);
+    };
+  }, [state.site?.site.colors, state.site?.site.defaultThemeMode]);
   const currentPage = state.pages.find((page) => page.url === requestedPath || (pageAliasMatch ? page.slug === pageAliasMatch[1] : false) || (requestedPath === '/' && page.systemKey === 'home'));
   const isNotFound = !state.loading && !state.error && requestedPath !== '/' && !currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminCommentsRoute && !isAdminSiteSettingsRoute && !isAdminPublicCopyRoute && !isAdminNavigationRoute && !isAdminUserProfilesRoute && !isAdminAiSettingsRoute && !isAdminFeaturesRoute && !isAdminPlatformConnectionsRoute && !isAdminPagesRoute && !isAdminPostsRoute && !isAdminMediaRoute && !isAdminFormsRoute && !isAdminPiecesRoute && !isAdminCategoriesRoute && !isAdminTrashRoute && !isAdminFeedSourcesRoute && !isAdminFeedImportsRoute && !isAdminExhibitsRoute && !isAdminExhibitCollectionsRoute && !isAdminPlatformCollectionsRoute;
   const hasBlogNavigation = state.navigation.some((item) => item.url === '/blog');
@@ -1891,7 +1959,7 @@ function App() {
       </header>
       <main id="main-content">
         <section className="hero" aria-labelledby="page-title">
-          <p className="eyebrow">Local-first rewrite</p>
+          <p className="eyebrow">{publicCopyText(publicCopy?.publicArt, ['site_eyebrow'], publicCopyText(publicCopy?.portfolio, ['site_eyebrow'], 'Local-first rewrite'))}</p>
           <h1 id="page-title">{title}</h1>
           <p className="lede">{description}</p>
           {state.site?.site.cta.label && safeHref(state.site.site.cta.href) && <a className="button" href={safeHref(state.site.site.cta.href)!}>{state.site.site.cta.label}</a>}
@@ -1943,7 +2011,7 @@ function App() {
             {!blogPostMatch && <p className="section-links"><a href="/blog">All posts</a> · <a href="/blog/categories">Categories</a></p>}
           </section>
         )}
-        {!state.loading && !state.error && isPortfolioRoute && <PortfolioView path={requestedPath} piece={state.selectedPiece} render={state.selectedRender} collection={state.selectedCollection} nativeCollection={state.selectedNativeCollection} exhibit={state.selectedExhibit} pieces={state.pieces} collections={state.collections} nativeCollections={state.nativeCollections} exhibits={state.exhibits} comments={state.comments} categories={state.categories} />}
+        {!state.loading && !state.error && isPortfolioRoute && <PortfolioView path={requestedPath} piece={state.selectedPiece} render={state.selectedRender} collection={state.selectedCollection} nativeCollection={state.selectedNativeCollection} exhibit={state.selectedExhibit} pieces={state.pieces} collections={state.collections} nativeCollections={state.nativeCollections} exhibits={state.exhibits} comments={state.comments} categories={state.categories} copy={publicCopy?.portfolio} />}
         {!state.loading && !state.error && isNotFound && (
           <section className="content-panel" aria-labelledby="not-found-heading">
             <div className="section-heading"><p className="eyebrow">404</p><h2 id="not-found-heading">Page not found</h2></div>
@@ -1962,7 +2030,8 @@ function App() {
           </section>
         )}
       </main>
-      <footer className="site-footer"><p>Content is served from the configured CMS database.</p></footer>
+      {!isAdminRoute && <ThemeRuntimeFrame runtime={state.site?.site.themeRuntime} />}
+      <footer className="site-footer"><p>{publicCopyText(publicCopy?.publicArt, ['footer_copy'], publicCopyText(publicCopy?.portfolio, ['footer_copy'], 'Content is served from the configured CMS database.'))}</p></footer>
     </div>
   );
 }

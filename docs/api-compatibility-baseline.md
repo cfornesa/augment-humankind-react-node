@@ -363,7 +363,9 @@ The protected `GET /api/admin/navigation` boundary returns the bounded
 navigation list, including hidden items, for admin ordering and visibility
 management. Public navigation remains visible-item-only.
 
-The protected site-settings boundary implements `GET /api/admin/site-settings`
+The public site boundary implements `GET /api/site` with bounded public-copy,
+theme metadata/token, and isolated theme-runtime fields. The protected
+site-settings boundary implements `GET /api/admin/site-settings`
 and `POST /api/admin/site-settings`. It exposes and updates only bounded,
 non-secret site identity values from `site_settings`: title, hero text,
 canonical URL, CTA, logo URLs/layout, theme labels, palette, and default theme
