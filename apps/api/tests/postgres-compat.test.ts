@@ -20,4 +20,9 @@ describe('PostgreSQL compatibility translation', () => {
   it('removes MySQL-only storage annotations while retaining parameters', () => {
     expect(translateMySqlQuery('CREATE TABLE `flags` (enabled TINYINT(1) UNSIGNED NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4')).toBe('CREATE TABLE "flags" (enabled INTEGER  NOT NULL)');
   });
+
+  it('translates MySQL date arithmetic to PostgreSQL intervals', () => {
+    expect(translateMySqlQuery('UPDATE feed_sources SET next_fetch_at = DATE_ADD(CURRENT_TIMESTAMP(3), INTERVAL 7 DAY) WHERE id = ?'))
+      .toBe("UPDATE feed_sources SET next_fetch_at = CURRENT_TIMESTAMP(3) + INTERVAL '7 DAY' WHERE id = $1");
+  });
 });
