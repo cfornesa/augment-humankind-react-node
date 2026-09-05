@@ -1,5 +1,86 @@
 # Augment Humankind Rewrite Task Map
 
+## Open-issue distillation — 2026-09-05
+
+Order: #54 → #55 → #56 → #57 → #58 → #53 (later release gate).
+Next implementation handoff: PM re-grooms the complete #54 matrix. No engineer
+pass begins during distillation. Close and verify the selected issue only after
+QA PASS before advancing; do not activate deployment-bound #53 prematurely.
+Current complete manifest: `docs/task-distillation.md`; full acceptance
+matrices: `docs/github-issues.md` and the linked GitHub issues.
+
+### AH-15 — Current PostgreSQL completion scope
+
+Status: OPEN / PM re-grooming required; [GitHub #54](https://github.com/cfornesa/augment-humankind-react-node/issues/54).
+Owner: database engineer; QA: parity QA. Retain existing adapter work and
+smoke evidence. Remaining acceptance is all six original criteria plus the
+linked concrete requirements: empty-target application schema/import,
+metadata-query compatibility, guarded PostgreSQL integration/concurrency/
+recovery and full-domain reconciliation. The MySQL-only harness and missing
+base schema are repository defects, not just an unavailable Replit dataset.
+Next action: PM maps findings to criteria, then engineer builds the documented
+guarded PostgreSQL bootstrap/harness. Local disposable PostgreSQL is sufficient.
+Full definition: current section of `docs/github-issues.md`.
+
+### INFRA-02 — Automate complete verification in CI
+
+Status: PROPOSED / dependency-blocked by #54. Owner: engineer; QA:
+infrastructure/browser QA. [GitHub #55](https://github.com/cfornesa/augment-humankind-react-node/issues/55).
+Goal: run the existing API and web checks, build/safety/discovery/runtime
+smokes, deterministic browser checks, and the #54 PostgreSQL harness in CI.
+Acceptance and constraints: the complete matrix is in the linked issue and
+`docs/task-distillation.md`. Next action: PM confirms the command/job matrix
+after #54; engineer implements CI without production credentials. Missing CI
+and omitted web tests are a workflow/infrastructure-defect, not a duplicate
+of closed #17/#18. Durable context: `.agents/memory/collaboration-and-verification.md`.
+
+### FP-18 — Complete artwork authoring parity
+
+Status: PROPOSED / dependency-blocked by #54/#55. Owner: artwork engineer;
+QA: parity/API/browser QA. [GitHub #56](https://github.com/cfornesa/augment-humankind-react-node/issues/56).
+Goal: connect template creation, selected-version source, contextual/scoped
+refinement, plan/diff/preview, accept/reject and recoverable draft attempts.
+Acceptance: all eight criteria in the issue, including optional settings/media
+preservation, atomic/stale-safe acceptance and deterministic browser evidence.
+Next action: PM maps the complete legacy workflow to existing schema/API,
+then engineers the integrated feature. Closed #14/#15/#34 remain closed.
+Durable context: `.agents/memory/ai-and-provider-failures.md`.
+
+### AG-01 — Agentic piece creation and targeted layer editing
+
+Status: PROPOSED / dependency-blocked by #56. Owner: artwork/AI engineer;
+QA: security/parity/browser QA. [GitHub #57](https://github.com/cfornesa/augment-humankind-react-node/issues/57).
+Goal: one bounded plan → preview → approve workflow for creation, named
+template regions/source selections and related piece settings. Acceptance:
+all eight issue criteria, including target limits, proposal-bound approval,
+stale/duplicate protection, cancellation and recoverable versions. Next action:
+PM confirms the target vocabulary and operation/budget/approval matrix after
+#56. A universal layer graph is an alternative requiring separate review,
+not assumed legacy parity. Durable context: `.agents/memory/ai-and-provider-failures.md`.
+
+### FP-19 — Public blog/search filter parity
+
+Status: PROPOSED / dependency-blocked by #54/#55. Owner: web/API engineer;
+QA: public parity/browser QA. [GitHub #58](https://github.com/cfornesa/augment-humankind-react-node/issues/58).
+Goal: combined blog query/category/sort and retained site-search type/sort.
+Acceptance: the six linked issue criteria cover URL state, bounded queries,
+published privacy, invalid/empty states and API/browser verification. Next
+action: PM compares the legacy parameter matrix to the existing API. Reuse
+closed search/blog foundations; no new search vendor. Durable context:
+`.agents/memory/legacy-product-contracts.md`.
+
+### AH-16 — Current deployment evidence scope
+
+Status: OPEN / verification-boundary; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53).
+Owner: deployment operator; QA: deployment/security/browser QA. Existing local
+implementation and QA remain evidence. Acceptance retains all seven runtime,
+origin/security, secrets, durable-media, scheduler and deployment criteria.
+Next action: during a separately authorized release window after local work,
+capture published health, secret isolation, restart/redeploy and rollback.
+This is the last release gate, not a prerequisite to local feature engineering.
+
+## Historical task records (status superseded by the current manifest)
+
 Status: local MVP scaffolding and implementation. This replaces the inherited
 Django/animation task plan. The PM -> engineer -> QA workflow remains active,
 but every task below is specific to the React/Node rewrite.
@@ -447,7 +528,7 @@ rehearsal. QA PASS was posted to GitHub and the issue was closed.
 
 ### AH-15 — Provide PostgreSQL persistence compatibility for the Replit target
 
-Status: verification-bound after engineering; [GitHub #54](https://github.com/cfornesa/augment-humankind-react-node/issues/54) remains open for full disposable PostgreSQL dataset QA.
+Status: handed-off / verification-bound after engineering; [GitHub #54](https://github.com/cfornesa/augment-humankind-react-node/issues/54) remains open for full disposable PostgreSQL dataset QA.
 Inventory the MySQL-only driver and SQL/schema behavior. Implement the approved
 Replit PostgreSQL strategy with equivalent
 transactions, locking, upserts, timestamps, JSON, binary media, constraints,
@@ -465,7 +546,7 @@ against an isolated Replit PostgreSQL target; never the shared MySQL source.
 
 ### AH-16 — Implement a portable Replit runtime and split frontend/API boundary
 
-Status: engineering complete / QA in progress; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53).
+Status: handed-off / verification-bound after local QA; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53) remains open for published Replit evidence.
 Make the API explicitly Replit-compatible for interface/port, long-running
 health checks, production secrets, logs, restart/redeploy, durable media,
 scheduled jobs, and rollback. Add a secure explicit API-origin boundary so
@@ -473,10 +554,11 @@ same-origin and split-origin deployments can consume the same API without
 weakening cookies, CSRF, CORS, OAuth callbacks, public URLs, or downloads.
 
 Completed locally: explicit Replit binding and `.replit` settings, build-time
-`VITE_API_ORIGIN`, exact-origin CORS/preflight, cross-origin cookie handling,
-redacted runtime verification, and full API regression checks. Next action:
-verify deployment-account behavior and restart/rollback evidence during the
-production-readiness gate.
+`VITE_API_ORIGIN` with media/download/OAuth routing, exact-origin CORS/preflight,
+cross-origin cookie handling, redacted runtime verification (`npm run replit:verify`),
+and full API/web regression checks in `bbb95ec`. Next action: operator executes
+published Replit deployment verification (health, secrets, restart, scheduler,
+and rollback).
 
 ### AH-12 — Migration reconciliation and release readiness
 
