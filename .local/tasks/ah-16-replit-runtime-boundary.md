@@ -1,5 +1,12 @@
 # AH-16 / GitHub #53 — Portable Replit runtime and split-origin boundary
 
+Current reconciliation (2026-09-05): #53 remains OPEN as the later published
+deployment verification gate. Local QA passed at 890a2f4 according to the issue
+comments and readiness report; the pending-local-QA wording below is historical.
+Current full matrix: `docs/github-issues.md`; order and triage:
+`docs/task-distillation.md`. Do not select this deployment-bound issue before
+ready local parity/agentic work or infer deployment authorization from planning.
+
 ## PM-groomed scope
 
 Replit is the approved deployment architecture. The rewrite may run as one
@@ -30,9 +37,14 @@ only the read-only migration source owned by #52.
 
 ## Status
 
-ENGINEERING COMPLETE — Replit binding, API-origin configuration, exact
-split-origin CORS/cookie handling, environment documentation, deployment
-settings, and a redacted runtime verifier are implemented. Local QA evidence
-is pending the full `npm run replit:verify` run. Deployment-account evidence
-remains a later production-readiness gate; no Hostinger authorization is
-required.
+HANDED-OFF / VERIFICATION-BOUND — All automated local engineering, web unit tests (`apps/web/src/origin.test.ts`), split-origin routing, exact CORS/cookie attributes, and comprehensive Replit runtime verifier (`scripts/verify-replit-runtime.mjs`) are complete and passing in commit `bbb95ec`.
+
+Automated suites verified:
+- `npm run typecheck`: PASS
+- `npm run test --workspace @augment-humankind/api`: PASS (15 files, 188 passed, 7 skipped)
+- `npm run test --workspace @augment-humankind/web`: PASS (2 files, 7 passed)
+- `npm run replit:verify`: PASS (liveness `/health`, database readiness `/health/database`, shell 200, API 404, CORS 204, cron auth 403, secrets redacted)
+- `npm run safety:verify`: PASS (826 files scanned, 0 secrets)
+- `npm run discovery:verify`: PASS (0 mismatches)
+
+GitHub issue #53 remains OPEN under terminal status `handed-off` strictly for operator manual actions in the published Replit environment.
