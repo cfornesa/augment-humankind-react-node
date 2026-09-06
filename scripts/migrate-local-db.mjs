@@ -1,64 +1,73 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import mysql from 'mysql2/promise';
+import pg from 'pg';
 
-if (process.env.NODE_ENV === 'production' || process.env.LOCAL_DB_MIGRATION_CONFIRM !== 'YES') {
-  throw new Error('Refusing migration: set LOCAL_DB_MIGRATION_CONFIRM=YES for a non-production local database');
+if (process.env.NODE_ENV === 'production') {
+  throw new Error('Refusing migration in production. Apply reviewed migrations through the production release procedure.');
+}
+if (process.env.DATABASE_MIGRATION_CONFIRM !== 'YES') {
+  throw new Error('Refusing migration: set DATABASE_MIGRATION_CONFIRM=YES for a non-production PostgreSQL database.');
+}
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl || !/^postgres(?:ql)?:\/\//iu.test(databaseUrl)) {
+  throw new Error('DATABASE_URL must be a postgresql:// or postgres:// connection URL.');
+}
+const url = new URL(databaseUrl);
+if (!url.hostname || !url.pathname.slice(1)) throw new Error('DATABASE_URL must include a host and database name.');
+
+const migrationsDirectory = path.resolve('apps/api/migrations');
+const files = (await fs.readdir(migrationsDirectory)).filter((file) => /^\d{4}-[a-z0-9-]+\.sql$/u.test(file)).sort();
+if (files.length === 0) throw new Error('No versioned PostgreSQL migrations found');
+
+// Active migration files contain only ordinary SQL statements; this splitter
+// deliberately preserves semicolons within quoted strings.
+function statements(sql) {
+  const result = []; let start = 0; let quote = '';
+  for (let index = 0; index < sql.length; index += 1) {
+    const char = sql[index];
+    if (quote) {
+      if (char === quote && sql[index + 1] === quote && (quote === '\'' || quote === '"')) index += 1;
+      else if (char === quote) quote = '';
+    } else if (char === '\'' || char === '"') quote = char;
+    else if (char === ';') { const statement = sql.slice(start, index).trim(); if (statement) result.push(statement); start = index + 1; }
+  }
+  const finalStatement = sql.slice(start).trim(); if (finalStatement) result.push(finalStatement);
+  return result;
 }
 
-const required = ['LOCAL_DB_HOST', 'LOCAL_DB_NAME', 'LOCAL_DB_USER', 'LOCAL_DB_PASS'];
-const missing = required.filter((name) => !process.env[name]);
-if (missing.length > 0) throw new Error(`Missing local database configuration: ${missing.join(', ')}`);
-const migrationsDirectory = path.resolve('apps/api/migrations');
-const files = (await fs.readdir(migrationsDirectory))
-  .filter((file) => /^\d{4}-[a-z0-9-]+\.sql$/u.test(file))
-  .sort();
-if (files.length === 0) throw new Error('No versioned local migrations found');
-
-const connection = await mysql.createConnection({
-  host: process.env.LOCAL_DB_HOST,
-  port: Number(process.env.LOCAL_DB_PORT || 3306),
-  database: process.env.LOCAL_DB_NAME,
-  user: process.env.LOCAL_DB_USER,
-  password: process.env.LOCAL_DB_PASS,
-  charset: 'utf8mb4',
-  multipleStatements: true,
-  connectTimeout: 10_000,
-});
-
+const pool = new pg.Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 10_000 });
+const client = await pool.connect();
 try {
-  await connection.query(`CREATE TABLE IF NOT EXISTS rewrite_schema_migrations (
-    version VARCHAR(255) NOT NULL PRIMARY KEY,
-    checksum CHAR(64) NOT NULL,
+  await client.query('SELECT pg_advisory_lock(hashtext($1))', ['augment-humankind-schema-migrations']);
+  await client.query(`CREATE TABLE IF NOT EXISTS rewrite_schema_migrations (
+    version VARCHAR(255) PRIMARY KEY, checksum CHAR(64) NOT NULL,
     applied_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
   )`);
-  const [appliedRows] = await connection.query('SELECT version, checksum FROM rewrite_schema_migrations ORDER BY version');
-  const applied = new Map(appliedRows.map((row) => [String(row.version), String(row.checksum)]));
+  const appliedRows = await client.query('SELECT version, checksum FROM rewrite_schema_migrations ORDER BY version');
+  const applied = new Map(appliedRows.rows.map((row) => [String(row.version), String(row.checksum)]));
   const results = [];
-
   for (const file of files) {
     const sql = await fs.readFile(path.join(migrationsDirectory, file), 'utf8');
     const checksum = createHash('sha256').update(sql).digest('hex');
     const previous = applied.get(file);
     if (previous) {
       if (previous !== checksum) throw new Error(`Applied migration checksum changed: ${file}`);
-      results.push({ version: file, status: 'already_applied' });
-      continue;
+      results.push({ version: file, status: 'already_applied' }); continue;
     }
-    await connection.beginTransaction();
     try {
-      await connection.query(sql);
-      await connection.query('INSERT INTO rewrite_schema_migrations (version, checksum) VALUES (?, ?)', [file, checksum]);
-      await connection.commit();
+      await client.query('BEGIN');
+      for (const statement of statements(sql)) await client.query(statement);
+      await client.query('INSERT INTO rewrite_schema_migrations (version, checksum) VALUES ($1, $2)', [file, checksum]);
+      await client.query('COMMIT');
       results.push({ version: file, status: 'applied' });
     } catch (error) {
-      await connection.rollback();
-      throw error;
+      await client.query('ROLLBACK').catch(() => undefined); throw error;
     }
   }
-
-  console.log(JSON.stringify({ ok: true, database: process.env.LOCAL_DB_NAME, migrations: results, readOnly: false }));
+  console.log(JSON.stringify({ ok: true, database: url.pathname.slice(1), migrations: results, readOnly: false }));
 } finally {
-  await connection.end();
+  await client.query('SELECT pg_advisory_unlock(hashtext($1))', ['augment-humankind-schema-migrations']).catch(() => undefined);
+  client.release();
+  await pool.end();
 }

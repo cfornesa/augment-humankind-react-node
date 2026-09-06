@@ -294,7 +294,7 @@ export function createApp(
     try {
       const tokenHash = hashMagicLinkToken(token);
       const email = await publicReadRepository.consumeVerificationToken(tokenHash, context);
-      if (!email || !magicLinkIsValid(token, tokenHash, new Date(Date.now() + 1))) { response.status(400).json({ error: 'invalid_or_expired_link' }); return; }
+      if (!email || !magicLinkIsValid(token, tokenHash, new Date(Date.now() + MAGIC_LINK_TTL_SECONDS * 1000))) { response.status(400).json({ error: 'invalid_or_expired_link' }); return; }
       if (context === 'admin' && !config.adminEmails?.includes(email)) { response.status(403).json({ error: 'forbidden' }); return; }
       const user = await publicReadRepository.findOrCreateEmailUser(email, context === 'admin' ? 'admin' : 'member');
       const rawSessionToken = createOpaqueToken();

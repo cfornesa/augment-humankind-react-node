@@ -1335,3 +1335,15 @@ deletion, media-item mutation, and permanent deletion remain separate gates.
   `AI_PROVIDER_API_KEY` are present; failures are surfaced as bounded errors.
 - Platform publishing remains a separate provider-adapter slice because each
   platform has distinct credentials, payloads, and external failure semantics.
+
+## 2026-08-30 — Superseding active API PostgreSQL decision
+
+- This decision supersedes prior active-runtime MySQL/`mysql2`, `DB_*`,
+  `LOCAL_DB_*`, and `REWRITE_DATABASE_URL` selection decisions. The active
+  Node API accepts only PostgreSQL `DATABASE_URL` configuration and uses `pg`.
+- A central compatibility adapter preserves the repository's existing
+  mysql2-shaped query tuples and translates the known active dialect forms;
+  this does not alter public API contracts.
+- `mysql2` may remain only in legacy-source parity and archival tooling. Active
+  migrations are PostgreSQL SQL and require explicit non-production
+  confirmation; migrations refuse production execution.

@@ -1,6 +1,6 @@
 import mysql from 'mysql2/promise';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PublicReadRepository } from '../src/database.js';
+import { PublicReadRepository, type QueryableDatabase } from '../src/database.js';
 
 const localConfig = {
   host: process.env.LOCAL_DB_HOST,
@@ -20,7 +20,9 @@ describe.skipIf(!hasLocalConfig)('blog lifecycle against the local MySQL schema'
     pool = mysql.createPool({ ...localConfig, port: 3306 });
     connection = await pool.getConnection();
     await connection.beginTransaction();
-    repository = new PublicReadRepository(connection);
+    // This guarded suite exercises the historical MySQL parity source directly;
+    // the active runtime supplies the PostgreSQL compatibility adapter.
+    repository = new PublicReadRepository(connection as unknown as QueryableDatabase);
     const [rows] = await connection.query('SELECT id FROM users WHERE status = \'active\' ORDER BY id LIMIT 1');
     userId = String((rows as Array<{ id: string }>)[0]?.id || '');
     if (!userId) throw new Error('local_test_user_missing');

@@ -232,11 +232,11 @@ INSTRUCTIONS:
 1. Provide a concise PLAN: stating exactly what will change for each targeted layer.
 2. Provide SEARCH/REPLACE patches ONLY for the targeted layers using this format:
 PATCH <html|css|js>:
-<<<<<<< SEARCH
+${'<<<<<<< SEARCH'}
 [exact current text to replace]
-=======
+${'======='}
 [replacement text]
->>>>>>> REPLACE
+${'>>>>>>> REPLACE'}
 3. Do NOT modify layers not in TARGETED LAYERS.
 4. For canvas engines (p5, c2, three), NEVER mutate HTML.
 5. If audio is targeted, you may provide updated sonic params in a \`\`\`sonic { ... } \`\`\` block.`;

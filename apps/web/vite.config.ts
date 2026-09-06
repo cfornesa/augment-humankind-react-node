@@ -3,6 +3,10 @@ import react from '@vitejs/plugin-react';
 
 const apiPort = process.env.VITE_API_PORT || '3001';
 const apiTarget = `http://127.0.0.1:${apiPort}`;
+const replitHosts = [
+  process.env.REPLIT_DEV_DOMAIN,
+  ...(process.env.REPLIT_DOMAINS || '').split(','),
+].map((host) => host?.trim()).filter((host): host is string => Boolean(host));
 
 const staticRedirects: Record<string, string> = {
   '/feeds': '/blog/feeds',
@@ -43,7 +47,9 @@ function legacyRedirectPlugin() {
 export default defineConfig({
   plugins: [react(), legacyRedirectPlugin()],
   server: {
+    host: '0.0.0.0',
     port: Number(process.env.VITE_PORT || 5173),
+    allowedHosts: ['localhost', '127.0.0.1', ...replitHosts],
     strictPort: true,
     proxy: {
       '/api': { target: apiTarget },

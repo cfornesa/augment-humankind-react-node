@@ -89,4 +89,3 @@ QA evidence:
 - `npm run db:postgres:verify`: PASS (disposable PostgreSQL database provisioned, 51 tables created, 5 migrations applied, replay idempotent, BYTEA binary roundtrip exact, transaction rollback verified, 16 concurrent requests across 10 pool connections).
 Report: `docs/postgres-compatibility-report.md`.
 Terminal status: completed / closed.
-

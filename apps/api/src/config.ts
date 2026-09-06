@@ -248,8 +248,9 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
   };
 }
 
-export function startupSummary(config: AppConfig): string {
+export function startupSummary(config: AppConfig, host?: string): string {
   return JSON.stringify({
+    host,
     port: config.port,
     webDistDir: config.webDistDir ? '<configured>' : undefined,
     jsonBodyLimit: config.jsonBodyLimit,
