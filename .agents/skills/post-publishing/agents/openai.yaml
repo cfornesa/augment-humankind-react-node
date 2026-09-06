@@ -1,0 +1,4 @@
+interface:
+  display_name: "Post-Publishing"
+  short_description: "Verify a republish safely"
+  default_prompt: "Use $post-publishing to verify the latest published deployment after a republish."
