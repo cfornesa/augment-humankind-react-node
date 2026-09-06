@@ -50,6 +50,7 @@ const environmentSchema = z.object({
   AI_PROVIDER_API_KEY: z.string().trim().optional(),
   AI_PROVIDER_MODEL: z.string().trim().max(255).optional(),
   ADMIN_EMAILS: z.string().trim().optional(),
+  ADMIN_GITHUB_USERNAMES: z.string().trim().optional(),
   SMTP_HOST: z.string().trim().min(1).optional(),
   SMTP_PORT: z.coerce.number().int().min(1).max(65_535).default(465),
   SMTP_USER: z.string().trim().optional(),
@@ -92,6 +93,7 @@ export type AppConfig = {
   oauthClientIds?: Record<string, string>;
   oauthClientSecrets?: Record<string, string>;
   adminEmails?: string[];
+  adminGithubUsernames?: string[];
   aiProvider?: { endpoint: string; apiKey: string; model: string };
   smtp?: { host: string; port: number; user?: string; password?: string; from: string; secure: boolean };
 };
@@ -238,6 +240,7 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
       ['instagram', parsed.data.INSTAGRAM_CLIENT_SECRET],
     ].filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0)),
     adminEmails: parsed.data.ADMIN_EMAILS?.split(',').map((email) => email.trim().toLowerCase()).filter(Boolean),
+    adminGithubUsernames: parsed.data.ADMIN_GITHUB_USERNAMES?.split(',').map((username) => username.trim().toLowerCase()).filter(Boolean),
     aiProvider: parsed.data.AI_PROVIDER_ENDPOINT && parsed.data.AI_PROVIDER_API_KEY
       ? { endpoint: parsed.data.AI_PROVIDER_ENDPOINT, apiKey: parsed.data.AI_PROVIDER_API_KEY, model: parsed.data.AI_PROVIDER_MODEL || 'gpt-4o-mini' }
       : undefined,

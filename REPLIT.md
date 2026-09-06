@@ -49,12 +49,13 @@ Configure these in the **Tools → Secrets** panel:
 - `NODE_ENV`: Set to `production` for published deployments (or `development` in workspace).
 
 ### Optional Secrets
+- `ADMIN_GITHUB_USERNAMES`: Comma-separated list of GitHub usernames (e.g. `cfornesa`). Authenticating via GitHub OAuth with a matching handle automatically grants `admin` privileges and access to `/admin`.
 - `ADMIN_EMAILS`: Comma-separated list of admin email addresses (e.g. `admin@example.com,lead@example.com`). Users authenticating via OAuth whose verified email matches an entry here are automatically granted `admin` privileges.
+- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`: GitHub OAuth application credentials. Omitting them hides the GitHub sign-in button without errors.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google OAuth 2.0 Web Client credentials. Omitting them hides the Google sign-in button without errors.
+- `AI_SETTINGS_ENCRYPTION_KEY`: 32-character key for encrypting provider API keys and platform tokens stored in the database. (AI keys and models are configured in the Admin Settings UI, not in environment variables).
 - `CORS_ALLOWED_ORIGINS`: Comma-separated allowlist for split-origin setups (e.g. `https://my-frontend.example.com`).
-- `AI_SETTINGS_ENCRYPTION_KEY`: 32-byte key for encrypting provider settings in the database.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`: SMTP mail transport settings (omit completely to run with email disabled gracefully).
-- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`: GitHub OAuth application credentials.
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google OAuth 2.0 Web Client credentials.
+- `SMTP_*`: Optional/retired. Email delivery has been retired in favor of OAuth (#59 / #60); omitting SMTP starts the server cleanly with mail disabled.
 
 ### OAuth Provider Setup & Callback URLs
 
