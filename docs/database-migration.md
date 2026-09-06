@@ -129,6 +129,13 @@ identified tables are:
 - Operations/forms: `request_rate_limits`, `audit_log_events`, `forms`,
   `form_fields`, `newsletter_subscribers`.
 
+`art_piece_versions.version_number` is intentionally not unique, either
+globally or per `art_piece_id`. Retained source history contains duplicate
+`(art_piece_id, version_number)` groups, so schema tooling must not propose a
+uniqueness constraint or data deletion to make the retained history conform.
+The value is historical metadata; the row ID and provenance fields identify a
+version record.
+
 This is a mapping index, not a replacement schema. Before any rewrite schema
 is designed, each table and column must be marked preserve, transform,
 sanitize, replace, or retire, with foreign-key and data-volume evidence.

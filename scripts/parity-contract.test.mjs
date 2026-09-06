@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 import { EXCLUDED_TABLES, canonicalMappedValue, canonicalValue, digestMappedRows, digestRows, sanitizeImportValue, validateDisposablePostgresUrl } from './rehearse-postgres-parity.mjs';
+
+const schemaFiles = [
+  new URL('../apps/api/migrations/0000-baseline-schema.sql', import.meta.url),
+  new URL('../apps/api/migrations/postgres/0000-application-schema.sql', import.meta.url),
+];
 
 test('parity target guard accepts only loopback disposable database names', () => {
   assert.equal(validateDisposablePostgresUrl('postgresql://user:pass@localhost:5432/augment_pg_harness_test').database, 'augment_pg_harness_test');
@@ -40,4 +46,11 @@ test('canonical digest is stable across key order and binary values', () => {
   const left = digestRows([{ id: 1, payload: Buffer.from('abc') }], columns);
   const right = digestRows([{ id: 1, payload: new Uint8Array([97, 98, 99]) }], columns);
   assert.equal(left, right);
+});
+
+test('version history schema does not require unique version numbers', () => {
+  for (const schemaFile of schemaFiles) {
+    const schema = fs.readFileSync(schemaFile, 'utf8');
+    assert.doesNotMatch(schema, /art_piece_versions_piece_version_unique/u);
+  }
 });
