@@ -13,6 +13,10 @@ if (confirmation !== 'YES') {
 }
 const checksumRepairConfirmation = process.env.POSTGRES_MIGRATION_CHECKSUM_REPAIR_CONFIRM === 'YES';
 const checksumRepairFiles = new Set((process.env.POSTGRES_MIGRATION_CHECKSUM_REPAIR || '').split(',').map((value) => value.trim()).filter(Boolean));
+const migrationOnly = process.env.POSTGRES_MIGRATION_ONLY?.trim() || '';
+if (migrationOnly && !(dialect === 'postgres' && process.env.POSTGRES_MIGRATION_ONLY_CONFIRM === 'YES' && migrationOnly === '0005-remove-invalid-version-uniqueness.sql')) {
+  throw new Error('Refusing unsupported migration-only mode');
+}
 
 let directory = path.resolve('apps/api/migrations', dialect);
 try {
@@ -22,7 +26,10 @@ try {
     directory = path.resolve('apps/api/migrations');
   }
 }
-const files = (await fs.readdir(directory)).filter((file) => /^\d{4}-[a-z0-9-]+\.sql$/u.test(file)).sort();
+const files = (await fs.readdir(directory))
+  .filter((file) => /^\d{4}-[a-z0-9-]+\.sql$/u.test(file))
+  .filter((file) => !migrationOnly || file === migrationOnly)
+  .sort();
 if (files.length === 0) throw new Error(`No ${dialect} migrations found`);
 
 let connection;
