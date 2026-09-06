@@ -1,5 +1,41 @@
 # Production-readiness report — 2026-09-01
 
+## Current assessment — 2026-09-06
+
+This supersedes the historical assessment below. Result: **NOT PRODUCTION-READY
+YET**. The local application, schema-repair contracts, and CI are green, and
+the operator reports a successful Replit republish. The required post-publish
+credential-free smoke has not been executed from this workspace because
+`PUBLISHED_APP_URL` is unavailable; do not infer its result from republish
+success alone.
+
+### Current evidence
+
+| Dimension | Evidence | Result |
+|---|---|---|
+| Local typecheck | `npm run typecheck` | PASS |
+| Local tests | `npm run test` — 237 API passed, 8 skipped; 16 web passed | PASS |
+| Local build | `npm run build` | PASS |
+| Local deployment | `npm run dev`; web `/` 200, API `/health` 200; `/health/database` 503 because no local DB is configured | PASS for liveness / expected database boundary |
+| Replit runtime contract | `npm run replit:verify` | PASS; bind/SPA/CORS/secrets checks |
+| Schema repair contracts | `npm run db:parity:contract` — 8/8 | PASS |
+| Safety/discovery | `npm run safety:verify`, `npm run discovery:verify` | PASS |
+| CI | GitHub CI run for `5d236f2` completed successfully | PASS |
+| Published smoke | `npm run smoke:published` | NOT RUN; `PUBLISHED_APP_URL` missing |
+
+### Current backlog and next actions
+
+- #64 is the only open GitHub issue. Its schema repairs and republish are
+  reported complete; QA remains open until the six-route published smoke is
+  captured.
+- #53 is closed after the successful published Replit Cloud Run deployment.
+- Run `PUBLISHED_APP_URL=<authoritative-published-origin> npm run
+  smoke:published` from a trusted shell. If all six probes return 200 with
+  valid bounded shapes, post the redacted output to #64 and close it after
+  remote-state verification.
+- Until that evidence exists, retain the readiness result as NOT
+  PRODUCTION-READY and do not promote or close the remaining issue.
+
 Historical verification report. The 2026-09-05 source-only distillation did not
 rerun these checks and found additional scope: #54 requires base-schema and
 PostgreSQL harness/guard fixes; #55 owns missing CI/web-suite gates; #56/#58
