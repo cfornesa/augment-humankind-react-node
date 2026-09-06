@@ -1,4 +1,4 @@
-# Task distillation — current open issues, 2026-09-06
+# Task distillation — completed production parity batch, 2026-09-06
 
 ## Production parity remediation — 2026-09-06
 
@@ -24,16 +24,16 @@ PostgreSQL must become the complete production replica.
   mismatches on both initial import and replay. `npm run db:postgres:verify`
   independently passes migration replay, rollback, media, concurrency, and
   representative-flow checks.
-- Live GitHub verification after the current pass found #61 open, #62 closed,
-  and #63 open with state reason `reopened`; no duplicate issue was found.
+- Live GitHub verification after the current pass found #61, #62, and #63
+  closed with state reason `completed`; no duplicate issue was found.
 
 ### Ordered issue manifest
 
 | Order | Issue | Class / status | Dependencies | Exact next action |
 |---:|---|---|---|---|
-| 1 | [#61: Restore production PostgreSQL availability and public content](https://github.com/cfornesa/augment-humankind-react-node/issues/61) | P0 implementation/deployment defect; QA FAIL (GitHub open) | none | Resolve the remaining `empty_content` result through the separately guarded parity/cutover boundary; do not import production data in #61. |
-| 2 | [#62: Rehearse and verify MySQL-to-PostgreSQL data parity](https://github.com/cfornesa/augment-humankind-react-node/issues/62) | P0 implementation + verification boundary; QA PASS / CLOSED | #61 for production validation | Complete: guarded source-to-disposable-target rehearsal passed with 41 mapped tables, replay, zero mismatches/orphans, and disposable recovery evidence. Production cutover remains gated by #61. |
-| 3 | [#63: Add production-safe database and parity observability](https://github.com/cfornesa/augment-humankind-react-node/issues/63) | P1 workflow/infrastructure; OPEN / REOPENED / dependency-blocked | open #61 | Start PM/engineer/QA lifecycle only after #61 genuinely passes. |
+| 1 | [#61: Restore production PostgreSQL availability and public content](https://github.com/cfornesa/augment-humankind-react-node/issues/61) | P0 implementation/deployment defect; QA PASS / CLOSED | none | Complete: approved retained-content cutover and final published smoke passed; 41 mapped tables reconciled with zero mismatches/orphans. |
+| 2 | [#62: Rehearse and verify MySQL-to-PostgreSQL data parity](https://github.com/cfornesa/augment-humankind-react-node/issues/62) | P0 implementation + verification boundary; QA PASS / CLOSED | #61 for production validation | Complete: guarded source-to-disposable-target rehearsal and approved production parity verification passed with 41 mapped tables, replay, zero mismatches/orphans, and recovery evidence. |
+| 3 | [#63: Add production-safe database and parity observability](https://github.com/cfornesa/augment-humankind-react-node/issues/63) | P1 workflow/infrastructure; QA PASS / CLOSED | #61 | Complete: classifier tests, operator runbook, and final successful credential-free published smoke are reconciled. |
 
 Criterion-ready local mirrors: `.local/tasks/p0-production-postgres-availability.md`,
 `.local/tasks/p0-mysql-postgres-data-parity.md`, and
@@ -53,12 +53,10 @@ Criterion-ready local mirrors: `.local/tasks/p0-production-postgres-availability
 
 Added `.agents/memory/production-postgres-parity.md` and indexed it in
 `MEMORY.md`. The batch was processed sequentially through PM → engineer → QA →
-issue reconciliation. #61 remains open after a real published empty-content
-result despite repaired connectivity; #62 is closed after the explicitly
-documented disposable-source verification boundary passed; #63 is open with
-state reason `reopened` and dependency-blocked until #61 genuinely passes. No
-new follow-up issue was created because all remaining blockers are already
-owned by their existing GitHub issues.
+issue reconciliation. #61, #62, and #63 are closed after the approved
+production cutover, full parity verification, and successful published smoke.
+No new follow-up issue was created because no actionable work remained outside
+the selected issue scope.
 
 This section supersedes historical status and ordering below. Scope is one
 project, `cfornesa/augment-humankind-react-node`: groom open issues for

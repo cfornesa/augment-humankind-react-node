@@ -27,10 +27,14 @@ invented target relationships.
 
 Liveness and database readiness do not prove retained public content exists.
 The published smoke can therefore remain a release blocker with
-`empty_content` even when `/health/database` and public API routes return 200;
-resolving that condition requires a separately approved production content
-cutover. Do not write production data while that approval and verification
-boundary is unresolved.
+`empty_content` even when `/health/database` and public API routes return 200.
+After explicit approval, the retained-content cutover used PITR plus a local
+mode-0600 custom-format backup, a single transaction, and redacted full-table
+reconciliation. Target-only schema drift was repaired only when separately
+approved and only for named constraints; nullable self-references were staged
+and repaired without dropping their constraints. The post-cutover smoke must
+pass before declaring the issue complete. Never store credentials, raw rows, or
+connection strings in evidence.
 
 Linked tasks/issues: production PostgreSQL availability, MySQL-to-PostgreSQL
 data parity, and production-safe parity observability (created 2026-09-06).
