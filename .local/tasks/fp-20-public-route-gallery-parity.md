@@ -1,6 +1,6 @@
 # FP-20 / GitHub #65 — Public route and gallery interaction parity
 
-Status: ACTIVE — PM pass complete; engineer pass in progress.
+Status: COMPLETE — PM, engineer, QA, reconciliation, and GitHub closure complete.
 
 Issue: https://github.com/cfornesa/augment-humankind-react-node/issues/65
 
@@ -43,3 +43,9 @@ Out of scope: public visual-system/theme parity (#66) and admin IA/visual parity
 - deterministic browser smoke at desktop and mobile viewports, including empty fixture and console-error assertion
 
 Replit-only evidence remains limited to the published-origin route smoke; no local check depends on a user-operated terminal or browser.
+
+## Handoff evidence
+
+- QA comment: GitHub issue #65, `## QA: PASS`, posted 2026-09-06.
+- Remote issue state: CLOSED, verified in GitHub after comment submission.
+- Commits: `3ab8cd5`, `21bf5b0`.
