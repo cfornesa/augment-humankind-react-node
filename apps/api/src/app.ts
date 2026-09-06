@@ -232,8 +232,13 @@ export function createApp(
       const profile = await fetchOAuthProfile(provider, code, credentials.clientId, credentials.clientSecret, `${origin}/auth/${provider}/callback`);
       const isAdmin = redirectPath.startsWith('/admin');
       const email = profile.email?.trim().toLowerCase() || null;
-      if (isAdmin && (!email || !config.adminEmails?.includes(email))) { response.redirect(302, '/admin/login?error=denied'); return; }
-      const user = await publicReadRepository.findOrCreateOAuthUser({ provider, providerSubject: profile.providerSubject, email, name: profile.displayName, image: profile.avatarUrl, role: isAdmin ? 'admin' : 'member' });
+      const login = profile.login?.trim().toLowerCase() || null;
+      const isAllowedAdmin = Boolean(
+        (email && config.adminEmails?.includes(email))
+        || (login && config.adminGithubUsernames?.includes(login))
+      );
+      if (isAdmin && !isAllowedAdmin) { response.redirect(302, '/admin/login?error=denied'); return; }
+      const user = await publicReadRepository.findOrCreateOAuthUser({ provider, providerSubject: profile.providerSubject, email, name: profile.displayName, image: profile.avatarUrl, role: (isAdmin || isAllowedAdmin) ? 'admin' : 'member' });
       const rawSessionToken = createOpaqueToken();
       await authRepository.createSession(user.id, hashSessionToken(rawSessionToken), new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000));
       response.setHeader('Set-Cookie', [

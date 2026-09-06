@@ -121,6 +121,7 @@ describe('OAuth integration routes', () => {
     oauthClientIds?: Record<string, string>;
     oauthClientSecrets?: Record<string, string>;
     adminEmails?: string[];
+    adminGithubUsernames?: string[];
     production?: boolean;
   } = {}) {
     const sessions = new Map<string, { userId: string; expiresAt: Date }>();
@@ -166,6 +167,7 @@ describe('OAuth integration routes', () => {
       cronSecret: '01234567890123456789012345678902',
       production: options.production ?? false,
       adminEmails: options.adminEmails ?? ['admin@example.test'],
+      adminGithubUsernames: options.adminGithubUsernames,
       oauthClientIds: options.oauthClientIds ?? { github: 'gh-client-id', google: 'google-client-id' },
       oauthClientSecrets: options.oauthClientSecrets ?? { github: 'gh-client-secret', google: 'google-client-secret' },
     }, undefined, publicRepository, authRepository);
@@ -276,6 +278,43 @@ describe('OAuth integration routes', () => {
       .mockResolvedValueOnce({ ok: true, json: async () => ({ sub: 'stranger-sub', email: 'stranger@example.test', name: 'Stranger' }) }));
 
     const strangerCallback = await strangerAgent.get(`/auth/google/callback?code=mock-code&state=${encodeURIComponent(strangerState)}`);
+    expect(strangerCallback.status).toBe(302);
+    expect(strangerCallback.headers.location).toBe('/admin/login?error=denied');
+    expect(sessions.size).toBe(1); // unchanged
+  });
+
+  it('authorizes admin OAuth via ADMIN_GITHUB_USERNAMES without requiring a matching email', async () => {
+    const { app, sessions, users } = mockOAuthApp({
+      adminEmails: ['admin@example.test'],
+      adminGithubUsernames: ['cfornesa'],
+    });
+
+    const agent = request.agent(app);
+    const start = await agent.get('/admin/auth/github/start');
+    const state = new URL(start.headers.location).searchParams.get('state') || '';
+
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'gh-admin-token' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 9999, login: 'cfornesa', name: 'Chris Fornesa', email: null }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ([{ email: 'personal@unlisted.test', primary: true, verified: true }]) }));
+
+    const callback = await agent.get(`/auth/github/callback?code=mock-gh-code&state=${encodeURIComponent(state)}`);
+    expect(callback.status).toBe(302);
+    expect(callback.headers.location).toBe('/admin');
+    expect(sessions.size).toBe(1);
+    expect(users[0]?.role).toBe('admin');
+
+    // Unauthorized GitHub username
+    const strangerAgent = request.agent(app);
+    const strangerStart = await strangerAgent.get('/admin/auth/github/start');
+    const strangerState = new URL(strangerStart.headers.location).searchParams.get('state') || '';
+
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'gh-stranger-token' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 10000, login: 'otheruser', name: 'Other User', email: null }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ([{ email: 'other@unlisted.test', primary: true, verified: true }]) }));
+
+    const strangerCallback = await strangerAgent.get(`/auth/github/callback?code=mock-gh-code-2&state=${encodeURIComponent(strangerState)}`);
     expect(strangerCallback.status).toBe(302);
     expect(strangerCallback.headers.location).toBe('/admin/login?error=denied');
     expect(sessions.size).toBe(1); // unchanged
