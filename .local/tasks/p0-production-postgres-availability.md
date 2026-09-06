@@ -31,19 +31,22 @@ liveness from database-backed page availability.
 
 ## Evidence and pending items
 
-- **Status:** BLOCKED / QA FAIL; GitHub remains open.
+- **Status:** QA FAIL / OPEN; GitHub remains open.
 - **Evidence so far:** On 2026-09-06, `https://augmenthumankind.com/` returned
   200 with the React shell, `/health` returned `{status:"ok", database:"configured"}`,
   while `/health/database` returned 503 with `reason:"connection_failed"` and
   `/api/site` returned 503 `service_unavailable`.
 - **Blocker class:** implementation/deployment defect.
-- **QA evidence:** Authorized republish completed, but the redacted smoke
-  still returns `/health/database` 503 `connection_failed` and 503s for the
-  DB-backed public routes. Release verification now fails closed for this
-  condition.
-- **Next action:** inspect/correct the published PostgreSQL configuration names
-  and runtime mapping without exposing values or copying production data, then
-  rerun the same public smoke and artifact-to-commit verification.
+- **QA evidence:** Commit `0a174d3` preserves Replit PostgreSQL
+  `sslmode=require` when constructing the runtime pool. Replit artifact
+  `ef81c2f3` is published after syncing repository `main`; the redacted smoke
+  now returns HTTP 200 for `/health/database`, `/api/site`,
+  `/api/navigation`, and `/api/pages`, but classifies the content state as
+  `empty_content`. The connection path is repaired; configured public content
+  is still absent from the PostgreSQL target.
+- **Next action:** keep #61 open while #62 supplies the separately guarded
+  source-to-disposable-PostgreSQL parity evidence and an independently
+  approved production cutover decision. No production import was performed.
 - **Durable memory link:** `.agents/memory/production-postgres-parity.md`.
 
 ## Discovery gate
@@ -51,8 +54,8 @@ liveness from database-backed page availability.
 - [x] Searched `_docs/tasks.md`, `.local/tasks/`, documentation, and the live
   GitHub open-issue list; no open issue covers the observed active outage.
 - [x] GitHub issue: [#61](https://github.com/cfornesa/augment-humankind-react-node/issues/61).
-- [x] Reconciled QA FAIL and retained the issue open because the production
-  database path remains unavailable.
+- [x] Reconciled QA FAIL and retained the issue open because the published
+  PostgreSQL target is reachable but has no configured public content.
 
 ## Constraints
 

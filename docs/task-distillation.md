@@ -30,9 +30,9 @@ PostgreSQL must become the complete production replica.
 
 | Order | Issue | Class / status | Dependencies | Exact next action |
 |---:|---|---|---|---|
-| 1 | [#61: Restore production PostgreSQL availability and public content](https://github.com/cfornesa/augment-humankind-react-node/issues/61) | P0 implementation/deployment defect; BLOCKED / QA FAIL (GitHub open) | none | Correct the published PostgreSQL configuration and rerun the redacted smoke; `/health/database` is still 503 `connection_failed`. |
-| 2 | [#62: Rehearse and verify MySQL-to-PostgreSQL data parity](https://github.com/cfornesa/augment-humankind-react-node/issues/62) | P0 implementation + verification boundary; BLOCKED / QA FAIL (GitHub open) | #61 for production validation; disposable work can begin independently | Provision isolated disposable MySQL/PostgreSQL endpoints, run replay/recovery, and attach the redacted parity report. |
-| 3 | [#63: Add production-safe database and parity observability](https://github.com/cfornesa/augment-humankind-react-node/issues/63) | P1 workflow/infrastructure; COMPLETE / QA PASS / closed | observes #61 | Complete: smoke command, classifier contract, operator runbook, and approved redacted production detection evidence. |
+| 1 | [#61: Restore production PostgreSQL availability and public content](https://github.com/cfornesa/augment-humankind-react-node/issues/61) | P0 implementation/deployment defect; QA FAIL (GitHub open) | none | Resolve the remaining `empty_content` result through the separately guarded parity/cutover boundary; do not import production data in #61. |
+| 2 | [#62: Rehearse and verify MySQL-to-PostgreSQL data parity](https://github.com/cfornesa/augment-humankind-react-node/issues/62) | P0 implementation + verification boundary; QA FAIL (GitHub open) | #61 for production validation; disposable work can begin independently | Run the guarded source-to-disposable-target rehearsal from an operator environment with approved source configuration. |
+| 3 | [#63: Add production-safe database and parity observability](https://github.com/cfornesa/augment-humankind-react-node/issues/63) | P1 workflow/infrastructure; PROPOSED / dependency-blocked | open #61 | Start PM/engineer/QA lifecycle only after #61 genuinely passes. |
 
 Criterion-ready local mirrors: `.local/tasks/p0-production-postgres-availability.md`,
 `.local/tasks/p0-mysql-postgres-data-parity.md`, and
@@ -52,9 +52,10 @@ Criterion-ready local mirrors: `.local/tasks/p0-production-postgres-availability
 
 Added `.agents/memory/production-postgres-parity.md` and indexed it in
 `MEMORY.md`. The batch was processed sequentially through PM → engineer → QA →
-issue reconciliation. #61 remains open after a real published connectivity
-failure; #62 remains open at the explicitly documented disposable-source
-verification boundary; #63 is closed after QA PASS. No new follow-up issue was
+issue reconciliation. #61 remains open after a real published empty-content
+result despite repaired connectivity; #62 remains open at the explicitly
+documented disposable-source verification boundary; #63 remains dependency-
+blocked. No new follow-up issue was
 created because both remaining blockers are already owned by their existing
 GitHub issues.
 

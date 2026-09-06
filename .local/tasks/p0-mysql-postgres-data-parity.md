@@ -41,13 +41,15 @@ timestamp, content/theme value, and media byte required for functional parity.
 - **Blocker class:** verification-boundary; closed #52/#54 do not cover the
   remaining actual source-to-target data rehearsal.
 - **QA evidence:** Guarded parity implementation and three contract tests pass;
-  remote/production PostgreSQL targets are rejected before source access. No
-  approved disposable MySQL source plus PostgreSQL target was available, so no
-  live report/replay/recovery evidence exists.
-- **Next action:** provision independently disposable source and target
-  endpoints, run `npm run db:parity:rehearse` with replay enabled, then run the
-  existing disposable PostgreSQL verification harness and attach the redacted
-  report.
+  remote/production PostgreSQL targets are rejected before source access. The
+  existing disposable PostgreSQL harness passes migration replay, rollback,
+  media, concurrency, and representative flow checks. No approved disposable
+  MySQL source plus PostgreSQL target was available, so no live
+  source-to-target report/replay/recovery evidence exists.
+- **Next action:** run `npm run db:parity:rehearse` with replay enabled from an
+  operator environment containing the approved read-only MySQL source
+  configuration and a loopback disposable PostgreSQL URL, then attach the
+  redacted report. Do not migrate production in this issue.
 - **Durable memory link:** `.agents/memory/production-postgres-parity.md`.
 
 ## Discovery gate
