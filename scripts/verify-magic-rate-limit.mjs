@@ -17,7 +17,7 @@ try {
   const allowed = results.filter((result) => result.allowed).length;
   const limited = results.filter((result) => !result.allowed).length;
   if (allowed !== 5 || limited !== 7) throw new Error(`Unexpected concurrent result: allowed=${allowed}, limited=${limited}`);
-  console.log(JSON.stringify({ ok: true, database: config.databaseConfig.database, requests: results.length, allowed, limited, readOnly: false }));
+  console.log(JSON.stringify({ ok: true, database: 'configured-postgresql', requests: results.length, allowed, limited, readOnly: false }));
 } finally {
   await pool.query('DELETE FROM rewrite_rate_limits WHERE scope = ? AND subject = ?', [scope, subject]);
   await pool.end();

@@ -40,3 +40,10 @@ Run these verification commands in the Replit Shell to confirm healthy setup:
 ## 5. Agent Instructions in Replit
 
 Replit Agent reads `REPLIT.md` and `README.md` upon initialization. Prompting Replit Agent should reference `REPLIT.md` to ensure it adheres to npm workspaces, single-process Express SPA serving, and PostgreSQL backing.
+## 6. Remote Reconciliation Discipline
+
+When importing a newer remote repository state through the managed GitHub connector, stage non-legacy blobs outside the workspace, limit concurrent blob requests, and reconcile runtime files instead of blindly replacing them. The remote branch may contain important product features while also carrying older `.replit`, startup, or verification behavior.
+
+**Why:** connector throttling is easy to trigger with parallel blob reads, and feature commits can coexist with local Replit hardening or race fixes that must not be regressed.
+
+**How to apply:** preserve `legacy/`, merge active source/tests/migrations, retain the working one-process Replit runtime, then run typecheck, full tests, runtime/dev verification, workflow checks, and a final legacy diff.

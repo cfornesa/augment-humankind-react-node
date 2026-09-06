@@ -1,6 +1,6 @@
 import mysql from 'mysql2/promise';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PublicReadRepository } from '../src/database.js';
+import { PublicReadRepository, type QueryableDatabase } from '../src/database.js';
 
 const localConfig = {
   host: process.env.LOCAL_DB_HOST,
@@ -19,7 +19,9 @@ describe.skipIf(!hasLocalConfig)('CMS parity writes against the disposable local
     pool = mysql.createPool({ ...localConfig, port: 3306 });
     connection = await pool.getConnection();
     await connection.beginTransaction();
-    repository = new PublicReadRepository(connection);
+    // This guarded suite exercises the historical MySQL parity source directly;
+    // the active runtime supplies the PostgreSQL compatibility adapter.
+    repository = new PublicReadRepository(connection as unknown as QueryableDatabase);
   });
 
   afterAll(async () => {

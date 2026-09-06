@@ -35,6 +35,13 @@ export function databasePoolOptions(config: DatabaseConfig, settings: DatabasePo
 }
 
 export type DatabasePool = MysqlPool | CompatPool;
+export type DatabaseClient = {
+  query: (...args: any[]) => Promise<any>;
+  beginTransaction: () => Promise<void>;
+  commit: () => Promise<void>;
+  rollback: () => Promise<void>;
+  release: () => void;
+};
 
 export function createDatabasePool(config: DatabaseConfig, settings: DatabasePoolSettings = defaultDatabasePoolSettings): DatabasePool {
   if (config.dialect === 'postgres') return createPostgresPool(config, settings);

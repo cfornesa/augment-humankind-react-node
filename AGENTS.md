@@ -1,5 +1,14 @@
 Augment Humankind Rewrite — agent context
 
+## Current active database context (supersedes historical MySQL runtime text)
+
+The active `apps/api` runtime uses PostgreSQL through `pg` and accepts only a
+`postgresql://` or `postgres://` `DATABASE_URL`. `DB_*`, `LOCAL_DB_*`, and
+`REWRITE_DATABASE_URL` do not select the active runtime. `legacy/` remains
+read-only; mysql2 is retained only where legacy-source parity tooling imports
+it. Active migrations require explicit non-production confirmation and never
+run at startup.
+
 The workflow, task lifecycle, discovery gate, and evidence rules in this file
 remain authoritative. The following repository-specific context supersedes
 any inherited example that mentions Django, Replit, Mistral, or the old

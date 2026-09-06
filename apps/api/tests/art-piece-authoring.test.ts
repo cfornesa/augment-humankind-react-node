@@ -24,25 +24,25 @@ describe('Art piece authoring and refinement', () => {
 PLAN: Full overhaul.
 
 PATCH html:
-<<<<<<< SEARCH
+${'<<<<<<< SEARCH'}
 <main></main>
-=======
+${'======='}
 <main class="active"></main>
->>>>>>> REPLACE
+${'>>>>>>> REPLACE'}
 
 PATCH css:
-<<<<<<< SEARCH
+${'<<<<<<< SEARCH'}
 body { background: white; }
-=======
+${'======='}
 body { background: black; }
->>>>>>> REPLACE
+${'>>>>>>> REPLACE'}
 
 PATCH js:
-<<<<<<< SEARCH
+${'<<<<<<< SEARCH'}
 function draw() {}
-=======
+${'======='}
 function draw() { circle(10, 10, 10); }
->>>>>>> REPLACE
+${'>>>>>>> REPLACE'}
 `;
       const patches = extractRefinePatches(output);
       expect(patches.html.length).toBe(1);

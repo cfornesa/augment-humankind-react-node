@@ -1,41 +1,53 @@
 # Database Isolation and Migration Plan
 
+## Active backend runtime
+
+The active Node API uses PostgreSQL through `pg` and only `DATABASE_URL`
+(`postgresql://` or `postgres://`). This supersedes earlier active-runtime
+MySQL coexistence guidance, which remains source-parity history only. Active
+SQL migrations are PostgreSQL migrations. Run
+`DATABASE_MIGRATION_CONFIRM=YES npm run db:migrate:local` only for a
+non-production target; the command always refuses production and API startup
+never runs migrations.
+
 ## Safety boundary
 
-The user confirmed that the rewrite must support every database-backed function
-currently possible in the PHP application. The MySQL database currently used
-by PHP is therefore the authoritative parity backend and the intended
-React/Node backend during coexistence. Its credentials remain in ignored
+The rewrite must support every database-backed function currently possible in
+the PHP application. The MySQL database currently used by PHP remains the
+authoritative read-only parity source, while PostgreSQL is the active
+React/Node runtime target. Source credentials remain in ignored
 environment/configuration storage and must never be printed, committed, or
-packaged. Explicitly authorized application reads and writes may target it;
-automated destructive tests, fixture cleanup, and migration experiments must
-target a disposable database.
+packaged. Automated destructive tests, fixture cleanup, and migration
+experiments must target a disposable PostgreSQL database.
 
 The rewrite may inspect the existing database to reconcile the complete schema,
 relationships, records, media, and behavior. A separate test target remains
 required for write, migration, rollback, and destructive failure-path
 verification.
 
-The preferred isolated test target uses `LOCAL_DB_HOST`, optional
-`LOCAL_DB_PORT` (default `3306`), `LOCAL_DB_NAME`, `LOCAL_DB_USER`, and
-`LOCAL_DB_PASS` against the developer's own MySQL installation. These variables are distinct from the shared runtime
-`DB_*` configuration and are passed to the API by the normal local dev runner.
-The deterministic disposable
-test database is reset with `npm run db:test:reset`. `.env.example` is the
-tracked template; the working copy must be an
-ignored file such as `.env.local`. `npm run db:local:verify` performs one
-connection check uses only the `LOCAL_DB_*` variables; the shared runtime uses
-explicit `DB_*` values.
+The preferred isolated target is a non-production PostgreSQL database supplied
+through `DATABASE_URL`. `.env.example` is the tracked template; working values
+belong in an ignored file such as `.env.local` or in managed environment
+secrets. Existing MySQL reset/import utilities are source-parity tooling and
+must not be pointed at the active PostgreSQL runtime.
 
 ## Controlled migration sequence
 
 The rewrite-owned local migration runner is `npm run db:migrate:local`. It
-loads only the explicitly configured `LOCAL_DB_*` connection, requires
-`LOCAL_DB_MIGRATION_CONFIRM=YES`, records each applied SQL file and SHA-256
-checksum in `rewrite_schema_migrations`, and rolls back a migration when its
-SQL fails. Re-running the command is idempotent and refuses an edited checksum.
-It does not run against the coexistence `DB_*` target and must never be used
-for the production MySQL database shared by the existing PHP site.
+loads only `DATABASE_URL`, requires `DATABASE_MIGRATION_CONFIRM=YES`, records
+each applied SQL file and SHA-256 checksum in
+`rewrite_schema_migrations`, and rolls back a migration when its SQL fails.
+Re-running the command is idempotent and refuses an edited checksum. The runner
+always refuses when `NODE_ENV=production`.
+
+The ordered PostgreSQL suite starts with
+`apps/api/migrations/0000-baseline-schema.sql`. The baseline creates the 48
+source-derived application tables other than `sessions`; `0001` and `0002`
+create rewrite-owned migration/rate-limit tables, `0003` creates fresh local
+sessions after `users` exists, and `0004` adds nullable native-upload ownership
+after both `media_files` and `users` exist. The baseline is schema-only: source
+rows, identity-sequence reconciliation after import, secret invalidation, and
+other live-data transformations remain separate controlled work.
 
 1. Measure source database size and record the measurement without exposing
    credentials. The guarded metadata audit is recorded in
@@ -49,7 +61,8 @@ for the production MySQL database shared by the existing PHP site.
 3. Exclude session, verification-token, OAuth, platform-token, AI-key, and
    syndication-credential tables from local copies; record an export checksum,
    timestamp, schema version, and provenance.
-4. Import only into the isolated rewrite-development database.
+4. Translate and import only into the isolated PostgreSQL rewrite-development
+   database.
    `LOCAL_DB_SYNC_CONFIRM=YES LOCAL_DB_SYNC_TABLES=audit_log_events npm run
    db:sync:local` performs an explicitly allowlisted refresh transactionally
    from the guarded read-only source. Credential/session tables, wildcard
@@ -58,16 +71,15 @@ for the production MySQL database shared by the existing PHP site.
    server's packet limit, while each chunk explicitly preserves the source
    `updated_at` value. Driver-returned JSON objects are serialized as JSON
    strings before insert so JSON validation constraints remain intact.
-5. Reset the disposable test database with `npm run db:test:reset`; it copies
-   only from the local rewrite database.
+5. Reset the disposable PostgreSQL test database using reviewed,
+   PostgreSQL-specific tooling before running destructive integration tests.
 6. Verify row counts, foreign keys, ownership, timestamps, slugs, redirects,
    drafts, version history, provenance, and media byte hashes.
 7. Repeat the import to prove idempotency or document intentional reset steps.
 
-For local mutation tests, run `npm run db:test:reset`. This command resets only
-the deterministic disposable database named `${LOCAL_DB_NAME}_test`, copies
-tables from the already-sanitized local rewrite database, and never reads
-`DB_*` or the live PHP target.
+The existing `npm run db:test:reset` command is retained only for historical
+MySQL source-parity verification. It is not an active PostgreSQL reset command
+and must not be used against `DATABASE_URL`.
 
 Identity and content should be preserved for parity, but session material,
 password-reset tokens, OAuth access/refresh tokens, provider secrets, and

@@ -20,7 +20,7 @@ const app = createApp(
 );
 
 const server = app.listen(port, host, () => {
-  console.log(`API listening: ${startupSummary(config)}`);
+  console.log(`API listening: ${startupSummary(config, host)}`);
 });
 
 let shutdownPromise: Promise<void> | undefined;

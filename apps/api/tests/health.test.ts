@@ -11,7 +11,7 @@ import { type AuthRepository, type AuthUser } from '../src/auth.js';
 
 describe('GET /health', () => {
   it('returns a database-independent readiness response', async () => {
-    const response = await request(createApp()).get('/health');
+    const response = await request(createApp({ port: 3001, jsonBodyLimit: '1mb', database: 'not_configured' })).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok', service: 'api', database: 'not_configured' });
@@ -1493,7 +1493,7 @@ describe('API boundaries', () => {
   });
 
   it('reports database readiness separately from API readiness', async () => {
-    const response = await request(createApp()).get('/health/database');
+    const response = await request(createApp({ port: 3001, jsonBodyLimit: '1mb', database: 'not_configured' })).get('/health/database');
 
     expect(response.status).toBe(503);
     expect(response.body).toEqual({

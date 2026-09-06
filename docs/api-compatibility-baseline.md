@@ -4,6 +4,14 @@ This is a rewrite-facing summary of the legacy `docs/api.md`. It records
 observable contracts that must be verified before replacing the PHP handlers.
 It is not permission to expose every internal handler as a new public API.
 
+## Active database compatibility
+
+The public API contract is database-neutral. The active Node API uses
+PostgreSQL via `DATABASE_URL`; its internal compatibility adapter preserves
+the repository's mysql2-style `[rowsOrMetadata, fields]` result shape, insert
+IDs, affected-row metadata, transactions, and supported legacy SQL forms.
+This is an implementation detail and does not change public routes or payloads.
+
 ## Public read contracts
 
 - The native exhibit-collection projection reads active `collections` joined to

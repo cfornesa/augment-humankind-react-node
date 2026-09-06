@@ -13,12 +13,11 @@ This is the authoritative durable-memory index for the React/Node rewrite.
 - migration-and-deployment.md
 - content-and-data-integrity.md
 - ai-and-provider-failures.md
-- Agentic authoring follows plan → preview → approve; proposal/base-version
-  binding and scoped layer semantics are in `ai-and-provider-failures.md` (#56/#57).
+- [Agentic authoring](ai-and-provider-failures.md) — plan → preview → approve, with proposal/base-version binding and scoped layer semantics.
 - collaboration-and-verification.md
 - theme-runtime-boundary.md
 - hosting-target-and-data-portability.md
-- replit-import-and-architecture.md
+- [Replit import discipline](replit-import-and-architecture.md) — stage remote non-legacy source and preserve local runtime hardening during reconciliation.
 
 Current decision: Replit with PostgreSQL is the approved primary architecture.
 Account-specific Replit deployment evidence is a later release-verification
