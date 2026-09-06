@@ -40,6 +40,16 @@ each applied SQL file and SHA-256 checksum in
 Re-running the command is idempotent and refuses an edited checksum. The runner
 always refuses when `NODE_ENV=production`.
 
+If a Replit development database has an older checksum recorded for the
+idempotent `0002-shared-rate-limits.sql` migration, the normal fail-closed
+check will stop before later migrations. After confirming the Shell is using
+the Replit development `DATABASE_URL`, an operator may reconcile only that
+named metadata row with both
+`POSTGRES_MIGRATION_CHECKSUM_REPAIR=0002-shared-rate-limits.sql` and
+`POSTGRES_MIGRATION_CHECKSUM_REPAIR_CONFIRM=YES`. The runner rejects every
+other checksum repair; it never edits the historical SQL or drops migration
+history.
+
 The ordered PostgreSQL suite starts with
 `apps/api/migrations/0000-baseline-schema.sql`. The baseline creates the 48
 source-derived application tables other than `sessions`; `0001` and `0002`

@@ -107,3 +107,15 @@ implements portable runtime, durable media/jobs, and browser security checks.
 Replit account limits, deployment logs, restart/scheduler behavior, and
 published rollback are later deployment-only evidence. Former #19 is closed as
 not planned and is not a rewrite task.
+
+## Publish schema-gate repair
+
+The retained `art_piece_versions` history permits duplicate
+`version_number` values. The constraint named
+`art_piece_versions_piece_version_unique` is therefore target-only drift and
+must not be added during a publish. The PostgreSQL migration
+`0005-remove-invalid-version-uniqueness.sql` removes that constraint
+idempotently without deleting or rewriting rows. Apply the migration to the
+Replit development database, confirm the schema review no longer proposes the
+constraint, and only then republish. Never select the schema gate's
+delete-data option as a repair.
