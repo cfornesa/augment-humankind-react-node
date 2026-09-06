@@ -32,7 +32,7 @@ PostgreSQL must become the complete production replica.
 |---:|---|---|---|---|
 | 1 | [#61: Restore production PostgreSQL availability and public content](https://github.com/cfornesa/augment-humankind-react-node/issues/61) | P0 implementation/deployment defect; QA FAIL (GitHub open) | none | Resolve the remaining `empty_content` result through the separately guarded parity/cutover boundary; do not import production data in #61. |
 | 2 | [#62: Rehearse and verify MySQL-to-PostgreSQL data parity](https://github.com/cfornesa/augment-humankind-react-node/issues/62) | P0 implementation + verification boundary; QA FAIL (GitHub open) | #61 for production validation; disposable work can begin independently | Run the guarded source-to-disposable-target rehearsal from an operator environment with approved source configuration. |
-| 3 | [#63: Add production-safe database and parity observability](https://github.com/cfornesa/augment-humankind-react-node/issues/63) | P1 workflow/infrastructure; COMPLETE / QA PASS / closed | observes #61 | Complete: smoke command, deterministic classifier tests, operator runbook, and approved redacted production detection evidence. |
+| 3 | [#63: Add production-safe database and parity observability](https://github.com/cfornesa/augment-humankind-react-node/issues/63) | P1 workflow/infrastructure; PROPOSED / dependency-blocked | open #61 | Start PM/engineer/QA lifecycle only after #61 genuinely passes. |
 
 Criterion-ready local mirrors: `.local/tasks/p0-production-postgres-availability.md`,
 `.local/tasks/p0-mysql-postgres-data-parity.md`, and
