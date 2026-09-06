@@ -39,6 +39,9 @@ contains names only:
 - Database: Replit's PostgreSQL `DATABASE_URL` secret. Explicit `DB_HOST`,
   `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` with `DB_DIALECT=postgres` are
   supported for isolated verification only.
+- Replit-managed PostgreSQL URLs may include `sslmode=require`; the runtime
+  must preserve that requirement when constructing the `pg` pool rather than
+  reducing the URL to host, port, and credentials.
 - Application security: `SESSION_SECRET`, `CRON_SECRET`, and
   `AI_SETTINGS_ENCRYPTION_KEY` when encrypted provider settings are enabled.
 - Optional provider credentials: each configured `*_CLIENT_ID` and

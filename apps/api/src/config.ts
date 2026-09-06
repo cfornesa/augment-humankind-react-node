@@ -67,6 +67,7 @@ export type DatabaseConfig = {
   database: string;
   user: string;
   password: string;
+  ssl?: boolean;
 };
 
 export type AppConfig = {
@@ -111,6 +112,7 @@ function parseDatabaseUrl(value: string): DatabaseConfig {
   const isPostgres = ['postgres:', 'postgresql:'].includes(url.protocol);
   const port = url.port ? Number(url.port) : (isPostgres ? 5432 : 3306);
   if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error('Invalid local database URL');
+  const sslMode = url.searchParams.get('sslmode')?.toLowerCase();
   return {
     dialect: isPostgres ? 'postgres' : 'mysql',
     host: url.hostname,
@@ -118,6 +120,7 @@ function parseDatabaseUrl(value: string): DatabaseConfig {
     database: decodeURIComponent(url.pathname.slice(1)),
     user: url.username ? decodeURIComponent(url.username) : (process.env.USER || 'postgres'),
     password: decodeURIComponent(url.password),
+    ...(isPostgres && ['require', 'verify-ca', 'verify-full'].includes(sslMode || '') ? { ssl: true } : {}),
   };
 }
 
