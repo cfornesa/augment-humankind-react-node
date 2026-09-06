@@ -17,21 +17,20 @@ functional authentication, environment variable reconciliation, and database par
 
 | Order | Issue / goal | Dependencies | Priority / status | Duplicate or coverage links | Owner and exact next action |
 |---:|---|---|---|---|---|
-| 1 | [#60](https://github.com/cfornesa/augment-humankind-react-node/issues/60): Enable OAuth sign-in with a supported provider | Closed #54/#55/#58 | P0; OPEN, ready for PM grooming | Covers GitHub and Google OAuth; unconfigured providers degrade gracefully and are removed from login UI | Auth/API engineer / security QA: PM grooms acceptance matrix, then engineer implements provider-bound UI and validates callback origin with user's client IDs |
-| 2 | [#59](https://github.com/cfornesa/augment-humankind-react-node/issues/59): Enable production email delivery for sign-in and contact flows | — | P1; BLOCKED / verification-boundary | User lacks SMTP account credentials; omitting SMTP starts cleanly without errors | Mail/API engineer: blocked until SMTP credentials exist or user authorizes retiring contact mail in favor of OAuth |
+| 1 | [#60](https://github.com/cfornesa/augment-humankind-react-node/issues/60): Enable OAuth sign-in with a supported provider | Closed #54/#55/#58 | P0; CLOSED / QA PASS (`2d12dff`) | Covers GitHub and Google OAuth; unconfigured providers degrade gracefully and are removed from login UI | Complete: verified by `apps/api/tests/oauth.test.ts` (18/18 passed), `npm run check`, and `replit:verify` |
+| 2 | [#59](https://github.com/cfornesa/augment-humankind-react-node/issues/59): Enable production email delivery for sign-in and contact flows | — | P1; CLOSED / RETIRED | Retired in favor of OAuth (#60) per repository owner authorization | Complete: unconfigured SMTP starts cleanly with `config.smtp = undefined`; login UI hides email sign-in |
 
 ## Dependency and scope rationale
 
-#60 is prioritized as P0 because the user possesses GitHub and Google OAuth application client details. Implementing #60 enables full member and admin authentication in local and Replit environments without requiring an email provider.
-Unused providers (WordPress, Microsoft, Facebook) and SMTP degrade gracefully in the backend: omitting them does not cause startup failures. During #60, the login UI should be updated so it dynamically displays only buttons for configured providers.
-#59 is blocked because the user does not have access to the SMTP account. Completely omitting SMTP environment variables allows the server to boot cleanly in both development and production.
+Both backlog issues have reached terminal status. #60 is completed and verified with passing QA evidence on GitHub. #59 was closed as retired per explicit user authorization.
+Unused providers (WordPress, Microsoft, Facebook) and SMTP degrade gracefully in the backend: omitting them does not cause startup failures. The login UI dynamically queries `/api/auth/providers` and renders only configured provider buttons, cleanly hiding unconfigured providers and mail delivery.
 
 ## Blocker triage and follow-up decisions
 
 | Finding / current versus required behavior | Class | Coverage decision | Owner / evidence boundary / next action |
 |---|---|---|---|
-| User lacks access to SMTP email account; contact form and magic link delivery unusable without mail sender | verification-boundary / decision gate | Existing #59; marked BLOCKED | Mail engineer: keep #59 open but blocked until SMTP provider credentials are provided, or user approves retiring email delivery |
-| Login UI displays hardcoded buttons for unconfigured providers (Microsoft, Facebook), returning 503 if clicked | implementation-defect | Covered by #60 scope | Auth engineer / QA: groom #60 to ensure login UI only presents configured providers (GitHub and Google) |
+| User lacks access to SMTP email account; contact form and magic link delivery retired in favor of OAuth | decision gate / resolved | Issue #59 closed as retired | Mail engineer: SMTP optional; email sign-in form dynamically hidden when unconfigured |
+| Login UI displayed hardcoded buttons for unconfigured providers (Microsoft, Facebook), returning 503 if clicked | implementation-defect / resolved | Covered and resolved by #60 | Auth engineer: `/api/auth/providers` reports active providers; UI only displays configured buttons |
 | Replit uses internal PostgreSQL, raising concern over local database parity and import | non-actionable (already architected) | Resolved by #54 | Database engineer: `npm run db:postgres:verify` provides complete local PostgreSQL testability without Replit data export |
 | Legacy variables (`RECAPTCHA_*`, `SMTP_ENCRYPTION`, `PLATFORM_*`) in past environment notes | non-actionable | Reconciled in `.env.example` | Operator: use updated `.env.example` containing only active rewrite variables |
 
