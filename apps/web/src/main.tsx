@@ -1306,14 +1306,20 @@ function AdminPieceForm({
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [templates, setTemplates] = useState<AdminStarterTemplate[]>([]);
   const [selectedTemplateKey, setSelectedTemplateKey] = useState('');
+  const [agentInstruction, setAgentInstruction] = useState('');
+  const [agentTarget, setAgentTarget] = useState('auto');
+  const [agentClarification, setAgentClarification] = useState<string | null>(null);
+  const [isAgentOrchestrating, setIsAgentOrchestrating] = useState(false);
   const [proposal, setProposal] = useState<{
     plan: string;
+    targets?: string[];
     htmlCode: string;
     cssCode: string;
     generatedCode: string;
     sonicParams: unknown;
     draftVersionId: number | null;
     baseVersionNumber: number;
+    structuredSpec?: unknown;
   } | null>(null);
   const [activeDiffTab, setActiveDiffTab] = useState<'js' | 'css' | 'html'>('js');
   const runtimeFrameRef = useRef<HTMLIFrameElement>(null);
@@ -1549,23 +1555,100 @@ function AdminPieceForm({
     }
   }
 
+  async function runAgentOrchestration() {
+    if (!agentInstruction.trim()) {
+      setMessage('Please enter an instruction for the Agentic Assistant.');
+      return;
+    }
+    setIsAgentOrchestrating(true);
+    setMessage('Orchestrating agentic plan & targeted changes…');
+    setAgentClarification(null);
+
+    const targets = agentTarget !== 'auto' ? [agentTarget] : undefined;
+    const url = piece?.id ? `/api/admin/pieces/${piece.id}/agent/plan-and-prepare` : '/api/admin/pieces/agent/plan-and-prepare';
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          instruction: agentInstruction,
+          requestedTargets: targets,
+          pieceId: piece?.id || null,
+          title: draft.title,
+          engine: draft.engine,
+          templateKey: selectedTemplateKey || undefined,
+        }),
+      });
+
+      const body = (await response.json()) as any;
+      setIsAgentOrchestrating(false);
+
+      if (response.status === 403) {
+        setMessage(`Security Policy: ${body.message || 'Operation disallowed.'}`);
+        return;
+      }
+      if (body.status === 'needs_clarification') {
+        setAgentClarification(body.message);
+        setMessage('The agent requires clarification on your instruction before proceeding.');
+        return;
+      }
+      if (!response.ok || body.status !== 'proposal_ready') {
+        setMessage(`Agentic orchestration failed (${body.message || body.error || response.status}).`);
+        return;
+      }
+
+      setProposal({
+        plan: body.plan,
+        targets: body.targets,
+        htmlCode: body.proposedCode.htmlCode,
+        cssCode: body.proposedCode.cssCode,
+        generatedCode: body.proposedCode.generatedCode,
+        sonicParams: body.proposedSettings?.sonicParams,
+        draftVersionId: body.proposalId || null,
+        baseVersionNumber: body.baseVersionNumber ?? draft.currentVersionNumber,
+        structuredSpec: {
+          orchestration: 'agentic_v1',
+          plan: body.plan,
+          targets: body.targets,
+          baseVersionNumber: body.baseVersionNumber,
+          sequenceToken: body.sequenceToken,
+        },
+      });
+      setMessage('Agentic proposal ready! Review the plan, target diff, and isolated preview below.');
+      if (body.proposalId) onSaved();
+    } catch {
+      setIsAgentOrchestrating(false);
+      setMessage('Network error communicating with agentic orchestrator.');
+    }
+  }
+
   async function acceptProposal() {
     if (!proposal) return;
     setMessage('Accepting proposal…');
     if (piece?.id) {
       try {
-        const response = await fetch(`/api/admin/pieces/${piece.id}/refine-save`, {
+        const endpoint = proposal.structuredSpec ? `/api/admin/pieces/${piece.id}/agent/approve` : `/api/admin/pieces/${piece.id}/refine-save`;
+        const response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
           credentials: 'same-origin',
           body: JSON.stringify({
+            proposalId: proposal.draftVersionId,
             draftVersionId: proposal.draftVersionId,
             expectedVersionNumber: proposal.baseVersionNumber,
-            prompt: draft.prompt,
+            prompt: draft.prompt || agentInstruction || 'Agentic edit',
+            code: {
+              htmlCode: proposal.htmlCode,
+              cssCode: proposal.cssCode,
+              generatedCode: proposal.generatedCode,
+            },
             htmlCode: proposal.htmlCode,
             cssCode: proposal.cssCode,
             generatedCode: proposal.generatedCode,
             sonicParams: proposal.sonicParams,
+            structuredSpec: proposal.structuredSpec,
           }),
         });
         if (response.status === 409) {
@@ -1586,7 +1669,7 @@ function AdminPieceForm({
           currentVersionNumber: body.versionNumber || cur.currentVersionNumber + 1,
         }));
         setProposal(null);
-        setMessage('Proposal accepted and promoted to current version.');
+        setMessage('Proposal accepted and promoted to current version atomically.');
         onSaved();
       } catch {
         setMessage('Error accepting proposal.');
@@ -1603,7 +1686,19 @@ function AdminPieceForm({
     }
   }
 
-  function rejectProposal() {
+  async function rejectProposal() {
+    if (piece?.id && proposal?.draftVersionId) {
+      try {
+        await fetch(`/api/admin/pieces/${piece.id}/agent/reject`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+          credentials: 'same-origin',
+          body: JSON.stringify({ proposalId: proposal.draftVersionId }),
+        });
+      } catch {
+        // ignore
+      }
+    }
     setProposal(null);
     setMessage('Proposal rejected. Active version was not changed. (Recorded draft attempt remains in history.)');
     onSaved();
@@ -1649,6 +1744,52 @@ function AdminPieceForm({
         Title
         <input required maxLength={255} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
       </label>
+
+      <fieldset className="agentic-panel">
+        <legend>Agentic Plan &rarr; Preview &rarr; Approve (Creation & Layer Editing)</legend>
+        <div className="agentic-budget">
+          <span><strong>Budget:</strong> 3 Steps (Plan &rarr; Prepare &rarr; Validate)</span>
+          <span><strong>Timeout:</strong> 30s</span>
+          <span><strong>Payload Limit:</strong> 500 KB per field</span>
+        </div>
+        <label>
+          Agent instruction
+          <textarea
+            maxLength={20000}
+            placeholder="e.g. 'change the particle speed and color to cyan' or 'create a generative soundscape with harmonic motion'"
+            value={agentInstruction}
+            onChange={(e) => setAgentInstruction(e.target.value)}
+          />
+        </label>
+        <label>
+          Target layer / region
+          <select value={agentTarget} onChange={(e) => setAgentTarget(e.target.value)}>
+            <option value="auto">Auto-detect from instruction</option>
+            <option value="visual-object">Visual Objects / Geometry</option>
+            <option value="background">Background & Backdrop</option>
+            <option value="audio">Audio Synth & Sonic Params</option>
+            <option value="overlay">Camera Overlay / Viewfinder</option>
+            <option value="settings">Settings & Metadata</option>
+            <option value="js">JavaScript Logic</option>
+            <option value="css">CSS Styling</option>
+            <option value="html">HTML Structure</option>
+          </select>
+        </label>
+        {agentClarification && (
+          <div className="clarification-banner" role="alert">
+            <strong>Clarification Needed:</strong> {agentClarification}
+          </div>
+        )}
+        <button
+          className="button"
+          type="button"
+          disabled={isAgentOrchestrating}
+          onClick={() => void runAgentOrchestration()}
+        >
+          {isAgentOrchestrating ? 'Orchestrating…' : 'Plan & Prepare Changes'}
+        </button>
+      </fieldset>
+
       <fieldset>
         <legend>AI Generation & Scoped Refinement</legend>
         <label>
@@ -1698,6 +1839,16 @@ function AdminPieceForm({
           <div className="proposal-plan">
             <strong>Stated Plan</strong>
             <pre>{proposal.plan}</pre>
+            {proposal.targets && proposal.targets.length > 0 && (
+              <div style={{ marginTop: '0.5rem' }}>
+                <strong>Targeted Layers:</strong>{' '}
+                {proposal.targets.map((t) => (
+                  <span key={t} className="badge" style={{ marginRight: '0.35rem' }}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
           <fieldset>
             <legend>Editable Proposed Source</legend>
@@ -1797,10 +1948,20 @@ function AdminPieceForm({
           </div>
           <div className="proposal-actions">
             <button className="button" type="button" onClick={() => void acceptProposal()}>
-              Accept proposal
+              Approve proposal
             </button>
-            <button className="button secondary-button" type="button" onClick={rejectProposal}>
-              Reject proposal
+            <button
+              className="button secondary-button"
+              type="button"
+              onClick={() => {
+                setMessage('Edit your instruction above and click Plan & Prepare to revise.');
+                window.scrollTo({ top: 300, behavior: 'smooth' });
+              }}
+            >
+              Revise request
+            </button>
+            <button className="button secondary-button" type="button" onClick={() => void rejectProposal()}>
+              Reject / Cancel
             </button>
           </div>
         </div>

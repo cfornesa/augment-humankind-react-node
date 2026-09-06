@@ -55,6 +55,11 @@ import {
   type AiOperation,
 } from './ai-provider.js';
 import {
+  AgenticPieceOrchestrator,
+  detectTargets,
+  ALLOWED_TARGETS,
+} from './agentic-orchestrator.js';
+import {
   cookieHeader as makeCookieHeader,
   createCsrfToken,
   createOpaqueToken,
@@ -1220,6 +1225,210 @@ export function createApp(
         : 'ai_provider_failed';
       response.status(code === 'ai_provider_invalid_response' ? 502 : 503).json({ error: code });
     }
+  });
+
+  app.post(['/api/admin/pieces/agent/plan-and-prepare', '/admin/pieces/agent/plan-and-prepare'], async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context || !publicReadRepository) { if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' }); return; }
+    if (!await requireFeatureForCreate('ai_pieces_code', context, response)) return;
+    if (!config.sessionSecret || !verifyRequestCsrf(request, context.sessionHash, config.sessionSecret)) { response.status(403).json({ error: 'csrf_invalid' }); return; }
+
+    const instruction = typeof request.body?.instruction === 'string' ? request.body.instruction.trim() : '';
+    if (!instruction || instruction.length > 20_000) {
+      response.status(422).json({ error: 'invalid_instruction' });
+      return;
+    }
+
+    const pieceId = Number(request.body?.pieceId ?? request.body?.piece_id) || null;
+    const title = typeof request.body?.title === 'string' ? request.body.title.trim() : 'Agentic Piece';
+    const engine = typeof request.body?.engine === 'string' && /^[a-z0-9_-]{1,16}$/i.test(request.body.engine) ? request.body.engine : 'p5';
+    const templateKey = typeof request.body?.templateKey === 'string' ? request.body.templateKey : undefined;
+    const requestedTargets = Array.isArray(request.body?.requestedTargets) ? request.body.requestedTargets : undefined;
+
+    const orchestrator = new AgenticPieceOrchestrator(publicReadRepository, config.aiProvider);
+
+    try {
+      const result = pieceId
+        ? await orchestrator.planAndPreparePieceEdit({
+            pieceId,
+            instruction,
+            requestedTargets,
+            actorId: context.user.id,
+          })
+        : await orchestrator.planAndPreparePieceCreate({
+            title,
+            instruction,
+            engine,
+            templateKey,
+            requestedTargets,
+            actorId: context.user.id,
+          });
+
+      if (result.status === 'forbidden') {
+        response.status(403).json({ error: 'forbidden_operation', message: result.message });
+        return;
+      }
+      response.json(result);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.startsWith('canvas_engine_html_modification_disallowed')) {
+        response.status(422).json({ error: 'invalid_target', message: msg });
+      } else if (msg.startsWith('proposal_payload_exceeds_budget')) {
+        response.status(422).json({ error: 'payload_too_large', message: msg });
+      } else if (msg === 'piece_not_found') {
+        response.status(404).json({ error: 'not_found' });
+      } else {
+        response.status(503).json({ error: 'agentic_orchestration_failed', message: msg });
+      }
+    }
+  });
+
+  app.post(['/api/admin/pieces/:id/agent/plan-and-prepare', '/admin/pieces/:id/agent/plan-and-prepare'], async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context || !publicReadRepository) { if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' }); return; }
+    if (!await requireFeatureForCreate('ai_pieces_code', context, response)) return;
+    if (!config.sessionSecret || !verifyRequestCsrf(request, context.sessionHash, config.sessionSecret)) { response.status(403).json({ error: 'csrf_invalid' }); return; }
+
+    const pieceId = Number(request.params.id);
+    if (!Number.isInteger(pieceId) || pieceId < 1) { response.status(404).json({ error: 'not_found' }); return; }
+
+    const instruction = typeof request.body?.instruction === 'string' ? request.body.instruction.trim() : '';
+    if (!instruction || instruction.length > 20_000) {
+      response.status(422).json({ error: 'invalid_instruction' });
+      return;
+    }
+
+    const requestedTargets = Array.isArray(request.body?.requestedTargets) ? request.body.requestedTargets : undefined;
+    const orchestrator = new AgenticPieceOrchestrator(publicReadRepository, config.aiProvider);
+
+    try {
+      const result = await orchestrator.planAndPreparePieceEdit({
+        pieceId,
+        instruction,
+        requestedTargets,
+        actorId: context.user.id,
+      });
+
+      if (result.status === 'forbidden') {
+        response.status(403).json({ error: 'forbidden_operation', message: result.message });
+        return;
+      }
+      response.json(result);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.startsWith('canvas_engine_html_modification_disallowed')) {
+        response.status(422).json({ error: 'invalid_target', message: msg });
+      } else if (msg.startsWith('proposal_payload_exceeds_budget')) {
+        response.status(422).json({ error: 'payload_too_large', message: msg });
+      } else if (msg === 'piece_not_found') {
+        response.status(404).json({ error: 'not_found' });
+      } else {
+        response.status(503).json({ error: 'agentic_orchestration_failed', message: msg });
+      }
+    }
+  });
+
+  app.post(['/api/admin/pieces/:id/agent/approve', '/admin/pieces/:id/agent/approve'], async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context || !publicReadRepository) { if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' }); return; }
+    if (!await requireFeatureForCreate('ai_pieces_code', context, response)) return;
+    if (!config.sessionSecret || !verifyRequestCsrf(request, context.sessionHash, config.sessionSecret)) { response.status(403).json({ error: 'csrf_invalid' }); return; }
+
+    const pieceId = Number(request.params.id);
+    if (!Number.isInteger(pieceId) || pieceId < 1) { response.status(404).json({ error: 'not_found' }); return; }
+
+    const body = request.body as Record<string, unknown> | undefined;
+    const proposalId = Number(body?.proposalId ?? body?.proposal_id);
+    if (!Number.isInteger(proposalId) || proposalId < 1) {
+      response.status(422).json({ error: 'invalid_proposal_id' });
+      return;
+    }
+
+    const expectedVersionNumber = body?.expectedVersionNumber != null
+      ? Number(body.expectedVersionNumber)
+      : body?.expected_version_number != null
+      ? Number(body.expected_version_number)
+      : undefined;
+
+    const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : 'Approved agentic edit';
+    const code = ['htmlCode', 'cssCode', 'generatedCode'].every((k) => body?.[k] == null || typeof body[k] === 'string') && (body?.htmlCode != null || body?.cssCode != null || body?.generatedCode != null)
+      ? {
+          htmlCode: String(body?.htmlCode ?? body?.html_code ?? ''),
+          cssCode: String(body?.cssCode ?? body?.css_code ?? ''),
+          generatedCode: String(body?.generatedCode ?? body?.generated_code ?? ''),
+        }
+      : undefined;
+
+    const sonicParams = body?.sonicParams ?? body?.sonic_params;
+    const structuredSpec = body?.structuredSpec ?? body?.structured_spec;
+
+    const result = await publicReadRepository.promoteDraftToCurrent(pieceId, proposalId, {
+      prompt,
+      code,
+      sonicParams,
+      structuredSpec,
+      expectedVersionNumber,
+    });
+
+    if (result === 'stale_base_version') {
+      response.status(409).json({ error: 'stale_base_version', message: 'The base version has changed concurrently. Please review the updated version and generate a new proposal.' });
+      return;
+    }
+    if (result === 'not_found') {
+      response.status(404).json({ error: 'not_found' });
+      return;
+    }
+
+    try {
+      await publicReadRepository.recordAuditEvent({
+        eventType: 'admin',
+        scope: 'agentic_piece_approve',
+        targetType: 'art_piece',
+        targetId: String(pieceId),
+        outcome: 'success',
+        httpStatus: 200,
+        metadata: {
+          actor_user_id: context.user.id,
+          proposal_id: proposalId,
+          version_id: result.versionId,
+          version_number: result.versionNumber,
+        },
+      });
+    } catch {
+      // preserve audit failure
+    }
+
+    response.json({ ok: true, approved: true, versionId: result.versionId, versionNumber: result.versionNumber });
+  });
+
+  app.post(['/api/admin/pieces/:id/agent/reject', '/admin/pieces/:id/agent/reject'], async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context || !publicReadRepository) { if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' }); return; }
+    if (!config.sessionSecret || !verifyRequestCsrf(request, context.sessionHash, config.sessionSecret)) { response.status(403).json({ error: 'csrf_invalid' }); return; }
+
+    const pieceId = Number(request.params.id);
+    if (!Number.isInteger(pieceId) || pieceId < 1) { response.status(404).json({ error: 'not_found' }); return; }
+
+    const proposalId = Number(request.body?.proposalId ?? request.body?.proposal_id);
+
+    try {
+      await publicReadRepository.recordAuditEvent({
+        eventType: 'admin',
+        scope: 'agentic_piece_reject',
+        targetType: 'art_piece',
+        targetId: String(pieceId),
+        outcome: 'success',
+        httpStatus: 200,
+        metadata: {
+          actor_user_id: context.user.id,
+          proposal_id: proposalId || null,
+        },
+      });
+    } catch {
+      // preserve
+    }
+
+    response.json({ ok: true, rejected: true, proposalId: proposalId || null });
   });
 
   app.post(['/api/admin/pages/sections/:id/ai-accept', '/admin/pages/sections/:id/ai-accept'], async (request, response) => {

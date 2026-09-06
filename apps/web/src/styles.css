@@ -122,6 +122,9 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .diff-line-same { color: #8b949e; display: block; }
 .proposal-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
 .badge { display: inline-block; padding: 0.15rem 0.4rem; font-size: 0.75rem; font-weight: 600; border-radius: 0.2rem; background: #e7e2d8; color: #555; }
+.agentic-panel { border: 2px dashed #b1682c; background: #faf8f3; padding: 1.25rem; border-radius: 0.35rem; display: grid; gap: 0.85rem; margin-top: 1rem; }
+.agentic-budget { font-size: 0.85rem; color: #686d64; display: flex; gap: 1rem; flex-wrap: wrap; }
+.clarification-banner { background: #fff3cd; color: #664d03; border-left: 4px solid #ffc107; padding: 0.75rem 1rem; border-radius: 0.2rem; }
 
 .theme-runtime iframe { background: var(--color-background); border: 1px solid var(--color-border); display: block; min-height: 8rem; width: 100%; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }

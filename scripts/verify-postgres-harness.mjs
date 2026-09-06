@@ -181,9 +181,10 @@ try {
     engine: 'p5',
     generationMode: 'p5',
     prompt: 'sibling draft',
-    code: { generatedCode: 'setup();' },
+    code: { htmlCode: '', cssCode: '', generatedCode: 'setup();' },
     sequenceToken: 'harness-seq-1',
     attemptNumber: 1,
+    structuredSpec: { orchestration: 'agentic_v1', plan: 'sibling plan' },
   });
 
   // Persist draft attempt 2 (to be promoted)
@@ -192,9 +193,10 @@ try {
     engine: 'p5',
     generationMode: 'p5',
     prompt: 'winning draft',
-    code: { generatedCode: 'setup(); draw();' },
+    code: { htmlCode: '', cssCode: '', generatedCode: 'setup(); draw();' },
     sequenceToken: 'harness-seq-1',
     attemptNumber: 2,
+    structuredSpec: { orchestration: 'agentic_v1', plan: 'winning plan', targets: ['visual-object'] },
   });
 
   // Verify draft isolation: public reads must exclude draft attempts
@@ -209,8 +211,9 @@ try {
 
   // Stale version guard: expectedVersionNumber = 99 should conflict (current is 1)
   const staleCheck = await pgRepo.promoteDraftToCurrent(testPieceId, promoteDraftId, {
+    prompt: 'conflict draft',
     expectedVersionNumber: 99,
-    code: { generatedCode: 'conflict();' },
+    code: { htmlCode: '', cssCode: '', generatedCode: 'conflict();' },
   });
   if (staleCheck !== 'stale_base_version') {
     throw new Error(`Expected stale_base_version, received ${staleCheck}`);
@@ -220,7 +223,8 @@ try {
   const promoteResult = await pgRepo.promoteDraftToCurrent(testPieceId, promoteDraftId, {
     expectedVersionNumber: 1,
     prompt: 'promoted winning draft',
-    code: { generatedCode: 'setup(); draw(); // promoted' },
+    code: { htmlCode: '', cssCode: '', generatedCode: 'setup(); draw(); // promoted' },
+    structuredSpec: { orchestration: 'agentic_v1', plan: 'promoted plan', targets: ['visual-object'] },
   });
   if (typeof promoteResult === 'string' || promoteResult.versionNumber !== 2) {
     throw new Error('Promotion to version 2 failed');
