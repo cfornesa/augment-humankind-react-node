@@ -618,6 +618,14 @@ function publicMediaAsset(row: MediaAssetRow) {
   };
 }
 
+export interface PublicPostsOptions {
+  limit?: number;
+  offset?: number;
+  q?: string;
+  cat?: string;
+  sort?: 'newest' | 'oldest' | 'relevance';
+}
+
 export class PublicReadRepository implements AuthRepository {
   constructor(private readonly database: QueryableDatabase) {}
 
@@ -764,7 +772,10 @@ export class PublicReadRepository implements AuthRepository {
     const row = (Array.isArray(rows) ? rows[0] : undefined) as Record<string, unknown> | undefined;
     if (!row) return null;
     const [email, rowContext] = String(row.identifier).split('|');
-    if (!email || rowContext !== context) return null;
+    if (!email || rowContext !== context) {
+      await this.database.query('UPDATE verification_tokens SET token = ? WHERE token = ?', [tokenHash, claimedToken]);
+      return null;
+    }
     await this.database.query('DELETE FROM verification_tokens WHERE identifier = ? AND token = ?', [String(row.identifier), claimedToken]);
     return email;
   }
@@ -2513,23 +2524,102 @@ export class PublicReadRepository implements AuthRepository {
     return { pieceId: newPieceId, versionId: newVersionId };
   }
 
-  async posts(limit = 25, offset = 0) {
-    const boundedLimit = Math.min(Math.max(Math.trunc(limit), 1), 100);
-    const boundedOffset = Math.max(Math.trunc(offset), 0);
-    const [rows] = await this.database.query(`
+  async posts(
+    optionsOrLimit: number | PublicPostsOptions = 25,
+    offsetParam = 0,
+    filtersParam?: { q?: string; cat?: string; sort?: 'newest' | 'oldest' | 'relevance' },
+  ) {
+    const options = typeof optionsOrLimit === 'number'
+      ? { limit: optionsOrLimit, offset: offsetParam, ...filtersParam }
+      : (optionsOrLimit || {});
+
+    const boundedLimit = Math.min(Math.max(Math.trunc(Number(options.limit ?? 25) || 25), 1), 100);
+    const boundedOffset = Math.min(Math.max(Math.trunc(Number(options.offset ?? 0) || 0), 0), 10_000);
+    const rawQ = (options.q ?? '').trim().slice(0, 200);
+    const cat = (options.cat ?? '').trim().slice(0, 160);
+    let sort = options.sort === 'oldest' || options.sort === 'relevance' ? options.sort : 'newest';
+    if (sort === 'relevance' && rawQ === '') {
+      sort = 'newest';
+    }
+
+    const parsed = rawQ ? parseSearchQuery(rawQ) : null;
+    const useRelevance = sort === 'relevance' && Boolean(parsed && parsed.boolean !== '');
+
+    let selectClause = `
       SELECT p.id, p.author_name, p.author_image_url, p.title,
              p.content, p.content_text, p.source_canonical_url,
              p.featured_image_url, p.comments_enabled, p.created_at,
              COUNT(DISTINCT cm.id) AS comment_count,
              COUNT(DISTINCT r.id) AS reaction_count
+    `;
+    let fromClause = `
         FROM posts p
         LEFT JOIN comments cm ON cm.post_id = p.id AND cm.deleted_at IS NULL
         LEFT JOIN reactions r ON r.post_id = p.id
-       WHERE p.status = 'published' AND p.deleted_at IS NULL
-       GROUP BY p.id
-       ORDER BY p.created_at DESC, p.id DESC
-       LIMIT ? OFFSET ?
-    `, [boundedLimit, boundedOffset]);
+    `;
+    const whereClauses: string[] = ["p.status = 'published'", "p.deleted_at IS NULL"];
+    const baseParams: unknown[] = [];
+
+    if (cat !== '') {
+      fromClause += `
+        INNER JOIN post_categories pc ON pc.post_id = p.id
+        INNER JOIN categories c ON c.id = pc.category_id
+               AND c.slug = ? AND c.category_scope = 'blog' AND c.deleted_at IS NULL
+      `;
+      baseParams.push(cat);
+    }
+
+    const orderClause = sort === 'oldest' ? 'p.created_at ASC, p.id ASC' : 'p.created_at DESC, p.id DESC';
+
+    let rows: unknown;
+    if (useRelevance && parsed) {
+      const like = likePattern(rawQ);
+      const relevanceSql = `
+        ${selectClause}, MATCH(p.content_text) AGAINST(? IN BOOLEAN MODE) AS relevance
+        ${fromClause}
+        WHERE ${whereClauses.join(' AND ')}
+          AND (MATCH(p.content_text) AGAINST(? IN BOOLEAN MODE) OR p.title LIKE ? OR p.content_text LIKE ? OR p.content LIKE ?)
+        GROUP BY p.id
+        ORDER BY relevance DESC, p.created_at DESC, p.id DESC
+        LIMIT ? OFFSET ?
+      `;
+      const relevanceParams = [parsed.boolean, ...baseParams, parsed.boolean, like, like, like, boundedLimit, boundedOffset];
+      try {
+        const [resultRows] = await this.database.query(relevanceSql, relevanceParams);
+        rows = resultRows;
+      } catch {
+        const fallbackSql = `
+          ${selectClause}
+          ${fromClause}
+          WHERE ${whereClauses.join(' AND ')}
+            AND (p.title LIKE ? OR p.content_text LIKE ? OR p.content LIKE ?)
+          GROUP BY p.id
+          ORDER BY p.created_at DESC, p.id DESC
+          LIMIT ? OFFSET ?
+        `;
+        const fallbackParams = [...baseParams, like, like, like, boundedLimit, boundedOffset];
+        const [resultRows] = await this.database.query(fallbackSql, fallbackParams);
+        rows = resultRows;
+      }
+    } else {
+      if (rawQ !== '') {
+        const like = likePattern(rawQ);
+        whereClauses.push('(p.title LIKE ? OR p.content_text LIKE ? OR p.content LIKE ?)');
+        baseParams.push(like, like, like);
+      }
+      const sql = `
+        ${selectClause}
+        ${fromClause}
+        WHERE ${whereClauses.join(' AND ')}
+        GROUP BY p.id
+        ORDER BY ${orderClause}
+        LIMIT ? OFFSET ?
+      `;
+      const params = [...baseParams, boundedLimit, boundedOffset];
+      const [resultRows] = await this.database.query(sql, params);
+      rows = resultRows;
+    }
+
     const posts = (Array.isArray(rows) ? rows : []) as PostRow[];
     const categories = await this.categoriesForPosts(posts.map((post) => Number(post.id)));
     return {

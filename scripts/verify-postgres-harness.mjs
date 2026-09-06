@@ -242,6 +242,57 @@ try {
     throw new Error('Sibling draft attempt sharing sequenceToken was not cleaned up');
   }
 
+  // Blog filter verification on PostgreSQL
+  const [, catResult] = await pool.query(
+    "INSERT INTO categories (name, slug, category_scope, description, sort_order) VALUES ('Harness Essays', 'harness-essays', 'blog', 'Test essays', 0)"
+  );
+  const catId = catResult.insertId;
+
+  const [, post1Result] = await pool.query(
+    "INSERT INTO posts (author_user_id, title, content, content_text, status, comments_enabled, created_at) VALUES (?, 'Postgres Blog Parity', 'Testing combined filter semantics on Postgres', 'Testing combined filter semantics on Postgres', 'published', 1, CURRENT_TIMESTAMP(3))",
+    [testUserId]
+  );
+  const post1Id = post1Result.insertId;
+  await pool.query('INSERT INTO post_categories (post_id, category_id) VALUES (?, ?)', [post1Id, catId]);
+
+  const [, draftPostResult] = await pool.query(
+    "INSERT INTO posts (author_user_id, title, content, content_text, status, comments_enabled, created_at) VALUES (?, 'Private Draft', 'Secret Postgres draft', 'Secret Postgres draft', 'draft', 1, CURRENT_TIMESTAMP(3))",
+    [testUserId]
+  );
+  const draftPostId = draftPostResult.insertId;
+
+  const [, post2Result] = await pool.query(
+    "INSERT INTO posts (author_user_id, title, content, content_text, status, comments_enabled, created_at) VALUES (?, 'Older Postgres Post', 'Historical post content', 'Historical post content', 'published', 1, CURRENT_TIMESTAMP(3) - INTERVAL '1 DAY')",
+    [testUserId]
+  );
+  const post2Id = post2Result.insertId;
+
+  // Test combined filters: q + cat + sort: newest
+  const filteredPosts = await pgRepo.posts({ q: 'Parity', cat: 'harness-essays', sort: 'newest' });
+  if (filteredPosts.posts.length !== 1 || filteredPosts.posts[0].id !== post1Id) {
+    throw new Error('pgRepo.posts failed combined filter matching on PostgreSQL');
+  }
+
+  // Test draft isolation: draft post must NEVER appear
+  const allPosts = await pgRepo.posts({ limit: 50 });
+  if (allPosts.posts.some((p) => p.id === draftPostId)) {
+    throw new Error('pgRepo.posts leaked draft post on PostgreSQL');
+  }
+
+  // Test sort oldest
+  const oldestPosts = await pgRepo.posts({ sort: 'oldest' });
+  const p1Idx = oldestPosts.posts.findIndex((p) => p.id === post1Id);
+  const p2Idx = oldestPosts.posts.findIndex((p) => p.id === post2Id);
+  if (p2Idx === -1 || p1Idx === -1 || p2Idx > p1Idx) {
+    throw new Error('pgRepo.posts oldest sort failed on PostgreSQL');
+  }
+
+  // Test sort relevance fallback on PostgreSQL
+  const relevancePosts = await pgRepo.posts({ q: 'Postgres', sort: 'relevance' });
+  if (relevancePosts.posts.length < 2) {
+    throw new Error('pgRepo.posts relevance sort failed fallback on PostgreSQL');
+  }
+
   // Concurrency check
   const concurrencyRequests = 16;
   const concResults = await Promise.all(
