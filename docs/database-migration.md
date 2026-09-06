@@ -52,9 +52,9 @@ history.
 
 If more than one historical checksum is stale, the publish repair can be run
 without traversing those old entries by setting
-`POSTGRES_MIGRATION_ONLY=0005-remove-invalid-version-uniqueness.sql` and
-`POSTGRES_MIGRATION_ONLY_CONFIRM=YES`. This allowlist accepts only the
-idempotent, non-destructive publish repair migration; it does not reconcile or
+`POSTGRES_MIGRATION_ONLY=0005-remove-invalid-version-uniqueness.sql,0006-remove-invalid-ai-personas-fk.sql`
+and `POSTGRES_MIGRATION_ONLY_CONFIRM=YES`. This allowlist accepts only the
+idempotent, non-destructive publish repair migrations; it does not reconcile or
 rewrite any older migration metadata.
 
 The ordered PostgreSQL suite starts with

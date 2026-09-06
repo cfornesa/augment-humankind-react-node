@@ -115,7 +115,10 @@ The retained `art_piece_versions` history permits duplicate
 `art_piece_versions_piece_version_unique` is therefore target-only drift and
 must not be added during a publish. The PostgreSQL migration
 `0005-remove-invalid-version-uniqueness.sql` removes that constraint
-idempotently without deleting or rewriting rows. Apply the migration to the
-Replit development database, confirm the schema review no longer proposes the
-constraint, and only then republish. Never select the schema gate's
-delete-data option as a repair.
+idempotently without deleting or rewriting rows. The related
+`0006-remove-invalid-ai-personas-fk.sql` repair removes the target-only
+`ai_personas_user_id_fkey`, because legacy `ai_personas.user_id` values are
+not safely mappable to rewrite user IDs. Apply both repairs to the Replit
+development database, confirm the schema review no longer proposes either
+constraint, and only then republish. Never select the schema gate's delete-data
+option as a repair.
