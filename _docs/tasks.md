@@ -11,8 +11,8 @@ Status: COMPLETE / QA PASS / closed; [GitHub #60](https://github.com/cfornesa/au
 Owner: auth/API engineer; QA: security/browser QA.
 Goal: Enable user-selected OAuth providers (GitHub and Google) for member and admin sign-in.
 Unconfigured providers (WordPress, Microsoft, Facebook) degrade gracefully and are removed from the login UI.
-Acceptance: all criteria verified; published HTTPS callbacks behind proxies, member/admin role separation via `ADMIN_EMAILS`, single-use OAuth state, secret redaction, and login UI dynamic provider rendering via `GET /api/auth/providers` implemented in commit `2d12dff`.
-Evidence: `apps/api/tests/oauth.test.ts` (18/18 passed), `npm run check` (234 API tests, 16 web tests, safety, discovery), `npm run replit:verify`, and `npm run db:postgres:verify`. Terminal status: closed.
+Acceptance: all criteria verified; published HTTPS callbacks behind proxies, member/admin role separation via `ADMIN_EMAILS` and `ADMIN_GITHUB_USERNAMES`, single-use OAuth state, secret redaction, and login UI dynamic provider rendering via `GET /api/auth/providers` implemented in commits `2d12dff` and `c211847`.
+Evidence: `apps/api/tests/oauth.test.ts` (19/19 passed), `npm run check` (235 API tests, 16 web tests, safety, discovery), `npm run replit:verify`, and `npm run db:postgres:verify`. Terminal status: closed.
 
 ### #59 — Enable production email delivery for sign-in and contact flows
 

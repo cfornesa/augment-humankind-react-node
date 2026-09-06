@@ -17,7 +17,7 @@ functional authentication, environment variable reconciliation, and database par
 
 | Order | Issue / goal | Dependencies | Priority / status | Duplicate or coverage links | Owner and exact next action |
 |---:|---|---|---|---|---|
-| 1 | [#60](https://github.com/cfornesa/augment-humankind-react-node/issues/60): Enable OAuth sign-in with a supported provider | Closed #54/#55/#58 | P0; CLOSED / QA PASS (`2d12dff`) | Covers GitHub and Google OAuth; unconfigured providers degrade gracefully and are removed from login UI | Complete: verified by `apps/api/tests/oauth.test.ts` (18/18 passed), `npm run check`, and `replit:verify` |
+| 1 | [#60](https://github.com/cfornesa/augment-humankind-react-node/issues/60): Enable OAuth sign-in with a supported provider | Closed #54/#55/#58 | P0; CLOSED / QA PASS (`2d12dff`, `c211847`) | Covers GitHub and Google OAuth; unconfigured providers degrade gracefully and are removed from login UI | Complete: verified by `apps/api/tests/oauth.test.ts` (19/19 passed), `npm run check`, and `replit:verify` |
 | 2 | [#59](https://github.com/cfornesa/augment-humankind-react-node/issues/59): Enable production email delivery for sign-in and contact flows | — | P1; CLOSED / RETIRED | Retired in favor of OAuth (#60) per repository owner authorization | Complete: unconfigured SMTP starts cleanly with `config.smtp = undefined`; login UI hides email sign-in |
 
 ## Dependency and scope rationale
