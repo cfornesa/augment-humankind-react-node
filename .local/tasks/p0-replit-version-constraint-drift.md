@@ -13,14 +13,18 @@ longer proposes a migration that fails on retained duplicate version numbers.
 - [x] The repair does not delete, rewrite, or renumber any rows.
 - [x] Contract coverage proves both the historical non-uniqueness rule and the
   absence of destructive SQL in the repair.
-- [ ] Operator applies the migration to Replit development and confirms the
-  publish review no longer proposes the constraint.
-- [ ] Operator republishes and records a successful schema gate and smoke.
+- [x] Operator applies the version and `ai_personas` constraint repairs to
+  Replit development and confirms the publish review no longer proposes them.
+- [x] Operator reports a successful republish.
+- [ ] Capture credential-free smoke evidence for the published artifact.
 
 ## Status
 
-Engineering complete; awaiting the separately authorized Replit development
-database migration and publish verification.
+Status: BLOCKED / verification-boundary. Engineering and operator republish
+are complete; the only blocker is missing authoritative published-origin input
+for the credential-free smoke. Owner: deployment operator. Next action: run
+`PUBLISHED_APP_URL=<published-origin> npm run smoke:published` and attach the
+redacted result.
 
 ## Scope boundary
 

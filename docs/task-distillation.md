@@ -1,5 +1,36 @@
 # Task distillation — completed production parity batch, 2026-09-06
 
+## Current reconciliation — after successful republish
+
+Project: `cfornesa/augment-humankind-react-node`.
+
+Authenticated GitHub enumeration reports exactly one open issue:
+[#64](https://github.com/cfornesa/augment-humankind-react-node/issues/64),
+the Replit schema-gate repair. #53 is closed as completed; its prior
+verification-boundary wording in older task sections is superseded by the
+published Cloud Run evidence recorded on the issue.
+
+### Ordered manifest
+
+| Order | Issue | Class / status | Dependencies | Next action |
+|---:|---|---|---|---|
+| 1 | [#64](https://github.com/cfornesa/augment-humankind-react-node/issues/64) | P0; BLOCKED / verification-boundary after QA FAIL; operator republish reported successful; smoke evidence pending | #61/#62/#63 closed; no dependency blocker | Deployment operator runs credential-free published smoke, posts redacted evidence, then QA rechecks and closes #64 if all criteria pass |
+
+### Distillation findings
+
+- #64 is the only actionable open issue; no duplicate or separate backlog item
+  was found for the `ai_personas_user_id_fkey` conflict. It is covered by the
+  same schema-gate repair scope and migrations `0005`/`0006`.
+- The failed FK statement is an implementation/deployment schema-drift defect,
+  not permission to copy development data to production. Both repairs are
+  idempotent and preserve rows.
+- The remaining boundary is published smoke evidence. Replit republish success
+  is operator evidence, but it does not by itself prove `/health/database`,
+  `/api/site`, `/api/navigation`, `/api/pages`, and the public shell remain
+  healthy after the new artifact.
+- No new memory topic is needed: the existing production PostgreSQL parity and
+  migration/deployment topics already define the durable constraint.
+
 ## Production parity remediation — 2026-09-06
 
 This section supersedes the previous “all terminal” manifest. The project is

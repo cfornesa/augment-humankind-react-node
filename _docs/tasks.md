@@ -1,20 +1,21 @@
 # Augment Humankind Rewrite Task Map
 
-## Open-issue distillation — 2026-09-06
+## Open-issue distillation — 2026-09-06 (reconciled after successful republish)
 
-Order: production PostgreSQL availability → MySQL-to-PostgreSQL data parity → production parity observability. GitHub issue numbers are reconciled below after creation.
-Current complete manifest: `docs/task-distillation.md`; remote authority: GitHub Issues.
+Current manifest: one open GitHub issue remains, #64. GitHub is the remote
+status authority; closed historical rows below are retained as evidence.
 
 ### P0 — Prevent Replit publish from re-adding invalid version uniqueness
 
-Status: ENGINEERING COMPLETE / awaiting operator migration and publish QA;
+Status: BLOCKED / verification-boundary; Replit republish reported successful,
+but credential-free smoke QA is still missing;
 tracked locally in `.local/tasks/p0-replit-version-constraint-drift.md` and
 GitHub issue [#64](https://github.com/cfornesa/augment-humankind-react-node/issues/64). The PostgreSQL development target can retain the
-target-only `art_piece_versions_piece_version_unique` constraint even though
-the approved schemas intentionally permit duplicate historical version
-numbers. Migration `0005-remove-invalid-version-uniqueness.sql` removes only
-that constraint, preserving all rows. Apply it to Replit development, confirm
-the schema review is clean, republish, and capture smoke evidence.
+target-only `art_piece_versions_piece_version_unique` constraint and
+`ai_personas_user_id_fkey`; the approved schemas intentionally preserve legacy
+version history and unmapped persona identifiers. Migrations `0005` and
+`0006` remove only those constraints, preserving all rows. Replit reports a
+successful republish; capture credential-free smoke evidence before closing.
 
 ### P0 — Restore production PostgreSQL availability and public content
 
@@ -603,7 +604,7 @@ web build, and disposable PostgreSQL verification passed. Report: `docs/postgres
 
 ### AH-16 — Implement a portable Replit runtime and split frontend/API boundary
 
-Status: complete / closed; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53).
+Status: COMPLETE / QA PASS / CLOSED; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53).
 Operator verified published Replit Cloud Run deployment.
 Make the API explicitly Replit-compatible for interface/port, long-running
 health checks, production secrets, logs, restart/redeploy, durable media,
@@ -614,9 +615,9 @@ weakening cookies, CSRF, CORS, OAuth callbacks, public URLs, or downloads.
 Completed locally: explicit Replit binding and `.replit` settings, build-time
 `VITE_API_ORIGIN` with media/download/OAuth routing, exact-origin CORS/preflight,
 cross-origin cookie handling, redacted runtime verification (`npm run replit:verify`),
-and full API/web regression checks in `bbb95ec`. Next action: operator executes
-published Replit deployment verification (health, secrets, restart, scheduler,
-and rollback).
+and full API/web regression checks in `bbb95ec`. Published deployment evidence
+was recorded in #53 after the successful Replit Cloud Run deployment. Remaining
+schema-gate follow-up is tracked by #64.
 
 ### AH-12 — Migration reconciliation and release readiness
 
