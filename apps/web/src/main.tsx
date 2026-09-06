@@ -104,6 +104,22 @@ function ThemeControl({ value, onChange }: { value: ThemePreference; onChange: (
   </fieldset>;
 }
 
+function AdminNavigation({ path }: { path: string }) {
+  const groups = [
+    { label: 'Content', links: [['/admin', 'Dashboard'], ['/admin/posts', 'Posts'], ['/admin/media', 'Media'], ['/admin/forms', 'Forms'], ['/admin/categories', 'Categories']] },
+    { label: 'Portfolio', links: [['/admin/pieces', 'Pieces'], ['/admin/platform-collections', 'Platform collections'], ['/admin/exhibit-collections', 'Exhibit collections'], ['/admin/exhibits', 'Exhibits']] },
+    { label: 'Operations', links: [['/admin/comments', 'Moderation'], ['/admin/trash', 'Trash'], ['/admin/feed-sources', 'Feeds']] },
+    { label: 'Settings', links: [['/admin/site-identity', 'Site identity'], ['/admin/public-copy', 'Public copy'], ['/admin/features', 'Features'], ['/admin/ai-settings', 'AI settings'], ['/admin/user-profiles', 'Users']] },
+  ];
+  return <aside className="admin-shell-nav" aria-label="Administration navigation">
+    <div className="admin-shell-nav-heading"><p className="eyebrow">Operator console</p><h2>Administration</h2></div>
+    {groups.map((group) => <section key={group.label} aria-labelledby={`admin-nav-${group.label.toLowerCase()}`}><h3 id={`admin-nav-${group.label.toLowerCase()}`}>{group.label}</h3><nav aria-label={`${group.label} administration`}>
+      {group.links.map(([href, label]) => <a key={href} href={href} aria-current={path === href || (href !== '/admin' && path.startsWith(`${href}/`)) ? 'page' : undefined}>{label}</a>)}
+    </nav></section>)}
+    <div className="admin-shell-nav-footer"><a href="/user/settings">Account settings</a><a href="/">View public site</a></div>
+  </aside>;
+}
+
 function pieceRenderDocument(render: ArtPieceRender): string {
   const resolveAssets = (source: string) => render.media.reduce((value, media) => {
     return value.replace(new RegExp(`(?:/image|/media|/api/media-assets)/${media.id}(?=[/?#"')\\s]|$)`, 'g'), () => media.url);
@@ -3065,12 +3081,13 @@ function App() {
         {!isAdminRoute && <ThemeControl value={visitorThemeMode} onChange={updateVisitorTheme} />}
       </header>
       <main id="main-content">
-        <section className="hero" aria-labelledby="page-title">
+        <section className={`hero${isAdminRoute ? ' admin-hero' : ''}`} aria-labelledby="page-title">
           <p className="eyebrow">{publicCopyText(publicCopy?.publicArt, ['site_eyebrow'], publicCopyText(publicCopy?.portfolio, ['site_eyebrow'], 'Local-first rewrite'))}</p>
           <h1 id="page-title">{title}</h1>
           <p className="lede">{description}</p>
           {state.site?.site.cta.label && safeHref(state.site.site.cta.href) && <a className="button" href={safeHref(state.site.site.cta.href)!}>{state.site.site.cta.label}</a>}
         </section>
+        {isAdminRoute && <AdminNavigation path={requestedPath} />}
         {state.loading && <p className="status" role="status">Loading public content…</p>}
         {state.error && <div className="error" role="alert"><p>{state.error}</p><button type="button" onClick={() => void loadContent()}>Try again</button></div>}
         {!state.loading && !state.error && isRuntimePieceRoute && <RuntimePieceView render={state.selectedRender} immersive={requestedPath.startsWith('/immersive/')} />}
