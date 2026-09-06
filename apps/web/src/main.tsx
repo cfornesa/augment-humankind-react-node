@@ -6,6 +6,7 @@ import { sanitizeRichHtml } from './rich-content.js';
 import { bindStreamLifecycle, deviceAvailability, permissionFailure } from './immersive-device.js';
 import { resolveApiUrl, resolveSafeImageUrl } from './origin.js';
 import { computeDiffLines } from './artwork-utils.js';
+import { effectiveThemeMode, readStoredThemePreference, type ThemePreference, writeStoredThemePreference } from './theme.js';
 
 const configuredApiOrigin = (import.meta.env.VITE_API_ORIGIN || '').trim().replace(/\/$/u, '');
 const apiOriginUrl = (path: string): string => resolveApiUrl(path, configuredApiOrigin);
@@ -87,6 +88,20 @@ function ThemeRuntimeFrame({ runtime }: { runtime: SiteResponse['site']['themeRu
   if (!runtime || runtime.status === 'rejected' || (!runtime.css && !runtime.js && !runtime.html)) return runtime?.status === 'rejected' ? <p className="runtime-piece-status" role="status">Custom site theme is unavailable; the saved runtime exceeded the safe size limit.</p> : null;
   if (failed) return <p className="runtime-piece-status" role="status">Custom site theme could not be loaded safely; the default theme remains active.</p>;
   return <section className="theme-runtime" aria-label="Custom site theme"><iframe title="Custom site theme" sandbox="allow-scripts" srcDoc={themeRuntimeDocument(runtime)} onError={() => setFailed(true)} /></section>;
+}
+
+function ThemeControl({ value, onChange }: { value: ThemePreference; onChange: (value: ThemePreference) => void }) {
+  const options: Array<{ value: ThemePreference; label: string }> = [
+    { value: 'system', label: 'System' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+  ];
+  return <fieldset className="theme-control">
+    <legend>Color theme</legend>
+    <div className="theme-control-options">
+      {options.map((option) => <button key={option.value} className="theme-control-option" type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}>{option.label}</button>)}
+    </div>
+  </fieldset>;
 }
 
 function pieceRenderDocument(render: ArtPieceRender): string {
@@ -2840,6 +2855,7 @@ function AdminPlatformCollectionsEditor() {
 
 function App() {
   const [state, setState] = useState<ContentState>(initialState);
+  const [visitorThemeMode, setVisitorThemeMode] = useState<ThemePreference>(() => readStoredThemePreference(window.localStorage) || 'system');
   const requestedPath = window.location.pathname.replace(/\/$/, '') || '/';
   const blogPostMatch = requestedPath.match(/^\/blog\/posts\/(\d+)$/);
   const blogCategoryMatch = requestedPath.match(/^\/blog\/category\/([a-z0-9-]+)$/);
@@ -2952,13 +2968,22 @@ function App() {
   const description = state.site?.site.description || 'A local-first content system.';
   const publicCopy = state.site?.site.publicCopy;
   useEffect(() => {
+    if (readStoredThemePreference(window.localStorage)) return;
+    const serverDefault = state.site?.site.defaultThemeMode;
+    if (serverDefault) setVisitorThemeMode(serverDefault);
+  }, [state.site?.site.defaultThemeMode]);
+  const updateVisitorTheme = (preference: ThemePreference) => {
+    setVisitorThemeMode(preference);
+    writeStoredThemePreference(window.localStorage, preference);
+  };
+  useEffect(() => {
     const root = document.documentElement;
-    const mode = state.site?.site.defaultThemeMode || 'system';
     const allowedTokens = ['background', 'foreground', 'primary', 'primary_foreground', 'secondary', 'secondary_foreground', 'accent', 'accent_foreground', 'muted', 'muted_foreground', 'destructive', 'destructive_foreground'];
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const applyTokens = () => {
-      const effectiveMode = mode === 'system' ? (media.matches ? 'dark' : 'light') : mode;
+      const effectiveMode = effectiveThemeMode(visitorThemeMode, media.matches);
       root.dataset.themeMode = effectiveMode;
+      root.dataset.themePreference = visitorThemeMode;
       const tokens = state.site?.site.colors?.[effectiveMode] || {};
       for (const token of allowedTokens) {
         const value = tokens[token];
@@ -2973,9 +2998,10 @@ function App() {
     return () => {
       media.removeEventListener?.('change', applyTokens);
       delete root.dataset.themeMode;
+      delete root.dataset.themePreference;
       for (const token of allowedTokens) root.style.removeProperty(`--color-${token.replaceAll('_', '-')}`);
     };
-  }, [state.site?.site.colors, state.site?.site.defaultThemeMode]);
+  }, [state.site?.site.colors, visitorThemeMode]);
   const currentPage = state.pages.find((page) => page.url === requestedPath || (pageAliasMatch ? page.slug === pageAliasMatch[1] : false) || (requestedPath === '/' && page.systemKey === 'home'));
   const isNotFound = !state.loading && !state.error && requestedPath !== '/' && !currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminCommentsRoute && !isAdminSiteSettingsRoute && !isAdminPublicCopyRoute && !isAdminNavigationRoute && !isAdminUserProfilesRoute && !isAdminAiSettingsRoute && !isAdminFeaturesRoute && !isAdminPlatformConnectionsRoute && !isAdminPagesRoute && !isAdminPostsRoute && !isAdminMediaRoute && !isAdminFormsRoute && !isAdminPiecesRoute && !isAdminCategoriesRoute && !isAdminTrashRoute && !isAdminFeedSourcesRoute && !isAdminFeedImportsRoute && !isAdminExhibitsRoute && !isAdminExhibitCollectionsRoute && !isAdminPlatformCollectionsRoute;
   const hasBlogNavigation = state.navigation.some((item) => item.url === '/blog');
@@ -3024,10 +3050,10 @@ function App() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="site-header">
         <a className="brand" href="/" aria-label={`${title} home`}>
-          {safeImageUrl(state.site?.site.logo?.light || null) && <picture>
-            {safeImageUrl(state.site?.site.logo?.dark || null) && <source media="(prefers-color-scheme: dark)" srcSet={safeImageUrl(state.site!.site.logo!.dark)!} />}
-            <img src={safeImageUrl(state.site!.site.logo!.light)!} alt="" aria-hidden="true" />
-          </picture>}
+          {safeImageUrl(state.site?.site.logo?.light || null) && <span className="brand-logos" aria-hidden="true">
+            <img className="brand-logo-light" src={safeImageUrl(state.site!.site.logo!.light)!} alt="" />
+            {safeImageUrl(state.site?.site.logo?.dark || null) && <img className="brand-logo-dark" src={safeImageUrl(state.site!.site.logo!.dark)!} alt="" />}
+          </span>}
           <span>{title}</span>
         </a>
         <nav aria-label="Primary navigation">
@@ -3036,6 +3062,7 @@ function App() {
           ))}
           {!hasBlogNavigation && <a href="/blog">Blog</a>}
         </nav>
+        {!isAdminRoute && <ThemeControl value={visitorThemeMode} onChange={updateVisitorTheme} />}
       </header>
       <main id="main-content">
         <section className="hero" aria-labelledby="page-title">
