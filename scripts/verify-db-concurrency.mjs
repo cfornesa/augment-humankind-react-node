@@ -12,13 +12,18 @@ if (!Number.isInteger(requestCount) || requestCount < 1 || requestCount > 1000) 
 }
 
 const pool = createDatabasePool(config.databaseConfig, config.databasePool);
+const isPostgres = config.databaseConfig.dialect === 'postgres';
+const querySql = isPostgres
+  ? 'SELECT pg_sleep(0.01) AS completed, ? AS request_id, pg_backend_pid() AS connection_id'
+  : 'SELECT SLEEP(0.01) AS completed, ? AS request_id, CONNECTION_ID() AS connection_id';
 try {
   const results = await Promise.all(Array.from({ length: requestCount }, (_, index) => pool.query(
-    'SELECT SLEEP(0.01) AS completed, ? AS request_id, CONNECTION_ID() AS connection_id',
+    querySql,
     [index],
   )));
   const connectionIds = new Set(results.map(([rows]) => rows[0].connection_id));
   console.log(JSON.stringify({
+    dialect: config.databaseConfig.dialect,
     database: config.databaseConfig.database,
     requests: results.length,
     connectionsUsed: connectionIds.size,

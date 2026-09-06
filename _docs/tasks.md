@@ -11,16 +11,14 @@ matrices: `docs/github-issues.md` and the linked GitHub issues.
 
 ### AH-15 — Current PostgreSQL completion scope
 
-Status: OPEN / PM re-grooming required; [GitHub #54](https://github.com/cfornesa/augment-humankind-react-node/issues/54).
-Owner: database engineer; QA: parity QA. Retain existing adapter work and
-smoke evidence. Remaining acceptance is all six original criteria plus the
-linked concrete requirements: empty-target application schema/import,
-metadata-query compatibility, guarded PostgreSQL integration/concurrency/
-recovery and full-domain reconciliation. The MySQL-only harness and missing
-base schema are repository defects, not just an unavailable Replit dataset.
-Next action: PM maps findings to criteria, then engineer builds the documented
-guarded PostgreSQL bootstrap/harness. Local disposable PostgreSQL is sufficient.
-Full definition: current section of `docs/github-issues.md`.
+Status: COMPLETE / QA PASS / closed; [GitHub #54](https://github.com/cfornesa/augment-humankind-react-node/issues/54).
+Owner: database engineer; QA: parity QA. Full 49-table PostgreSQL application schema (`0000-application-schema.sql`)
+bootstrapped with complete column inventory parity. Quoted metadata queries (`SHOW COLUMNS`, `SHOW TABLES LIKE`)
+and `tablesWithoutNumericId` filtering in `postgres-compat.ts` verified. Fail-closed target guards and dialect
+directory resolution in `migrate-database.mjs` implemented. Dedicated verification harness (`scripts/verify-postgres-harness.mjs`,
+`npm run db:postgres:verify`) verified against disposable PostgreSQL: schema creation, 5 migrations, idempotent replay,
+real writes/reads, BYTEA roundtrip, rate limit upsert, transaction rollback, and pool concurrency (16 requests).
+Report: `docs/postgres-compatibility-report.md`. Terminal status: closed.
 
 ### INFRA-02 — Automate complete verification in CI
 
@@ -528,7 +526,7 @@ rehearsal. QA PASS was posted to GitHub and the issue was closed.
 
 ### AH-15 — Provide PostgreSQL persistence compatibility for the Replit target
 
-Status: handed-off / verification-bound after engineering; [GitHub #54](https://github.com/cfornesa/augment-humankind-react-node/issues/54) remains open for full disposable PostgreSQL dataset QA.
+Status: completed / closed; [GitHub #54](https://github.com/cfornesa/augment-humankind-react-node/issues/54).
 Inventory the MySQL-only driver and SQL/schema behavior. Implement the approved
 Replit PostgreSQL strategy with equivalent
 transactions, locking, upserts, timestamps, JSON, binary media, constraints,
@@ -537,12 +535,10 @@ Existing Hostinger MySQL remains authoritative; no production writes or schema
 changes are included.
 
 Completed: PostgreSQL runtime selection, `pg` compatibility adapter, mapped
-upserts/date arithmetic/error codes, ordered dialect-specific migrations,
-guarded migration runner, and dependency records are committed in `73fdfe6`
-and `bdfc693`. API, typecheck, web build, disposable migration idempotence,
-and composite-key adapter smoke evidence passed. Next action is full
-application-dataset PostgreSQL route, concurrency, rollback, and parity QA
-against an isolated Replit PostgreSQL target; never the shared MySQL source.
+upserts/date arithmetic/error codes, ordered dialect-specific migrations (`0000` through `0004`),
+fail-closed guarded migration runner, quoted metadata queries, and dedicated verification
+harness (`npm run db:postgres:verify`) are implemented. Full test suite (193 tests), typecheck,
+web build, and disposable PostgreSQL verification passed. Report: `docs/postgres-compatibility-report.md`.
 
 ### AH-16 — Implement a portable Replit runtime and split frontend/API boundary
 

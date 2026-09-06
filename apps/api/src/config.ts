@@ -103,7 +103,7 @@ function parseDatabaseUrl(value: string): DatabaseConfig {
   } catch {
     throw new Error('Invalid local database URL');
   }
-  if (!['mysql:', 'mariadb:', 'postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname || !url.username || !url.pathname.slice(1)) {
+  if (!['mysql:', 'mariadb:', 'postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname || !url.pathname.slice(1)) {
     throw new Error('Invalid local database URL');
   }
   const isPostgres = ['postgres:', 'postgresql:'].includes(url.protocol);
@@ -114,7 +114,7 @@ function parseDatabaseUrl(value: string): DatabaseConfig {
     host: url.hostname,
     port,
     database: decodeURIComponent(url.pathname.slice(1)),
-    user: decodeURIComponent(url.username),
+    user: url.username ? decodeURIComponent(url.username) : (process.env.USER || 'postgres'),
     password: decodeURIComponent(url.password),
   };
 }
