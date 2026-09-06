@@ -7,31 +7,31 @@ Current complete manifest: `docs/task-distillation.md`; remote authority: GitHub
 
 ### P0 — Restore production PostgreSQL availability and public content
 
-Status: BLOCKED / QA FAIL; GitHub remains open: [#61](https://github.com/cfornesa/augment-humankind-react-node/issues/61).
+Status: QA FAIL / OPEN; GitHub remains open: [#61](https://github.com/cfornesa/augment-humankind-react-node/issues/61).
 Current behavior: on 2026-09-06 the published shell and `/health` returned 200,
 but `/health/database` reported `connection_failed` and `/api/site` returned
 503. Goal: restore the production PostgreSQL data path and require an
 end-to-end public-content release check. Latest redacted smoke after the
-authorized republish still reports `/health/database` 503 `connection_failed`
-and DB-backed routes 503. Next action: correct the published PostgreSQL
-configuration and rerun the smoke. Task: `.local/tasks/p0-production-postgres-availability.md`.
+authorized republish returns HTTP 200 for the database and public routes but
+classifies the target as `empty_content`. Next action: complete the guarded
+source-to-disposable-PostgreSQL parity boundary. Task: `.local/tasks/p0-production-postgres-availability.md`.
 
 ### P0 — Rehearse and verify MySQL-to-PostgreSQL data parity
 
-Status: BLOCKED / QA FAIL / verification-boundary; GitHub remains open: [#62](https://github.com/cfornesa/augment-humankind-react-node/issues/62).
+Status: QA FAIL / OPEN / verification-boundary; GitHub remains open: [#62](https://github.com/cfornesa/augment-humankind-react-node/issues/62).
 Goal: replace synthetic/schema-only PostgreSQL proof with guarded source export,
 disposable target import, complete reconciliation, recovery evidence, and a
 future-cutover checklist. Guarded implementation and contract tests pass, but
-the live source-to-disposable-target rehearsal is pending provisioned test
-endpoints. Next action: run the documented rehearsal and recovery harness on
-those disposable endpoints. Task: `.local/tasks/p0-mysql-postgres-data-parity.md`.
+the live source-to-disposable-target rehearsal is pending approved source
+configuration and provisioned test endpoints. Next action: run the documented
+rehearsal and recovery harness on those disposable endpoints. Task: `.local/tasks/p0-mysql-postgres-data-parity.md`.
 
 ### P1 — Add production-safe database and parity observability
 
-Status: COMPLETE / QA PASS / closed; [GitHub #63](https://github.com/cfornesa/augment-humankind-react-node/issues/63). Goal: prevent 200 liveness from
+Status: PROPOSED / dependency-blocked by open #61; [GitHub #63](https://github.com/cfornesa/augment-humankind-react-node/issues/63). Goal: prevent 200 liveness from
 masking unavailable public content. The credential-free smoke command,
 classifier tests, and operator runbook are complete; its redacted production
-run correctly detected the unresolved #61 outage. Task: `.local/tasks/p1-production-parity-observability.md`.
+run correctly detects the unresolved #61/#62 content boundary. Task: `.local/tasks/p1-production-parity-observability.md`.
 
 ### #60 — Enable OAuth sign-in with a supported provider
 
