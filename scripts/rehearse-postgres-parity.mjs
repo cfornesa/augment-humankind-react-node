@@ -1,0 +1,322 @@
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import mysql from 'mysql2/promise';
+import pg from 'pg';
+
+const { Client } = pg;
+
+export const EXCLUDED_TABLES = new Set([
+  'sessions',
+  'verification_tokens',
+  'accounts',
+  'platform_connections',
+  'platform_oauth_apps',
+  'user_ai_vendor_keys',
+  'user_ai_vendor_settings',
+  'post_syndications',
+]);
+
+export const APPROVED_TARGET_ONLY_COLUMNS = new Map([
+  ['media_files', new Set(['owner_user_id'])],
+]);
+
+const RETIRED_COLUMNS = new Set([
+  'forms.encrypted_recaptcha_secret',
+  'art_piece_versions.attempt_sequence_token',
+  'site_theme_snapshots.attempt_sequence_token',
+]);
+
+const quoteMysql = (value) => `\`${String(value).replaceAll('`', '``')}\``;
+const quotePg = (value) => `"${String(value).replaceAll('"', '""')}"`;
+const field = (row, name) => row[name] ?? row[name.toUpperCase()] ?? row[name.toLowerCase()];
+
+export function validateDisposablePostgresUrl(value) {
+  if (!value) throw new Error('PARITY_POSTGRES_URL is required');
+  let url;
+  try { url = new URL(value); } catch { throw new Error('PARITY_POSTGRES_URL must be a valid PostgreSQL URL'); }
+  if (!['postgres:', 'postgresql:'].includes(url.protocol)) throw new Error('PARITY_POSTGRES_URL must use PostgreSQL');
+  const host = url.hostname || 'localhost';
+  const database = decodeURIComponent(url.pathname.replace(/^\//u, ''));
+  if (!['localhost', '127.0.0.1', '::1'].includes(host)) throw new Error('PostgreSQL parity target must be loopback');
+  if (!/test|dev|disposable|sandbox|preview/iu.test(database)) throw new Error('PostgreSQL parity target must be named test/dev/disposable/sandbox/preview');
+  return { url, host, database };
+}
+
+export function canonicalValue(value) {
+  if (Buffer.isBuffer(value) || value instanceof Uint8Array) return { type: 'bytes', hex: Buffer.from(value).toString('hex') };
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === 'bigint') return `${value}n`;
+  if (Array.isArray(value)) return value.map(canonicalValue);
+  if (typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonicalValue(value[key])]));
+  }
+  return value;
+}
+
+export function digestRows(rows, columns) {
+  const digest = createHash('sha256');
+  for (const row of rows) {
+    const values = columns.map((column) => canonicalValue(row[column] ?? row[column.toUpperCase()] ?? row[column.toLowerCase()]));
+    const encoded = JSON.stringify(values);
+    digest.update(`${encoded.length}:`);
+    digest.update(encoded);
+  }
+  return digest.digest('hex');
+}
+
+function sourceConfig() {
+  const required = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS'];
+  const missing = required.filter((name) => process.env[name] === undefined);
+  if (missing.length > 0) throw new Error(`Missing read-only source configuration: ${missing.join(', ')}`);
+  if (process.env.READ_ONLY_LIVE_DB_CONFIRM !== 'YES') throw new Error('Set READ_ONLY_LIVE_DB_CONFIRM=YES to authorize read-only source reads');
+  return {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    database: process.env.DB_NAME,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASS,
+    charset: 'utf8mb4',
+    connectTimeout: 10_000,
+    dateStrings: true,
+  };
+}
+
+function targetConfig() {
+  if (process.env.POSTGRES_PARITY_CONFIRM !== 'YES') throw new Error('Set POSTGRES_PARITY_CONFIRM=YES to authorize the disposable PostgreSQL import');
+  return validateDisposablePostgresUrl(process.env.PARITY_POSTGRES_URL);
+}
+
+async function mysqlTables(connection) {
+  const [rows] = await connection.query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'");
+  return rows.map((row) => String(Object.values(row)[0]));
+}
+
+async function mysqlColumns(connection, table) {
+  const [rows] = await connection.query(
+    `SELECT column_name, ordinal_position, data_type, column_key FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position`,
+    [table],
+  );
+  return rows.map((row) => ({
+    name: String(field(row, 'column_name')),
+    ordinal: Number(field(row, 'ordinal_position')),
+    dataType: String(field(row, 'data_type')).toLowerCase(),
+    key: String(field(row, 'column_key')),
+  }));
+}
+
+async function pgSchema(client) {
+  const { rows: tables } = await client.query("SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'");
+  const { rows: columns } = await client.query(`
+    SELECT table_name, column_name, ordinal_position, data_type, is_nullable, column_default
+      FROM information_schema.columns
+     WHERE table_schema = current_schema()
+     ORDER BY table_name, ordinal_position
+  `);
+  const names = tables.map((row) => String(row.table_name));
+  const byTable = new Map();
+  for (const row of columns) {
+    const table = String(row.table_name);
+    if (!byTable.has(table)) byTable.set(table, []);
+    byTable.get(table).push({
+      name: String(row.column_name),
+      ordinal: Number(row.ordinal_position),
+      dataType: String(row.data_type),
+      nullable: String(row.is_nullable),
+      default: row.column_default,
+    });
+  }
+  return { names, byTable };
+}
+
+async function pgForeignKeys(client) {
+  const { rows } = await client.query(`
+    SELECT tc.table_name AS table_name, kcu.column_name AS column_name,
+           ccu.table_name AS referenced_table_name, ccu.column_name AS referenced_column_name
+      FROM information_schema.table_constraints AS tc
+      JOIN information_schema.key_column_usage AS kcu
+        ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema
+      JOIN information_schema.constraint_column_usage AS ccu
+        ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
+     WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema = current_schema()
+     ORDER BY tc.table_name, tc.constraint_name
+  `);
+  return rows.map((row) => ({ table: row.table_name, column: row.column_name, referencedTable: row.referenced_table_name, referencedColumn: row.referenced_column_name }));
+}
+
+function topologicalOrder(tables, foreignKeys) {
+  const tableSet = new Set(tables);
+  const dependencies = new Map(tables.map((table) => [table, new Set()]));
+  for (const key of foreignKeys) {
+    if (tableSet.has(key.table) && tableSet.has(key.referencedTable) && key.table !== key.referencedTable) dependencies.get(key.table).add(key.referencedTable);
+  }
+  const result = [];
+  while (dependencies.size > 0) {
+    const ready = [...dependencies.entries()].filter(([, deps]) => deps.size === 0).map(([table]) => table).sort();
+    if (ready.length === 0) throw new Error(`PostgreSQL target has a foreign-key cycle among: ${[...dependencies.keys()].join(', ')}`);
+    for (const table of ready) {
+      result.push(table);
+      dependencies.delete(table);
+      for (const deps of dependencies.values()) deps.delete(table);
+    }
+  }
+  return result;
+}
+
+async function sourceRows(connection, table, columns) {
+  const keys = columns.filter((column) => column.key === 'PRI').map((column) => quoteMysql(column.name));
+  const order = keys.length > 0 ? ` ORDER BY ${keys.join(', ')}` : '';
+  const [rows] = await connection.query(`SELECT * FROM ${quoteMysql(table)}${order}`);
+  return rows;
+}
+
+async function targetRows(client, table, columns) {
+  const names = columns.map((column) => quotePg(column.name)).join(', ');
+  const order = columns.some((column) => column.key === 'PRI') ? ` ORDER BY ${columns.filter((column) => column.key === 'PRI').map((column) => quotePg(column.name)).join(', ')}` : '';
+  const { rows } = await client.query(`SELECT ${names} FROM ${quotePg(table)}${order}`);
+  return rows;
+}
+
+async function clearTarget(client, tables) {
+  if (tables.length === 0) return;
+  await client.query(`TRUNCATE TABLE ${tables.map(quotePg).join(', ')} RESTART IDENTITY CASCADE`);
+}
+
+function mappedColumns(table, sourceColumns, targetColumns) {
+  const targetByName = new Map(targetColumns.map((column) => [column.name, column]));
+  const missing = sourceColumns.filter((column) => !targetByName.has(column.name)).map((column) => column.name);
+  if (missing.length > 0) throw new Error(`Target table ${table} is missing source columns: ${missing.join(', ')}`);
+  return sourceColumns.map((column) => ({ ...column, target: { ...targetByName.get(column.name), key: column.key } }));
+}
+
+function importValue(table, column, row) {
+  const value = row[column.name] ?? row[column.name.toUpperCase()] ?? row[column.name.toLowerCase()] ?? null;
+  return RETIRED_COLUMNS.has(`${table}.${column.name}`) ? null : value;
+}
+
+async function importTable(client, connection, table, columns) {
+  const rows = await sourceRows(connection, table, columns);
+  if (rows.length === 0) return 0;
+  const names = columns.map((column) => quotePg(column.name)).join(', ');
+  const placeholders = columns.map((_, index) => `$${index + 1}`).join(', ');
+  const statement = `INSERT INTO ${quotePg(table)} (${names}) VALUES (${placeholders})`;
+  for (const row of rows) await client.query(statement, columns.map((column) => importValue(table, column, row)));
+  return rows.length;
+}
+
+async function sequenceRepair(client, table, columns) {
+  const id = columns.find((column) => column.name === 'id');
+  if (!id || !['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint'].includes(id.dataType)) return;
+  await client.query(`SELECT setval(pg_get_serial_sequence($1, $2), COALESCE(MAX(${quotePg(id.name)}), 1), MAX(${quotePg(id.name)}) IS NOT NULL) FROM ${quotePg(table)}`, [table, id.name]);
+}
+
+async function orphanCounts(client, foreignKeys) {
+  const results = [];
+  for (const key of foreignKeys) {
+    const { rows } = await client.query(`SELECT COUNT(*)::int AS count FROM ${quotePg(key.table)} child WHERE child.${quotePg(key.column)} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ${quotePg(key.referencedTable)} parent WHERE parent.${quotePg(key.referencedColumn)} = child.${quotePg(key.column)})`);
+    results.push({ ...key, count: Number(rows[0]?.count || 0) });
+  }
+  return results;
+}
+
+async function runPass(source, target, sourceSchema, targetSchema, targetForeignKeys) {
+  const mapped = sourceSchema.names.filter((table) => !EXCLUDED_TABLES.has(table));
+  const missingTables = mapped.filter((table) => !targetSchema.names.includes(table));
+  if (missingTables.length > 0) throw new Error(`PostgreSQL target is missing mapped tables: ${missingTables.join(', ')}`);
+  const columnsByTable = new Map();
+  for (const table of mapped) columnsByTable.set(table, mappedColumns(table, await mysqlColumns(source, table), targetSchema.byTable.get(table) || []));
+  const order = topologicalOrder(mapped, targetForeignKeys);
+  await target.query('BEGIN');
+  try {
+    await clearTarget(target, mapped);
+    const imported = [];
+    for (const table of order) {
+      const columns = columnsByTable.get(table);
+      const rows = await importTable(target, source, table, columns);
+      await sequenceRepair(target, table, columns);
+      imported.push({ table, rows });
+    }
+    await target.query('COMMIT');
+    const reconciliation = [];
+    for (const table of mapped) {
+      const sourceColumns = columnsByTable.get(table);
+      const targetColumns = sourceColumns.map((column) => column.target);
+      const sourceValues = await sourceRows(source, table, sourceColumns);
+      const targetValues = await targetRows(target, table, targetColumns);
+      reconciliation.push({
+        table,
+        sourceRows: sourceValues.length,
+        targetRows: targetValues.length,
+        sourceSha256: digestRows(sourceValues, sourceColumns.map((column) => column.name)),
+        targetSha256: digestRows(targetValues, targetColumns.map((column) => column.name)),
+        binaryColumns: sourceColumns.filter((column) => ['tinyblob', 'blob', 'mediumblob', 'longblob', 'binary', 'varbinary'].includes(column.dataType)).map((column) => column.name),
+      });
+    }
+    const orphans = await orphanCounts(target, targetForeignKeys.filter((key) => mapped.includes(key.table) && mapped.includes(key.referencedTable)));
+    const mismatches = reconciliation.filter((row) => row.sourceRows !== row.targetRows || row.sourceSha256 !== row.targetSha256);
+    const orphanMismatches = orphans.filter((row) => row.count !== 0);
+    return { imported, reconciliation, orphans, mismatches, orphanMismatches };
+  } catch (error) {
+    await target.query('ROLLBACK').catch(() => undefined);
+    throw error;
+  }
+}
+
+function writeReport(report) {
+  const destination = process.env.PARITY_REPORT_FILE;
+  if (destination) fs.writeFileSync(destination, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });
+}
+
+async function main() {
+  const targetIdentity = targetConfig();
+  const source = await mysql.createConnection(sourceConfig());
+  const target = new Client({ connectionString: targetIdentity.url.toString() });
+  try {
+    const migrationOutput = execFileSync(process.execPath, ['scripts/migrate-database.mjs'], {
+      env: { ...process.env, DATABASE_URL: targetIdentity.url.toString(), DB_DIALECT: 'postgres', NODE_ENV: 'test', POSTGRES_MIGRATION_CONFIRM: 'YES', POSTGRES_DISPOSABLE_CONFIRM: 'YES' },
+      encoding: 'utf8',
+    });
+    await target.connect();
+    const sourceNames = await mysqlTables(source);
+    const sourceSchema = { names: sourceNames };
+    const targetSchema = await pgSchema(target);
+    const targetForeignKeys = await pgForeignKeys(target);
+    const excludedPresent = [...EXCLUDED_TABLES].filter((table) => sourceNames.includes(table));
+    const pass = await runPass(source, target, sourceSchema, targetSchema, targetForeignKeys);
+    let replay = null;
+    if (process.env.PARITY_REPLAY_CONFIRM === 'YES') replay = await runPass(source, target, sourceSchema, targetSchema, targetForeignKeys);
+    const allPass = [pass, replay].filter(Boolean).every((result) => result.mismatches.length === 0 && result.orphanMismatches.length === 0);
+    const report = {
+      ok: allPass,
+      sourceReadOnly: true,
+      targetDisposable: true,
+      targetDatabase: targetIdentity.database,
+      mappedTables: pass.reconciliation.length,
+      excludedTables: excludedPresent,
+      retiredColumns: [...RETIRED_COLUMNS],
+      migrations: migrationOutput.trim().split('\n').at(-1) || null,
+      pass,
+      replay,
+      recovery: 'Use npm run db:postgres:verify against the same disposable target identity; it exercises migration replay, transaction rollback, media roundtrip, and representative API flows.',
+    };
+    writeReport(report);
+    console.log(JSON.stringify({
+      ok: report.ok,
+      sourceReadOnly: report.sourceReadOnly,
+      targetDisposable: report.targetDisposable,
+      mappedTables: report.mappedTables,
+      excludedTables: report.excludedTables,
+      mismatches: pass.mismatches.length,
+      orphanMismatches: pass.orphanMismatches.length,
+      replay: replay ? { mismatches: replay.mismatches.length, orphanMismatches: replay.orphanMismatches.length } : 'not_requested',
+      reportFile: process.env.PARITY_REPORT_FILE || null,
+    }, null, 2));
+    if (!report.ok) process.exitCode = 1;
+  } finally {
+    await target.end().catch(() => undefined);
+    await source.end();
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main();
