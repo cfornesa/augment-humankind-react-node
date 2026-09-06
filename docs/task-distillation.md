@@ -1,4 +1,42 @@
-# Task distillation — completed production parity batch, 2026-09-06
+# Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
+
+## Current audit continuation — local runtime defect and reopened parity work
+
+The PHP reference was launched successfully at `http://127.0.0.1:8080` and
+visibly renders populated portfolio data, navigation, theme control, and
+progressive gallery sections. The React rewrite at `http://127.0.0.1:5173`
+renders the reported failure because its API returns `database_not_configured`:
+the root `npm run dev` launcher does not load `.env`. Docker Desktop is active,
+but the PHP checkout contains no Compose/Docker definition or applicable
+container. The live HTTPS rewrite currently renders populated navigation and
+portfolio data, so deployed and local runtime state must be verified separately.
+
+### Ordered issue manifest
+
+| Order | Issue | Classification / status | Dependencies | Exact next action |
+|---:|---|---|---|---|
+| 1 | [#68](https://github.com/cfornesa/augment-humankind-react-node/issues/68) | workflow/infrastructure-defect / OPEN / P0 | none | PM-groom safe env loading and isolated populated-data verification. |
+| 2 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) | implementation/verification defect / OPEN / REOPENED | #68 | Reconcile every public route/gallery criterion with populated browser evidence. |
+| 3 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | implementation/verification defect / OPEN / REOPENED | #65, #68 | Reconcile PHP design tokens, navigation, and proper theme-icon behavior. |
+| 4 | [#67](https://github.com/cfornesa/augment-humankind-react-node/issues/67) | implementation/verification defect / OPEN / REOPENED | #66, #68 | Reconcile all legacy admin GET routes and authenticated workflows. |
+
+### Duplicate and blocker report
+
+- #68 is distinct from #65–#67: it is a repeatable launcher defect that
+  prevents the rewrite from reaching its configured CMS data at all.
+- #65–#67 were reopened rather than duplicated because their prior QA comments
+  claimed completion while relying on unconfigured local empty/error states;
+  the current user evidence and PHP comparison contradict complete parity.
+- No new Docker issue was created: the PHP repo has no Docker/Compose runtime,
+  and the applicable PHP launcher already works.
+- Production/shared data remains read-only; no mutation or fixture cleanup was
+  attempted.
+
+### Durable memory
+
+The launcher/data-loading boundary is recorded in
+`.agents/memory/local-runtime-environment.md`, linked to #68. Existing
+`parity-completeness-boundary.md` remains linked to #65–#67.
 
 ## PHP-to-React completeness audit — 2026-09-06
 

@@ -149,7 +149,12 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
     && parsed.data.DB_NAME !== undefined
     && parsed.data.DB_USER !== undefined
     && parsed.data.DB_PASS !== undefined;
-  const databaseConfig: DatabaseConfig | undefined = hasCompleteLocalDatabaseConfig
+  // DATABASE_URL is the active rewrite runtime selector. Legacy DB_* values
+  // may remain in shared environment files for the PHP coexistence runtime,
+  // but must not shadow the PostgreSQL URL used by this application.
+  const databaseConfig: DatabaseConfig | undefined = parsed.data.DATABASE_URL
+    ? parseDatabaseUrl(parsed.data.DATABASE_URL)
+    : hasCompleteLocalDatabaseConfig
     ? {
         dialect: parsed.data.DB_DIALECT,
         host: parsed.data.LOCAL_DB_HOST!,
@@ -167,7 +172,6 @@ export function readConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
         user: parsed.data.DB_USER!,
         password: parsed.data.DB_PASS!,
       }
-    : parsed.data.DATABASE_URL ? parseDatabaseUrl(parsed.data.DATABASE_URL)
     : parsed.data.REWRITE_DATABASE_URL ? parseDatabaseUrl(parsed.data.REWRITE_DATABASE_URL) : undefined;
   const databasePool = {
     connectionLimit: parsed.data.DB_POOL_SIZE,
