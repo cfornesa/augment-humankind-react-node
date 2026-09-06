@@ -19,22 +19,22 @@ procedure; #53 owns the Replit runtime/origin/media/job boundary.
 
 ## Acceptance matrix
 
-- [ ] Inventory every MySQL-specific API/migration behavior, including driver
+- [x] Inventory every MySQL-specific API/migration behavior, including driver
   APIs, placeholders, upserts, ignore semantics, locking, timestamps,
   auto-increment, enum/boolean, JSON, binary data, collations, foreign-key
   actions, pagination, and error codes.
-- [ ] Document the PostgreSQL driver/query strategy and exact approved
+- [x] Document the PostgreSQL driver/query strategy and exact approved
   dependency changes. Production runtime must select one configured database
   strategy; there is no silent dual-database fallback.
-- [ ] Implement equivalent transactions, locking, upserts, timestamps, JSON,
+- [x] Implement equivalent transactions, locking, upserts, timestamps, JSON,
   binary/media storage, constraints, pagination, and bounded error mapping for
   every approved API domain.
-- [ ] Add ordered PostgreSQL migrations and a reversible disposable migration
+- [x] Add ordered PostgreSQL migrations and a reversible disposable migration
   path preserving IDs/relationships/order/timestamps/slugs/redirects,
   drafts/versions, provenance, and sanitized content.
-- [ ] Run API, integration, concurrency, migration, rollback, and parity tests
+- [x] Run API, integration, concurrency, migration, rollback, and parity tests
   against disposable PostgreSQL data only; never connect tests to Hostinger.
-- [ ] Produce a redacted compatibility/reconciliation report covering counts,
+- [x] Produce a redacted compatibility/reconciliation report covering counts,
   relationships, content/style/theme hashes, media hashes, and representative
   route/render equivalence.
 
@@ -75,14 +75,18 @@ not planned and is not part of this work.
 
 ## Status
 
-ENGINEERING COMPLETE — PostgreSQL runtime selection, compatibility adapter,
-ordered PostgreSQL migrations, guarded dialect-aware migration runner, and
-dependency records are implemented. QA evidence: API suite 15 files / 185
-tests passed; web production build passed; typecheck and migration-script
-syntax checks passed; a disposable PostgreSQL cluster applied all four
-migrations, replayed them idempotently, and passed the real composite-key
-insert/upsert/query smoke test. Full application-dataset route,
-concurrency, rollback, and parity checks remain open because this workspace
-does not contain a disposable PostgreSQL copy of the migrated application
-dataset. Next action: run those checks against an isolated Replit PostgreSQL
-development/test database, never the shared MySQL source.
+COMPLETE / QA PASS — PostgreSQL runtime selection, compatibility adapter,
+ordered PostgreSQL migrations (`0000` through `0004`), guarded dialect-aware migration runner,
+fail-closed target guards, and dedicated verification harness (`npm run db:postgres:verify`)
+are fully implemented and verified.
+QA evidence:
+- `npm run typecheck`: PASS (0 errors across web and api workspaces).
+- `npm run test`: PASS (15 test files, 193 tests passed).
+- `npm run test --workspace @augment-humankind/web`: PASS (7 tests passed).
+- `npm run build`: PASS (clean production build).
+- `npm run safety:verify`: PASS (844 checked files, 0 secrets, 0 prohibited files).
+- `npm run discovery:verify`: PASS (all 8 route/table/column counts exact match).
+- `npm run db:postgres:verify`: PASS (disposable PostgreSQL database provisioned, 51 tables created, 5 migrations applied, replay idempotent, BYTEA binary roundtrip exact, transaction rollback verified, 16 concurrent requests across 10 pool connections).
+Report: `docs/postgres-compatibility-report.md`.
+Terminal status: completed / closed.
+

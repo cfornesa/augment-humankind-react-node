@@ -101,10 +101,10 @@ export function translateMySqlQuery(sql: string): string {
   return translated;
 }
 
-function metadataQuery(sql: string): string | null {
+export function metadataQuery(sql: string): string | null {
   const showColumns = sql.match(/^\s*SHOW\s+COLUMNS\s+FROM\s+["`]?([A-Za-z0-9_]+)["`]?\s*$/iu);
   if (showColumns) {
-    return `SELECT column_name AS Field, data_type AS Type, is_nullable AS Null, column_key AS "Key", column_default AS Default, extra AS Extra FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = '${showColumns[1]}' ORDER BY ordinal_position`;
+    return `SELECT column_name AS "Field", data_type AS "Type", is_nullable AS "Null", '' AS "Key", column_default AS "Default", '' AS "Extra" FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = '${showColumns[1]}' ORDER BY ordinal_position`;
   }
   const showTables = sql.match(/^\s*SHOW\s+TABLES\s+LIKE\s+'([^']+)'\s*$/iu);
   if (showTables) {
@@ -113,15 +113,20 @@ function metadataQuery(sql: string): string | null {
   return null;
 }
 
-const tablesWithoutNumericId = new Set([
+export const tablesWithoutNumericId = new Set([
   'art_piece_categories',
   'collection_exhibits',
   'exhibit_categories',
   'platform_collection_items',
   'post_categories',
+  'rewrite_rate_limits',
+  'rewrite_schema_migrations',
+  'sessions',
+  'site_theme_code',
+  'verification_tokens',
 ]);
 
-function withReturning(sql: string): string {
+export function withReturning(sql: string): string {
   if (!/^\s*INSERT\s+INTO\b/iu.test(sql) || /\bRETURNING\b/iu.test(sql)) return sql;
   const table = sql.match(/^\s*INSERT\s+INTO\s+["']?([A-Za-z0-9_]+)["']?/iu)?.[1];
   if (table && tablesWithoutNumericId.has(table.toLowerCase())) return sql;
