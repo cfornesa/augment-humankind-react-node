@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPostgresPool, metadataQuery, tablesWithoutNumericId, translateMySqlQuery, withReturning } from '../src/postgres-compat.js';
+import { createPostgresPool, metadataQuery, postgresPoolOptions, tablesWithoutNumericId, translateMySqlQuery, withReturning } from '../src/postgres-compat.js';
 
 describe('PostgreSQL compatibility translation', () => {
   it('converts placeholders and common MySQL upsert syntax', () => {
@@ -59,6 +59,13 @@ describe('PostgreSQL compatibility translation', () => {
     expect(pool).toBeDefined();
   });
 
+  it('enables TLS without certificate verification for a Replit-managed PostgreSQL URL', () => {
+    expect(postgresPoolOptions(
+      { host: 'ep.example.test', port: 5432, database: 'augment', user: 'rewrite', password: 'secret', ssl: true },
+      { connectionLimit: 2, connectTimeoutMs: 1000 },
+    )).toMatchObject({ ssl: { rejectUnauthorized: false } });
+  });
+
   it('executes metadata queries and schema introspection against disposable PostgreSQL database when available', async () => {
     const pool = createPostgresPool(
       { host: 'localhost', port: 5432, database: 'augment_postgres_test', user: process.env.USER || 'postgres', password: '' },
@@ -82,4 +89,3 @@ describe('PostgreSQL compatibility translation', () => {
     }
   });
 });
-

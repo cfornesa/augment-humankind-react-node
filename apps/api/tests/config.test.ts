@@ -56,4 +56,10 @@ describe('configuration boundaries', () => {
     expect(config.databaseConfig?.port).toBe(5432);
     expect(config.corsAllowedOrigins).toEqual(['https://web.example.test', 'https://preview.example.test']);
   });
+
+  it('preserves the Replit PostgreSQL TLS requirement from DATABASE_URL', () => {
+    const config = readConfig({ DATABASE_URL: 'postgresql://rewrite:local-secret@db.example.test:5432/augment?sslmode=require' });
+
+    expect(config.databaseConfig).toMatchObject({ dialect: 'postgres', host: 'db.example.test', ssl: true });
+  });
 });

@@ -142,8 +142,11 @@ function resultFrom(queryResult: pg.QueryResult<any>, isInsert: boolean): [any[]
   return [rows, result];
 }
 
-export function createPostgresPool(config: { host: string; port: number; database: string; user: string; password: string }, settings: { connectionLimit: number; connectTimeoutMs: number }): CompatPool {
-  const pool = new Pool({
+export function postgresPoolOptions(
+  config: { host: string; port: number; database: string; user: string; password: string; ssl?: boolean },
+  settings: { connectionLimit: number; connectTimeoutMs: number },
+) {
+  return {
     host: config.host,
     port: config.port,
     database: config.database,
@@ -152,7 +155,12 @@ export function createPostgresPool(config: { host: string; port: number; databas
     max: settings.connectionLimit,
     connectionTimeoutMillis: settings.connectTimeoutMs,
     idleTimeoutMillis: 60_000,
-  });
+    ...(config.ssl ? { ssl: { rejectUnauthorized: false } } : {}),
+  };
+}
+
+export function createPostgresPool(config: { host: string; port: number; database: string; user: string; password: string; ssl?: boolean }, settings: { connectionLimit: number; connectTimeoutMs: number }): CompatPool {
+  const pool = new Pool(postgresPoolOptions(config, settings));
   const queryOn = async (client: Pick<pg.PoolClient, 'query'>, sourceSql: string, values: unknown[] = []): Promise<[any[], CompatResult]> => {
     const sql = metadataQuery(sourceSql) || withReturning(translateMySqlQuery(sourceSql));
     try {
