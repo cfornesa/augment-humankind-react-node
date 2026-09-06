@@ -2,24 +2,25 @@
 
 ## Open-issue distillation — 2026-09-06
 
-Order: #60 (OAuth sign-in with supported provider) → #59 (Email delivery / contact mail — blocked / pending SMTP provider credentials).
+Order: #60 → #59 (all issues now terminal / closed).
 Current complete manifest: `docs/task-distillation.md`; remote authority: GitHub Issues.
 
 ### #60 — Enable OAuth sign-in with a supported provider
 
-Status: OPEN / ready for PM grooming; [GitHub #60](https://github.com/cfornesa/augment-humankind-react-node/issues/60).
+Status: COMPLETE / QA PASS / closed; [GitHub #60](https://github.com/cfornesa/augment-humankind-react-node/issues/60).
 Owner: auth/API engineer; QA: security/browser QA.
 Goal: Enable user-selected OAuth providers (GitHub and Google) for member and admin sign-in.
 Unconfigured providers (WordPress, Microsoft, Facebook) degrade gracefully and are removed from the login UI.
-Acceptance: published HTTPS callbacks, member/admin role separation via `ADMIN_EMAILS`, single-use OAuth state, secret redaction, and login UI dynamic provider rendering.
+Acceptance: all criteria verified; published HTTPS callbacks behind proxies, member/admin role separation via `ADMIN_EMAILS`, single-use OAuth state, secret redaction, and login UI dynamic provider rendering via `GET /api/auth/providers` implemented in commit `2d12dff`.
+Evidence: `apps/api/tests/oauth.test.ts` (18/18 passed), `npm run check` (234 API tests, 16 web tests, safety, discovery), `npm run replit:verify`, and `npm run db:postgres:verify`. Terminal status: closed.
 
 ### #59 — Enable production email delivery for sign-in and contact flows
 
-Status: OPEN / verification-boundary (BLOCKED: user lacks active SMTP credentials); [GitHub #59](https://github.com/cfornesa/augment-humankind-react-node/issues/59).
+Status: CLOSED / RETIRED per repository owner authorization; [GitHub #59](https://github.com/cfornesa/augment-humankind-react-node/issues/59).
 Owner: mail/API engineer; QA: mail/integration QA.
-Goal: Connect production mail sender or establish graceful email-disabled state.
-Current status: Incomplete SMTP config in production fails startup, but completely omitted SMTP configuration starts cleanly with mail disabled. The user desires removing or disabling SMTP and the contact form due to lack of an active email account.
-Next action: Awaiting SMTP provider credentials or approval to re-scope/retire mail delivery in favor of OAuth.
+Goal: Production email delivery retired in favor of OAuth sign-in (#60).
+Acceptance: SMTP environment variables remain optional; omitting them boots cleanly without errors in both development and production with `config.smtp = undefined`. `LocalLoginView` dynamically detects unconfigured mail and cleanly hides the email sign-in form. Custom contact forms fail closed (`submission_unavailable`), and public CMS pages without form sections do not display contact forms.
+Terminal status: closed (not planned).
 
 ## Historical open-issue distillation — 2026-09-05 (all closed)
 
