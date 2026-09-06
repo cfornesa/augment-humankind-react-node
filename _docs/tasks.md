@@ -131,13 +131,12 @@ Durable context: `.agents/memory/legacy-product-contracts.md`.
 
 ### AH-16 — Current deployment evidence scope
 
-Status: OPEN / verification-boundary; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53).
+Status: COMPLETE / QA PASS / CLOSED; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53).
 Owner: deployment operator; QA: deployment/security/browser QA. Existing local
 implementation and QA remain evidence. Acceptance retains all seven runtime,
 origin/security, secrets, durable-media, scheduler and deployment criteria.
-Next action: during a separately authorized release window after local work,
-capture published health, secret isolation, restart/redeploy and rollback.
-This is the last release gate, not a prerequisite to local feature engineering.
+Published deployment evidence was recorded on #53 after the successful Replit
+Cloud Run deployment. Remaining schema-gate smoke evidence is tracked by #64.
 
 ## Historical task records (status superseded by the current manifest)
 
