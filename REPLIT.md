@@ -49,10 +49,34 @@ Configure these in the **Tools → Secrets** panel:
 - `NODE_ENV`: Set to `production` for published deployments (or `development` in workspace).
 
 ### Optional Secrets
+- `ADMIN_EMAILS`: Comma-separated list of admin email addresses (e.g. `admin@example.com,lead@example.com`). Users authenticating via OAuth whose verified email matches an entry here are automatically granted `admin` privileges.
 - `CORS_ALLOWED_ORIGINS`: Comma-separated allowlist for split-origin setups (e.g. `https://my-frontend.example.com`).
 - `AI_SETTINGS_ENCRYPTION_KEY`: 32-byte key for encrypting provider settings in the database.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`: SMTP mail transport settings.
-- OAuth App Credentials: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, etc.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`: SMTP mail transport settings (omit completely to run with email disabled gracefully).
+- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`: GitHub OAuth application credentials.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google OAuth 2.0 Web Client credentials.
+
+### OAuth Provider Setup & Callback URLs
+
+When registering OAuth applications in provider developer consoles:
+
+1. **GitHub OAuth**:
+   - In GitHub Settings → Developer Settings → OAuth Apps → New OAuth App:
+   - **Homepage URL**: Your published application URL (e.g. `https://your-app.replit.app` or `http://localhost:3001` locally).
+   - **Authorization callback URL**: `https://<your-published-domain>/auth/github/callback` (or `http://localhost:3001/auth/github/callback`).
+   - Store the generated Client ID and Client Secret in Replit Secrets as `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+
+2. **Google OAuth**:
+   - In Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client IDs (Web application):
+   - **Authorized JavaScript origins**: `https://<your-published-domain>` (and `http://localhost:3001` or `http://localhost:5173`).
+   - **Authorized redirect URIs**: `https://<your-published-domain>/auth/google/callback` (and `http://localhost:3001/auth/google/callback`).
+   - Store the Client ID and Client Secret in Replit Secrets as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+3. **Graceful Provider Degradation**:
+   - Unconfigured providers (e.g., WordPress, Microsoft, Facebook) and unconfigured SMTP can simply be omitted from Secrets.
+   - The API server starts cleanly without errors when optional providers are absent.
+   - The login UI dynamically checks `/api/auth/providers` and only displays sign-in buttons for actively configured OAuth providers.
+   - If no SMTP credentials are provided, email sign-in is cleanly hidden from the UI.
 
 **Security Invariant**: Never commit `.env` files. Secrets are automatically redacted from logs during startup.
 

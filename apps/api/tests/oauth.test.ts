@@ -1,4 +1,8 @@
+import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createApp } from '../src/app.js';
+import type { AuthRepository, AuthUser } from '../src/auth.js';
+import type { PublicReadRepository } from '../src/database.js';
 import { buildOAuthAuthorizationUrl, createOAuthState, decodeOAuthState, exchangeOAuthCode, fetchOAuthProfile, OAuthStateReplayGuard, oauthTokenState, OAUTH_STATE_TTL_MS, refreshOAuthToken, revokeOAuthToken, verifyOAuthState } from '../src/oauth.js';
 import { legacyRedirectTarget } from '../src/redirects.js';
 
@@ -107,5 +111,200 @@ describe('legacy redirects', () => {
   it('preserves immersive exhibit URLs with a permanent collection redirect', () => {
     expect(legacyRedirectTarget('/immersive/exhibits/my-exhibit')).toBe('/immersive/collections/my-exhibit');
     expect(legacyRedirectTarget('/immersive/exhibits/not%20safe')).toBeNull();
+  });
+});
+
+describe('OAuth integration routes', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function mockOAuthApp(options: {
+    oauthClientIds?: Record<string, string>;
+    oauthClientSecrets?: Record<string, string>;
+    adminEmails?: string[];
+    production?: boolean;
+  } = {}) {
+    const sessions = new Map<string, { userId: string; expiresAt: Date }>();
+    type MockOAuthUser = AuthUser & { email?: string | null };
+    const users: MockOAuthUser[] = [];
+    const authRepository: AuthRepository = {
+      async findUserBySessionHash(hash: string) {
+        const session = sessions.get(hash);
+        if (!session || session.expiresAt.getTime() < Date.now()) return null;
+        return users.find((u) => u.id === session.userId) || null;
+      },
+      async createSession(userId: string, sessionHash: string, expiresAt: Date) {
+        sessions.set(sessionHash, { userId, expiresAt });
+      },
+      async deleteSession(sessionHash: string) {
+        sessions.delete(sessionHash);
+      },
+      async findUserById(id: string) {
+        return users.find((u) => u.id === id) || null;
+      },
+    };
+    const publicRepository = {
+      async findOrCreateOAuthUser(input: { provider: string; providerSubject: string; email: string | null; name: string; image: string | null; role: 'member' | 'admin' }) {
+        const existing = users.find((u) => u.email === input.email);
+        if (existing) return existing;
+        const created: MockOAuthUser = {
+          id: `user-${users.length + 1}`,
+          username: input.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+          role: input.role,
+          name: input.name,
+          email: input.email,
+        };
+        users.push(created);
+        return created;
+      },
+    } as unknown as PublicReadRepository;
+
+    const app = createApp({
+      port: 3001,
+      jsonBodyLimit: '1mb',
+      database: 'configured',
+      sessionSecret: '01234567890123456789012345678901',
+      cronSecret: '01234567890123456789012345678902',
+      production: options.production ?? false,
+      adminEmails: options.adminEmails ?? ['admin@example.test'],
+      oauthClientIds: options.oauthClientIds ?? { github: 'gh-client-id', google: 'google-client-id' },
+      oauthClientSecrets: options.oauthClientSecrets ?? { github: 'gh-client-secret', google: 'google-client-secret' },
+    }, undefined, publicRepository, authRepository);
+
+    return { app, sessions, users };
+  }
+
+  it('GET /api/auth/providers truthfully returns configured providers and omits unconfigured ones', async () => {
+    const { app } = mockOAuthApp();
+    const response = await request(app).get('/api/auth/providers');
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      providers: ['github', 'google'],
+      emailAuth: true,
+    });
+
+    const empty = mockOAuthApp({
+      oauthClientIds: {},
+      oauthClientSecrets: {},
+      production: true,
+    });
+    const emptyResponse = await request(empty.app).get('/api/auth/providers');
+    expect(emptyResponse.status).toBe(200);
+    expect(emptyResponse.body).toEqual({
+      providers: [],
+      emailAuth: false,
+    });
+  });
+
+  it('starts OAuth redirect with published HTTPS callback URL behind a proxy', async () => {
+    const { app } = mockOAuthApp();
+    const response = await request(app)
+      .get('/user/auth/github/start')
+      .set('x-forwarded-proto', 'https')
+      .set('x-forwarded-host', 'augment-humankind.replit.app');
+
+    expect(response.status).toBe(302);
+    const redirectUrl = new URL(response.headers.location);
+    expect(redirectUrl.origin).toBe('https://github.com');
+    expect(redirectUrl.searchParams.get('client_id')).toBe('gh-client-id');
+    expect(redirectUrl.searchParams.get('redirect_uri')).toBe('https://augment-humankind.replit.app/auth/github/callback');
+    expect(response.headers['set-cookie']).toBeDefined();
+    expect(response.headers['set-cookie'][0]).toContain('oauth_state=');
+    expect(response.headers['set-cookie'][0]).toContain('HttpOnly');
+  });
+
+  it('fails closed when starting an unconfigured or unknown provider', async () => {
+    const { app } = mockOAuthApp();
+    const unconfigured = await request(app).get('/user/auth/wordpress_com/start');
+    expect(unconfigured.status).toBe(503);
+    expect(unconfigured.body).toEqual({ error: 'oauth_not_configured' });
+
+    const unknown = await request(app).get('/user/auth/not_a_provider/start');
+    expect(unknown.status).toBe(404);
+    expect(unknown.body).toEqual({ error: 'oauth_provider_not_found' });
+  });
+
+  it('completes member OAuth callback, establishes session, and redirects to member route', async () => {
+    const { app, sessions } = mockOAuthApp();
+    const agent = request.agent(app);
+
+    const start = await agent.get('/user/auth/github/start');
+    const startUrl = new URL(start.headers.location);
+    const state = startUrl.searchParams.get('state') || '';
+
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'gh-access' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 1234, login: 'octomember', name: 'Octo Member', email: 'octo@example.test' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ([{ email: 'octo@example.test', primary: true, verified: true }]) }));
+
+    const callback = await agent.get(`/auth/github/callback?code=mock-gh-code&state=${encodeURIComponent(state)}`);
+    expect(callback.status).toBe(302);
+    expect(callback.headers.location).toBe('/user/settings');
+    expect(sessions.size).toBe(1);
+
+    const sessionRes = await agent.get('/api/auth/session');
+    expect(sessionRes.status).toBe(200);
+    expect(sessionRes.body).toMatchObject({
+      authenticated: true,
+      user: expect.objectContaining({ username: 'octo-member', role: 'member' }),
+    });
+  });
+
+  it('restricts admin OAuth to configured admin emails and rejects unauthorized callers', async () => {
+    const { app, sessions } = mockOAuthApp({ adminEmails: ['admin@example.test'] });
+
+    // Authorized admin
+    const adminAgent = request.agent(app);
+    const adminStart = await adminAgent.get('/admin/auth/google/start');
+    const adminState = new URL(adminStart.headers.location).searchParams.get('state') || '';
+
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'g-access' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ sub: 'admin-sub', email: 'admin@example.test', name: 'Admin Person' }) }));
+
+    const adminCallback = await adminAgent.get(`/auth/google/callback?code=mock-google-code&state=${encodeURIComponent(adminState)}`);
+    expect(adminCallback.status).toBe(302);
+    expect(adminCallback.headers.location).toBe('/admin');
+    expect(sessions.size).toBe(1);
+
+    // Unauthorized email attempting admin OAuth
+    const strangerAgent = request.agent(app);
+    const strangerStart = await strangerAgent.get('/admin/auth/google/start');
+    const strangerState = new URL(strangerStart.headers.location).searchParams.get('state') || '';
+
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'g-access-2' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ sub: 'stranger-sub', email: 'stranger@example.test', name: 'Stranger' }) }));
+
+    const strangerCallback = await strangerAgent.get(`/auth/google/callback?code=mock-code&state=${encodeURIComponent(strangerState)}`);
+    expect(strangerCallback.status).toBe(302);
+    expect(strangerCallback.headers.location).toBe('/admin/login?error=denied');
+    expect(sessions.size).toBe(1); // unchanged
+  });
+
+  it('rejects replayed and tampered OAuth state', async () => {
+    const { app } = mockOAuthApp();
+    const agent = request.agent(app);
+
+    const start = await agent.get('/user/auth/github/start');
+    const state = new URL(start.headers.location).searchParams.get('state') || '';
+
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'gh-access' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 5678, login: 'replayuser', name: 'Replay User', email: 'replay@example.test' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ([{ email: 'replay@example.test', primary: true, verified: true }]) }));
+
+    const first = await agent.get(`/auth/github/callback?code=mock-code&state=${encodeURIComponent(state)}`);
+    expect(first.status).toBe(302);
+    expect(first.headers.location).toBe('/user/settings');
+
+    // Replay same state
+    const replay = await agent.get(`/auth/github/callback?code=mock-code&state=${encodeURIComponent(state)}`);
+    expect(replay.status).toBe(302);
+    expect(replay.headers.location).toBe('/login?error=state');
+
+    // Tampered state
+    const tampered = await agent.get(`/auth/github/callback?code=mock-code&state=tampered-state-value`);
+    expect(tampered.status).toBe(302);
+    expect(tampered.headers.location).toBe('/login?error=state');
   });
 });

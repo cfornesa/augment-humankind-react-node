@@ -1,13 +1,27 @@
 # Augment Humankind Rewrite Task Map
 
-## Open-issue distillation — 2026-09-05
+## Open-issue distillation — 2026-09-06
 
-Order: #54 → #55 → #56 → #57 → #58 → #53 (later release gate).
-Next implementation handoff: PM re-grooms the complete #54 matrix. No engineer
-pass begins during distillation. Close and verify the selected issue only after
-QA PASS before advancing; do not activate deployment-bound #53 prematurely.
-Current complete manifest: `docs/task-distillation.md`; full acceptance
-matrices: `docs/github-issues.md` and the linked GitHub issues.
+Order: #60 (OAuth sign-in with supported provider) → #59 (Email delivery / contact mail — blocked / pending SMTP provider credentials).
+Current complete manifest: `docs/task-distillation.md`; remote authority: GitHub Issues.
+
+### #60 — Enable OAuth sign-in with a supported provider
+
+Status: OPEN / ready for PM grooming; [GitHub #60](https://github.com/cfornesa/augment-humankind-react-node/issues/60).
+Owner: auth/API engineer; QA: security/browser QA.
+Goal: Enable user-selected OAuth providers (GitHub and Google) for member and admin sign-in.
+Unconfigured providers (WordPress, Microsoft, Facebook) degrade gracefully and are removed from the login UI.
+Acceptance: published HTTPS callbacks, member/admin role separation via `ADMIN_EMAILS`, single-use OAuth state, secret redaction, and login UI dynamic provider rendering.
+
+### #59 — Enable production email delivery for sign-in and contact flows
+
+Status: OPEN / verification-boundary (BLOCKED: user lacks active SMTP credentials); [GitHub #59](https://github.com/cfornesa/augment-humankind-react-node/issues/59).
+Owner: mail/API engineer; QA: mail/integration QA.
+Goal: Connect production mail sender or establish graceful email-disabled state.
+Current status: Incomplete SMTP config in production fails startup, but completely omitted SMTP configuration starts cleanly with mail disabled. The user desires removing or disabling SMTP and the contact form due to lack of an active email account.
+Next action: Awaiting SMTP provider credentials or approval to re-scope/retire mail delivery in favor of OAuth.
+
+## Historical open-issue distillation — 2026-09-05 (all closed)
 
 ### AH-15 — Current PostgreSQL completion scope
 
