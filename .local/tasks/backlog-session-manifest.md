@@ -1,3 +1,32 @@
+# Current backlog-session handoff — 2026-09-05
+
+Scope: open issues only; all closed issues stay closed. Current complete
+manifest and triage: `docs/task-distillation.md`. Full acceptance definitions:
+`docs/github-issues.md` and each GitHub issue. Task map: `_docs/tasks.md`.
+
+Order: **#54 → #55 → #56 → #57 → #58 → #53 (later release gate)**.
+
+- #54: OPEN; PM re-grooms complete PostgreSQL schema/compatibility/harness and
+  dataset criteria, then engineering and QA. A Replit account is not needed for
+  disposable local PostgreSQL. Prior adapter smoke does not close this issue.
+- #55: PROPOSED, depends on #54; complete local/web/browser/database CI gates.
+- #56: PROPOSED, depends on #54/#55; integrated artwork authoring parity.
+- #57: PROPOSED, depends on #56; bounded plan → preview → approve creation and
+  targeted layer/region editing, reusing existing versions/provider boundaries.
+- #58: PROPOSED, depends on #54/#55; combined blog/search control parity.
+- #53: OPEN, deployment verification-boundary; retain local QA and wait for the
+  separately authorized release evidence window after local work.
+
+Distillation completed without application changes or new QA claims. Next
+implementation action is PM grooming for #54. Keep each issue active through
+engineer/QA/reconciliation and verified remote closure before selecting another.
+Historical handoffs below are evidence only; their old “open” wording is not
+current status. No issue was closed or reopened in this pass.
+
+---
+
+## Historical backlog-session records
+
 # Backlog-session manifest — 2026-08-30
 
 Project: `cfornesa/augment-humankind-react-node`
@@ -21,8 +50,8 @@ dependency, schema, production database, or deployment state was changed.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | #51 | [AH-13](https://github.com/cfornesa/augment-humankind-react-node/issues/51) | AH-13 in `_docs/tasks.md` | User-approved Replit/PostgreSQL direction | Replit runtime and local deployment contract | closed / QA PASS | No implementation blocker; account-specific observations are later deployment evidence | Reconciled: GitHub closed after QA PASS |
 | #52 | [AH-14](https://github.com/cfornesa/augment-humankind-react-node/issues/52) | AH-14 in `_docs/tasks.md` | #51 contract complete, local migration machinery | Reversible content migration rehearsal | closed / QA PASS | No platform-selection blocker; final PostgreSQL execution is #54-linked follow-up | Reconciled: GitHub closed after QA PASS |
-| #53 | [AH-16](https://github.com/cfornesa/augment-humankind-react-node/issues/53) | AH-16 in `_docs/tasks.md` | #51 contract grooming | Portable Replit runtime and split-origin boundary | active / QA in progress | Deployment-account evidence is a later production-readiness gate | QA: verify runtime/browser/deployment matrix |
-| #54 | [AH-15](https://github.com/cfornesa/augment-humankind-react-node/issues/54) | AH-15 in `_docs/tasks.md` | #51 contract complete, #52 migration mapping | PostgreSQL compatibility | verification-bound | Full disposable application-dataset PostgreSQL route/concurrency/parity gate | QA: run isolated Replit PostgreSQL dataset checks |
+| #53 | [AH-16](https://github.com/cfornesa/augment-humankind-react-node/issues/53) | AH-16 in `_docs/tasks.md` | #51 contract grooming | Portable Replit runtime and split-origin boundary | handed-off / verification-bound | Deployment-account evidence is a later production-readiness gate | Replit deployment QA: verify published runtime/restart/rollback matrix |
+| #54 | [AH-15](https://github.com/cfornesa/augment-humankind-react-node/issues/54) | AH-15 in `_docs/tasks.md` | #51 contract complete, #52 migration mapping | PostgreSQL compatibility | handed-off / verification-bound | Full disposable application-dataset PostgreSQL route/concurrency/parity gate | Replit data QA: run isolated PostgreSQL dataset checks |
 
 The four-issue run now has #51 and #52 reconciled closed after engineering and
 QA. #54 is verification-bound and #53 is in QA; #19

@@ -1,5 +1,16 @@
 # Rewrite backlog
 
+## Current open scope — 2026-09-05
+
+The authoritative working task map is `_docs/tasks.md`; the complete ordered
+manifest and triage are in `docs/task-distillation.md`, with criterion-ready
+definitions in `docs/github-issues.md`. Six open issues are ordered
+#54 → #55 → #56 → #57 → #58 → #53 (later release verification).
+Closed issues remain closed; historical pending/parent wording below is not
+authorization to reopen them. Next handoff is PM grooming for #54.
+
+Everything below is retained historical evidence, not a second active task list.
+
 This is the rewrite work register. GitHub issues are now required for
 actionable work. Actionable work also belongs in
 `_docs/tasks.md` and follows the existing discovery gate. The reconciled local

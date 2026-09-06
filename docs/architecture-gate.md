@@ -1,8 +1,10 @@
 # Architecture Gate
 
-No package installation or application implementation begins until this gate
-is reviewed and the selected dependencies are recorded in
-`docs/dependencies.md`.
+The project owner approved Replit with PostgreSQL on 2026-09-01. This gate now
+records the selected direction and remaining implementation decisions; it does
+not require Hostinger evidence or deployment before local engineering.
+Selected dependencies must still be recorded in `docs/dependencies.md` before
+installation.
 
 Use `docs/architecture-decision-brief.md` for the current evidence-based
 candidate comparison and `docs/architecture-options.md` for the broader
@@ -11,11 +13,11 @@ topology gallery.
 ## Requirements
 
 - React application in `apps/web/`, with accessible routing and a production
-  build that Hostinger can serve.
+  build that Replit can serve through the Node runtime.
 - Node.js API in `apps/api/`, with explicit validation, authorization, error
   handling, rate limiting, and logging.
-- MySQL end-to-end to minimize translation from the legacy PHP/MySQL system
-  and align with the intended Hostinger plan.
+- PostgreSQL as the rewrite's authoritative application database on Replit,
+  with the existing Hostinger MySQL retained as the read-only migration source.
 - Same-origin deployment where practical; if separated, document CORS, CSRF,
   cookies, TLS, and OAuth callback behavior before implementation.
 - Migration support for media blobs, JSON-like fields, slugs, redirects, soft
@@ -26,10 +28,10 @@ topology gallery.
 
 | Concern | Candidate set | Decision status |
 |---|---|---|
-| Web build | Vite-based React or another Hostinger-compatible React build | Open |
-| API framework | Express (simplicity candidate), NestJS, or Fastify | Open |
-| Runtime language | TypeScript on Node.js | Open |
-| MySQL access | Official driver/query layer or ORM | Open |
+| Web build | Vite-based React with Replit-compatible static output | Approved |
+| API framework | Express | Approved |
+| Runtime language | TypeScript on Node.js | Approved |
+| Database access | PostgreSQL driver/query layer; compatibility tracked in #54 | In progress |
 | Migrations | Tool compatible with chosen access layer and repeatable CI | Open |
 | Validation | Schema validation library selected with API design | Open |
 | Auth | Secure server sessions/cookies; OAuth only after provider review | Open |
@@ -40,16 +42,15 @@ The options are candidates, not approvals. Each selected dependency is an
 external coupling that must have its purpose, failure impact, and self-hosted
 alternative documented before installation.
 
-## Hostinger shape
+## Replit shape
 
-The target deployment shape is a same-origin React static build plus Node API
-and MySQL database, subject to account-specific hPanel verification. Local
-development remains the first release target. Hostinger deployment and domain
-cutover are not part of this gate’s implementation output.
+The initial target shape is a Replit Node deployment serving the React static
+build and API, backed by PostgreSQL and Replit-managed secrets. The runtime
+must bind to the deployment-provided port and public interface. A split-origin
+frontend/API boundary remains portable work in #53. Local development remains
+the first implementation target; production deployment evidence is a later
+release gate.
 
-Public Hostinger documentation is sufficient to justify evaluation, not
-selection: Cloud plans document Node.js web applications, runtime logs,
-environment variables, MySQL, and cron jobs, while general React guidance
-raises a server-side-rendering/VPS caveat. The gate must therefore test the
-exact client-rendered React + Node API shape against the account before any
-deployment decision is recorded.
+Replit account-specific limits, runtime logs, restart behavior, scheduler
+execution, and rollback are deployment evidence. They do not reopen the
+approved platform decision or block local implementation.
