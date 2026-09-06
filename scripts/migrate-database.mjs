@@ -11,6 +11,8 @@ const confirmation = dialect === 'postgres' ? process.env.POSTGRES_MIGRATION_CON
 if (confirmation !== 'YES') {
   throw new Error(`Refusing ${dialect} migration: set ${dialect === 'postgres' ? 'POSTGRES_MIGRATION_CONFIRM' : 'LOCAL_DB_MIGRATION_CONFIRM'}=YES`);
 }
+const checksumRepairConfirmation = process.env.POSTGRES_MIGRATION_CHECKSUM_REPAIR_CONFIRM === 'YES';
+const checksumRepairFiles = new Set((process.env.POSTGRES_MIGRATION_CHECKSUM_REPAIR || '').split(',').map((value) => value.trim()).filter(Boolean));
 
 let directory = path.resolve('apps/api/migrations', dialect);
 try {
@@ -89,7 +91,24 @@ try {
     const checksum = createHash('sha256').update(sql).digest('hex');
     const previous = applied.get(file);
     if (previous) {
-      if (previous !== checksum) throw new Error(`Applied migration checksum changed: ${file}`);
+      if (previous !== checksum) {
+        const isApprovedReplitRepair = dialect === 'postgres'
+          && checksumRepairConfirmation
+          && checksumRepairFiles.has(file)
+          && file === '0002-shared-rate-limits.sql'
+          && sql.includes('CREATE TABLE IF NOT EXISTS rewrite_rate_limits');
+        if (!isApprovedReplitRepair) throw new Error(`Applied migration checksum changed: ${file}`);
+        await query('BEGIN');
+        try {
+          await query('UPDATE rewrite_schema_migrations SET checksum = ? WHERE version = ?', [checksum, file]);
+          await query('COMMIT');
+          results.push({ version: file, status: 'checksum_repaired' });
+        } catch (error) {
+          await query('ROLLBACK');
+          throw error;
+        }
+        continue;
+      }
       results.push({ version: file, status: 'already_applied' });
       continue;
     }

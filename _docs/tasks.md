@@ -5,6 +5,17 @@
 Order: production PostgreSQL availability → MySQL-to-PostgreSQL data parity → production parity observability. GitHub issue numbers are reconciled below after creation.
 Current complete manifest: `docs/task-distillation.md`; remote authority: GitHub Issues.
 
+### P0 — Prevent Replit publish from re-adding invalid version uniqueness
+
+Status: ENGINEERING COMPLETE / awaiting operator migration and publish QA;
+tracked locally in `.local/tasks/p0-replit-version-constraint-drift.md` and
+GitHub issue [#64](https://github.com/cfornesa/augment-humankind-react-node/issues/64). The PostgreSQL development target can retain the
+target-only `art_piece_versions_piece_version_unique` constraint even though
+the approved schemas intentionally permit duplicate historical version
+numbers. Migration `0005-remove-invalid-version-uniqueness.sql` removes only
+that constraint, preserving all rows. Apply it to Replit development, confirm
+the schema review is clean, republish, and capture smoke evidence.
+
 ### P0 — Restore production PostgreSQL availability and public content
 
 Status: COMPLETE / QA PASS / CLOSED: [#61](https://github.com/cfornesa/augment-humankind-react-node/issues/61).

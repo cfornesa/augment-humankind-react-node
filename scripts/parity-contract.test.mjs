@@ -7,6 +7,9 @@ const schemaFiles = [
   new URL('../apps/api/migrations/0000-baseline-schema.sql', import.meta.url),
   new URL('../apps/api/migrations/postgres/0000-application-schema.sql', import.meta.url),
 ];
+const postgresMigrations = [
+  new URL('../apps/api/migrations/postgres/0005-remove-invalid-version-uniqueness.sql', import.meta.url),
+];
 
 test('parity target guard accepts only loopback disposable database names', () => {
   assert.equal(validateDisposablePostgresUrl('postgresql://user:pass@localhost:5432/augment_pg_harness_test').database, 'augment_pg_harness_test');
@@ -53,4 +56,10 @@ test('version history schema does not require unique version numbers', () => {
     const schema = fs.readFileSync(schemaFile, 'utf8');
     assert.doesNotMatch(schema, /art_piece_versions_piece_version_unique/u);
   }
+});
+
+test('publish-conflict repair only removes the target-only version uniqueness constraint', () => {
+  const migration = fs.readFileSync(postgresMigrations[0], 'utf8');
+  assert.match(migration, /DROP CONSTRAINT IF EXISTS art_piece_versions_piece_version_unique/u);
+  assert.doesNotMatch(migration, /DELETE\s+FROM|TRUNCATE|DROP\s+TABLE/u);
 });
