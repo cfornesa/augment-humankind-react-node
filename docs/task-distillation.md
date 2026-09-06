@@ -1,5 +1,63 @@
 # Task distillation — current open issues, 2026-09-06
 
+## Production parity remediation — 2026-09-06
+
+This section supersedes the previous “all terminal” manifest. The project is
+`cfornesa/augment-humankind-react-node`; the former PHP/MySQL application is
+the authoritative contract for retained data and behavior, while Replit
+PostgreSQL must become the complete production replica.
+
+### Evidence
+
+- Read-only production probes on 2026-09-06: `/` returned the React shell and
+  `/health` returned `200` with `database: "configured"`; `/health/database`
+  returned `503` with `reason: "connection_failed"`, and `/api/site` returned
+  `503 service_unavailable`. The current Chrome/Replit session showed this
+  project was published at Sep 06, 2026 4:29 AM. This is an active deployment
+  defect, not evidence that the site has no content.
+- `npm run check` passes with local listener permission: 235 API tests, 16 web
+  tests, build, safety, and discovery inventory. The unprivileged sandbox run
+  cannot bind loopback sockets and fails before assertions; that is a
+  verification boundary, not a product defect.
+- `docs/migration-rehearsal-report.md` reconciles 41 source MySQL tables to a
+  disposable MySQL copy and explicitly states that the PostgreSQL mapping and
+  hash checks remain to be performed. `npm run db:postgres:verify` uses
+  synthetic disposable data, not a source-to-target import.
+- Live GitHub enumeration returned no open issues before this pass. GitHub
+  access created #61–#63; no duplicate issue was found.
+
+### Ordered issue manifest
+
+| Order | Issue | Class / status | Dependencies | Exact next action |
+|---:|---|---|---|---|
+| 1 | [#61: Restore production PostgreSQL availability and public content](https://github.com/cfornesa/augment-humankind-react-node/issues/61) | P0 implementation/deployment defect; OPEN / QA FAIL | none | Correct the published PostgreSQL configuration and rerun the redacted smoke; `/health/database` is still 503 `connection_failed`. |
+| 2 | [#62: Rehearse and verify MySQL-to-PostgreSQL data parity](https://github.com/cfornesa/augment-humankind-react-node/issues/62) | P0 implementation + verification boundary; OPEN / QA FAIL | #61 for production validation; disposable work can begin independently | Provision isolated disposable MySQL/PostgreSQL endpoints, run replay/recovery, and attach the redacted parity report. |
+| 3 | [#63: Add production-safe database and parity observability](https://github.com/cfornesa/augment-humankind-react-node/issues/63) | P1 workflow/infrastructure; COMPLETE / QA PASS / closed | observes #61 | Complete: smoke command, classifier contract, operator runbook, and approved redacted production detection evidence. |
+
+Criterion-ready local mirrors: `.local/tasks/p0-production-postgres-availability.md`,
+`.local/tasks/p0-mysql-postgres-data-parity.md`, and
+`.local/tasks/p1-production-parity-observability.md`.
+
+### Duplicate, blocker, and boundary report
+
+| Finding | Classification | Coverage decision | Why |
+|---|---|---|---|
+| Published process is live but DB-backed content fails | implementation/deployment defect | New #61 | Closed #53 was a historical runtime gate and has no open active-outage remediation scope. |
+| Existing MySQL-only rehearsal does not establish PostgreSQL data parity | implementation defect + verification boundary | New #62 | Closed #52/#54 reports retain the gap; a schema/synthetic harness is not a source-data migration. |
+| Liveness can stay green while required public content is unavailable | workflow/infrastructure defect | New #63 | No current production-safe smoke contract checks this condition. |
+| Sandbox cannot bind test listeners | verification boundary | No issue | The identical check passes once local listener permission is available; repository CI already permits it. |
+| Production DB credentials/log details | verification boundary | #61 | Must be inspected redacted during an authorized deployment investigation; no credential exposure is permitted. |
+
+### Durable context and handoff
+
+Added `.agents/memory/production-postgres-parity.md` and indexed it in
+`MEMORY.md`. The batch was processed sequentially through PM → engineer → QA →
+issue reconciliation. #61 remains open after a real published connectivity
+failure; #62 remains open at the explicitly documented disposable-source
+verification boundary; #63 is closed after QA PASS. No new follow-up issue was
+created because both remaining blockers are already owned by their existing
+GitHub issues.
+
 This section supersedes historical status and ordering below. Scope is one
 project, `cfornesa/augment-humankind-react-node`: groom open issues for
 functional authentication, environment variable reconciliation, and database parity.

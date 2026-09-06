@@ -2,8 +2,36 @@
 
 ## Open-issue distillation — 2026-09-06
 
-Order: #60 → #59 (all issues now terminal / closed).
+Order: production PostgreSQL availability → MySQL-to-PostgreSQL data parity → production parity observability. GitHub issue numbers are reconciled below after creation.
 Current complete manifest: `docs/task-distillation.md`; remote authority: GitHub Issues.
+
+### P0 — Restore production PostgreSQL availability and public content
+
+Status: OPEN / QA FAIL; [GitHub #61](https://github.com/cfornesa/augment-humankind-react-node/issues/61).
+Current behavior: on 2026-09-06 the published shell and `/health` returned 200,
+but `/health/database` reported `connection_failed` and `/api/site` returned
+503. Goal: restore the production PostgreSQL data path and require an
+end-to-end public-content release check. Latest redacted smoke after the
+authorized republish still reports `/health/database` 503 `connection_failed`
+and DB-backed routes 503. Next action: correct the published PostgreSQL
+configuration and rerun the smoke. Task: `.local/tasks/p0-production-postgres-availability.md`.
+
+### P0 — Rehearse and verify MySQL-to-PostgreSQL data parity
+
+Status: OPEN / QA FAIL / verification-boundary; [GitHub #62](https://github.com/cfornesa/augment-humankind-react-node/issues/62).
+Goal: replace synthetic/schema-only PostgreSQL proof with guarded source export,
+disposable target import, complete reconciliation, recovery evidence, and a
+future-cutover checklist. Guarded implementation and contract tests pass, but
+the live source-to-disposable-target rehearsal is pending provisioned test
+endpoints. Next action: run the documented rehearsal and recovery harness on
+those disposable endpoints. Task: `.local/tasks/p0-mysql-postgres-data-parity.md`.
+
+### P1 — Add production-safe database and parity observability
+
+Status: COMPLETE / QA PASS / closed; [GitHub #63](https://github.com/cfornesa/augment-humankind-react-node/issues/63). Goal: prevent 200 liveness from
+masking unavailable public content. The credential-free smoke command,
+classifier tests, and operator runbook are complete; its redacted production
+run correctly detected the unresolved #61 outage. Task: `.local/tasks/p1-production-parity-observability.md`.
 
 ### #60 — Enable OAuth sign-in with a supported provider
 

@@ -18,6 +18,7 @@ This is the authoritative durable-memory index for the React/Node rewrite.
 - theme-runtime-boundary.md
 - hosting-target-and-data-portability.md
 - [Replit import discipline](replit-import-and-architecture.md) — stage remote non-legacy source and preserve local runtime hardening during reconciliation.
+- production-postgres-parity.md
 
 Current decision: Replit with PostgreSQL is the approved primary architecture.
 Account-specific Replit deployment evidence is a later release-verification
