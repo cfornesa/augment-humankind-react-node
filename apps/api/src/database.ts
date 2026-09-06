@@ -600,6 +600,9 @@ function publicExhibit(row: ExhibitRow, items: ExhibitMediaRow[] = []) {
       altText: nullableString(item, 'alt_text'),
       title: nullableString(item, 'title'),
       caption: nullableString(item, 'caption'),
+      iframeHtml: nullableString(item, 'iframe_html'),
+      contentHtml: item.content_html == null ? null : String(item.content_html),
+      contentWrapperClass: nullableString(item, 'content_wrapper_class'),
       sortOrder: Number(item.sort_order ?? 0),
     })),
   };
