@@ -413,6 +413,8 @@ CREATE TABLE IF NOT EXISTS art_pieces (
 CREATE TABLE IF NOT EXISTS art_piece_versions (
   id SERIAL PRIMARY KEY,
   art_piece_id INT NOT NULL REFERENCES art_pieces(id) ON DELETE CASCADE,
+  -- Retained history can contain duplicate version numbers for one piece;
+  -- version_number is historical metadata, not a uniqueness key.
   version_number INT NOT NULL DEFAULT 1,
   engine VARCHAR(64) NOT NULL DEFAULT 'p5',
   prompt TEXT NULL,
