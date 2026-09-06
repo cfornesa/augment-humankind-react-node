@@ -22,6 +22,8 @@
     "db:migrate:local": "node scripts/migrate-local-db.mjs",
     "db:migrate": "node --env-file=.env scripts/migrate-database.mjs",
     "db:postgres:verify": "node --import tsx/esm scripts/verify-postgres-harness.mjs",
+    "db:parity:rehearse": "node scripts/rehearse-postgres-parity.mjs",
+    "db:parity:contract": "node --test scripts/parity-contract.test.mjs",
     "db:test:backup": "node --env-file=.env scripts/backup-local-test-db.mjs",
     "db:test:restore": "node --env-file=.env scripts/restore-local-test-db.mjs",
     "safety:verify": "node scripts/verify-repository-safety.mjs",
