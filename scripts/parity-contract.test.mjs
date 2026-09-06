@@ -9,6 +9,7 @@ const schemaFiles = [
 ];
 const postgresMigrations = [
   new URL('../apps/api/migrations/postgres/0005-remove-invalid-version-uniqueness.sql', import.meta.url),
+  new URL('../apps/api/migrations/postgres/0006-remove-invalid-ai-personas-fk.sql', import.meta.url),
 ];
 
 test('parity target guard accepts only loopback disposable database names', () => {
@@ -61,5 +62,11 @@ test('version history schema does not require unique version numbers', () => {
 test('publish-conflict repair only removes the target-only version uniqueness constraint', () => {
   const migration = fs.readFileSync(postgresMigrations[0], 'utf8');
   assert.match(migration, /DROP CONSTRAINT IF EXISTS art_piece_versions_piece_version_unique/u);
+  assert.doesNotMatch(migration, /DELETE\s+FROM|TRUNCATE|DROP\s+TABLE/u);
+});
+
+test('publish-conflict repair removes the target-only ai_personas foreign key without deleting data', () => {
+  const migration = fs.readFileSync(postgresMigrations[1], 'utf8');
+  assert.match(migration, /DROP CONSTRAINT IF EXISTS ai_personas_user_id_fkey/u);
   assert.doesNotMatch(migration, /DELETE\s+FROM|TRUNCATE|DROP\s+TABLE/u);
 });
