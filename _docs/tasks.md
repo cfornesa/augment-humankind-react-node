@@ -29,7 +29,7 @@ change is authorized by this distillation.
 ### P0 — Prevent Replit publish from re-adding invalid version uniqueness
 
 Status: COMPLETE / QA PASS / CLOSED;
-tracked locally in `.local/tasks/p0-replit-version-constraint-drift.md` and
+archived in `_docs/task-records/p0-replit-version-constraint-drift.md` and
 GitHub issue [#64](https://github.com/cfornesa/augment-humankind-react-node/issues/64). The PostgreSQL development target can retain the
 target-only `art_piece_versions_piece_version_unique` constraint and
 `ai_personas_user_id_fkey`; the approved schemas intentionally preserve legacy
@@ -47,8 +47,8 @@ for `/`, `/health`, `/health/database`, `/api/site`, `/api/navigation`, and
 `/api/pages`. Replit artifact `ef81c2f3` remains the published artifact
 observed in the deployment UI; a later republish was cancelled at a schema
 gate that proposed re-adding an incompatible uniqueness constraint and a
-destructive delete-data option. Task:
-`.local/tasks/p0-production-postgres-availability.md`.
+ destructive delete-data option. Task record:
+`_docs/task-records/p0-production-postgres-availability.md`.
 
 ### P0 — Rehearse and verify MySQL-to-PostgreSQL data parity
 
@@ -59,15 +59,15 @@ future-cutover checklist. Guarded implementation and contract tests pass, but
 the guarded source-to-disposable-target rehearsal imported 41 mapped tables,
 replayed idempotently, and reported zero count, digest, or foreign-key/orphan
 mismatches. The independent recovery harness and repository checks pass.
-Production cutover was separately approved and completed under #61. Task:
-`.local/tasks/p0-mysql-postgres-data-parity.md`.
+Production cutover was separately approved and completed under #61. Task record:
+`_docs/task-records/p0-mysql-postgres-data-parity.md`.
 
 ### P1 — Add production-safe database and parity observability
 
 Status: COMPLETE / QA PASS / CLOSED: [GitHub #63](https://github.com/cfornesa/augment-humankind-react-node/issues/63). Goal: prevent 200 liveness from
 masking unavailable public content. The credential-free smoke command,
 classifier tests, operator runbook, and successful post-cutover smoke evidence
-are complete. Task: `.local/tasks/p1-production-parity-observability.md`.
+are complete. Task record: `_docs/task-records/p1-production-parity-observability.md`.
 
 ### #60 — Enable OAuth sign-in with a supported provider
 

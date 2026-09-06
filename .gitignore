@@ -15,3 +15,6 @@ coverage/
 *.db
 tmp/
 logs/
+
+# Replit project-task working files are checkpoint-local, not versioned records.
+.local/tasks/

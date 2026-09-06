@@ -113,9 +113,10 @@ PostgreSQL must become the complete production replica.
 | 2 | [#62: Rehearse and verify MySQL-to-PostgreSQL data parity](https://github.com/cfornesa/augment-humankind-react-node/issues/62) | P0 implementation + verification boundary; QA PASS / CLOSED | #61 for production validation | Complete: guarded source-to-disposable-target rehearsal and approved production parity verification passed with 41 mapped tables, replay, zero mismatches/orphans, and recovery evidence. |
 | 3 | [#63: Add production-safe database and parity observability](https://github.com/cfornesa/augment-humankind-react-node/issues/63) | P1 workflow/infrastructure; QA PASS / CLOSED | #61 | Complete: classifier tests, operator runbook, and final successful credential-free published smoke are reconciled. |
 
-Criterion-ready local mirrors: `.local/tasks/p0-production-postgres-availability.md`,
-`.local/tasks/p0-mysql-postgres-data-parity.md`, and
-`.local/tasks/p1-production-parity-observability.md`.
+Archived criterion-ready records:
+`_docs/task-records/p0-production-postgres-availability.md`,
+`_docs/task-records/p0-mysql-postgres-data-parity.md`, and
+`_docs/task-records/p1-production-parity-observability.md`.
 
 ### Duplicate, blocker, and boundary report
 
