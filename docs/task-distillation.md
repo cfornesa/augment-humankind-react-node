@@ -30,8 +30,8 @@ PostgreSQL must become the complete production replica.
 
 | Order | Issue | Class / status | Dependencies | Exact next action |
 |---:|---|---|---|---|
-| 1 | [#61: Restore production PostgreSQL availability and public content](https://github.com/cfornesa/augment-humankind-react-node/issues/61) | P0 implementation/deployment defect; OPEN / QA FAIL | none | Correct the published PostgreSQL configuration and rerun the redacted smoke; `/health/database` is still 503 `connection_failed`. |
-| 2 | [#62: Rehearse and verify MySQL-to-PostgreSQL data parity](https://github.com/cfornesa/augment-humankind-react-node/issues/62) | P0 implementation + verification boundary; OPEN / QA FAIL | #61 for production validation; disposable work can begin independently | Provision isolated disposable MySQL/PostgreSQL endpoints, run replay/recovery, and attach the redacted parity report. |
+| 1 | [#61: Restore production PostgreSQL availability and public content](https://github.com/cfornesa/augment-humankind-react-node/issues/61) | P0 implementation/deployment defect; BLOCKED / QA FAIL (GitHub open) | none | Correct the published PostgreSQL configuration and rerun the redacted smoke; `/health/database` is still 503 `connection_failed`. |
+| 2 | [#62: Rehearse and verify MySQL-to-PostgreSQL data parity](https://github.com/cfornesa/augment-humankind-react-node/issues/62) | P0 implementation + verification boundary; BLOCKED / QA FAIL (GitHub open) | #61 for production validation; disposable work can begin independently | Provision isolated disposable MySQL/PostgreSQL endpoints, run replay/recovery, and attach the redacted parity report. |
 | 3 | [#63: Add production-safe database and parity observability](https://github.com/cfornesa/augment-humankind-react-node/issues/63) | P1 workflow/infrastructure; COMPLETE / QA PASS / closed | observes #61 | Complete: smoke command, classifier contract, operator runbook, and approved redacted production detection evidence. |
 
 Criterion-ready local mirrors: `.local/tasks/p0-production-postgres-availability.md`,

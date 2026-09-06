@@ -33,7 +33,7 @@ timestamp, content/theme value, and media byte required for functional parity.
 
 ## Evidence and pending items
 
-- **Status:** OPEN / QA FAIL / verification-boundary; GitHub remains open.
+- **Status:** BLOCKED / QA FAIL / verification-boundary; GitHub remains open.
 - **Evidence so far:** The existing `docs/migration-rehearsal-report.md`
   reconciles 41 MySQL tables only to a disposable local MySQL copy and states
   that PostgreSQL mapping/hash checks must still be repeated. The PostgreSQL
