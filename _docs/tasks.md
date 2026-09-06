@@ -27,10 +27,10 @@ rehearsal and recovery harness on those disposable endpoints. Task: `.local/task
 
 ### P1 — Add production-safe database and parity observability
 
-Status: COMPLETE / QA PASS / closed; [GitHub #63](https://github.com/cfornesa/augment-humankind-react-node/issues/63). Goal: prevent 200 liveness from
+Status: PROPOSED / dependency-blocked by open #61; [GitHub #63](https://github.com/cfornesa/augment-humankind-react-node/issues/63). Goal: prevent 200 liveness from
 masking unavailable public content. The credential-free smoke command,
-classifier tests, and operator runbook are complete; its redacted production
-run correctly detects the unresolved #61/#62 content boundary. Task: `.local/tasks/p1-production-parity-observability.md`.
+classifier tests, and operator runbook are present, but its issue lifecycle
+remains blocked until #61 genuinely passes. Task: `.local/tasks/p1-production-parity-observability.md`.
 
 ### #60 — Enable OAuth sign-in with a supported provider
 
