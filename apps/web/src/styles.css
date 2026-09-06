@@ -161,6 +161,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-accent); 
 .theme-control-option { background: transparent; border: 1px solid var(--color-border); border-radius: 99px; color: var(--color-foreground); font-size: .8rem; min-height: 2.25rem; padding: .35rem .7rem; }
 .theme-control-option[aria-pressed="true"] { background: var(--color-foreground); border-color: var(--color-foreground); color: var(--color-background); }
 .theme-control-option:hover { border-color: var(--color-accent); }
+.theme-toggle { align-items: center; background: var(--color-background); border: 2px solid var(--color-border); border-radius: 50%; color: var(--color-foreground); display: inline-flex; height: 2.75rem; justify-content: center; padding: 0; position: fixed; right: 1.5rem; bottom: 1.5rem; width: 2.75rem; z-index: 20; }
+.theme-toggle:hover { background: var(--color-secondary); }
+.theme-icon { font-family: system-ui, sans-serif; font-size: 1.2rem; line-height: 1; }
 .admin-hero { background: var(--color-secondary); border: 1px solid var(--color-border); border-radius: .35rem; margin-top: 2rem; padding: 2.5rem clamp(1.25rem, 4vw, 3rem); }
 .admin-hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
 .admin-shell-nav { background: var(--color-panel); border: 1px solid var(--color-border); border-radius: .35rem; display: grid; gap: 1.25rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 2rem; padding: 1.25rem; }
