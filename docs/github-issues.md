@@ -1,9 +1,34 @@
 # Current issue definitions — reconciled 2026-09-06
 
-This section is the current mirror of the completed current issue body.
-Earlier roadmap material below is historical and does not reopen closed issues.
-Ordered manifest, evidence and duplicate/triage decisions:
-`docs/task-distillation.md`.
+This section is the current mirror of the completed parity issue bodies. Earlier
+roadmap material below is historical and does not reopen closed issues. Ordered
+manifest, evidence and duplicate/triage decisions: `docs/task-distillation.md`.
+
+## Active PHP-to-React parity batch
+
+### #65 — Public route and gallery interaction parity
+
+[GitHub issue](https://github.com/cfornesa/augment-humankind-react-node/issues/65) · P0 · COMPLETE / CLOSED
+
+Owns missing React route classification, gallery progressive loading, exhibit
+carousel interaction, embed/share affordances, and immersive behavior. It must
+produce the route-to-component acceptance matrix before implementation.
+
+### #66 — Public visual system and visitor-controlled day/night theme parity
+
+[GitHub issue](https://github.com/cfornesa/augment-humankind-react-node/issues/66) · P1 · COMPLETE / CLOSED
+
+Owns the PHP-to-React public design-token/component translation and an
+accessible local visitor light/dark/system preference. It cannot loosen the
+approved custom-theme sandbox.
+
+### #67 — Full admin-console experience and visual parity
+
+[GitHub issue](https://github.com/cfornesa/augment-humankind-react-node/issues/67) · P1 · COMPLETE / CLOSED
+
+Owns the responsive admin shell, screen/workflow equivalence, dedicated admin
+visual system, and visible isolated-fixture QA; protected API contracts remain
+the existing security boundary.
 
 ## #64 — Prevent Replit publish from re-adding incompatible constraints
 

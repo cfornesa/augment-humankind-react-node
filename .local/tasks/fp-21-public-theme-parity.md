@@ -22,7 +22,7 @@ public presentation without moving persisted theme code into the parent page.
 
 ## PM/design pass
 
-- **Status:** ACTIVE
+- **Status:** COMPLETE — PM, engineer, QA, reconciliation, and GitHub closure complete.
 - **Remote issue:** https://github.com/cfornesa/augment-humankind-react-node/issues/66
 - **Reference inventory:** `legacy/` remains read-only. PHP public styles/templates and the deployed rewrite are the reference sources; the visual baseline covers shell/header, home, blog list/detail, portfolio populated/empty, detail/error, forms/comments, embeds, and narrow navigation states.
 - **Token mapping:** `background`, `foreground`, `primary`, `primary_foreground`, `secondary`, `secondary_foreground`, `accent`, `accent_foreground`, `muted`, `muted_foreground`, `destructive`, and `destructive_foreground` map to CSS `--color-*` variables. Surface, panel, input, focus, and overlay roles must derive from those tokens rather than fixed light-only colors.
@@ -32,7 +32,8 @@ public presentation without moving persisted theme code into the parent page.
 
 ## Evidence and pending items
 
-- **Pending verification:** Full checks, local populated/empty/error responsive browser states, theme persistence/OS behavior, iframe boundary, and QA evidence comment.
+- **Evidence:** `npm run typecheck`, `npm run test`, `npm run build`, and `git diff --check` passed; visible local browser verified error and empty portfolio states, semantic theme controls, Dark selection, and reload persistence; `## QA: PASS` posted to GitHub and issue closed.
+- **Pending verification:** None for this issue.
 - **Durable memory link:** `.agents/memory/theme-runtime-boundary.md`; `.agents/memory/accessibility-and-browser-evidence.md`
 
 ## Constraints

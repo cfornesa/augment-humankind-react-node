@@ -1,13 +1,13 @@
 # Rewrite backlog
 
-## Current open scope — 2026-09-05
+## Current open scope — 2026-09-06
 
 The authoritative working task map is `_docs/tasks.md`; the complete ordered
 manifest and triage are in `docs/task-distillation.md`, with criterion-ready
-definitions in `docs/github-issues.md`. Six open issues are ordered
-#54 → #55 → #56 → #57 → #58 → #53 (later release verification).
-Closed issues remain closed; historical pending/parent wording below is not
-authorization to reopen them. Next handoff is PM grooming for #54.
+definitions in `docs/github-issues.md`. The current parity batch is ordered
+#65 → #66 → #67. Closed issues remain closed; historical pending/parent wording
+below is not authorization to reopen them. #65, #66, and #67 are complete and
+closed; next handoff is production-readiness and republish assessment.
 
 Everything below is retained historical evidence, not a second active task list.
 
