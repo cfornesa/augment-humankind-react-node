@@ -31,7 +31,7 @@ liveness from database-backed page availability.
 
 ## Evidence and pending items
 
-- **Status:** OPEN / QA FAIL; GitHub remains open.
+- **Status:** BLOCKED / QA FAIL; GitHub remains open.
 - **Evidence so far:** On 2026-09-06, `https://augmenthumankind.com/` returned
   200 with the React shell, `/health` returned `{status:"ok", database:"configured"}`,
   while `/health/database` returned 503 with `reason:"connection_failed"` and
