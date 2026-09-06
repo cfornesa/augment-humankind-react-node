@@ -1,5 +1,14 @@
 # AH-15 / GitHub #54 — PostgreSQL persistence compatibility
 
+Current reconciliation (2026-09-05): #54 remains OPEN and needs PM re-grooming.
+The current complete matrix is mirrored in `docs/github-issues.md` and the
+ordered handoff is in `docs/task-distillation.md`. Source inspection found
+missing base-schema bootstrap, faulty PostgreSQL metadata projection, MySQL-only
+verification paths and incomplete disposable-target guards. These are #54-owned
+implementation/workflow defects. Local disposable PostgreSQL is sufficient;
+the historical “engineering complete” status below applies only to the earlier
+adapter/migration smoke increment, not the full issue.
+
 ## PM-groomed scope
 
 Replit with PostgreSQL is the fixed rewrite target. The existing Hostinger

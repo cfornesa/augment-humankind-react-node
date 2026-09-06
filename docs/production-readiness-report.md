@@ -1,5 +1,13 @@
 # Production-readiness report — 2026-09-01
 
+Historical verification report. The 2026-09-05 source-only distillation did not
+rerun these checks and found additional scope: #54 requires base-schema and
+PostgreSQL harness/guard fixes; #55 owns missing CI/web-suite gates; #56/#58
+own residual authoring/discovery parity; #57 adds agentic authoring. #53 still
+owns deployment evidence. See `task-distillation.md` for the current complete
+manifest. Earlier “only two verification boundaries remain” wording below is
+superseded; no fresh readiness claim is made here.
+
 Project: `cfornesa/augment-humankind-react-node`
 
 ## Result

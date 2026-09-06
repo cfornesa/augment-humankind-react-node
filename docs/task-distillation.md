@@ -1,3 +1,127 @@
+# Task distillation — current open issues, 2026-09-05
+
+This section supersedes historical status and ordering below. Scope is one
+project, `cfornesa/augment-humankind-react-node`: groom open issues for
+functional parity with `cfornesa/augment-humankind`, plus the requested agentic
+authoring enhancement. No closed issue was changed, reopened or recreated
+merely because an old local note still says pending.
+
+## Evidence and boundaries
+
+- Rewrite HEAD: `39c567307c9b2a49e6f792c0620100d30d634869`.
+- Read-only sibling reference HEAD: `f94dca489a60c0a407edbade412888f3c23ddf1a`;
+  inspected controllers/views and compared the piece controller to `legacy/`.
+  Sibling dirty files were not changed. This is local source evidence, not a
+  claim that the sibling matches today's remote default branch or live site.
+- Read root constraints, task/process/template, linked memory, behavior/route/
+  acceptance/migration inventories, source, recent commits, issue bodies and
+  #53/#54 QA comments. Authenticated GitHub search found 2 open issues at entry,
+  51 closed issues and PR #48 as related history, not a task.
+- Existing eight dirty documentation/memory files were preserved; current
+  reconciliation is additive and historical evidence remains below.
+- Prior smoke/QA evidence is retained with its original scope. No application
+  code, test, dependency, migration, source export, deployment or Git publication
+  was performed in this discovery pass. Source inspection does not prove runtime
+  parity; the issue matrices require isolated API/database/browser evidence.
+- Existing #51 decision, #53 corrections and current documents record
+  Replit/PostgreSQL. Older Hostinger/shared-runtime wording is historical for
+  this backlog; this pass selects no new platform and makes no schema/API/vendor
+  approval. #19 remains closed as not planned.
+- User confirmed **plan → preview → approve changes**. Initial named template
+  region/source-selection scope is proposed in #57; a universal layer graph is
+  an alternative requiring separate review.
+
+## Complete ordered open-issue manifest
+
+| Order | Issue / goal | Dependencies | Priority / status | Duplicate or coverage links | Owner and exact next action |
+|---:|---|---|---|---|---|
+| 1 | [#54 AH-15](https://github.com/cfornesa/augment-humankind-react-node/issues/54): finish PostgreSQL bootstrap, compatibility and full dataset verification | #51/#52 closed | P0; OPEN, PM re-grooming required; implementation + harness defects | Reuse #52 mapping; no new database issue | Database engineer / parity QA: map all six original criteria, then establish guarded empty-target bootstrap and complete PostgreSQL harness |
+| 2 | [#55 INFRA-02](https://github.com/cfornesa/augment-humankind-react-node/issues/55): CI and complete local/web/browser/database gates | #54 | P1; PROPOSED, dependency-blocked | #17/#18 remain closed; absent CI/omitted web tests are new evidence | Infrastructure engineer / QA: wire existing checks and #54 harness into required local/CI jobs; record run evidence |
+| 3 | [#56 FP-18](https://github.com/cfornesa/augment-humankind-react-node/issues/56): contextual artwork generation/refinement/version review parity | #54/#55 | P1; PROPOSED, dependency-blocked | Reuse closed #14/#15/#22/#32/#33/#34/#42; missing integration, not foundation rebuild | Artwork engineer / parity QA: map full legacy flow to existing schema/API, then complete context and UI together |
+| 4 | [#57 AG-01](https://github.com/cfornesa/augment-humankind-react-node/issues/57): agentic piece creation and targeted layer editing | #56 (#54/#55 transitive) | P1; PROPOSED, dependency-blocked | New enhancement; reuses #56 review and persistence primitives | Artwork/AI engineer / security/browser QA: confirm target vocabulary, bounded operations and exact proposal approval matrix |
+| 5 | [#58 FP-19](https://github.com/cfornesa/augment-humankind-react-node/issues/58): combined blog filters and persistent search controls | #54/#55 | P2; PROPOSED, dependency-blocked | Closed #6/#7/#12/#13/#21/#24/#28/#30 are foundations; combined-filter gap is distinct | Web/API engineer / parity QA: compare supported legacy parameter matrix and adapt existing API/controls |
+| 6 | [#53 AH-16](https://github.com/cfornesa/augment-humankind-react-node/issues/53): published runtime/origin/media/job evidence | #54 for data-backed release acceptance; local issues precede release | OPEN, verification-boundary; later release gate | Retain local QA at 890a2f4; no new deployment issue | Deployment operator / QA: during authorized deployment window capture health, secret isolation, scheduler, restart/redeploy and rollback |
+
+All rows map to `_docs/tasks.md`; full criterion-ready definitions are mirrored
+in the current section of `docs/github-issues.md`. GitHub remains the remote
+status authority. No issue is closed by this distillation.
+
+## Dependency and scope rationale
+
+#54 already owns the schema, query, migration and data-verification gaps; keep
+them together rather than splitting off a second database/harness issue.
+Local disposable PostgreSQL is sufficient to make progress. #55 consumes its
+command and establishes repeatable regression coverage before product changes;
+it does not wait for future #56/#57/#58 tests to exist. Each later feature owns
+adding its focused tests. #56 combines backend context/persistence and the
+matching UI into one complete authoring workflow. #57 then adds bounded agent
+orchestration rather than duplicating generation or building a universal editor.
+#58 can technically follow #55, but the selected backlog order prioritizes the
+user's authoring request. #53 is deliberately last: published-account evidence
+must not stall local work or be treated as permission to deploy.
+
+Next handoff is **PM grooming of the complete #54**, not engineering during
+distillation. Process each selected issue through PM → engineer → QA →
+reconciliation → verified remote closure before selecting the next. Do not
+start #53 prematurely or skip an active blocked issue by silently switching.
+
+## Duplicate and already-covered-work report
+
+- #54 reuses #51/#52 and covers fresh schema, metadata SQL, target guards,
+  PostgreSQL import/recovery/concurrency and all-domain reconciliation.
+  #52 is closed; remaining target execution is explicitly #54-owned.
+- The independent review's omitted-web-suite finding duplicates new #55 and
+  produced no second infrastructure issue.
+- Two authoring findings (UI wiring and context/version semantics) were merged
+  into #56 with all criteria retained. Existing CRUD, templates, accepted-result
+  persistence, media, permission and renderer foundations remain covered by
+  closed #14/#15/#22/#32/#33/#34/#42.
+- Blog/search foundations are covered; only missing combined filters and
+  retained control state become #58.
+- Other inspected CMS, account, media, feed, moderation and theme functionality
+  has implementation and closed coverage. No replacement issues are generated
+  solely from old roadmap wording. Device/live-provider evidence is not
+  assumed passed and is separated from deterministic local verification.
+- Closed set remains #1–#52 excluding #48 (PR): 51 closed issues. #19 remains
+  not planned. None is an active dependency to reopen.
+
+## Blocker triage and follow-up decisions
+
+| Finding / current versus required behavior | Class | Coverage decision | Owner / evidence boundary / next action |
+|---|---|---|---|
+| PostgreSQL migrations assume users/media_files rather than bootstrap all mapped tables | implementation-defect | Existing #54; no child | Database engineer: inspect migrations/postgres/0001–0004; demonstrate empty-target creation and mapped import |
+| Metadata SQL uses column_key/extra and unquoted Field/Type aliases for SHOW COLUMNS consumers | implementation-defect | Existing #54; no child | Database engineer/QA: verify actual PostgreSQL user/profile/AI-setting paths and correct dialect semantics |
+| Import/recovery/integration suites remain mysql2-based; concurrency SQL uses SLEEP/CONNECTION_ID; migration confirmation lacks independent disposable-target identity | workflow/infrastructure-defect | Existing #54; no child | Database engineer: add guarded PostgreSQL bootstrap/verification command; reject unsafe targets before writes |
+| Full sanitized dataset/reconciliation unavailable in current evidence | verification-boundary | Existing #54, using #52 mapping | Parity QA: construct/import isolated sanitized dataset, map all domains/exclusions, verify hashes/routes/media/concurrency/recovery; no Replit account prerequisite |
+| .github absent; root and release tests omit existing web suite | workflow/infrastructure-defect | New #55 | Infrastructure engineer: automated local/CI matrix; `npm test --workspace @augment-humankind/web` must be included; remote run evidence required |
+| Actual source/context/refinement review and optional version fields are not connected end to end | implementation-defect | New #56; merged UI/API findings | Artwork engineer/QA: complete eight-criterion source-to-browser matrix using deterministic doubles and isolated PostgreSQL |
+| Multi-step agent and explicit layer target model absent | enhancement; dependency-blocked | New #57 after #56 | PM: review template-region versus universal-graph alternatives; implement approved plan/preview/approve boundary only |
+| Blog combined filters ignored; search form loses type/sort | implementation-defect | New #58 | Web/API engineer: legacy parameter matrix, bounded implementation, URL-state/browser/visibility tests |
+| Replit published environment/scheduler/restart/rollback not observed | verification-boundary | Existing #53; no child | Operator: capture only during separately authorized deployment window; no local engineering blocker |
+| New issue prerequisites not yet terminal | dependency-blocked | Explicit dependencies above; no extra blocker tickets | PM: select #54 first and preserve full issue lifecycle |
+| Live provider/device behavior, API/schema/target vocabulary choices | verification/decision boundary | #56/#57 criterion gates; no vendor/decision-only duplicates | PM reviews necessary contracts; QA uses doubles until separately authorized live checks |
+| Stale historical statuses and duplicate proposal evidence | non-actionable as product work | Reconciled by current manifest; no issue | Future sessions use this current section and remote state, not historical “open” text |
+
+## Durable memory and reconciliation result
+
+Existing topics were extended, not duplicated:
+`ai-and-provider-failures.md` records proposal-bound approval and the distinction
+between source refinement and general layer graphs (#56/#57);
+`hosting-target-and-data-portability.md` records local PostgreSQL harness and
+target-identity boundaries (#54/#55/#53). The memory index links the authoring
+constraint. Other linked authentication, integrity and legacy-contract topics
+continue to apply.
+
+Result: **6 open issues: 2 updated, 4 created; 0 reopened, 0 closed,
+0 issue-creation-pending-authorization items, 0 unclassified discovered gaps.**
+All discovered actionable findings have linked issue coverage and next actions.
+This is a source-based backlog handoff, not a new QA PASS or production-readiness
+claim.
+
+---
+
+## Historical distillation records (superseded status; preserve evidence)
+
 # Task distillation — 2026-08-30
 
 Reconciled local backlog manifest for the Augment Humankind React/Node
@@ -288,8 +412,8 @@ are criterion-ready and authorized; neither was implemented in this pass.
 | #50 FP-17b | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/50) | `_docs/tasks.md`, `docs/github-issues.md` | AH-07/#6, #21, #41 | Persisted public copy/theme runtime application | completed / QA PASS | Approved opaque-origin sandbox/CSP boundary implemented and verified | Reconciled: GitHub issue closed after QA PASS |
 | #51 AH-13 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/51) | `_docs/tasks.md`, `docs/github-issues.md`, `.local/tasks/ah-13-replit-runtime-contract.md` | User-approved Replit/PostgreSQL direction | Replit runtime and local deployment contract | closed / QA PASS | Account-specific observations are later deployment evidence, not implementation prerequisites | Reconciled: GitHub closed after QA PASS |
 | #52 AH-14 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/52) | `_docs/tasks.md`, `docs/github-issues.md` | #51 contract complete, AH-12/#16 local migration machinery | Reversible exact-content migration to Replit PostgreSQL | closed / QA PASS | Final PostgreSQL execution is linked to #54; no platform-selection blocker | Reconciled: GitHub closed after QA PASS |
-| #54 AH-15 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/54) | `_docs/tasks.md`, `docs/github-issues.md` | #51 contract complete, #52 mapping | PostgreSQL driver/schema/query compatibility | VERIFICATION-BOUND | Full disposable application-dataset PostgreSQL route/concurrency/parity gate | QA: run isolated Replit PostgreSQL dataset checks |
-| #53 AH-16 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/53) | `_docs/tasks.md`, `docs/github-issues.md` | #51 contract grooming | Replit runtime and portable split frontend/API boundary | IN PROGRESS | Deployment-account evidence is a later production-readiness gate | QA: verify runtime/origin/security/media/job matrix |
+| #54 AH-15 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/54) | `_docs/tasks.md`, `docs/github-issues.md` | #51 contract complete, #52 mapping | PostgreSQL driver/schema/query compatibility | HANDED-OFF / VERIFICATION-BOUND | Full disposable application-dataset PostgreSQL route/concurrency/parity gate | Replit data QA: run isolated PostgreSQL dataset checks |
+| #53 AH-16 | [GitHub](https://github.com/cfornesa/augment-humankind-react-node/issues/53) | `_docs/tasks.md`, `docs/github-issues.md` | #51 contract grooming | Replit runtime and portable split frontend/API boundary | HANDED-OFF / VERIFICATION-BOUND | Deployment-account evidence is a later production-readiness gate | Replit deployment QA: verify published runtime/restart/rollback matrix |
 
 Order was #49 → #50 → #51 → #52 → (#53 and #54 in parallel). Former #19 was
 closed as not planned and moved to durable memory: parity implementation precedes the

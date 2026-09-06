@@ -1,23 +1,21 @@
 # Hosting and Database Feasibility
 
-Status: local-MVP planning. Hostinger deployment validation is a later release
-gate. The production MySQL database used by the existing PHP application is the shared application backend during
-coexistence and may be configured explicitly for the React/Node runtime; no
-unapproved schema change or destructive operation is authorized by this
-document.
+Status: historical/current-PHP hosting context. Hostinger hosts the existing
+PHP application and its production MySQL database; it is not the deployment
+target for the React/Node rewrite. Replit with PostgreSQL is the approved
+rewrite target. No Hostinger deployment task or validation is required for the
+rewrite.
 
-The rewrite must be a React application hosted on Hostinger, with a secure
-Node.js backend and a proper database. This repository does not yet encode a
-framework, database engine, authentication provider, or deployment topology.
+The rewrite is a React application with a secure Node.js backend and PostgreSQL
+on Replit. The existing Hostinger PHP/MySQL application remains the read-only
+source during migration and coexistence.
 
 ## Current account assumption
 
-The intended eventual target is Hostinger Cloud Startup. The currently known
-account facts are sufficient for local planning: environment variables can be
-entered through hPanel and MySQL databases can be created. The production MySQL
-credentials are already in the copied `.env`. That database remains
-live: it is the rewrite's authoritative read-only parity source, not a target
-for local writes, tests, imports, or migrations.
+The existing PHP application is hosted on a Hostinger Cloud Startup account.
+Its production MySQL database remains the authoritative read-only source during
+the rewrite migration. Credentials remain in ignored configuration and are not
+part of this record.
 
 Public Hostinger documentation describes managed Node.js applications and
 MySQL support for Web/Cloud hosting. Published plan limits are directional
@@ -90,8 +88,9 @@ boundary only; it is not evidence of Hostinger runtime behavior.
 
 ## Production-readiness assessment — 2026-09-01
 
-Result: **not production-ready for Hostinger publication**. The local web-app
-release gate is green, but the account-specific deployment gate is incomplete.
+Result: **Replit implementation readiness is local-only**. The local web-app
+release gate is green; Replit deployment-operation evidence is a later release
+gate and Hostinger is not a rewrite target.
 
 The repository's production shape is compatible with the documented Node.js
 workflow: `npm run build` produces `apps/web/dist`, and `npm start` launches the
@@ -100,20 +99,40 @@ API. The API accepts Hostinger-style `DB_*` variables or an explicit MySQL
 `REWRITE_DATABASE_URL`, and serves the React build and API from one process.
 These are locally verified repository facts, not a Hostinger deployment proof.
 
-The current GitHub reconciliation leaves only [AH-12c/#19](https://github.com/cfornesa/augment-humankind-react-node/issues/19)
-open. Its required Hostinger evidence is still missing: a controlled account
-validation of the exact build/start settings, secret loading, restart and
-redeploy behavior, MySQL connectivity, backups/imports, cron, runtime health,
-and same-origin cookie/CORS/CSRF behavior. No GitHub Actions workflow run is
-associated with the current local HEAD (`bd0162307e3535e674b7d5b466ffc933246360fe`),
-so CI evidence for these local commits is also not claimed.
+The current GitHub reconciliation leaves four rewrite issues open:
+[AH-13/#51](https://github.com/cfornesa/augment-humankind-react-node/issues/51),
+[AH-14/#52](https://github.com/cfornesa/augment-humankind-react-node/issues/52),
+[AH-16/#53](https://github.com/cfornesa/augment-humankind-react-node/issues/53),
+and [AH-15/#54](https://github.com/cfornesa/augment-humankind-react-node/issues/54).
+#51 is ready for contract grooming based on the user's approved Replit/
+PostgreSQL decision; #52–#54 are ready for sequential implementation after
+that contract pass. Account-specific Replit observations are later deployment
+evidence, not implementation prerequisites. No GitHub Actions workflow run is
+claimed for the current local commits.
 
-The exact next action is to obtain explicit authorization for a controlled
-Hostinger validation window, then capture redacted evidence for every AH-12c
-criterion without creating a database, changing schema, cutting over a domain,
-or writing shared production data. Until that occurs, the release may be
-considered locally reproducible but must not be labeled Hostinger- or
-production-ready.
+The exact next action for the selected path is PM grooming of #51, followed by
+the Replit runtime contract and PostgreSQL implementation sequence. Hostinger
+validation remains deferred unless the deployment target changes.
+
+## Backlog-session readiness evidence — 2026-09-01
+
+The required root verification commands passed from the dependency-installed
+workspace: `npm run typecheck`, `npm run test` (181 passed, 7 skipped), and
+`npm run build`. `npm run release:verify` also passed typecheck, API tests, web
+build, repository safety, discovery inventory, and disposable development
+smoke. `npm run dev` launched the API on port 3001 and Vite on localhost:5173
+and was stopped with SIGINT after launch verification. The initial unprivileged
+test attempt failed on sandbox loopback `EPERM`; the elevated retry passed, so
+the failure is classified as a verification-environment boundary, not a
+product defect.
+
+Readiness result: local web-app deployment and local automated verification are
+READY; intended functionality is INCOMPLETE because four rewrite issues remain
+open; approved-browser/CI evidence is not claimed beyond the repository's
+recorded local/browser evidence; Replit implementation is ready to proceed,
+while account-specific Replit deployment evidence remains a later release
+gate. Hostinger is deferred. No production deployment, cutover, shared-
+database write, or schema change was performed.
 
 ## Hosting-option clarification — 2026-09-01
 
@@ -131,18 +150,43 @@ cost and risk of migrating this rewrite's existing MySQL-compatible SQL,
 shared-database parity, and data before gaining another platform's scaling
 model.
 
-Replit is the strongest scalability candidate if the project accepts a
-database and deployment migration: its current publishing model offers
+Replit is the selected primary planning target because the project already has
+operational familiarity with React applications there and its current
+publishing model offers
 Autoscale for variable traffic and Reserved VM for continuously running
 workloads, and its published filesystem is not a durable data store. Appwrite
 Education is a valuable available option, but using Appwrite as the primary
 backend would replace or substantially rework the current Express/MySQL
 backend, authentication, storage, and operational boundaries; it is not a
-drop-in host for this repository. The recommended sequence is therefore to
-keep Hostinger as the lowest-risk first publication target, preserve a portable
-HTTP/API and environment boundary, and evaluate Replit Autoscale or Appwrite
-only as an intentional migration when traffic, cost, or operational needs
-justify it.
+drop-in host for this repository. Hostinger remains a viable fallback and
+potential static-frontend location, while Appwrite remains an optional service
+boundary rather than a second source of truth. The next step is to verify the
+Replit deployment contract and then execute the staged migration work.
+
+The implementation audit found these concrete Replit-target gaps:
+
+- The API imports `mysql2/promise` directly and uses MySQL-specific SQL and
+  schema semantics, including `INSERT IGNORE`, `ON DUPLICATE KEY UPDATE`,
+  `DATE_ADD`, `TIMESTAMPADD`, MySQL locking/upsert behavior, `ENUM`,
+  `AUTO_INCREMENT`, `JSON`, and `LONGBLOB`. Replit PostgreSQL would require an
+  approved driver/query strategy and compatibility migration.
+- The React client currently makes relative same-origin requests throughout
+  the application, while sessions and CSRF use same-origin cookies. A
+  Hostinger frontend with a Replit API needs an explicit API origin, CORS,
+  cookie, CSRF, OAuth callback, media, and download contract.
+- The server currently calls `app.listen(port)` without an explicit public
+  host. Replit publishing requires the deployment-provided port and a public
+  interface such as `0.0.0.0`; health-check timing must also be verified.
+- Media and site assets use database-backed binary data today. Replit's
+  published filesystem is not durable, so database blobs or durable object
+  storage must be selected and tested for size, latency, backup, and cost.
+- Scheduled publishing and feed refresh are protected HTTP cron endpoints.
+  Replit scheduled deployment or another scheduler must be verified for
+  authentication, idempotence, timeout behavior, and failure observability.
+
+These findings are tracked by AH-15/#54 (PostgreSQL compatibility), AH-16/#53
+(portable runtime and split frontend/API), AH-14/#52 (exact-content migration),
+and AH-13/#51 (Replit architecture and deployment prerequisites).
 
 ## Questions to answer before Hostinger deployment
 
