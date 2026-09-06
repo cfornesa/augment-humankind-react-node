@@ -13,9 +13,18 @@ This is the authoritative durable-memory index for the React/Node rewrite.
 - migration-and-deployment.md
 - content-and-data-integrity.md
 - ai-and-provider-failures.md
+- Agentic authoring follows plan → preview → approve; proposal/base-version
+  binding and scoped layer semantics are in `ai-and-provider-failures.md` (#56/#57).
 - collaboration-and-verification.md
 - theme-runtime-boundary.md
 - hosting-target-and-data-portability.md
+- replit-import-and-architecture.md
+
+Current decision: Replit with PostgreSQL is the approved primary architecture.
+Account-specific Replit deployment evidence is a later release-verification
+gate, not a blocker to local implementation. Hostinger hosts only the current
+PHP application and is not the rewrite deployment target; former issue #19 is
+closed as not planned and must not reappear as rewrite work.
 
 PHP/MySQL/Replit/Django implementation details are historical unless explicitly
 reviewed as a product contract or migration requirement. Pending work belongs
