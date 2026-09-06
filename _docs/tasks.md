@@ -8,13 +8,12 @@ Current complete manifest: `docs/task-distillation.md`; remote authority: GitHub
 ### P0 — Restore production PostgreSQL availability and public content
 
 Status: QA FAIL / OPEN; GitHub remains open: [#61](https://github.com/cfornesa/augment-humankind-react-node/issues/61).
-Current behavior: on 2026-09-06 the published shell and `/health` returned 200,
-but `/health/database` reported `connection_failed` and `/api/site` returned
-503. Goal: restore the production PostgreSQL data path and require an
-end-to-end public-content release check. Latest redacted smoke after the
-authorized republish returns HTTP 200 for the database and public routes but
-classifies the target as `empty_content`. Next action: complete the guarded
-source-to-disposable-PostgreSQL parity boundary. Task: `.local/tasks/p0-production-postgres-availability.md`.
+Current behavior: on 2026-09-06 the published shell and `/health` returned 200.
+The authorized republish restored PostgreSQL readiness and all required public
+routes now return 200, but the redacted smoke classifies the database-backed
+content as `empty_content`. Goal: restore retained production content and
+require an end-to-end public-content release check. Next action: complete #62's
+guarded parity rehearsal/import, then rerun the smoke. Task: `.local/tasks/p0-production-postgres-availability.md`.
 
 ### P0 — Rehearse and verify MySQL-to-PostgreSQL data parity
 

@@ -1,10 +1,12 @@
 # Production PostgreSQL availability and parity
 
-The deployed service can report API liveness while its PostgreSQL data path is
-unavailable. On 2026-09-06, the public shell and `/health` were HTTP 200, but
-`/health/database` reported `connection_failed` and `/api/site` returned 503.
-Treat process liveness, database readiness, and required public-content
-availability as separate release checks.
+The deployed service can report API liveness while its PostgreSQL data path or
+retained content is unavailable. On 2026-09-06, an authorized republish first
+showed `/health/database` as `connection_failed`; a later republish restored
+database readiness and all required routes to HTTP 200, but the redacted smoke
+classified the public dataset as `empty_content`. Treat process liveness,
+database readiness, and required public-content availability as separate release
+checks.
 
 The legacy MySQL database remains the authoritative source for all retained
 data and behavior. A PostgreSQL schema bootstrap or synthetic harness does not
