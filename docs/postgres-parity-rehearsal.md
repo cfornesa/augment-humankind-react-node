@@ -40,6 +40,12 @@ The command fails on missing mapped tables/columns, count mismatches, canonical
 content-digest mismatches, or PostgreSQL foreign-key orphans. The digest
 covers ordering, timestamps, slugs, redirects, content, theme values, and
 media bytes; binary columns are also named in the report for explicit review.
+For PostgreSQL JSON/JSONB columns, whitespace-only source placeholders are
+normalized to `NULL`; any nonempty malformed JSON fails the import. This is
+reported as a sanitization transformation rather than silently coerced.
+The legacy `ai_personas.user_id` value is preserved as text without a
+PostgreSQL foreign key because the source has no FK and its numeric identifier
+cannot be safely mapped to the UUID-based `users.id` values.
 
 Run the existing disposable PostgreSQL harness after the import to verify
 migration replay, transaction rollback, binary media roundtrip, concurrency,
@@ -53,6 +59,10 @@ The parity target is never a published or shared database. An interrupted
 import is rolled back by the transaction; the recovery procedure is to reset
 the named disposable database, rerun migrations, and rerun the rehearsal. No
 production migration or cutover is authorized by this command.
+
+QA may set `PARITY_ABORT_AFTER_TABLE` to a positive table count on a fresh
+disposable target to force a rollback and verify that no partial rows remain;
+this is test evidence only and is not part of a production cutover command.
 
 ## Production cutover checklist (later, separately approved)
 

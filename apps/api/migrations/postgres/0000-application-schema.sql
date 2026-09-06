@@ -278,8 +278,8 @@ CREATE TABLE IF NOT EXISTS pages (
   content_text TEXT NULL,
   platform_created_at TIMESTAMP(3) NULL,
   platform_updated_at TIMESTAMP(3) NULL,
-  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  created_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3),
   deleted_at TIMESTAMP(3) NULL DEFAULT NULL
 );
 
@@ -293,7 +293,7 @@ CREATE TABLE IF NOT EXISTS page_sections (
   form_id INT NULL,
   is_required SMALLINT NOT NULL DEFAULT 0,
   config_json JSONB NULL,
-  sort_order INT NOT NULL DEFAULT 0,
+  sort_order INT NULL DEFAULT 0,
   created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3)
 );
 
@@ -307,7 +307,7 @@ CREATE TABLE IF NOT EXISTS page_slug_redirects (
 
 CREATE TABLE IF NOT EXISTS navigation_items (
   id SERIAL PRIMARY KEY,
-  label VARCHAR(255) NOT NULL,
+  label VARCHAR(255) NULL,
   url VARCHAR(500) NULL,
   target VARCHAR(20) DEFAULT '_self',
   sort_order INT DEFAULT 0,
@@ -325,12 +325,12 @@ CREATE TABLE IF NOT EXISTS navigation_items (
 
 CREATE TABLE IF NOT EXISTS posts (
   id SERIAL PRIMARY KEY,
-  author_id INT NULL,
+  author_id VARCHAR(191) NULL,
   author_user_id VARCHAR(191) NULL REFERENCES users(id) ON DELETE SET NULL,
   author_name VARCHAR(255) NULL,
   author_image_url VARCHAR(2048) NULL,
-  title VARCHAR(255) NOT NULL,
-  content TEXT NOT NULL,
+  title VARCHAR(500) NULL,
+  content TEXT NULL,
   content_format VARCHAR(16) NOT NULL DEFAULT 'plain',
   content_text TEXT NULL,
   featured_image_url VARCHAR(2048) NULL,
@@ -368,9 +368,9 @@ CREATE TABLE IF NOT EXISTS post_categories (
 CREATE TABLE IF NOT EXISTS comments (
   id SERIAL PRIMARY KEY,
   post_id INT NULL REFERENCES posts(id) ON DELETE CASCADE,
-  item_type VARCHAR(32) NOT NULL DEFAULT 'post',
+  item_type VARCHAR(32) NULL DEFAULT 'post',
   item_id INT NULL,
-  author_id INT NULL,
+  author_id VARCHAR(191) NULL,
   author_user_id VARCHAR(191) NULL REFERENCES users(id) ON DELETE SET NULL,
   author_name VARCHAR(255) NOT NULL,
   author_image_url VARCHAR(2048) NULL,
@@ -429,7 +429,7 @@ CREATE TABLE IF NOT EXISTS art_piece_versions (
   validation_status VARCHAR(32) NOT NULL DEFAULT 'valid',
   is_draft_attempt SMALLINT NOT NULL DEFAULT 0,
   attempt_sequence_token VARCHAR(128) NULL,
-  regular_hand_motion SMALLINT NOT NULL DEFAULT 0,
+  regular_hand_motion SMALLINT NULL,
   sonic_params JSONB NULL,
   structured_spec JSONB NULL,
   camera_overlay VARCHAR(32) NULL,
@@ -458,8 +458,8 @@ CREATE TABLE IF NOT EXISTS art_piece_starter_templates (
   js_code TEXT NULL,
   is_active SMALLINT NOT NULL DEFAULT 1,
   is_default SMALLINT NOT NULL DEFAULT 0,
-  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  created_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3)
 );
 
 CREATE TABLE IF NOT EXISTS art_piece_version_media_refs (
@@ -505,7 +505,7 @@ CREATE TABLE IF NOT EXISTS media_assets (
   url VARCHAR(2048) NULL,
   filename VARCHAR(255) NOT NULL,
   mime_type VARCHAR(128) NOT NULL,
-  byte_size INT NOT NULL DEFAULT 0,
+  byte_size INT NULL,
   alt_text VARCHAR(500) NULL,
   title VARCHAR(255) NULL,
   file_data BYTEA NULL,
@@ -517,7 +517,7 @@ CREATE TABLE IF NOT EXISTS media_assets (
 CREATE TABLE IF NOT EXISTS forms (
   id SERIAL PRIMARY KEY,
   form_key VARCHAR(64) NOT NULL UNIQUE,
-  title VARCHAR(255) NOT NULL,
+  title VARCHAR(500) NULL,
   description TEXT NULL,
   form_type VARCHAR(32) NOT NULL DEFAULT 'email',
   status VARCHAR(32) NOT NULL DEFAULT 'active',
@@ -527,8 +527,8 @@ CREATE TABLE IF NOT EXISTS forms (
   recaptcha_site_key VARCHAR(255) NULL,
   encrypted_recaptcha_secret TEXT NULL,
   recaptcha_minimum_score NUMERIC(3, 2) NOT NULL DEFAULT 0.50,
-  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  created_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3)
 );
 
 CREATE TABLE IF NOT EXISTS form_fields (
@@ -542,8 +542,8 @@ CREATE TABLE IF NOT EXISTS form_fields (
   options_json JSONB NULL,
   is_required SMALLINT NOT NULL DEFAULT 0,
   sort_order INT NOT NULL DEFAULT 0,
-  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  created_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3),
   CONSTRAINT form_fields_unique UNIQUE (form_id, field_key)
 );
 
@@ -554,8 +554,8 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   email VARCHAR(255) NOT NULL,
   source_path VARCHAR(255) NULL,
   consent SMALLINT NOT NULL DEFAULT 1,
-  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  created_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3)
 );
 
 CREATE TABLE IF NOT EXISTS site_theme_code (
@@ -617,8 +617,8 @@ CREATE TABLE IF NOT EXISTS feed_import_items (
   source_id INT NOT NULL REFERENCES feed_sources(id) ON DELETE CASCADE,
   seen_id INT NULL,
   post_id INT NULL REFERENCES posts(id) ON DELETE SET NULL,
-  title VARCHAR(255) NOT NULL,
-  content TEXT NOT NULL,
+  title VARCHAR(255) NULL,
+  content TEXT NULL,
   content_text TEXT NULL,
   guid VARCHAR(255) NOT NULL,
   guid_hash VARCHAR(64) NOT NULL,
@@ -627,8 +627,8 @@ CREATE TABLE IF NOT EXISTS feed_import_items (
   published_at TIMESTAMP(3) NULL,
   raw_item_json JSONB NULL,
   status VARCHAR(32) NOT NULL DEFAULT 'pending',
-  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  created_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at TIMESTAMP(3) NULL DEFAULT CURRENT_TIMESTAMP(3)
 );
 
 CREATE TABLE IF NOT EXISTS feed_items_seen (
@@ -669,7 +669,9 @@ CREATE TABLE IF NOT EXISTS user_ai_vendor_keys (
 
 CREATE TABLE IF NOT EXISTS ai_personas (
   id SERIAL PRIMARY KEY,
-  user_id VARCHAR(191) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  -- Legacy source stores a numeric owner identifier without a source FK;
+  -- preserve it as text rather than inventing a UUID mapping.
+  user_id VARCHAR(191) NOT NULL,
   name VARCHAR(128) NOT NULL,
   system_prompt TEXT NOT NULL,
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -684,7 +686,7 @@ CREATE TABLE IF NOT EXISTS audit_log_events (
   target_type VARCHAR(64) NULL,
   target_id VARCHAR(64) NULL,
   outcome VARCHAR(32) NOT NULL,
-  http_status INT NOT NULL,
+  http_status INT NULL,
   subject_hash VARCHAR(64) NULL,
   metadata_json JSONB NULL,
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
@@ -721,8 +723,8 @@ CREATE TABLE IF NOT EXISTS platform_oauth_apps (
 CREATE TABLE IF NOT EXISTS platform_migration_map (
   id SERIAL PRIMARY KEY,
   entity_type VARCHAR(64) NOT NULL,
-  source_id INT NOT NULL,
-  target_id INT NOT NULL,
+  source_id VARCHAR(191) NOT NULL,
+  target_id VARCHAR(191) NOT NULL,
   target_table VARCHAR(64) NOT NULL,
   notes TEXT NULL,
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),

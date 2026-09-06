@@ -15,6 +15,9 @@ export const EXCLUDED_TABLES = new Set([
   'user_ai_vendor_keys',
   'user_ai_vendor_settings',
   'post_syndications',
+  // Rewrite-local bookkeeping is not part of the legacy source mapping.
+  'rewrite_schema_migrations',
+  'rewrite_rate_limits',
 ]);
 
 export const APPROVED_TARGET_ONLY_COLUMNS = new Map([
@@ -64,6 +67,66 @@ export function digestRows(rows, columns) {
     digest.update(encoded);
   }
   return digest.digest('hex');
+}
+
+function normalizeTimestamp(value) {
+  const wallClock = (date) => `${date.getFullYear().toString().padStart(4, '0')}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}T${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}.${date.getMilliseconds().toString().padStart(3, '0')}`;
+  if (value instanceof Date) return wallClock(value);
+  if (typeof value !== 'string') return value;
+  const candidate = value.includes('T') ? value : value.replace(' ', 'T');
+  if (!/[zZ]|[+-]\d{2}:?\d{2}$/u.test(candidate)) {
+    const [date, time = '00:00:00'] = candidate.split('T');
+    const [clock, fraction = ''] = time.split('.');
+    return `${date}T${clock}.${fraction.padEnd(3, '0').slice(0, 3)}`;
+  }
+  const parsed = new Date(candidate);
+  return Number.isNaN(parsed.valueOf()) ? value : wallClock(parsed);
+}
+
+export function canonicalMappedValue(value, column) {
+  if (RETIRED_COLUMNS.has(`${column.table}.${column.name}`)) return null;
+  if (value === null || value === undefined) return null;
+  const sourceType = String(column.dataType || '').toLowerCase();
+  const targetType = String(column.target?.dataType || '').toLowerCase();
+  if (['json', 'jsonb'].includes(targetType)) {
+    if (typeof value === 'string' && value.trim() === '') return null;
+    if (typeof value === 'string') {
+      try { return canonicalValue(JSON.parse(value)); } catch { return value; }
+    }
+    return canonicalValue(value);
+  }
+  if (targetType.includes('timestamp') || targetType === 'date') return normalizeTimestamp(value);
+  if (['character varying', 'character', 'text'].includes(targetType) && ['int', 'integer', 'bigint', 'smallint', 'tinyint', 'mediumint'].includes(sourceType)) return String(value);
+  if (sourceType === 'char' && typeof value === 'string') return value.trimEnd();
+  return canonicalValue(value);
+}
+
+export function digestMappedRows(rows, columns, side) {
+  const digest = createHash('sha256');
+  for (const row of rows) {
+    const values = columns.map((column) => {
+      const value = row[column.name] ?? row[column.name.toUpperCase()] ?? row[column.name.toLowerCase()];
+      return canonicalMappedValue(value, { ...column, table: column.table || '', side });
+    });
+    const encoded = JSON.stringify(values);
+    digest.update(`${encoded.length}:`);
+    digest.update(encoded);
+  }
+  return digest.digest('hex');
+}
+
+export function sanitizeImportValue(table, column, value) {
+  if (RETIRED_COLUMNS.has(`${table}.${column.name}`)) return null;
+  if (value === null || value === undefined) return null;
+  const targetType = String(column.target?.dataType || '').toLowerCase();
+  if (!['json', 'jsonb'].includes(targetType) || typeof value !== 'string') return value;
+  if (value.trim() === '') return null;
+  try {
+    JSON.parse(value);
+  } catch {
+    throw new Error(`Invalid JSON source value for ${table}.${column.name}`);
+  }
+  return value;
 }
 
 function sourceConfig() {
@@ -192,7 +255,7 @@ function mappedColumns(table, sourceColumns, targetColumns) {
 
 function importValue(table, column, row) {
   const value = row[column.name] ?? row[column.name.toUpperCase()] ?? row[column.name.toLowerCase()] ?? null;
-  return RETIRED_COLUMNS.has(`${table}.${column.name}`) ? null : value;
+  return sanitizeImportValue(table, column, value);
 }
 
 async function importTable(client, connection, table, columns) {
@@ -201,7 +264,19 @@ async function importTable(client, connection, table, columns) {
   const names = columns.map((column) => quotePg(column.name)).join(', ');
   const placeholders = columns.map((_, index) => `$${index + 1}`).join(', ');
   const statement = `INSERT INTO ${quotePg(table)} (${names}) VALUES (${placeholders})`;
-  for (const row of rows) await client.query(statement, columns.map((column) => importValue(table, column, row)));
+  for (const row of rows) {
+    const values = columns.map((column) => importValue(table, column, row));
+    try {
+      await client.query(statement, values);
+    } catch (error) {
+      const column = columns.find((candidate, index) => {
+        const value = values[index];
+        return value !== null && value !== undefined && String(error?.message || '').includes(String(value));
+      });
+      const fieldName = column?.name || 'unknown column';
+      throw new Error(`Failed importing ${table}.${fieldName}: ${error?.code || 'database error'}`);
+    }
+  }
   return rows.length;
 }
 
@@ -236,6 +311,8 @@ async function runPass(source, target, sourceSchema, targetSchema, targetForeign
       const rows = await importTable(target, source, table, columns);
       await sequenceRepair(target, table, columns);
       imported.push({ table, rows });
+      const abortAfter = Number(process.env.PARITY_ABORT_AFTER_TABLE || 0);
+      if (abortAfter > 0 && imported.length >= abortAfter) throw new Error(`Intentional parity abort after ${table}`);
     }
     await target.query('COMMIT');
     const reconciliation = [];
@@ -248,8 +325,8 @@ async function runPass(source, target, sourceSchema, targetSchema, targetForeign
         table,
         sourceRows: sourceValues.length,
         targetRows: targetValues.length,
-        sourceSha256: digestRows(sourceValues, sourceColumns.map((column) => column.name)),
-        targetSha256: digestRows(targetValues, targetColumns.map((column) => column.name)),
+        sourceSha256: digestMappedRows(sourceValues, sourceColumns.map((column) => ({ ...column, table })), 'source'),
+        targetSha256: digestMappedRows(targetValues, sourceColumns.map((column) => ({ ...column, table })), 'target'),
         binaryColumns: sourceColumns.filter((column) => ['tinyblob', 'blob', 'mediumblob', 'longblob', 'binary', 'varbinary'].includes(column.dataType)).map((column) => column.name),
       });
     }

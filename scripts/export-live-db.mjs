@@ -6,7 +6,7 @@ const required = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS'];
 if (process.env.READ_ONLY_LIVE_DB_CONFIRM !== 'YES') {
   throw new Error('Set READ_ONLY_LIVE_DB_CONFIRM=YES to authorize a read-only live export');
 }
-if (!outputFile || required.some((key) => !process.env[key])) {
+if (!outputFile || required.some((key) => process.env[key] === undefined)) {
   throw new Error('LIVE_DB_EXPORT_FILE and DB_HOST/DB_NAME/DB_USER/DB_PASS are required');
 }
 
@@ -19,6 +19,15 @@ const excludedTables = new Set([
   'user_ai_vendor_keys',
   'user_ai_vendor_settings',
   'post_syndications',
+  // Rewrite-local bookkeeping is not part of the legacy source export.
+  'rewrite_schema_migrations',
+  'rewrite_rate_limits',
+]);
+
+const retiredColumns = new Set([
+  'forms.encrypted_recaptcha_secret',
+  'art_piece_versions.attempt_sequence_token',
+  'site_theme_snapshots.attempt_sequence_token',
 ]);
 
 const quoteIdentifier = (value) => `\`${String(value).replaceAll('`', '``')}\``;
@@ -64,7 +73,8 @@ try {
     const [rows] = await connection.query(`SELECT * FROM ${identifier}`);
     if (rows.length === 0) continue;
     const columns = Object.keys(rows[0]).map(quoteIdentifier).join(', ');
-    const values = rows.map((row) => `(${Object.values(row).map(quoteValue).join(', ')})`);
+    const columnsInOrder = Object.keys(rows[0]);
+    const values = rows.map((row) => `(${columnsInOrder.map((column) => retiredColumns.has(`${tableName}.${column}`) ? 'NULL' : quoteValue(row[column])).join(', ')})`);
     for (let index = 0; index < values.length; index += 100) {
       chunks.push(`INSERT INTO ${identifier} (${columns}) VALUES\n${values.slice(index, index + 100).join(',\n')};`);
     }
