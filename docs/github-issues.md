@@ -1,6 +1,6 @@
 # Current issue definitions — reconciled 2026-09-06
 
-This section is the current mirror of the remaining open GitHub issue body.
+This section is the current mirror of the completed current issue body.
 Earlier roadmap material below is historical and does not reopen closed issues.
 Ordered manifest, evidence and duplicate/triage decisions:
 `docs/task-distillation.md`.
@@ -9,8 +9,8 @@ Ordered manifest, evidence and duplicate/triage decisions:
 
 [GitHub issue](https://github.com/cfornesa/augment-humankind-react-node/issues/64)
 
-Engineering and the operator-reported republish are complete. The issue is
-blocked only on credential-free post-publish smoke evidence for `/`,
+Engineering, republish, and credential-free post-publish smoke are complete.
+The issue passed QA and is closed after verifying `/`,
 `/health`, `/health/database`, `/api/site`, `/api/navigation`, and `/api/pages`.
 The target-only version uniqueness and `ai_personas` foreign-key repairs are
 covered by PostgreSQL migrations `0005` and `0006`; no rows are deleted or

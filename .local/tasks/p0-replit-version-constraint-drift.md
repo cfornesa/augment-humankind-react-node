@@ -16,15 +16,12 @@ longer proposes a migration that fails on retained duplicate version numbers.
 - [x] Operator applies the version and `ai_personas` constraint repairs to
   Replit development and confirms the publish review no longer proposes them.
 - [x] Operator reports a successful republish.
-- [ ] Capture credential-free smoke evidence for the published artifact.
+- [x] Capture credential-free smoke evidence for the published artifact.
 
 ## Status
 
-Status: BLOCKED / verification-boundary. Engineering and operator republish
-are complete; the only blocker is missing authoritative published-origin input
-for the credential-free smoke. Owner: deployment operator. Next action: run
-`PUBLISHED_APP_URL=<published-origin> npm run smoke:published` and attach the
-redacted result.
+Status: COMPLETE / QA PASS / CLOSED: [GitHub #64](https://github.com/cfornesa/augment-humankind-react-node/issues/64).
+Credential-free published smoke passed all six required probes with HTTP 200.
 
 ## Scope boundary
 

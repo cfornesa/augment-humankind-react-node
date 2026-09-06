@@ -4,9 +4,9 @@
 
 Project: `cfornesa/augment-humankind-react-node`.
 
-Authenticated GitHub enumeration reports exactly one open issue:
-[#64](https://github.com/cfornesa/augment-humankind-react-node/issues/64),
-the Replit schema-gate repair. #53 is closed as completed; its prior
+Authenticated GitHub enumeration now reports no open issues. #64, the Replit
+schema-gate repair, is closed after QA PASS and published smoke. #53 is closed
+as completed; its prior
 verification-boundary wording in older task sections is superseded by the
 published Cloud Run evidence recorded on the issue.
 
@@ -14,22 +14,33 @@ published Cloud Run evidence recorded on the issue.
 
 | Order | Issue | Class / status | Dependencies | Next action |
 |---:|---|---|---|---|
-| 1 | [#64](https://github.com/cfornesa/augment-humankind-react-node/issues/64) | P0; BLOCKED / verification-boundary after QA FAIL; operator republish reported successful; smoke evidence pending | #61/#62/#63 closed; no dependency blocker | Deployment operator runs credential-free published smoke, posts redacted evidence, then QA rechecks and closes #64 if all criteria pass |
+| 1 | [#64](https://github.com/cfornesa/augment-humankind-react-node/issues/64) | P0; COMPLETE / QA PASS / CLOSED | #61/#62/#63 closed; no dependency blocker | Complete: both repairs, republish, and six-route credential-free smoke passed |
 
 ### Distillation findings
 
-- #64 is the only actionable open issue; no duplicate or separate backlog item
-  was found for the `ai_personas_user_id_fkey` conflict. It is covered by the
-  same schema-gate repair scope and migrations `0005`/`0006`.
+- #64 was the only actionable open issue; no duplicate or separate backlog item
+  was found for the `ai_personas_user_id_fkey` conflict. It was covered by the
+  same schema-gate repair scope and migrations `0005`/`0006`, then closed after
+  QA PASS.
 - The failed FK statement is an implementation/deployment schema-drift defect,
   not permission to copy development data to production. Both repairs are
   idempotent and preserve rows.
-- The remaining boundary is published smoke evidence. Replit republish success
-  is operator evidence, but it does not by itself prove `/health/database`,
-  `/api/site`, `/api/navigation`, `/api/pages`, and the public shell remain
-  healthy after the new artifact.
+- The published smoke now proves `/health/database`, `/api/site`,
+  `/api/navigation`, `/api/pages`, and the public shell remain healthy after
+  the new artifact.
 - No new memory topic is needed: the existing production PostgreSQL parity and
   migration/deployment topics already define the durable constraint.
+
+### Session completion rollup
+
+- Discovered: 1 current actionable issue (#64)
+- Completed / QA PASS / CLOSED: 1
+- Blocked: 0
+- Dependency-blocked: 0
+- Handed-off: 0
+- Missing terminal status: 0
+- New actionable follow-ups: 0; duplicate risk: reconciled; issue creation
+  pending authorization: 0
 
 ## Production parity remediation — 2026-09-06
 

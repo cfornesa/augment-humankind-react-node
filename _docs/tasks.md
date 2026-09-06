@@ -2,20 +2,19 @@
 
 ## Open-issue distillation — 2026-09-06 (reconciled after successful republish)
 
-Current manifest: one open GitHub issue remains, #64. GitHub is the remote
-status authority; closed historical rows below are retained as evidence.
+Current manifest: no open GitHub issues remain. GitHub is the remote status
+authority; closed historical rows below are retained as evidence.
 
 ### P0 — Prevent Replit publish from re-adding invalid version uniqueness
 
-Status: BLOCKED / verification-boundary; Replit republish reported successful,
-but credential-free smoke QA is still missing;
+Status: COMPLETE / QA PASS / CLOSED;
 tracked locally in `.local/tasks/p0-replit-version-constraint-drift.md` and
 GitHub issue [#64](https://github.com/cfornesa/augment-humankind-react-node/issues/64). The PostgreSQL development target can retain the
 target-only `art_piece_versions_piece_version_unique` constraint and
 `ai_personas_user_id_fkey`; the approved schemas intentionally preserve legacy
 version history and unmapped persona identifiers. Migrations `0005` and
-`0006` remove only those constraints, preserving all rows. Replit reports a
-successful republish; capture credential-free smoke evidence before closing.
+`0006` remove only those constraints, preserving all rows. Replit republish and
+credential-free smoke both passed; GitHub #64 is closed.
 
 ### P0 — Restore production PostgreSQL availability and public content
 
