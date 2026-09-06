@@ -138,6 +138,7 @@ function resultFrom(queryResult: pg.QueryResult<any>, isInsert: boolean): [any[]
   const result: CompatResult = { affectedRows: queryResult.rowCount ?? 0, rowCount: queryResult.rowCount };
   const inserted = rows[0]?.id;
   if (isInsert && inserted !== undefined && inserted !== null) result.insertId = Number(inserted) || undefined;
+  Object.assign(rows, result);
   return [rows, result];
 }
 

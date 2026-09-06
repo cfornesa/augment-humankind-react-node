@@ -5,6 +5,7 @@ import './styles.css';
 import { sanitizeRichHtml } from './rich-content.js';
 import { bindStreamLifecycle, deviceAvailability, permissionFailure } from './immersive-device.js';
 import { resolveApiUrl, resolveSafeImageUrl } from './origin.js';
+import { computeDiffLines } from './artwork-utils.js';
 
 const configuredApiOrigin = (import.meta.env.VITE_API_ORIGIN || '').trim().replace(/\/$/u, '');
 const apiOriginUrl = (path: string): string => resolveApiUrl(path, configuredApiOrigin);
@@ -1200,39 +1201,256 @@ function AdminPostsView() {
   return <section className="content-panel admin-pages" aria-labelledby="admin-posts-heading"><div className="section-heading"><p className="eyebrow">Administration</p><h2 id="admin-posts-heading">{calendar ? 'Post calendar' : 'Post editor'}</h2><p className="muted">{calendar ? 'Review draft, published, and scheduled posts by their effective publication date.' : 'Manage content, taxonomy, media, and ordered sections.'}</p></div>{calendar && calendarView}<div className="admin-layout"><aside><h3>{calendar ? 'Posts' : 'Active posts'}</h3><ul className="item-list">{posts.map((post) => <li key={post.id}><button className="text-button" type="button" onClick={() => setSelectedId(post.id)} aria-current={selected?.id === post.id ? 'page' : undefined}>{post.title} <small>({post.status || 'active'})</small></button></li>)}</ul><button className="button" type="button" onClick={() => setSelectedId(null)}>New post</button></aside><div><AdminPostForm post={selected} csrfToken={csrfToken} categories={categories} media={media} onSaved={() => void load()} />{selected && <><AdminPostSections postId={selected.id} csrfToken={csrfToken} /><button className="button danger-button" type="button" onClick={() => void deletePost(selected.id)}>Move post to trash</button></>}</div></div><p><a href="/blog">Return to blog</a></p></section>;
 }
 
-type AdminPiece = { id: number; title: string; description: string; engine: string | null; status: string; thumbnailUrl: string | null; commentsEnabled?: boolean; sortOrder?: number; mediaIds?: number[]; categories?: Array<{ id: number; name: string; slug: string }> };
-type AdminPieceVersion = { id: number; artPieceId: number; versionNumber: number; engine: string | null; generationMode: string | null; validationStatus: string | null; isDraftAttempt: boolean; notes: string | null; createdAt: string | null };
-type AdminStarterTemplate = { id: number; templateKey: string; engine: string; generationMode: string; label: string; description: string | null; htmlCode: string; cssCode: string; jsCode: string; isDefault: boolean; isActive: boolean };
-type AdminPieceDraft = { title: string; prompt: string; engine: string; status: 'draft' | 'active' | 'archived'; description: string; thumbnailUrl: string; commentsEnabled: boolean; sortOrder: number; htmlCode: string; cssCode: string; generatedCode: string; categoryIds: number[]; mediaIds: number[] };
+type AdminPiece = {
+  id: number;
+  title: string;
+  description: string;
+  engine: string | null;
+  status: string;
+  thumbnailUrl: string | null;
+  commentsEnabled?: boolean;
+  sortOrder?: number;
+  mediaIds?: number[];
+  categories?: Array<{ id: number; name: string; slug: string }>;
+  currentVersionNumber?: number;
+  htmlCode?: string;
+  cssCode?: string;
+  generatedCode?: string;
+};
+type AdminPieceVersion = {
+  id: number;
+  artPieceId: number;
+  versionNumber: number;
+  engine: string | null;
+  generationMode: string | null;
+  validationStatus: string | null;
+  isDraftAttempt: boolean;
+  notes: string | null;
+  createdAt: string | null;
+  htmlCode?: string;
+  cssCode?: string;
+  generatedCode?: string;
+};
+type AdminStarterTemplate = {
+  id: number;
+  templateKey: string;
+  engine: string;
+  generationMode: string;
+  label: string;
+  description: string | null;
+  htmlCode: string;
+  cssCode: string;
+  jsCode: string;
+  isDefault: boolean;
+  isActive: boolean;
+};
+type AdminPieceDraft = {
+  title: string;
+  prompt: string;
+  engine: string;
+  status: 'draft' | 'active' | 'archived';
+  description: string;
+  thumbnailUrl: string;
+  commentsEnabled: boolean;
+  sortOrder: number;
+  htmlCode: string;
+  cssCode: string;
+  generatedCode: string;
+  categoryIds: number[];
+  mediaIds: number[];
+  currentVersionNumber: number;
+  soundEnabled: boolean;
+  soundFeel: string;
+  refineScope: 'visual' | 'audio' | 'combined';
+};
+
 function pieceDraft(piece?: AdminPiece | null): AdminPieceDraft {
-  return { title: piece?.title || '', prompt: '', engine: piece?.engine || 'p5', status: piece?.status === 'active' ? 'active' : piece?.status === 'archived' ? 'archived' : 'draft', description: piece?.description || '', thumbnailUrl: piece?.thumbnailUrl || '', commentsEnabled: piece?.commentsEnabled === true, sortOrder: piece?.sortOrder || 0, htmlCode: '', cssCode: '', generatedCode: '', categoryIds: piece?.categories?.map((category) => category.id) || [], mediaIds: piece?.mediaIds || [] };
+  return {
+    title: piece?.title || '',
+    prompt: '',
+    engine: piece?.engine || 'p5',
+    status: piece?.status === 'active' ? 'active' : piece?.status === 'archived' ? 'archived' : 'draft',
+    description: piece?.description || '',
+    thumbnailUrl: piece?.thumbnailUrl || '',
+    commentsEnabled: piece?.commentsEnabled === true,
+    sortOrder: piece?.sortOrder || 0,
+    htmlCode: piece?.htmlCode || '',
+    cssCode: piece?.cssCode || '',
+    generatedCode: piece?.generatedCode || '',
+    categoryIds: piece?.categories?.map((category) => category.id) || [],
+    mediaIds: piece?.mediaIds || [],
+    currentVersionNumber: piece?.currentVersionNumber || 1,
+    soundEnabled: false,
+    soundFeel: '',
+    refineScope: 'combined',
+  };
 }
-function AdminPieceForm({ piece, csrfToken, categories, media, onSaved }: { piece: AdminPiece | null; csrfToken: string; categories: BlogCategory[]; media: Array<{ id: number; filename: string | null; mimeType: string; altText: string | null; status: string }>; onSaved: () => void }) {
+
+function AdminPieceForm({
+  piece,
+  csrfToken,
+  categories,
+  media,
+  loadedVersionId,
+  onSaved,
+}: {
+  piece: AdminPiece | null;
+  csrfToken: string;
+  categories: BlogCategory[];
+  media: Array<{ id: number; filename: string | null; mimeType: string; altText: string | null; status: string }>;
+  loadedVersionId?: number | null;
+  onSaved: () => void;
+}) {
   const [draft, setDraft] = useState<AdminPieceDraft>(() => pieceDraft(piece));
   const [message, setMessage] = useState('');
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [templates, setTemplates] = useState<AdminStarterTemplate[]>([]);
+  const [selectedTemplateKey, setSelectedTemplateKey] = useState('');
+  const [proposal, setProposal] = useState<{
+    plan: string;
+    htmlCode: string;
+    cssCode: string;
+    generatedCode: string;
+    sonicParams: unknown;
+    draftVersionId: number | null;
+    baseVersionNumber: number;
+  } | null>(null);
+  const [activeDiffTab, setActiveDiffTab] = useState<'js' | 'css' | 'html'>('js');
   const runtimeFrameRef = useRef<HTMLIFrameElement>(null);
-  useEffect(() => { setDraft(pieceDraft(piece)); setMessage(''); }, [piece?.id]);
+
+  useEffect(() => {
+    fetch('/api/admin/pieces/templates', { headers: { accept: 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin' })
+      .then(async (res) => (res.ok ? (res.json() as Promise<{ templates: AdminStarterTemplate[] }>) : Promise.reject()))
+      .then((data) => setTemplates(data.templates || []))
+      .catch(() => {});
+  }, [csrfToken]);
+
+  useEffect(() => {
+    setMessage('');
+    setProposal(null);
+    setSelectedTemplateKey('');
+    if (!piece) {
+      setDraft(pieceDraft(null));
+      return;
+    }
+    fetch(`/api/admin/pieces/${piece.id}`, { headers: { accept: 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin' })
+      .then(async (res) => (res.ok ? (res.json() as Promise<{ ok: boolean; piece: Record<string, any> }>) : Promise.reject()))
+      .then((data) => {
+        const p = data.piece;
+        const curVer = p.currentVersion;
+        setDraft({
+          title: p.title || '',
+          prompt: curVer?.prompt || '',
+          engine: curVer?.engine || p.engine || 'p5',
+          status: p.status === 'active' ? 'active' : p.status === 'archived' ? 'archived' : 'draft',
+          description: p.description || '',
+          thumbnailUrl: p.thumbnailUrl || '',
+          commentsEnabled: p.commentsEnabled === true,
+          sortOrder: p.sortOrder || 0,
+          htmlCode: curVer?.htmlCode || '',
+          cssCode: curVer?.cssCode || '',
+          generatedCode: curVer?.generatedCode || '',
+          categoryIds: p.categories?.map((c: { id: number }) => c.id) || [],
+          mediaIds: p.mediaIds || curVer?.mediaRefs?.map((m: { mediaFileId: number }) => m.mediaFileId) || [],
+          currentVersionNumber: curVer?.versionNumber || 1,
+          soundEnabled: Boolean(curVer?.sonicParams),
+          soundFeel: typeof curVer?.sonicParams === 'object' && curVer?.sonicParams?.feel ? String(curVer.sonicParams.feel) : '',
+          refineScope: 'combined',
+        });
+      })
+      .catch(() => {
+        setDraft(pieceDraft(piece));
+      });
+  }, [piece?.id, csrfToken]);
+
+  useEffect(() => {
+    if (!piece || !loadedVersionId) return;
+    fetch(`/api/admin/pieces/${piece.id}/versions/${loadedVersionId}`, { headers: { accept: 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin' })
+      .then(async (res) => (res.ok ? (res.json() as Promise<{ ok: boolean; version: Record<string, any> }>) : Promise.reject()))
+      .then((data) => {
+        const v = data.version;
+        setDraft((cur) => ({
+          ...cur,
+          engine: v.engine || cur.engine,
+          htmlCode: v.htmlCode || '',
+          cssCode: v.cssCode || '',
+          generatedCode: v.generatedCode || '',
+          soundEnabled: Boolean(v.sonicParams),
+          soundFeel: typeof v.sonicParams === 'object' && v.sonicParams?.feel ? String(v.sonicParams.feel) : cur.soundFeel,
+        }));
+        setMessage(`Loaded version ${v.versionNumber} ${v.isDraftAttempt ? '(draft attempt)' : ''} into editor.`);
+      })
+      .catch(() => {
+        setMessage('Could not load version details.');
+      });
+  }, [piece?.id, loadedVersionId, csrfToken]);
+
   async function save(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setMessage('Saving…');
-    const response = await fetch(piece ? `/api/admin/pieces/${piece.id}/edit` : '/api/admin/pieces/create', { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin', body: JSON.stringify({ ...draft, prompt: draft.prompt || null, description: draft.description || null, thumbnailUrl: draft.thumbnailUrl || null, htmlCode: draft.htmlCode || undefined, cssCode: draft.cssCode || undefined, generatedCode: draft.generatedCode || undefined, mediaRefs: draft.mediaIds.map((mediaFileId, sortOrder) => ({ mediaFileId, intentText: null, sortOrder })) }) });
-    const body = await response.json() as { error?: string };
-    if (!response.ok) { setMessage(`Could not save piece (${body.error || response.status}).`); return; }
-    const pieceId = piece?.id || (body as { piece?: { id?: number } }).piece?.id;
-    if (pieceId) { const categoryResponse = await fetch(`/api/admin/pieces/${pieceId}/categories`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin', body: JSON.stringify({ categoryIds: draft.categoryIds }) }); if (!categoryResponse.ok) { setMessage('Artwork saved, but categories could not be assigned.'); return; } }
-    setMessage('Saved.'); onSaved();
+    event.preventDefault();
+    setMessage('Saving…');
+    const response = await fetch(piece ? `/api/admin/pieces/${piece.id}/edit` : '/api/admin/pieces/create', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        ...draft,
+        prompt: draft.prompt || null,
+        description: draft.description || null,
+        thumbnailUrl: draft.thumbnailUrl || null,
+        htmlCode: draft.htmlCode || undefined,
+        cssCode: draft.cssCode || undefined,
+        generatedCode: draft.generatedCode || undefined,
+        mediaRefs: draft.mediaIds.map((mediaFileId, sortOrder) => ({ mediaFileId, intentText: null, sortOrder })),
+      }),
+    });
+    const body = (await response.json()) as { error?: string; piece?: { id?: number } };
+    if (!response.ok) {
+      setMessage(`Could not save piece (${body.error || response.status}).`);
+      return;
+    }
+    const pieceId = piece?.id || body.piece?.id;
+    if (pieceId) {
+      const categoryResponse = await fetch(`/api/admin/pieces/${pieceId}/categories`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+        credentials: 'same-origin',
+        body: JSON.stringify({ categoryIds: draft.categoryIds }),
+      });
+      if (!categoryResponse.ok) {
+        setMessage('Artwork saved, but categories could not be assigned.');
+        return;
+      }
+    }
+    setMessage('Saved.');
+    onSaved();
   }
+
   async function persistThumbnail(imageData: string) {
     if (!piece) return;
-    const response = await fetch(`/api/admin/pieces/${piece.id}/capture-thumbnail`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin', body: JSON.stringify({ imageData }) });
-    const body = await response.json() as { error?: string };
+    const response = await fetch(`/api/admin/pieces/${piece.id}/capture-thumbnail`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+      credentials: 'same-origin',
+      body: JSON.stringify({ imageData }),
+    });
+    const body = (await response.json()) as { error?: string };
     setMessage(response.ok ? 'Thumbnail captured.' : `Thumbnail capture failed (${body.error || response.status}).`);
-    if (response.ok) { setThumbnailFile(null); onSaved(); }
+    if (response.ok) {
+      setThumbnailFile(null);
+      onSaved();
+    }
   }
+
   async function captureRuntimeThumbnail() {
-    if (!piece) { setMessage('Save the artwork before capturing a runtime thumbnail.'); return; }
+    if (!piece) {
+      setMessage('Save the artwork before capturing a runtime thumbnail.');
+      return;
+    }
     const canvas = runtimeFrameRef.current?.contentDocument?.querySelector('canvas');
-    if (!canvas) { setMessage('Runtime capture unavailable: this artwork does not expose a canvas.'); return; }
+    if (!canvas) {
+      setMessage('Runtime capture unavailable: this artwork does not expose a canvas.');
+      return;
+    }
     try {
       const imageData = canvas.toDataURL('image/png');
       if (!imageData.startsWith('data:image/png;base64,')) throw new Error('unsupported_canvas');
@@ -1242,9 +1460,16 @@ function AdminPieceForm({ piece, csrfToken, categories, media, onSaved }: { piec
       setMessage('Runtime capture unavailable: the browser could not export this canvas.');
     }
   }
+
   async function captureThumbnail() {
-    if (!piece || !thumbnailFile) { setMessage('Save the artwork before capturing a thumbnail, then choose a PNG file.'); return; }
-    if (thumbnailFile.type !== 'image/png' || thumbnailFile.size > 8_000_000) { setMessage('Thumbnail capture requires a PNG no larger than 8 MB.'); return; }
+    if (!piece || !thumbnailFile) {
+      setMessage('Save the artwork before capturing a thumbnail, then choose a PNG file.');
+      return;
+    }
+    if (thumbnailFile.type !== 'image/png' || thumbnailFile.size > 8_000_000) {
+      setMessage('Thumbnail capture requires a PNG no larger than 8 MB.');
+      return;
+    }
     setMessage('Uploading thumbnail…');
     const reader = new FileReader();
     reader.onload = async () => {
@@ -1254,28 +1479,622 @@ function AdminPieceForm({ piece, csrfToken, categories, media, onSaved }: { piec
     reader.onerror = () => setMessage('The thumbnail file could not be read.');
     reader.readAsDataURL(thumbnailFile);
   }
-  async function generateDraft() {
-    if (!draft.prompt.trim()) { setMessage('Enter a prompt before asking the AI provider.'); return; }
-    setMessage('Generating draft…');
-    const response = await fetch('/admin/pieces/generate', { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin', body: JSON.stringify({ prompt: draft.prompt }) });
-    const body = await response.json() as { result?: string; structuredResult?: { htmlCode: string; cssCode: string; generatedCode: string }; error?: string };
-    if (!response.ok || !body.result) { setMessage(`AI generation failed (${body.error || response.status}).`); return; }
-    setDraft((current) => ({ ...current, htmlCode: body.structuredResult?.htmlCode || current.htmlCode, cssCode: body.structuredResult?.cssCode || current.cssCode, generatedCode: body.structuredResult?.generatedCode || body.result || current.generatedCode }));
-    setMessage(body.structuredResult ? 'Validated AI draft received. Review it before saving.' : 'AI draft received. Review it before saving.');
+
+  function applyTemplate(key: string) {
+    setSelectedTemplateKey(key);
+    const template = templates.find((t) => t.templateKey === key);
+    if (template) {
+      setDraft((cur) => ({
+        ...cur,
+        engine: template.engine,
+        htmlCode: template.htmlCode,
+        cssCode: template.cssCode,
+        generatedCode: template.jsCode,
+      }));
+      setMessage(`Applied starter template: ${template.label}`);
+    }
   }
+
+  async function generateOrRefine() {
+    if (!draft.prompt.trim()) {
+      setMessage('Enter a prompt before generating or refining with AI.');
+      return;
+    }
+    setMessage('Generating proposal with AI…');
+    try {
+      const response = await fetch('/api/admin/pieces/refine-ai', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          prompt: draft.prompt,
+          engine: draft.engine,
+          scope: draft.refineScope,
+          htmlCode: draft.htmlCode,
+          cssCode: draft.cssCode,
+          generatedCode: draft.generatedCode,
+          pieceId: piece?.id || null,
+          soundEnabled: draft.soundEnabled,
+          soundFeel: draft.soundFeel,
+        }),
+      });
+      const body = (await response.json()) as {
+        ok?: boolean;
+        plan?: string;
+        htmlCode?: string;
+        cssCode?: string;
+        generatedCode?: string;
+        sonicParams?: unknown;
+        draftVersionId?: number | null;
+        error?: string;
+        message?: string;
+      };
+      if (!response.ok) {
+        setMessage(`AI proposal generation failed (${body.message || body.error || response.status}).`);
+        return;
+      }
+      setProposal({
+        plan: body.plan || 'Proposal generated.',
+        htmlCode: body.htmlCode ?? draft.htmlCode,
+        cssCode: body.cssCode ?? draft.cssCode,
+        generatedCode: body.generatedCode ?? draft.generatedCode,
+        sonicParams: body.sonicParams,
+        draftVersionId: body.draftVersionId || null,
+        baseVersionNumber: draft.currentVersionNumber,
+      });
+      setMessage('AI proposal received. Review plan, editable code, diff, and preview below before accepting or rejecting.');
+      if (body.draftVersionId) onSaved();
+    } catch {
+      setMessage('Could not connect to AI refinement service.');
+    }
+  }
+
+  async function acceptProposal() {
+    if (!proposal) return;
+    setMessage('Accepting proposal…');
+    if (piece?.id) {
+      try {
+        const response = await fetch(`/api/admin/pieces/${piece.id}/refine-save`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            draftVersionId: proposal.draftVersionId,
+            expectedVersionNumber: proposal.baseVersionNumber,
+            prompt: draft.prompt,
+            htmlCode: proposal.htmlCode,
+            cssCode: proposal.cssCode,
+            generatedCode: proposal.generatedCode,
+            sonicParams: proposal.sonicParams,
+          }),
+        });
+        if (response.status === 409) {
+          setMessage('Stale base version conflict: the artwork has been modified since this proposal was created. Please reload and re-apply.');
+          return;
+        }
+        if (!response.ok) {
+          const body = (await response.json()) as { error?: string };
+          setMessage(`Could not accept proposal (${body.error || response.status}).`);
+          return;
+        }
+        const body = (await response.json()) as { versionNumber?: number };
+        setDraft((cur) => ({
+          ...cur,
+          htmlCode: proposal.htmlCode,
+          cssCode: proposal.cssCode,
+          generatedCode: proposal.generatedCode,
+          currentVersionNumber: body.versionNumber || cur.currentVersionNumber + 1,
+        }));
+        setProposal(null);
+        setMessage('Proposal accepted and promoted to current version.');
+        onSaved();
+      } catch {
+        setMessage('Error accepting proposal.');
+      }
+    } else {
+      setDraft((cur) => ({
+        ...cur,
+        htmlCode: proposal.htmlCode,
+        cssCode: proposal.cssCode,
+        generatedCode: proposal.generatedCode,
+      }));
+      setProposal(null);
+      setMessage('Proposal code applied to new artwork. Save artwork to persist.');
+    }
+  }
+
+  function rejectProposal() {
+    setProposal(null);
+    setMessage('Proposal rejected. Active version was not changed. (Recorded draft attempt remains in history.)');
+    onSaved();
+  }
+
   const confirmedMedia = media.filter((file) => file.status === 'ready');
-  const previewRender = draft.htmlCode || draft.cssCode || draft.generatedCode ? { id: piece?.id || 0, title: draft.title, versionNumber: 0, engine: draft.engine, htmlCode: draft.htmlCode, cssCode: draft.cssCode, generatedCode: draft.generatedCode, media: confirmedMedia.map((file) => ({ id: file.id, filename: file.filename || `media-${file.id}`, mimeType: file.mimeType, url: `/media/${file.id}` })) } : null;
-  return <form className="admin-form page-card" onSubmit={(event) => void save(event)}><h3>{piece ? `Edit: ${piece.title}` : 'Create artwork'}</h3><label>Title<input required maxLength={255} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label><label>Prompt<textarea maxLength={20000} value={draft.prompt} onChange={(event) => setDraft({ ...draft, prompt: event.target.value })} /></label><button className="button secondary-button" type="button" onClick={() => void generateDraft()}>Generate draft with AI</button><label>Engine<input required maxLength={16} pattern="[A-Za-z0-9_-]+" value={draft.engine} onChange={(event) => setDraft({ ...draft, engine: event.target.value })} /></label><label>Status<select value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as AdminPieceDraft['status'] })}><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></select></label><label>Description<textarea maxLength={100000} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label><label>Thumbnail URL<input type="url" maxLength={2048} value={draft.thumbnailUrl} onChange={(event) => setDraft({ ...draft, thumbnailUrl: event.target.value })} /></label>{piece && <fieldset><legend>Thumbnail capture</legend>{previewRender && <><iframe ref={runtimeFrameRef} title="Artwork runtime preview" sandbox="allow-scripts" className="runtime-piece-frame" srcDoc={pieceRenderDocument(previewRender)} /><button className="button secondary-button" type="button" onClick={() => void captureRuntimeThumbnail()}>Capture runtime canvas</button></>}<label>PNG file<input type="file" accept="image/png" onChange={(event) => setThumbnailFile(event.target.files?.[0] || null)} /></label><button className="button secondary-button" type="button" onClick={() => void captureThumbnail()}>Upload thumbnail</button></fieldset>}<label><input type="checkbox" checked={draft.commentsEnabled} onChange={(event) => setDraft({ ...draft, commentsEnabled: event.target.checked })} /> Enable comments</label><fieldset><legend>Portfolio categories</legend>{categories.length === 0 ? <p className="empty-state">No portfolio categories available.</p> : categories.map((category) => <label className="checkbox-label" key={category.id}><input type="checkbox" checked={draft.categoryIds.includes(category.id)} onChange={(event) => setDraft({ ...draft, categoryIds: event.target.checked ? [...draft.categoryIds, category.id] : draft.categoryIds.filter((id) => id !== category.id) })} /> {category.name}</label>)}</fieldset><fieldset><legend>Version media references</legend>{confirmedMedia.filter((file) => file.mimeType.startsWith('image/') || file.mimeType === 'model/gltf-binary' || file.mimeType === 'model/gltf+json').map((file) => <label className="checkbox-label" key={file.id}><input type="checkbox" checked={draft.mediaIds.includes(file.id)} onChange={(event) => setDraft({ ...draft, mediaIds: event.target.checked ? [...draft.mediaIds, file.id] : draft.mediaIds.filter((id) => id !== file.id) })} /> {file.filename || `Media #${file.id}`}</label>)}</fieldset><label>Order<input type="number" value={draft.sortOrder} onChange={(event) => setDraft({ ...draft, sortOrder: Number(event.target.value) })} /></label><details><summary>Optional source version</summary><label>HTML<textarea maxLength={500000} value={draft.htmlCode} onChange={(event) => setDraft({ ...draft, htmlCode: event.target.value })} /></label><label>CSS<textarea maxLength={500000} value={draft.cssCode} onChange={(event) => setDraft({ ...draft, cssCode: event.target.value })} /></label><label>JavaScript<textarea maxLength={500000} value={draft.generatedCode} onChange={(event) => setDraft({ ...draft, generatedCode: event.target.value })} /></label></details><button className="button" type="submit">{piece ? 'Save artwork' : 'Create artwork'}</button>{message && <p className={message === 'Saved.' || message === 'Thumbnail captured.' ? 'status' : 'error'} role={message === 'Saved.' || message === 'Thumbnail captured.' ? 'status' : 'alert'}>{message}</p>}</form>;
+  const previewRender =
+    draft.htmlCode || draft.cssCode || draft.generatedCode
+      ? {
+          id: piece?.id || 0,
+          title: draft.title,
+          versionNumber: draft.currentVersionNumber,
+          engine: draft.engine,
+          htmlCode: draft.htmlCode,
+          cssCode: draft.cssCode,
+          generatedCode: draft.generatedCode,
+          media: confirmedMedia.map((file) => ({
+            id: file.id,
+            filename: file.filename || `media-${file.id}`,
+            mimeType: file.mimeType,
+            url: `/media/${file.id}`,
+          })),
+        }
+      : null;
+
+  return (
+    <form className="admin-form page-card" onSubmit={(event) => void save(event)}>
+      <h3>{piece ? `Edit: ${piece.title}` : 'Create artwork'}</h3>
+      {!piece && templates.length > 0 && (
+        <label>
+          Starter template
+          <select value={selectedTemplateKey} onChange={(e) => applyTemplate(e.target.value)}>
+            <option value="">-- Choose starter template --</option>
+            {templates.map((t) => (
+              <option key={t.id} value={t.templateKey}>
+                {t.label} ({t.engine} · {t.generationMode})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label>
+        Title
+        <input required maxLength={255} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
+      </label>
+      <fieldset>
+        <legend>AI Generation & Scoped Refinement</legend>
+        <label>
+          Refinement prompt
+          <textarea maxLength={20000} value={draft.prompt} onChange={(event) => setDraft({ ...draft, prompt: event.target.value })} />
+        </label>
+        <label>
+          Refinement scope
+          <select
+            value={draft.refineScope}
+            onChange={(event) => setDraft({ ...draft, refineScope: event.target.value as AdminPieceDraft['refineScope'] })}
+          >
+            <option value="combined">Visual & Audio (Combined)</option>
+            <option value="visual">Visual only</option>
+            <option value="audio">Audio only</option>
+          </select>
+        </label>
+        <label className="checkbox-label">
+          <input
+            type="checkbox"
+            checked={draft.soundEnabled}
+            onChange={(event) => setDraft({ ...draft, soundEnabled: event.target.checked })}
+          />
+          Enable sonic synthesis / audio
+        </label>
+        {draft.soundEnabled && (
+          <label>
+            Sound feel
+            <input
+              maxLength={100}
+              placeholder="e.g. ambient, hypnotic, rhythmic, generative"
+              value={draft.soundFeel}
+              onChange={(event) => setDraft({ ...draft, soundFeel: event.target.value })}
+            />
+          </label>
+        )}
+        <button className="button secondary-button" type="button" onClick={() => void generateOrRefine()}>
+          Generate proposal with AI
+        </button>
+      </fieldset>
+
+      {proposal && (
+        <div className="proposal-review-box" role="region" aria-label="AI Proposal Review">
+          <h4>
+            AI Proposal Review {proposal.draftVersionId && <span className="badge">Draft #{proposal.draftVersionId}</span>}
+          </h4>
+          <div className="proposal-plan">
+            <strong>Stated Plan</strong>
+            <pre>{proposal.plan}</pre>
+          </div>
+          <fieldset>
+            <legend>Editable Proposed Source</legend>
+            <label>
+              JavaScript
+              <textarea
+                maxLength={500000}
+                value={proposal.generatedCode}
+                onChange={(e) => setProposal({ ...proposal, generatedCode: e.target.value })}
+              />
+            </label>
+            <label>
+              CSS
+              <textarea
+                maxLength={500000}
+                value={proposal.cssCode}
+                onChange={(e) => setProposal({ ...proposal, cssCode: e.target.value })}
+              />
+            </label>
+            <label>
+              HTML
+              <textarea
+                maxLength={500000}
+                value={proposal.htmlCode}
+                onChange={(e) => setProposal({ ...proposal, htmlCode: e.target.value })}
+              />
+            </label>
+          </fieldset>
+          <div>
+            <strong>Source Diff View</strong>
+            <div style={{ display: 'flex', gap: '0.5rem', margin: '0.5rem 0' }}>
+              <button
+                type="button"
+                className={`button ${activeDiffTab === 'js' ? '' : 'secondary-button'}`}
+                onClick={() => setActiveDiffTab('js')}
+              >
+                JavaScript Diff
+              </button>
+              <button
+                type="button"
+                className={`button ${activeDiffTab === 'css' ? '' : 'secondary-button'}`}
+                onClick={() => setActiveDiffTab('css')}
+              >
+                CSS Diff
+              </button>
+              <button
+                type="button"
+                className={`button ${activeDiffTab === 'html' ? '' : 'secondary-button'}`}
+                onClick={() => setActiveDiffTab('html')}
+              >
+                HTML Diff
+              </button>
+            </div>
+            <div className="diff-viewer">
+              {activeDiffTab === 'js' &&
+                computeDiffLines(draft.generatedCode, proposal.generatedCode).map((line, idx) => (
+                  <span key={idx} className={line.type === 'add' ? 'diff-line-add' : line.type === 'del' ? 'diff-line-del' : 'diff-line-same'}>
+                    {line.text}
+                  </span>
+                ))}
+              {activeDiffTab === 'css' &&
+                computeDiffLines(draft.cssCode, proposal.cssCode).map((line, idx) => (
+                  <span key={idx} className={line.type === 'add' ? 'diff-line-add' : line.type === 'del' ? 'diff-line-del' : 'diff-line-same'}>
+                    {line.text}
+                  </span>
+                ))}
+              {activeDiffTab === 'html' &&
+                computeDiffLines(draft.htmlCode, proposal.htmlCode).map((line, idx) => (
+                  <span key={idx} className={line.type === 'add' ? 'diff-line-add' : line.type === 'del' ? 'diff-line-del' : 'diff-line-same'}>
+                    {line.text}
+                  </span>
+                ))}
+            </div>
+          </div>
+          <div>
+            <strong>Sandboxed Preview</strong>
+            <iframe
+              title="Proposal preview"
+              sandbox="allow-scripts"
+              className="runtime-piece-frame"
+              srcDoc={pieceRenderDocument({
+                id: piece?.id || 0,
+                title: draft.title || 'Proposal Preview',
+                versionNumber: draft.currentVersionNumber + 1,
+                engine: draft.engine,
+                htmlCode: proposal.htmlCode,
+                cssCode: proposal.cssCode,
+                generatedCode: proposal.generatedCode,
+                media: confirmedMedia.map((f) => ({
+                  id: f.id,
+                  filename: f.filename || `media-${f.id}`,
+                  mimeType: f.mimeType,
+                  url: `/media/${f.id}`,
+                })),
+              })}
+            />
+          </div>
+          <div className="proposal-actions">
+            <button className="button" type="button" onClick={() => void acceptProposal()}>
+              Accept proposal
+            </button>
+            <button className="button secondary-button" type="button" onClick={rejectProposal}>
+              Reject proposal
+            </button>
+          </div>
+        </div>
+      )}
+
+      <label>
+        Engine
+        <input required maxLength={16} pattern="[A-Za-z0-9_-]+" value={draft.engine} onChange={(event) => setDraft({ ...draft, engine: event.target.value })} />
+      </label>
+      <label>
+        Status
+        <select value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as AdminPieceDraft['status'] })}>
+          <option value="draft">Draft</option>
+          <option value="active">Active</option>
+          <option value="archived">Archived</option>
+        </select>
+      </label>
+      <label>
+        Description
+        <textarea maxLength={100000} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} />
+      </label>
+      <label>
+        Thumbnail URL
+        <input type="url" maxLength={2048} value={draft.thumbnailUrl} onChange={(event) => setDraft({ ...draft, thumbnailUrl: event.target.value })} />
+      </label>
+      {piece && (
+        <fieldset>
+          <legend>Thumbnail capture</legend>
+          {previewRender && (
+            <>
+              <iframe ref={runtimeFrameRef} title="Artwork runtime preview" sandbox="allow-scripts" className="runtime-piece-frame" srcDoc={pieceRenderDocument(previewRender)} />
+              <button className="button secondary-button" type="button" onClick={() => void captureRuntimeThumbnail()}>
+                Capture runtime canvas
+              </button>
+            </>
+          )}
+          <label>
+            PNG file
+            <input type="file" accept="image/png" onChange={(event) => setThumbnailFile(event.target.files?.[0] || null)} />
+          </label>
+          <button className="button secondary-button" type="button" onClick={() => void captureThumbnail()}>
+            Upload thumbnail
+          </button>
+        </fieldset>
+      )}
+      <label>
+        <input type="checkbox" checked={draft.commentsEnabled} onChange={(event) => setDraft({ ...draft, commentsEnabled: event.target.checked })} /> Enable comments
+      </label>
+      <fieldset>
+        <legend>Portfolio categories</legend>
+        {categories.length === 0 ? (
+          <p className="empty-state">No portfolio categories available.</p>
+        ) : (
+          categories.map((category) => (
+            <label className="checkbox-label" key={category.id}>
+              <input
+                type="checkbox"
+                checked={draft.categoryIds.includes(category.id)}
+                onChange={(event) =>
+                  setDraft({
+                    ...draft,
+                    categoryIds: event.target.checked
+                      ? [...draft.categoryIds, category.id]
+                      : draft.categoryIds.filter((id) => id !== category.id),
+                  })
+                }
+              />{' '}
+              {category.name}
+            </label>
+          ))
+        )}
+      </fieldset>
+      <fieldset>
+        <legend>Version media references</legend>
+        {confirmedMedia
+          .filter((file) => file.mimeType.startsWith('image/') || file.mimeType === 'model/gltf-binary' || file.mimeType === 'model/gltf+json')
+          .map((file) => (
+            <label className="checkbox-label" key={file.id}>
+              <input
+                type="checkbox"
+                checked={draft.mediaIds.includes(file.id)}
+                onChange={(event) =>
+                  setDraft({
+                    ...draft,
+                    mediaIds: event.target.checked ? [...draft.mediaIds, file.id] : draft.mediaIds.filter((id) => id !== file.id),
+                  })
+                }
+              />{' '}
+              {file.filename || `Media #${file.id}`}
+            </label>
+          ))}
+      </fieldset>
+      <label>
+        Order
+        <input type="number" value={draft.sortOrder} onChange={(event) => setDraft({ ...draft, sortOrder: Number(event.target.value) })} />
+      </label>
+      <details open={!piece}>
+        <summary>Source version (HTML, CSS, JavaScript)</summary>
+        <label>
+          HTML
+          <textarea maxLength={500000} value={draft.htmlCode} onChange={(event) => setDraft({ ...draft, htmlCode: event.target.value })} />
+        </label>
+        <label>
+          CSS
+          <textarea maxLength={500000} value={draft.cssCode} onChange={(event) => setDraft({ ...draft, cssCode: event.target.value })} />
+        </label>
+        <label>
+          JavaScript
+          <textarea maxLength={500000} value={draft.generatedCode} onChange={(event) => setDraft({ ...draft, generatedCode: event.target.value })} />
+        </label>
+      </details>
+      <button className="button" type="submit">
+        {piece ? 'Save artwork' : 'Create artwork'}
+      </button>
+      {message && (
+        <p
+          className={
+            message === 'Saved.' ||
+            message === 'Thumbnail captured.' ||
+            message.startsWith('Loaded version') ||
+            message.startsWith('Proposal accepted') ||
+            message.startsWith('Applied starter')
+              ? 'status'
+              : 'error'
+          }
+          role={
+            message === 'Saved.' ||
+            message === 'Thumbnail captured.' ||
+            message.startsWith('Loaded version') ||
+            message.startsWith('Proposal accepted') ||
+            message.startsWith('Applied starter')
+              ? 'status'
+              : 'alert'
+          }
+        >
+          {message}
+        </p>
+      )}
+    </form>
+  );
 }
+
 function AdminPiecesView() {
-  const [pieces, setPieces] = useState<AdminPiece[]>([]); const [categories, setCategories] = useState<BlogCategory[]>([]); const [media, setMedia] = useState<Array<{ id: number; filename: string | null; mimeType: string; altText: string | null; status: string }>>([]); const [selectedId, setSelectedId] = useState<number | null>(null); const [versions, setVersions] = useState<AdminPieceVersion[]>([]); const [csrfToken, setCsrfToken] = useState<string | null>(null); const [message, setMessage] = useState('Loading artwork editor…');
-  const load = useCallback(async () => { try { const [body, categoryBody, mediaBody, csrf] = await Promise.all([getJson<{ pieces: AdminPiece[] }>('/api/admin/pieces?limit=100'), getJson<{ categories: BlogCategory[] }>('/api/admin/categories?scope=portfolio'), getJson<{ media: Array<{ id: number; filename: string | null; mimeType: string; altText: string | null; status: string }> }>('/api/admin/media?limit=100'), getAdminCsrf()]); setPieces(body.pieces); setCategories(categoryBody.categories); setMedia(mediaBody.media); setCsrfToken(csrf); setMessage(''); const routeId = Number(window.location.pathname.match(/^\/admin\/pieces\/(\d+)\/edit$/)?.[1] || 0); setSelectedId(routeId && body.pieces.some((piece) => piece.id === routeId) ? routeId : (current) => current && body.pieces.some((piece) => piece.id === current) ? current : body.pieces[0]?.id || null); } catch (error) { setMessage(error instanceof Error && error.message === 'authentication_required' ? 'An administrator session is required to edit artwork.' : 'The artwork editor could not be loaded.'); } }, []);
-  useEffect(() => { void load(); }, [load]);
-  useEffect(() => { if (!selectedId || !csrfToken) { setVersions([]); return; } void fetch(`/api/admin/pieces/${selectedId}/versions`, { headers: { accept: 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin' }).then(async (response) => response.ok ? response.json() as Promise<{ versions: AdminPieceVersion[] }> : Promise.reject(new Error('version_history_unavailable'))).then((body) => setVersions(body.versions)).catch(() => setVersions([])); }, [selectedId, csrfToken]);
-  async function remove(id: number) { if (!csrfToken || !window.confirm('Move this artwork to trash?')) return; const response = await fetch(`/api/admin/pieces/${id}/delete`, { method: 'POST', headers: { 'x-csrf-token': csrfToken }, credentials: 'same-origin', body: '{}' }); if (!response.ok) { setMessage('The artwork could not be moved to trash.'); return; } await load(); }
-  if (message) return <section className="content-panel" aria-labelledby="admin-pieces-heading"><h2 id="admin-pieces-heading">Artwork editor</h2><p className={message.endsWith('…') ? 'status' : 'error'} role={message.endsWith('…') ? 'status' : 'alert'}>{message}</p></section>;
-  if (!csrfToken) return null; const selected = pieces.find((piece) => piece.id === selectedId) || null;
-  return <section className="content-panel admin-pages" aria-labelledby="admin-pieces-heading"><div className="section-heading"><p className="eyebrow">Administration</p><h2 id="admin-pieces-heading">Artwork editor</h2></div><div className="admin-layout"><aside><h3>Artwork</h3><ul className="item-list">{pieces.map((piece) => <li key={piece.id}><button className="text-button" type="button" onClick={() => setSelectedId(piece.id)} aria-current={selected?.id === piece.id ? 'page' : undefined}>{piece.title} <small>({piece.status})</small></button></li>)}</ul><button className="button" type="button" onClick={() => setSelectedId(null)}>New artwork</button></aside><div><AdminPieceForm piece={selected} categories={categories} media={media} csrfToken={csrfToken} onSaved={() => void load()} />{selected && <><section className="page-card" aria-labelledby="piece-version-history"><h3 id="piece-version-history">Version history</h3>{versions.length === 0 ? <p className="empty-state">No versions found.</p> : <ul className="item-list">{versions.map((version) => <li key={version.id}><strong>Version {version.versionNumber}</strong> · {version.engine || 'unknown engine'} · {version.validationStatus || 'unvalidated'} {version.isDraftAttempt && <small>(draft attempt)</small>}{version.notes && <p>{version.notes}</p>}</li>)}</ul>}</section><button className="button danger-button" type="button" onClick={() => void remove(selected.id)}>Move artwork to trash</button></>}</div></div><p><a href="/portfolio">Return to portfolio</a></p></section>;
+  const [pieces, setPieces] = useState<AdminPiece[]>([]);
+  const [categories, setCategories] = useState<BlogCategory[]>([]);
+  const [media, setMedia] = useState<Array<{ id: number; filename: string | null; mimeType: string; altText: string | null; status: string }>>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [versions, setVersions] = useState<AdminPieceVersion[]>([]);
+  const [loadedVersionId, setLoadedVersionId] = useState<number | null>(null);
+  const [csrfToken, setCsrfToken] = useState<string | null>(null);
+  const [message, setMessage] = useState('Loading artwork editor…');
+
+  const load = useCallback(async () => {
+    try {
+      const [body, categoryBody, mediaBody, csrf] = await Promise.all([
+        getJson<{ pieces: AdminPiece[] }>('/api/admin/pieces?limit=100'),
+        getJson<{ categories: BlogCategory[] }>('/api/admin/categories?scope=portfolio'),
+        getJson<{ media: Array<{ id: number; filename: string | null; mimeType: string; altText: string | null; status: string }> }>('/api/admin/media?limit=100'),
+        getAdminCsrf(),
+      ]);
+      setPieces(body.pieces);
+      setCategories(categoryBody.categories);
+      setMedia(mediaBody.media);
+      setCsrfToken(csrf);
+      setMessage('');
+      const routeId = Number(window.location.pathname.match(/^\/admin\/pieces\/(\d+)\/edit$/)?.[1] || 0);
+      setSelectedId(routeId && body.pieces.some((piece) => piece.id === routeId) ? routeId : (current) => (current && body.pieces.some((piece) => piece.id === current) ? current : body.pieces[0]?.id || null));
+    } catch (error) {
+      setMessage(error instanceof Error && error.message === 'authentication_required' ? 'An administrator session is required to edit artwork.' : 'The artwork editor could not be loaded.');
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    setLoadedVersionId(null);
+    if (!selectedId || !csrfToken) {
+      setVersions([]);
+      return;
+    }
+    void fetch(`/api/admin/pieces/${selectedId}/versions`, {
+      headers: { accept: 'application/json', 'x-csrf-token': csrfToken },
+      credentials: 'same-origin',
+    })
+      .then(async (response) => (response.ok ? (response.json() as Promise<{ versions: AdminPieceVersion[] }>) : Promise.reject(new Error('version_history_unavailable'))))
+      .then((body) => setVersions(body.versions))
+      .catch(() => setVersions([]));
+  }, [selectedId, csrfToken]);
+
+  async function remove(id: number) {
+    if (!csrfToken || !window.confirm('Move this artwork to trash?')) return;
+    const response = await fetch(`/api/admin/pieces/${id}/delete`, {
+      method: 'POST',
+      headers: { 'x-csrf-token': csrfToken },
+      credentials: 'same-origin',
+      body: '{}',
+    });
+    if (!response.ok) {
+      setMessage('The artwork could not be moved to trash.');
+      return;
+    }
+    await load();
+  }
+
+  if (message) {
+    return (
+      <section className="content-panel" aria-labelledby="admin-pieces-heading">
+        <h2 id="admin-pieces-heading">Artwork editor</h2>
+        <p className={message.endsWith('…') ? 'status' : 'error'} role={message.endsWith('…') ? 'status' : 'alert'}>
+          {message}
+        </p>
+      </section>
+    );
+  }
+  if (!csrfToken) return null;
+  const selected = pieces.find((piece) => piece.id === selectedId) || null;
+
+  return (
+    <section className="content-panel admin-pages" aria-labelledby="admin-pieces-heading">
+      <div className="section-heading">
+        <p className="eyebrow">Administration</p>
+        <h2 id="admin-pieces-heading">Artwork editor</h2>
+      </div>
+      <div className="admin-layout">
+        <aside>
+          <h3>Artwork</h3>
+          <ul className="item-list">
+            {pieces.map((piece) => (
+              <li key={piece.id}>
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => setSelectedId(piece.id)}
+                  aria-current={selected?.id === piece.id ? 'page' : undefined}
+                >
+                  {piece.title} <small>({piece.status})</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button className="button" type="button" onClick={() => setSelectedId(null)}>
+            New artwork
+          </button>
+        </aside>
+        <div>
+          <AdminPieceForm
+            piece={selected}
+            categories={categories}
+            media={media}
+            csrfToken={csrfToken}
+            loadedVersionId={loadedVersionId}
+            onSaved={() => void load()}
+          />
+          {selected && (
+            <>
+              <section className="page-card" aria-labelledby="piece-version-history">
+                <h3 id="piece-version-history">Version history</h3>
+                {versions.length === 0 ? (
+                  <p className="empty-state">No versions found.</p>
+                ) : (
+                  <ul className="item-list">
+                    {versions.map((version) => (
+                      <li key={version.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+                        <div>
+                          <strong>Version {version.versionNumber}</strong> · {version.engine || 'unknown engine'} · {version.validationStatus || 'unvalidated'}{' '}
+                          {version.isDraftAttempt && <span className="badge">draft attempt</span>}
+                          {version.notes && <p>{version.notes}</p>}
+                        </div>
+                        <button
+                          className="text-button"
+                          type="button"
+                          onClick={() => setLoadedVersionId(version.id)}
+                        >
+                          Load into editor
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <button className="button danger-button" type="button" onClick={() => void remove(selected.id)}>
+                Move artwork to trash
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      <p>
+        <a href="/portfolio">Return to portfolio</a>
+      </p>
+    </section>
+  );
 }
 
 function AdminPieceTemplatesView() {

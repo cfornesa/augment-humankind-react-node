@@ -144,6 +144,100 @@ try {
     throw new Error('Transaction rollback failed; category row persisted');
   }
 
+  // Artwork authoring, draft isolation, and promotion assertions
+  await pool.query(`
+    INSERT INTO art_piece_starter_templates (template_key, engine, generation_mode, label, description, html_code, css_code, js_code, is_default, is_active)
+    VALUES ('p5-blank', 'p5', 'p5', 'P5.js Blank', 'Starter canvas', '', '', 'function setup() {}', 1, 1)
+    ON CONFLICT (template_key) DO UPDATE SET label = EXCLUDED.label
+  `);
+
+  const [templateRows] = await pool.query('SELECT template_key, engine, generation_mode FROM art_piece_starter_templates WHERE is_active = 1');
+  if (templateRows.length === 0) {
+    throw new Error('No active starter templates found in PostgreSQL database');
+  }
+
+  // Insert test art piece
+  const [, pieceResult] = await pool.query(
+    "INSERT INTO art_pieces (owner_user_id, title, prompt, engine, status, created_at, updated_at) VALUES (?, 'PG Harness Piece', 'harness prompt', 'p5', 'active', CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))",
+    [testUserId]
+  );
+  const testPieceId = pieceResult.insertId;
+
+  // Insert initial version (v1)
+  const [, v1Result] = await pool.query(
+    "INSERT INTO art_piece_versions (art_piece_id, version_number, prompt, engine, generation_mode, is_draft_attempt, html_code, css_code, generated_code, created_at) VALUES (?, 1, 'Initial version', 'p5', 'p5', 0, '', '', 'function setup(){}', CURRENT_TIMESTAMP(3))",
+    [testPieceId]
+  );
+  const v1Id = v1Result.insertId;
+  await pool.query('UPDATE art_pieces SET current_version_id = ? WHERE id = ?', [v1Id, testPieceId]);
+
+  // PublicReadRepository verification on PostgreSQL
+  const { PublicReadRepository } = await import('../apps/api/src/database.ts');
+  const pgRepo = new PublicReadRepository(pool);
+
+  // Persist draft attempt 1 (sibling)
+  const siblingDraftId = await pgRepo.persistDraftAttempt({
+    pieceId: testPieceId,
+    engine: 'p5',
+    generationMode: 'p5',
+    prompt: 'sibling draft',
+    code: { generatedCode: 'setup();' },
+    sequenceToken: 'harness-seq-1',
+    attemptNumber: 1,
+  });
+
+  // Persist draft attempt 2 (to be promoted)
+  const promoteDraftId = await pgRepo.persistDraftAttempt({
+    pieceId: testPieceId,
+    engine: 'p5',
+    generationMode: 'p5',
+    prompt: 'winning draft',
+    code: { generatedCode: 'setup(); draw();' },
+    sequenceToken: 'harness-seq-1',
+    attemptNumber: 2,
+  });
+
+  // Verify draft isolation: public reads must exclude draft attempts
+  const publicPiece = await pgRepo.artPiece(testPieceId);
+  if (publicPiece?.currentVersion?.id !== v1Id) {
+    throw new Error('Public read leaked draft version before promotion');
+  }
+  const [publicVersions] = await pool.query('SELECT id FROM art_piece_versions WHERE art_piece_id = ? AND is_draft_attempt = 0', [testPieceId]);
+  if (publicVersions.length !== 1 || publicVersions[0].id !== v1Id) {
+    throw new Error('Public version query returned draft attempts');
+  }
+
+  // Stale version guard: expectedVersionNumber = 99 should conflict (current is 1)
+  const staleCheck = await pgRepo.promoteDraftToCurrent(testPieceId, promoteDraftId, {
+    expectedVersionNumber: 99,
+    code: { generatedCode: 'conflict();' },
+  });
+  if (staleCheck !== 'stale_base_version') {
+    throw new Error(`Expected stale_base_version, received ${staleCheck}`);
+  }
+
+  // Atomic promotion with correct expectedVersionNumber = 1
+  const promoteResult = await pgRepo.promoteDraftToCurrent(testPieceId, promoteDraftId, {
+    expectedVersionNumber: 1,
+    prompt: 'promoted winning draft',
+    code: { generatedCode: 'setup(); draw(); // promoted' },
+  });
+  if (typeof promoteResult === 'string' || promoteResult.versionNumber !== 2) {
+    throw new Error('Promotion to version 2 failed');
+  }
+
+  // Verify piece's current_version_id was updated to promoted draft
+  const updatedPiece = await pgRepo.artPiece(testPieceId);
+  if (updatedPiece?.currentVersion?.id !== promoteDraftId) {
+    throw new Error('Art piece current_version_id was not updated on promotion');
+  }
+
+  // Verify sibling draft attempt was cleaned up
+  const [siblingCheck] = await pool.query('SELECT id FROM art_piece_versions WHERE id = ?', [siblingDraftId]);
+  if (siblingCheck.length !== 0) {
+    throw new Error('Sibling draft attempt sharing sequenceToken was not cleaned up');
+  }
+
   // Concurrency check
   const concurrencyRequests = 16;
   const concResults = await Promise.all(
