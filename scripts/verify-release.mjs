@@ -6,12 +6,16 @@ const npmCommand = platform === 'win32' ? 'npm.cmd' : 'npm';
 const checks = [
   ['typecheck', ['run', 'typecheck']],
   ['api-tests', ['test', '--workspace', '@augment-humankind/api']],
+  ['web-tests', ['test', '--workspace', '@augment-humankind/web']],
   ['web-build', ['run', 'build']],
   ['repository-safety', ['run', 'safety:verify']],
   ['discovery-inventory', ['run', 'discovery:verify']],
   ['development-smoke', ['run', 'dev:verify']],
 ];
 
+if (process.env.RELEASE_RUN_POSTGRES === 'YES' || process.env.POSTGRES_MIGRATION_CONFIRM === 'YES') {
+  checks.push(['postgres-verify', ['run', 'db:postgres:verify']]);
+}
 if (process.env.RELEASE_RUN_LOCAL_DB === 'YES') {
   checks.push(['database-concurrency', ['run', 'db:concurrency:verify']]);
 }

@@ -1,8 +1,28 @@
 # Rewrite Testing Strategy
 
-Status: framework-neutral planning. Commands are intentionally not specified
-until the architecture gate selects the Node, React, and browser test stack.
-The QA agent remains a verifier; it does not fix implementation failures.
+Status: Active and executable. Continuous integration runs via `.github/workflows/ci.yml`.
+The unified local verification command is `npm run check`.
+PostgreSQL persistence verification is executed via `npm run db:postgres:verify`.
+Release preflight smoke is executed via `npm run release:verify`.
+
+## Executable test commands
+
+- `npm run check` — runs typecheck, API unit/integration tests, web tests, production build, repository safety scan, and route/column discovery verification.
+- `npm run typecheck` — TypeScript checks for both `@augment-humankind/web` and `@augment-humankind/api`.
+- `npm run test` — runs both `@augment-humankind/api` (vitest) and `@augment-humankind/web` (node --test).
+- `npm run test:web` — runs `@augment-humankind/web` device and origin unit tests.
+- `npm run build` — compiles the React production bundle with Vite.
+- `npm run safety:verify` — scans repository for prohibited files, unredacted secrets, and tracked `.env`.
+- `npm run discovery:verify` — verifies route catalog, route matrix, and database column inventories match expected counts.
+- `npm run db:postgres:verify` — provisions disposable PostgreSQL database, applies migrations `0000` through `0004`, tests replay idempotency, metadata queries, BYTEA media roundtrip, rate limits, theme code, transaction rollback, and pool concurrency.
+- `npm run release:verify` — runs local release preflight smoke suite with truthful redacted outputs.
+
+## Continuous Integration (CI) Workflow
+
+GitHub Actions runs on every push and pull request to `main` via `.github/workflows/ci.yml`:
+1. `quality`: Locked `npm ci`, `npm run check`, and `npm run release:verify` on Node 20.
+2. `postgres`: PostgreSQL 16 service container, locked `npm ci`, `npm run db:postgres:verify`, and `npm run db:concurrency:verify`.
+No production secrets or live provider credentials are used. Failures fail the build rather than skipping checks.
 
 ## Test layers
 

@@ -22,15 +22,13 @@ Report: `docs/postgres-compatibility-report.md`. Terminal status: closed.
 
 ### INFRA-02 — Automate complete verification in CI
 
-Status: PROPOSED / dependency-blocked by #54. Owner: engineer; QA:
-infrastructure/browser QA. [GitHub #55](https://github.com/cfornesa/augment-humankind-react-node/issues/55).
-Goal: run the existing API and web checks, build/safety/discovery/runtime
-smokes, deterministic browser checks, and the #54 PostgreSQL harness in CI.
-Acceptance and constraints: the complete matrix is in the linked issue and
-`docs/task-distillation.md`. Next action: PM confirms the command/job matrix
-after #54; engineer implements CI without production credentials. Missing CI
-and omitted web tests are a workflow/infrastructure-defect, not a duplicate
-of closed #17/#18. Durable context: `.agents/memory/collaboration-and-verification.md`.
+Status: COMPLETE / QA PASS / closed; [GitHub #55](https://github.com/cfornesa/augment-humankind-react-node/issues/55).
+Owner: engineer; QA: infrastructure/browser QA. Repository CI workflow `.github/workflows/ci.yml` added
+with two parallel jobs: `quality` (Node 20, locked `npm ci`, unified `npm run check`, `npm run release:verify`)
+and `postgres` (PostgreSQL 16 service container, `npm run db:postgres:verify`, `npm run db:concurrency:verify`).
+Root `npm run check` and `npm run release:verify` updated to include web suite (`@augment-humankind/web`).
+`docs/testing-strategy.md` updated with executable test commands and CI workflow documentation.
+Terminal status: closed.
 
 ### FP-18 — Complete artwork authoring parity
 

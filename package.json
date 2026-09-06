@@ -29,7 +29,9 @@
     "discovery:verify": "node scripts/verify-discovery-inventory.mjs",
     "build": "npm run build --workspace @augment-humankind/web",
     "typecheck": "npm run typecheck --workspace @augment-humankind/web && npm run typecheck --workspace @augment-humankind/api",
-    "test": "npm run test --workspace @augment-humankind/api"
+    "test:web": "npm run test --workspace @augment-humankind/web",
+    "test": "npm run test --workspace @augment-humankind/api && npm run test --workspace @augment-humankind/web",
+    "check": "npm run typecheck && npm run test && npm run build && npm run safety:verify && npm run discovery:verify"
   },
   "engines": {
     "node": ">=20.19.0"
