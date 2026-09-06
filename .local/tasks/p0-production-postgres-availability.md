@@ -32,10 +32,10 @@ liveness from database-backed page availability.
 ## Evidence and pending items
 
 - **Status:** QA FAIL / OPEN; GitHub remains open.
-- **Evidence so far:** On 2026-09-06, `https://augmenthumankind.com/` returned
-  200 with the React shell, `/health` returned `{status:"ok", database:"configured"}`,
-  while `/health/database` returned 503 with `reason:"connection_failed"` and
-  `/api/site` returned 503 `service_unavailable`.
+- **Initial evidence:** On 2026-09-06, the published shell and `/health`
+  returned 200 while `/health/database` returned 503 with
+  `reason:"connection_failed"` and `/api/site` returned 503
+  `service_unavailable`.
 - **Blocker class:** implementation/deployment defect.
 - **QA evidence:** Commit `0a174d3` preserves Replit PostgreSQL
   `sslmode=require` when constructing the runtime pool. Replit artifact
@@ -44,9 +44,10 @@ liveness from database-backed page availability.
   `/api/navigation`, and `/api/pages`, but classifies the content state as
   `empty_content`. The connection path is repaired; configured public content
   is still absent from the PostgreSQL target.
-- **Next action:** keep #61 open while #62 supplies the separately guarded
-  source-to-disposable-PostgreSQL parity evidence and an independently
-  approved production cutover decision. No production import was performed.
+- **Next action:** keep #61 open after #62's disposable parity evidence passed;
+  production content still requires a separately approved cutover/restore
+  decision, followed by the redacted public smoke. No production import was
+  performed.
 - **Durable memory link:** `.agents/memory/production-postgres-parity.md`.
 
 ## Discovery gate

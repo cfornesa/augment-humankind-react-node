@@ -13,7 +13,24 @@ data and behavior. A PostgreSQL schema bootstrap or synthetic harness does not
 prove production data parity: source-to-target export/import, sanitized-domain
 mapping, reconciliation hashes/counts, media verification, recovery, and
 representative workflows must run against a disposable PostgreSQL target before
-an approved production cutover.
+an approved production cutover. The verified rehearsal used a private,
+mode-0600 source export and loopback disposable PostgreSQL; reports contain
+metadata and hashes only, never credentials or raw rows.
+
+The active rewrite runtime uses PostgreSQL. MySQL source credentials are
+operator-only inputs for guarded read-only export and must not be persisted in
+the application runtime or task evidence. Rewrite-local tables are not legacy
+source data. Source columns with retired secrets/tokens are nulled during
+export, malformed JSON fails closed, and legacy identifiers without source
+foreign keys must remain explicitly documented transformations rather than
+invented target relationships.
+
+Liveness and database readiness do not prove retained public content exists.
+The published smoke can therefore remain a release blocker with
+`empty_content` even when `/health/database` and public API routes return 200;
+resolving that condition requires a separately approved production content
+cutover. Do not write production data while that approval and verification
+boundary is unresolved.
 
 Linked tasks/issues: production PostgreSQL availability, MySQL-to-PostgreSQL
 data parity, and production-safe parity observability (created 2026-09-06).

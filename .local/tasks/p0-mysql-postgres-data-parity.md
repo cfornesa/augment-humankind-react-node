@@ -33,23 +33,32 @@ timestamp, content/theme value, and media byte required for functional parity.
 
 ## Evidence and pending items
 
-- **Status:** BLOCKED / QA FAIL / verification-boundary; GitHub remains open.
-- **Evidence so far:** The existing `docs/migration-rehearsal-report.md`
-  reconciles 41 MySQL tables only to a disposable local MySQL copy and states
-  that PostgreSQL mapping/hash checks must still be repeated. The PostgreSQL
-  harness creates synthetic schema/data but has no source export/import path.
-- **Blocker class:** verification-boundary; closed #52/#54 do not cover the
-  remaining actual source-to-target data rehearsal.
-- **QA evidence:** Guarded parity implementation and three contract tests pass;
-  remote/production PostgreSQL targets are rejected before source access. The
-  existing disposable PostgreSQL harness passes migration replay, rollback,
-  media, concurrency, and representative flow checks. No approved disposable
-  MySQL source plus PostgreSQL target was available, so no live
-  source-to-target report/replay/recovery evidence exists.
-- **Next action:** run `npm run db:parity:rehearse` with replay enabled from an
-  operator environment containing the approved read-only MySQL source
-  configuration and a loopback disposable PostgreSQL URL, then attach the
-  redacted report. Do not migrate production in this issue.
+- **Status:** QA PASS / COMPLETE; GitHub [#62](https://github.com/cfornesa/augment-humankind-react-node/issues/62) is closed with state reason `completed`.
+- **Evidence:** With the operator-provided read-only MySQL configuration loaded
+  through Node's env-file support, the guarded rehearsal imported 41 mapped
+  tables from `local_augment` into the explicitly named disposable PostgreSQL
+  database `augment_humankind_parity_disposable_20260906`. It reported zero
+  row-count or canonical digest mismatches and zero foreign-key orphans on both
+  the first pass and the replay pass. The private redacted report is written
+  with mode 0600 to `/private/tmp/postgres-parity-report-20260906.json` and
+  contains no credentials or row contents.
+- **QA evidence:** The parity contract tests pass; the independent PostgreSQL
+  harness passes migration replay, rollback, binary BYTEA roundtrip, rate-limit
+  upsert, representative flows, and 16 concurrent requests using 10
+  connections. A forced abort after three imported tables left zero mapped rows,
+  and a subsequent recovery/replay pass returned zero mismatches/orphans.
+  Public, member, and admin probes passed against disposable PostgreSQL. The
+  target guard rejects non-loopback or non-disposable URLs before source access.
+- **Source safety:** The source export was guarded and read-only, mode 0600,
+  and contained 41 tables after excluding rewrite-local state and sensitive
+  domains. Retired secret/token columns were nulled, malformed JSON failed
+  closed, and legacy identifiers without source foreign keys were preserved as
+  text with their transformation documented. No production or shared target
+  was written.
+- **Blocker class:** None for the rehearsal acceptance criteria. Production
+  content cutover remains explicitly out of scope and is still gated by #61.
+- **Next action:** None for #62. Keep the production import/cutover unperformed;
+  #61 must separately pass its published-content criteria before #63 can begin.
 - **Durable memory link:** `.agents/memory/production-postgres-parity.md`.
 
 ## Discovery gate
@@ -57,8 +66,8 @@ timestamp, content/theme value, and media byte required for functional parity.
 - [x] Searched backlog/docs/local plans and live GitHub open issues; #52/#54
   are closed and their reports explicitly leave this work incomplete.
 - [x] GitHub issue: [#62](https://github.com/cfornesa/augment-humankind-react-node/issues/62).
-- [x] Reconciled QA FAIL and retained the issue open pending the disposable
-  rehearsal boundary.
+- [x] Reconciled QA PASS and closed the issue after the disposable rehearsal
+  boundary passed.
 
 ## Constraints
 

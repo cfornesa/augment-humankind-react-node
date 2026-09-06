@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EXCLUDED_TABLES, canonicalValue, digestRows, validateDisposablePostgresUrl } from './rehearse-postgres-parity.mjs';
+import { EXCLUDED_TABLES, canonicalMappedValue, canonicalValue, digestMappedRows, digestRows, sanitizeImportValue, validateDisposablePostgresUrl } from './rehearse-postgres-parity.mjs';
 
 test('parity target guard accepts only loopback disposable database names', () => {
   assert.equal(validateDisposablePostgresUrl('postgresql://user:pass@localhost:5432/augment_pg_harness_test').database, 'augment_pg_harness_test');
@@ -12,6 +12,26 @@ test('sensitive source tables are excluded without exposing rows', () => {
   for (const table of ['sessions', 'verification_tokens', 'accounts', 'platform_connections', 'user_ai_vendor_keys']) {
     assert.equal(EXCLUDED_TABLES.has(table), true);
   }
+});
+
+test('empty JSON placeholders normalize to null and malformed JSON fails closed', () => {
+  const column = { name: 'metadata_json', target: { dataType: 'jsonb' } };
+  assert.equal(sanitizeImportValue('audit_log_events', column, '  '), null);
+  assert.equal(sanitizeImportValue('audit_log_events', column, '{"ok":true}'), '{"ok":true}');
+  assert.throws(() => sanitizeImportValue('audit_log_events', column, '{bad'), /Invalid JSON source value/);
+});
+
+test('mapped digest normalizes JSON, timestamp, identifier, and retired-column representations', () => {
+  const columns = [
+    { table: 'sample', name: 'metadata_json', dataType: 'longtext', target: { dataType: 'jsonb' } },
+    { table: 'sample', name: 'created_at', dataType: 'datetime', target: { dataType: 'timestamp without time zone' } },
+    { table: 'sample', name: 'legacy_id', dataType: 'int', target: { dataType: 'character varying' } },
+    { table: 'forms', name: 'encrypted_recaptcha_secret', dataType: 'text', target: { dataType: 'text' } },
+  ];
+  const source = [{ metadata_json: '{"b":2,"a":1}', created_at: '2026-01-02 03:04:05.000', legacy_id: 4, encrypted_recaptcha_secret: 'redacted' }];
+  const target = [{ metadata_json: { a: 1, b: 2 }, created_at: new Date('2026-01-02T03:04:05.000'), legacy_id: '4', encrypted_recaptcha_secret: null }];
+  assert.equal(digestMappedRows(source, columns, 'source'), digestMappedRows(target, columns, 'target'));
+  assert.equal(canonicalMappedValue('  ', columns[0]), null);
 });
 
 test('canonical digest is stable across key order and binary values', () => {

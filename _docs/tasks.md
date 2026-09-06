@@ -12,18 +12,22 @@ Current behavior: on 2026-09-06 the published shell and `/health` returned 200.
 The authorized republish restored PostgreSQL readiness and all required public
 routes now return 200, but the redacted smoke classifies the database-backed
 content as `empty_content`. Goal: restore retained production content and
-require an end-to-end public-content release check. Next action: complete #62's
-guarded parity rehearsal/import, then rerun the smoke. Task: `.local/tasks/p0-production-postgres-availability.md`.
+require an end-to-end public-content release check. #62's guarded rehearsal is
+complete; the next action is a separately approved production cutover/restore,
+followed by the redacted smoke. No production import has been performed. Task:
+`.local/tasks/p0-production-postgres-availability.md`.
 
 ### P0 — Rehearse and verify MySQL-to-PostgreSQL data parity
 
-Status: QA FAIL / OPEN / verification-boundary; GitHub remains open: [#62](https://github.com/cfornesa/augment-humankind-react-node/issues/62).
+Status: QA PASS / CLOSED: [#62](https://github.com/cfornesa/augment-humankind-react-node/issues/62).
 Goal: replace synthetic/schema-only PostgreSQL proof with guarded source export,
 disposable target import, complete reconciliation, recovery evidence, and a
 future-cutover checklist. Guarded implementation and contract tests pass, but
-the live source-to-disposable-target rehearsal is pending approved source
-configuration and provisioned test endpoints. Next action: run the documented
-rehearsal and recovery harness on those disposable endpoints. Task: `.local/tasks/p0-mysql-postgres-data-parity.md`.
+the guarded source-to-disposable-target rehearsal imported 41 mapped tables,
+replayed idempotently, and reported zero count, digest, or foreign-key/orphan
+mismatches. The independent recovery harness and repository checks pass.
+Production cutover remains out of scope and gated by #61. Task:
+`.local/tasks/p0-mysql-postgres-data-parity.md`.
 
 ### P1 — Add production-safe database and parity observability
 
