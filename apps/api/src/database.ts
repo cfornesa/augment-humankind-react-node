@@ -2283,6 +2283,7 @@ export class PublicReadRepository implements AuthRepository {
     attemptNumber?: number;
     validationStatus?: string;
     sonicParams?: unknown | null;
+    structuredSpec?: unknown | null;
     mediaRefs?: Array<{ mediaFileId: number; intentText: string | null; sortOrder: number }>;
   }): Promise<number> {
     const [pieceRows] = await this.database.query(
@@ -2296,18 +2297,19 @@ export class PublicReadRepository implements AuthRepository {
     );
     const nextVersion = Number(((Array.isArray(versionRows) ? versionRows[0] : undefined) as Record<string, unknown> | undefined)?.max_version ?? 0) + 1;
     const sonicStr = input.sonicParams == null ? null : typeof input.sonicParams === 'string' ? input.sonicParams : JSON.stringify(input.sonicParams);
+    const structuredStr = input.structuredSpec == null ? null : typeof input.structuredSpec === 'string' ? input.structuredSpec : JSON.stringify(input.structuredSpec);
     const [result] = await this.database.query(
       `INSERT INTO art_piece_versions
         (art_piece_id, version_number, prompt, html_code, css_code,
          generated_code, engine, generation_mode, validation_status,
          generation_attempt_count, notes, is_draft_attempt, attempt_sequence_token,
-         ai_profile_id, ai_persona_id, sonic_params, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'AI draft attempt', 1, ?, ?, ?, ?, CURRENT_TIMESTAMP(3))`,
+         ai_profile_id, ai_persona_id, sonic_params, structured_spec, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'AI draft attempt', 1, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP(3))`,
       [
         input.pieceId, nextVersion, input.prompt, input.code.htmlCode, input.code.cssCode,
         input.code.generatedCode, input.engine, input.generationMode ?? null, input.validationStatus || 'validated',
         input.attemptNumber ?? 1, input.sequenceToken ?? null, input.profileId ?? null,
-        input.personaId ?? null, sonicStr,
+        input.personaId ?? null, sonicStr, structuredStr,
       ],
     );
     const id = Number((result as { insertId?: number }).insertId ?? 0);
@@ -2320,6 +2322,7 @@ export class PublicReadRepository implements AuthRepository {
     prompt: string;
     code?: ArtPieceCodeInput;
     sonicParams?: unknown | null;
+    structuredSpec?: unknown | null;
     expectedVersionNumber?: number;
     profileId?: number | null;
     personaId?: number | null;
@@ -2366,6 +2369,10 @@ export class PublicReadRepository implements AuthRepository {
       if (input.sonicParams !== undefined) {
         updates.push('sonic_params = ?');
         params.push(input.sonicParams == null ? null : typeof input.sonicParams === 'string' ? input.sonicParams : JSON.stringify(input.sonicParams));
+      }
+      if (input.structuredSpec !== undefined) {
+        updates.push('structured_spec = ?');
+        params.push(input.structuredSpec == null ? null : typeof input.structuredSpec === 'string' ? input.structuredSpec : JSON.stringify(input.structuredSpec));
       }
       if (input.profileId !== undefined) {
         updates.push('ai_profile_id = ?');
@@ -2753,7 +2760,7 @@ export class PublicReadRepository implements AuthRepository {
     const [rows] = await this.database.query(`
       SELECT id, art_piece_id, version_number, engine, generation_mode,
              prompt, attempt_sequence_token, generation_attempt_count,
-             validation_status, is_draft_attempt, notes, created_at
+             validation_status, is_draft_attempt, notes, structured_spec, created_at
         FROM art_piece_versions
        WHERE art_piece_id = ?
        ORDER BY version_number DESC, created_at DESC, id DESC
@@ -2772,6 +2779,7 @@ export class PublicReadRepository implements AuthRepository {
         validationStatus: row.validation_status == null ? null : String(row.validation_status),
         isDraftAttempt: Boolean(row.is_draft_attempt),
         notes: row.notes == null ? null : String(row.notes),
+        structuredSpec: row.structured_spec ? (typeof row.structured_spec === 'string' ? JSON.parse(row.structured_spec) : row.structured_spec) : null,
         createdAt: row.created_at == null ? null : String(row.created_at),
       })),
     };
@@ -2862,6 +2870,7 @@ export class PublicReadRepository implements AuthRepository {
         generationMode: currentVersionRow.generation_mode == null ? null : String(currentVersionRow.generation_mode),
         generationVendor: currentVersionRow.generation_vendor == null ? null : String(currentVersionRow.generation_vendor),
         generationModel: currentVersionRow.generation_model == null ? null : String(currentVersionRow.generation_model),
+        generationAttemptCount: currentVersionRow.generation_attempt_count == null ? 1 : Number(currentVersionRow.generation_attempt_count),
         htmlCode: String(currentVersionRow.html_code ?? ''),
         cssCode: String(currentVersionRow.css_code ?? ''),
         generatedCode: String(currentVersionRow.generated_code ?? ''),
@@ -2873,6 +2882,7 @@ export class PublicReadRepository implements AuthRepository {
         isDraftAttempt: Boolean(currentVersionRow.is_draft_attempt),
         attemptSequenceToken: currentVersionRow.attempt_sequence_token == null ? null : String(currentVersionRow.attempt_sequence_token),
         mediaRefs,
+        structuredSpec: currentVersionRow.structured_spec ? (typeof currentVersionRow.structured_spec === 'string' ? JSON.parse(currentVersionRow.structured_spec) : currentVersionRow.structured_spec) : null,
         createdAt: currentVersionRow.created_at == null ? null : String(currentVersionRow.created_at),
       } : null,
       createdAt: piece.created_at == null ? null : String(piece.created_at),
@@ -2919,6 +2929,7 @@ export class PublicReadRepository implements AuthRepository {
       isDraftAttempt: Boolean(row.is_draft_attempt),
       attemptSequenceToken: row.attempt_sequence_token == null ? null : String(row.attempt_sequence_token),
       mediaRefs,
+      structuredSpec: row.structured_spec ? (typeof row.structured_spec === 'string' ? JSON.parse(row.structured_spec) : row.structured_spec) : null,
       createdAt: row.created_at == null ? null : String(row.created_at),
     };
   }

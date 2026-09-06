@@ -45,15 +45,17 @@ Durable context: `.agents/memory/ai-and-provider-failures.md`.
 
 ### AG-01 — Agentic piece creation and targeted layer editing
 
-Status: PROPOSED / dependency-blocked by #56. Owner: artwork/AI engineer;
+Status: CLOSED. Owner: artwork/AI engineer;
 QA: security/parity/browser QA. [GitHub #57](https://github.com/cfornesa/augment-humankind-react-node/issues/57).
 Goal: one bounded plan → preview → approve workflow for creation, named
 template regions/source selections and related piece settings. Acceptance:
 all eight issue criteria, including target limits, proposal-bound approval,
-stale/duplicate protection, cancellation and recoverable versions. Next action:
-PM confirms the target vocabulary and operation/budget/approval matrix after
-#56. A universal layer graph is an alternative requiring separate review,
-not assumed legacy parity. Durable context: `.agents/memory/ai-and-provider-failures.md`.
+stale/duplicate protection, cancellation and recoverable versions.
+Evidence: `## QA: PASS` on issue #57. Verified by `apps/api/tests/agentic-piece-authoring.test.ts`,
+`npm run db:postgres:verify`, and `npm run check`.
+Terminal status: closed.
+Alternative A (allowlisted template regions/source selections with existing versions) selected.
+Durable context: `.agents/memory/ai-and-provider-failures.md`.
 
 ### FP-19 — Public blog/search filter parity
 
