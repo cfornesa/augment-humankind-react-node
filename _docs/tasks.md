@@ -10,7 +10,7 @@ through PM → engineer → QA → remote closure one issue at a time.
 | Order | Issue | Class / status | Dependencies | Exact next action |
 |---:|---|---|---|---|
 | 1 | [#68](https://github.com/cfornesa/augment-humankind-react-node/issues/68) local rewrite launcher environment/data availability | P0 / COMPLETE / CLOSED | none | Complete; QA PASS, commit `cf9974b`, and remote closure verified. |
-| 2 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) public route and gallery interaction parity | P0 / OPEN / REOPENED | none (formerly #68) | PM: re-groom populated-state and route/component evidence; prior empty-state QA is insufficient. |
+| 2 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) public route and gallery interaction parity | P0 / COMPLETE / CLOSED | none (formerly #68) | Complete; QA PASS, commit `02b80c3`, and remote closure verified. |
 | 3 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) public visual system and day/night theme parity | P1 / OPEN / REOPENED | #65, #68 | PM: re-groom PHP visual/icon/navigation contract and populated browser evidence. |
 | 4 | [#67](https://github.com/cfornesa/augment-humankind-react-node/issues/67) full admin-console experience and visual parity | P1 / OPEN / REOPENED | #66, #68 | PM: map every legacy admin GET route to an authenticated React workflow. |
 
