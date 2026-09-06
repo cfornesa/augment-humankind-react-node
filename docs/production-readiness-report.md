@@ -20,7 +20,7 @@ product work remain separate boundaries and are not silently inferred.
 | Schema repair contracts | `npm run db:parity:contract` — 8/8 | PASS |
 | Safety/discovery | `npm run safety:verify`, `npm run discovery:verify` | PASS |
 | CI | GitHub CI run for `5d236f2` completed successfully | PASS |
-| Published smoke | `PUBLISHED_APP_URL=https://augmenthumankind.replit.app npm run smoke:published` | PASS; six probes HTTP 200 |
+| Published smoke | `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published` | PASS; six probes HTTP 200 |
 
 ### Current backlog and next actions
 
