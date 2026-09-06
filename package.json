@@ -6,7 +6,7 @@
     "apps/api"
   ],
   "scripts": {
-    "dev": "node scripts/dev.mjs",
+    "dev": "node --env-file=.env scripts/dev.mjs",
     "start": "node scripts/start.mjs",
     "dev:verify": "node scripts/verify-dev.mjs",
     "replit:verify": "npm run build && node scripts/verify-replit.mjs",
@@ -34,7 +34,8 @@
     "build": "npm run build --workspace @augment-humankind/web && npm run build --workspace @augment-humankind/api",
     "typecheck": "npm run typecheck --workspace @augment-humankind/web && npm run typecheck --workspace @augment-humankind/api",
     "test:web": "npm run test --workspace @augment-humankind/web",
-    "test": "npm run test --workspace @augment-humankind/api && npm run test --workspace @augment-humankind/web",
+    "test:launcher": "node --test scripts/dev-launcher.test.mjs",
+    "test": "npm run test:launcher && npm run test --workspace @augment-humankind/api && npm run test --workspace @augment-humankind/web",
     "check": "npm run typecheck && npm run test && npm run build && npm run safety:verify && npm run discovery:verify"
   },
   "engines": {

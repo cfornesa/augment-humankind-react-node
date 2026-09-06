@@ -50,6 +50,14 @@ describe('configuration boundaries', () => {
     });
   });
 
+  it('lets the active DATABASE_URL take precedence over legacy DB_* coexistence values', () => {
+    const config = readConfig({
+      DATABASE_URL: 'postgresql://rewrite:local-secret@localhost:5432/augment',
+      DB_DIALECT: 'postgres', DB_HOST: 'legacy.mysql.test', DB_NAME: 'legacy', DB_USER: 'legacy', DB_PASS: 'legacy-secret',
+    });
+    expect(config.databaseConfig).toMatchObject({ dialect: 'postgres', host: 'localhost', database: 'augment', user: 'rewrite' });
+  });
+
   it('uses Replit defaults and parses exact split-origin allowlists', () => {
     const config = readConfig({ DATABASE_URL: 'postgresql://rewrite:local-secret@localhost/augment', CORS_ALLOWED_ORIGINS: 'https://web.example.test, https://preview.example.test' });
     expect(config.host).toBe('0.0.0.0');
