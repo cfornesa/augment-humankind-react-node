@@ -7,14 +7,15 @@ Current complete manifest: `docs/task-distillation.md`; remote authority: GitHub
 
 ### P0 — Restore production PostgreSQL availability and public content
 
-Status: QA FAIL / OPEN; GitHub remains open: [#61](https://github.com/cfornesa/augment-humankind-react-node/issues/61).
-Current behavior: on 2026-09-06 the published shell and `/health` returned 200.
-The authorized republish restored PostgreSQL readiness and all required public
-routes now return 200, but the redacted smoke classifies the database-backed
-content as `empty_content`. Goal: restore retained production content and
-require an end-to-end public-content release check. #62's guarded rehearsal is
-complete; the next action is a separately approved production cutover/restore,
-followed by the redacted smoke. No production import has been performed. Task:
+Status: COMPLETE / QA PASS / CLOSED: [#61](https://github.com/cfornesa/augment-humankind-react-node/issues/61).
+The approved retained-content cutover loaded 41 mapped tables into the Replit
+Production Database. Read-only parity verification reported zero count/digest
+and foreign-key orphan mismatches. The final credential-free smoke returned 200
+for `/`, `/health`, `/health/database`, `/api/site`, `/api/navigation`, and
+`/api/pages`. Replit artifact `ef81c2f3` remains the published artifact
+observed in the deployment UI; a later republish was cancelled at a schema
+gate that proposed re-adding an incompatible uniqueness constraint and a
+destructive delete-data option. Task:
 `.local/tasks/p0-production-postgres-availability.md`.
 
 ### P0 — Rehearse and verify MySQL-to-PostgreSQL data parity
@@ -26,15 +27,15 @@ future-cutover checklist. Guarded implementation and contract tests pass, but
 the guarded source-to-disposable-target rehearsal imported 41 mapped tables,
 replayed idempotently, and reported zero count, digest, or foreign-key/orphan
 mismatches. The independent recovery harness and repository checks pass.
-Production cutover remains out of scope and gated by #61. Task:
+Production cutover was separately approved and completed under #61. Task:
 `.local/tasks/p0-mysql-postgres-data-parity.md`.
 
 ### P1 — Add production-safe database and parity observability
 
-Status: PROPOSED / dependency-blocked by open #61; [GitHub #63](https://github.com/cfornesa/augment-humankind-react-node/issues/63). Goal: prevent 200 liveness from
+Status: COMPLETE / QA PASS / CLOSED: [GitHub #63](https://github.com/cfornesa/augment-humankind-react-node/issues/63). Goal: prevent 200 liveness from
 masking unavailable public content. The credential-free smoke command,
-classifier tests, and operator runbook are present, but its issue lifecycle
-remains blocked until #61 genuinely passes. Task: `.local/tasks/p1-production-parity-observability.md`.
+classifier tests, operator runbook, and successful post-cutover smoke evidence
+are complete. Task: `.local/tasks/p1-production-parity-observability.md`.
 
 ### #60 — Enable OAuth sign-in with a supported provider
 

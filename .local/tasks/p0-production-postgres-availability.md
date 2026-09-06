@@ -9,18 +9,18 @@ liveness from database-backed page availability.
 
 ## Acceptance criteria
 
-- [ ] Identify and correct the deployed PostgreSQL connection/configuration
+- [x] Identify and correct the deployed PostgreSQL connection/configuration
   failure without exposing credentials or adding a MySQL runtime fallback.
-- [ ] `GET /health/database` returns a successful, non-secret-bearing database
+- [x] `GET /health/database` returns a successful, non-secret-bearing database
   readiness response in the published environment after the repair.
-- [ ] `GET /api/site`, `/api/navigation`, and the public home-page data paths
+- [x] `GET /api/site`, `/api/navigation`, and the public home-page data paths
   return successful bounded responses against PostgreSQL; the home page renders
   configured content rather than an unavailable state.
-- [ ] A release verification explicitly fails when `/health` is healthy but a
+- [x] A release verification explicitly fails when `/health` is healthy but a
   required database-backed public route is unavailable.
-- [ ] Record redacted production evidence, the rollback procedure, and the
+- [x] Record redacted production evidence, the rollback procedure, and the
   exact configuration names (never values) required by the deployment.
-- [ ] Record the deployed artifact revision and confirm it maps to the intended
+- [x] Record the deployed artifact revision and confirm it maps to the intended
   repository commit before declaring the repair complete.
 
 ## Out of scope
@@ -31,23 +31,27 @@ liveness from database-backed page availability.
 
 ## Evidence and pending items
 
-- **Status:** QA FAIL / OPEN; GitHub remains open.
+- **Status:** COMPLETE / QA PASS / CLOSED; GitHub #61 is closed as completed.
 - **Initial evidence:** On 2026-09-06, the published shell and `/health`
   returned 200 while `/health/database` returned 503 with
   `reason:"connection_failed"` and `/api/site` returned 503
   `service_unavailable`.
 - **Blocker class:** implementation/deployment defect.
-- **QA evidence:** Commit `0a174d3` preserves Replit PostgreSQL
-  `sslmode=require` when constructing the runtime pool. Replit artifact
-  `ef81c2f3` is published after syncing repository `main`; the redacted smoke
-  now returns HTTP 200 for `/health/database`, `/api/site`,
-  `/api/navigation`, and `/api/pages`, but classifies the content state as
-  `empty_content`. The connection path is repaired; configured public content
-  is still absent from the PostgreSQL target.
-- **Next action:** keep #61 open after #62's disposable parity evidence passed;
-  production content still requires a separately approved cutover/restore
-  decision, followed by the redacted public smoke. No production import was
-  performed.
+- **QA evidence:** Replit artifact `ef81c2f3` remains the published artifact
+  observed in the deployment UI. The approved retained-content import loaded
+  41 mapped tables into the Replit Production Database; the read-only
+  post-import verification reported zero count/digest mismatches and zero
+  foreign-key orphan mismatches. The final credential-free smoke exited 0:
+  `/`, `/health`, `/health/database`, `/api/site`, `/api/navigation`, and
+  `/api/pages` all returned HTTP 200 with valid response shapes.
+- **Rollback evidence:** PITR was enabled with a 7-day recovery window, and a
+  local custom-format pre-import dump was captured with mode 0600. The import
+  was transaction-guarded. Replit's later pre-publish schema gate proposed
+  re-adding an incompatible uniqueness constraint, so the republish attempt
+  was cancelled without selecting its destructive delete-data option; the
+  already published artifact remained live and passed smoke.
+- **Next action:** none for #61. Detailed evidence remains in redacted local
+  reports; no secrets or raw production rows were recorded.
 - **Durable memory link:** `.agents/memory/production-postgres-parity.md`.
 
 ## Discovery gate
@@ -55,8 +59,8 @@ liveness from database-backed page availability.
 - [x] Searched `_docs/tasks.md`, `.local/tasks/`, documentation, and the live
   GitHub open-issue list; no open issue covers the observed active outage.
 - [x] GitHub issue: [#61](https://github.com/cfornesa/augment-humankind-react-node/issues/61).
-- [x] Reconciled QA FAIL and retained the issue open because the published
-  PostgreSQL target is reachable but has no configured public content.
+- [x] Reconciled the approved production cutover, final smoke, and closed
+  issue state.
 
 ## Constraints
 

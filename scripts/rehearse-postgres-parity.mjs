@@ -88,6 +88,10 @@ export function canonicalMappedValue(value, column) {
   if (value === null || value === undefined) return null;
   const sourceType = String(column.dataType || '').toLowerCase();
   const targetType = String(column.target?.dataType || '').toLowerCase();
+  const integerTypes = ['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint', 'serial', 'bigserial'];
+  if (integerTypes.includes(sourceType) && integerTypes.includes(targetType)) {
+    try { return `${BigInt(String(value))}n`; } catch { return value; }
+  }
   if (['json', 'jsonb'].includes(targetType)) {
     if (typeof value === 'string' && value.trim() === '') return null;
     if (typeof value === 'string') {
@@ -129,7 +133,7 @@ export function sanitizeImportValue(table, column, value) {
   return value;
 }
 
-function sourceConfig() {
+export function sourceConfig() {
   const required = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS'];
   const missing = required.filter((name) => process.env[name] === undefined);
   if (missing.length > 0) throw new Error(`Missing read-only source configuration: ${missing.join(', ')}`);
@@ -151,7 +155,7 @@ function targetConfig() {
   return validateDisposablePostgresUrl(process.env.PARITY_POSTGRES_URL);
 }
 
-async function mysqlTables(connection) {
+export async function mysqlTables(connection) {
   const [rows] = await connection.query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'");
   return rows.map((row) => String(Object.values(row)[0]));
 }
@@ -169,7 +173,7 @@ async function mysqlColumns(connection, table) {
   }));
 }
 
-async function pgSchema(client) {
+export async function pgSchema(client) {
   const { rows: tables } = await client.query("SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'");
   const { rows: columns } = await client.query(`
     SELECT table_name, column_name, ordinal_position, data_type, is_nullable, column_default
@@ -193,7 +197,7 @@ async function pgSchema(client) {
   return { names, byTable };
 }
 
-async function pgForeignKeys(client) {
+export async function pgForeignKeys(client) {
   const { rows } = await client.query(`
     SELECT tc.table_name AS table_name, kcu.column_name AS column_name,
            ccu.table_name AS referenced_table_name, ccu.column_name AS referenced_column_name
@@ -208,10 +212,12 @@ async function pgForeignKeys(client) {
   return rows.map((row) => ({ table: row.table_name, column: row.column_name, referencedTable: row.referenced_table_name, referencedColumn: row.referenced_column_name }));
 }
 
-function topologicalOrder(tables, foreignKeys) {
+export function topologicalOrder(tables, foreignKeys, ignoredKeys = []) {
   const tableSet = new Set(tables);
+  const ignored = new Set(ignoredKeys.map((key) => `${key.table}.${key.column}->${key.referencedTable}.${key.referencedColumn}`));
   const dependencies = new Map(tables.map((table) => [table, new Set()]));
   for (const key of foreignKeys) {
+    if (ignored.has(`${key.table}.${key.column}->${key.referencedTable}.${key.referencedColumn}`)) continue;
     if (tableSet.has(key.table) && tableSet.has(key.referencedTable) && key.table !== key.referencedTable) dependencies.get(key.table).add(key.referencedTable);
   }
   const result = [];
@@ -265,7 +271,7 @@ async function importTable(client, connection, table, columns) {
   const placeholders = columns.map((_, index) => `$${index + 1}`).join(', ');
   const statement = `INSERT INTO ${quotePg(table)} (${names}) VALUES (${placeholders})`;
   for (const row of rows) {
-    const values = columns.map((column) => importValue(table, column, row));
+    const values = columns.map((column) => column.deferredForeignKey ? null : importValue(table, column, row));
     try {
       await client.query(statement, values);
     } catch (error) {
@@ -278,6 +284,21 @@ async function importTable(client, connection, table, columns) {
     }
   }
   return rows.length;
+}
+
+async function repairDeferredForeignKeys(client, connection, table, columns, keys) {
+  if (keys.length === 0) return;
+  const primaryKeys = columns.filter((column) => column.key === 'PRI');
+  if (primaryKeys.length !== 1) throw new Error(`Cannot repair deferred foreign keys for ${table} without one primary key`);
+  const primaryKey = primaryKeys[0];
+  const rows = await sourceRows(connection, table, columns);
+  for (const row of rows) {
+    const primaryValue = importValue(table, primaryKey, row);
+    for (const key of keys) {
+      const value = importValue(table, columns.find((column) => column.name === key.column), row);
+      await client.query(`UPDATE ${quotePg(table)} SET ${quotePg(key.column)} = $1 WHERE ${quotePg(primaryKey.name)} = $2`, [value, primaryValue]);
+    }
+  }
 }
 
 async function sequenceRepair(client, table, columns) {
@@ -295,24 +316,35 @@ async function orphanCounts(client, foreignKeys) {
   return results;
 }
 
-async function runPass(source, target, sourceSchema, targetSchema, targetForeignKeys) {
+export async function runPass(source, target, sourceSchema, targetSchema, targetForeignKeys, options = {}) {
   const mapped = sourceSchema.names.filter((table) => !EXCLUDED_TABLES.has(table));
   const missingTables = mapped.filter((table) => !targetSchema.names.includes(table));
   if (missingTables.length > 0) throw new Error(`PostgreSQL target is missing mapped tables: ${missingTables.join(', ')}`);
   const columnsByTable = new Map();
   for (const table of mapped) columnsByTable.set(table, mappedColumns(table, await mysqlColumns(source, table), targetSchema.byTable.get(table) || []));
-  const order = topologicalOrder(mapped, targetForeignKeys);
+  const deferredForeignKeys = targetForeignKeys.filter((key) => (
+    (key.table === 'art_pieces' && key.column === 'current_version_id' && key.referencedTable === 'art_piece_versions' && key.referencedColumn === 'id')
+    || (key.table === key.referencedTable && targetSchema.byTable.get(key.table)?.some((column) => column.name === key.column && column.nullable === 'YES'))
+  ));
+  const order = topologicalOrder(mapped, targetForeignKeys, deferredForeignKeys);
   await target.query('BEGIN');
   try {
+    if (typeof options.beforeImport === 'function') await options.beforeImport(target);
     await clearTarget(target, mapped);
     const imported = [];
     for (const table of order) {
       const columns = columnsByTable.get(table);
-      const rows = await importTable(target, source, table, columns);
+      const importColumns = deferredForeignKeys.filter((key) => key.table === table).length > 0
+        ? columns.map((column) => deferredForeignKeys.some((key) => key.table === table && key.column === column.name) ? { ...column, deferredForeignKey: true } : column)
+        : columns;
+      const rows = await importTable(target, source, table, importColumns);
       await sequenceRepair(target, table, columns);
       imported.push({ table, rows });
       const abortAfter = Number(process.env.PARITY_ABORT_AFTER_TABLE || 0);
       if (abortAfter > 0 && imported.length >= abortAfter) throw new Error(`Intentional parity abort after ${table}`);
+    }
+    for (const [table, keys] of new Map(deferredForeignKeys.map((key) => [key.table, deferredForeignKeys.filter((candidate) => candidate.table === key.table)]))) {
+      await repairDeferredForeignKeys(target, source, table, columnsByTable.get(table), keys);
     }
     await target.query('COMMIT');
     const reconciliation = [];

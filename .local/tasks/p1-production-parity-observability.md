@@ -25,17 +25,14 @@ release evidence workflow.
 
 ## Evidence and pending items
 
-- **Status:** PROPOSED / DEPENDENCY-BLOCKED by open #61; GitHub remains open.
-- **Evidence so far:** the approved redacted published run checks the shell,
-  liveness, database readiness, and public route shapes; after connectivity was
-  restored it correctly classified the empty retained dataset as `empty_content`.
-- **QA evidence:** implementation and deterministic contract tests are present;
-  the published run currently reports `empty_content`, which is the unresolved
-  #61/#62 boundary.
-- **Next action:** after #61 genuinely passes, perform PM grooming for #63,
-  rerun the deterministic contracts, and capture a successful post-deployment
-  smoke result. The current `empty_content` result is not a passing release
-  gate.
+- **Status:** COMPLETE / QA PASS / CLOSED; GitHub #63 is closed as completed.
+- **Evidence:** implementation and deterministic classifier tests are present;
+  the final credential-free published smoke exited 0 with all six probes
+  returning HTTP 200 after the approved production cutover. The operator
+  trigger, redacted evidence location, rollback decision, and no-production-
+  CI boundary are documented in the release scripts and local reports.
+- **Next action:** none. No secrets, raw content dumps, or monitoring vendor
+  were added.
 - **Durable memory link:** `.agents/memory/production-postgres-parity.md`.
 
 ## Discovery gate
