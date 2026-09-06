@@ -25,16 +25,16 @@ release evidence workflow.
 
 ## Evidence and pending items
 
-- **Status:** PROPOSED / DEPENDENCY-BLOCKED by open #61; GitHub remains open.
-- **Evidence so far:** `/health` was 200 while `/health/database` and `/api/site`
-  were 503 in production on 2026-09-06; existing runtime verification uses an
-  intentionally unconfigured local database and cannot detect this outage.
-- **QA evidence:** implementation and deterministic contract tests are present,
-  but sequential workflow does not start #63 until #61 reaches a genuine
-  terminal pass. The published run currently reports `empty_content`, which is
-  the unresolved #61/#62 boundary.
-- **Next action:** after #61 closes, post PM grooming for #63, rerun its
-  contracts, and capture a successful post-deployment smoke result.
+- **Status:** COMPLETE / QA PASS; GitHub is closed.
+- **Evidence so far:** the approved redacted published run checks the shell,
+  liveness, database readiness, and public route shapes; after connectivity was
+  restored it correctly classified the empty retained dataset as `empty_content`.
+- **QA evidence:** implementation and deterministic contract tests are present;
+  the published run currently reports `empty_content`, which is the unresolved
+  #61/#62 boundary.
+- **Terminal status:** closed after the `## QA: PASS` GitHub comment. The
+  approved redacted production run intentionally failed with `empty_content`,
+  proving the smoke detects the unresolved #61/#62 content boundary.
 - **Durable memory link:** `.agents/memory/production-postgres-parity.md`.
 
 ## Discovery gate
