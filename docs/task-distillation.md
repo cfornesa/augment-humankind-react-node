@@ -54,9 +54,9 @@ Added `.agents/memory/production-postgres-parity.md` and indexed it in
 `MEMORY.md`. The batch was processed sequentially through PM → engineer → QA →
 issue reconciliation. #61 remains open after a real published empty-content
 result despite repaired connectivity; #62 remains open at the explicitly
-documented disposable-source verification boundary; #63 is closed after QA
-PASS. No new follow-up issue was
-created because both remaining blockers are already owned by their existing
+documented disposable-source verification boundary; #63 is reopened and
+dependency-blocked until #61 genuinely passes. No new follow-up issue was
+created because all remaining blockers are already owned by their existing
 GitHub issues.
 
 This section supersedes historical status and ordering below. Scope is one
