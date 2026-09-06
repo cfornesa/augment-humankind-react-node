@@ -13,18 +13,19 @@ product work remain separate boundaries and are not silently inferred.
 | Dimension | Evidence | Result |
 |---|---|---|
 | Local typecheck | `npm run typecheck` | PASS |
-| Local tests | `npm run test` — 237 API passed, 8 skipped; 16 web passed | PASS |
+| Local tests | `npm run test` — 237 API passed, 8 skipped; 19 web passed | PASS |
 | Local build | `npm run build` | PASS |
 | Local deployment | `npm run dev`; web `/` 200, API `/health` 200; `/health/database` 503 because no local DB is configured | PASS for liveness / expected database boundary |
 | Replit runtime contract | `npm run replit:verify` | PASS; bind/SPA/CORS/secrets checks |
 | Schema repair contracts | `npm run db:parity:contract` — 8/8 | PASS |
 | Safety/discovery | `npm run safety:verify`, `npm run discovery:verify` | PASS |
 | CI | GitHub CI run for `5d236f2` completed successfully | PASS |
-| Published smoke | `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published` | PASS; six probes HTTP 200 |
+| Published smoke | `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published` | PASS; six probes HTTP 200, including `/health/database` |
+| Parity backlog batch | GitHub #65, #66, and #67 | PASS; all closed after `## QA: PASS`, local task records reconciled |
 
 ### Current backlog and next actions
 
-- No open GitHub issues remain. #64 is closed after QA PASS.
+- No open GitHub issues remain. #64, #65, #66, and #67 are closed after QA PASS.
 - #53 is closed after the successful published Replit Cloud Run deployment.
 - The current readiness gate is complete. Repeat the six-route smoke after
   future publishes or restarts, using the published origin above.

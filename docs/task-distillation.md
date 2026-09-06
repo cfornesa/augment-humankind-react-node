@@ -1,5 +1,41 @@
 # Task distillation — completed production parity batch, 2026-09-06
 
+## PHP-to-React completeness audit — 2026-09-06
+
+Project: `cfornesa/augment-humankind-react-node`. The PHP application under
+`legacy/` is read-only product-reference material. GitHub enumeration was
+authenticated and found no open issue before this pass; the three issues below
+were created during this authorized reconciliation.
+
+### Ordered issue manifest
+
+| Order | Issue | Goal | Dependencies | Status | Next action |
+|---:|---|---|---|---|---|
+| 1 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) | Restore consistent public route ownership plus gallery, carousel, embed/share, and immersive interactions. | None | COMPLETE / CLOSED | QA PASS posted; remote closure verified; local task reconciled. |
+| 2 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | Translate the public visual system and add visitor light/dark/system control. | #65 inventory | COMPLETE / CLOSED | QA PASS posted; remote closure verified; local task reconciled. |
+| 3 | [#67](https://github.com/cfornesa/augment-humankind-react-node/issues/67) | Restore full admin-console IA, workflow, and visual parity. | #65 inventory, #66 tokens | COMPLETE / CLOSED | QA PASS posted; remote closure verified; local task reconciled. |
+
+### Evidence, duplicate decision, and triage
+
+| Finding | Classification | Coverage decision | Evidence / boundary |
+|---|---|---|---|
+| PHP legacy aliases lack a single route ownership model: portfolio aliases use server/Vite redirects, while the Vite helper omits `/immersive/exhibits/{slug}`. | implementation-defect | #65 | Static audit of `apps/api/src/redirects.ts`, `apps/web/vite.config.ts`, and React classifier; verify deployed and development behavior. |
+| PHP portfolio implements progressive batches, carousel, embed/share, and immersive-gallery interactions; React has generic lists and isolated iframe views. | implementation-defect | #65 | PHP views and `immersive-gallery.js`; retain sandbox and device-permission limits. |
+| PHP has a dedicated public design system and a persisted `data-theme` toggle; React has 139 generic CSS lines and only site-default/OS mode. | implementation-defect | #66 | 2,626 PHP public CSS lines vs. 139 React style lines; no visitor toggle exists. |
+| PHP has a dedicated responsive admin console; React protects many forms but has no comparable admin shell or design system. | implementation-defect | #67 | 1,985 PHP admin CSS lines and admin nav/theme controls vs. generic React layout. |
+| Existing closed route/theme/admin API issues claim completion. | duplicate / already-covered API work only | Do not reopen | Their API/security/data evidence remains valid but does not cover component, interaction, or visual acceptance. |
+| PHP production data and admin browser state are not safe test targets. | verification-boundary | No new issue | Use read-only public captures and isolated fixtures; no live mutation or credential exposure. |
+
+### Dependency rationale and unresolved boundaries
+
+#65 was first because #66 and #67 need a truthful component/screen inventory.
+#66 supplies reusable public tokens and theme-control patterns but must not
+block protected API work. #67 follows the same visual tokens while separately
+proving operator workflows. No source/schema/OAuth/vendor decision changed.
+The remaining verification boundary is safely obtaining representative PHP
+visual captures and isolated authenticated admin fixtures; it does not block
+the completed local parity batch or production readiness assessment.
+
 ## Current reconciliation — after successful republish
 
 Project: `cfornesa/augment-humankind-react-node`.

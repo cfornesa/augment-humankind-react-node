@@ -14,7 +14,7 @@ keyboard-safe navigation, and consistent admin state styling.
 
 ## PM/design pass
 
-- **Status:** ACTIVE
+- **Status:** COMPLETE — PM, engineer, QA, reconciliation, and GitHub closure complete.
 - **Remote issue:** https://github.com/cfornesa/augment-humankind-react-node/issues/67
 - **Screen inventory:** React route classifiers and components cover the PHP admin domains; this issue supplies the missing shared shell and contextual navigation around those components.
 - **Navigation groups:** Content (`/admin`, pages, posts, media, forms, categories); Portfolio (pieces, platform collections, exhibit collections, exhibits); Operations (comments, trash, feed sources/imports); Integrations (platform connections); Settings (site identity, public copy, features, AI settings, user profiles); Account (`/user/settings`); public return (`/`).
@@ -24,7 +24,8 @@ keyboard-safe navigation, and consistent admin state styling.
 
 ## Evidence and pending items
 
-- **Pending verification:** Full checks, unauthenticated admin protection, visible admin navigation with isolated fixture, and QA evidence comment.
+- **Evidence:** `npm run typecheck`, `npm run test`, `npm run build`, and `git diff --check` passed; visible local browser verified unauthenticated `/admin` protection plus grouped navigation, active context, account settings, and public-site return; `## QA: PASS` posted to GitHub and issue closed.
+- **Pending verification:** None for this issue.
 - **Durable memory link:** `.agents/memory/accessibility-and-browser-evidence.md`; `.agents/memory/theme-runtime-boundary.md`
 
 ## Constraints

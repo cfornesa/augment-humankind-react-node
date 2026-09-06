@@ -1,9 +1,30 @@
 # Augment Humankind Rewrite Task Map
 
-## Open-issue distillation — 2026-09-06 (reconciled after successful republish)
+## Open-issue distillation — 2026-09-06 (PHP-to-React parity audit)
 
-Current manifest: no open GitHub issues remain. GitHub is the remote status
-authority; closed historical rows below are retained as evidence.
+GitHub is the remote status authority. The production/database batch remains
+closed; the source and visible-reference audit below found three new, distinct
+parity gaps. They are ordered by dependency and must proceed through PM →
+engineer → QA → remote closure one issue at a time.
+
+| Order | Issue | Class / status | Dependencies | Exact next action |
+|---:|---|---|---|---|
+| 1 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) public route and gallery interaction parity | P0 / COMPLETE / CLOSED | none | Complete; QA PASS posted and GitHub closure verified. |
+| 2 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) public visual system and day/night theme parity | P1 / COMPLETE / CLOSED | #65 route component inventory | Complete; QA PASS posted and GitHub closure verified. |
+| 3 | [#67](https://github.com/cfornesa/augment-humankind-react-node/issues/67) full admin-console experience and visual parity | P1 / COMPLETE / CLOSED | #66 design tokens; #65 route inventory | Complete; QA PASS posted and GitHub closure verified. |
+
+Evidence: PHP source has 2,626 public-style lines, 1,985 admin-style lines,
+a visitor/admin `data-theme` toggle, gallery progressive loading, accessible
+exhibit carousel, embed/share flows, and a dedicated immersive-gallery runtime.
+The React source began with a 139-line generic stylesheet and no visitor mode toggle,
+and lacks React component ownership for legacy aliases. The portfolio aliases
+redirect through server/Vite helpers, while the Vite helper omits the
+immersive-exhibit alias; API handlers and prior closed route entries do not
+constitute UI parity evidence.
+
+Blockers: none. Production data access remains read-only; all mutation/browser
+fixtures must be isolated. No schema, URL, OAuth, provider, or sandbox-policy
+change is authorized by this distillation.
 
 ### P0 — Prevent Replit publish from re-adding invalid version uniqueness
 
