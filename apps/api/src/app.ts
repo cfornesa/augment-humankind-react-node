@@ -152,6 +152,26 @@ export function createApp(
       .catch(() => next());
   });
 
+  function requestOrigin(request: express.Request): string {
+    const forwardedProto = request.header('x-forwarded-proto');
+    const protocol = forwardedProto ? forwardedProto.split(',')[0].trim() : request.protocol;
+    const forwardedHost = request.header('x-forwarded-host');
+    const host = forwardedHost ? forwardedHost.split(',')[0].trim() : request.get('host') || 'localhost:3001';
+    return `${protocol}://${host}`;
+  }
+
+  app.get('/api/auth/providers', async (_request, response) => {
+    const supported: string[] = [];
+    for (const provider of ['github', 'google', 'microsoft', 'facebook', 'wordpress_com'] as OAuthProvider[]) {
+      const credentials = await oauthClientCredentials(provider);
+      if (credentials) supported.push(provider);
+    }
+    response.json({
+      providers: supported,
+      emailAuth: Boolean(mailSender || !config.production),
+    });
+  });
+
   app.get(['/user/auth/:provider/start', '/admin/auth/:provider/start', '/admin/platform-connections/auth/:provider/start'], async (request, response) => {
     const provider = request.params.provider as OAuthProvider;
     const isPlatformConnection = request.path.startsWith('/admin/platform-connections/auth/');
@@ -164,7 +184,7 @@ export function createApp(
     if (!credentials || !config.sessionSecret) { response.status(503).json({ error: 'oauth_not_configured' }); return; }
     const redirectPath = isPlatformConnection ? '/admin/platform-connections' : typeof request.query.redirect === 'string' && /^\/[A-Za-z0-9/_?=&.-]*$/.test(request.query.redirect) ? request.query.redirect : request.path.startsWith('/admin/') ? '/admin' : '/user/settings';
     const callbackPath = isPlatformConnection ? `/admin/platform-connections/auth/${provider}/callback` : `/auth/${provider}/callback`;
-    const origin = `${request.protocol}://${request.get('host')}`;
+    const origin = requestOrigin(request);
     const state = createOAuthState(provider, redirectPath, config.sessionSecret);
     response.setHeader('Set-Cookie', cookieHeader(OAUTH_STATE_COOKIE, state, { httpOnly: true, maxAge: 600, secure: secureCookies }));
     response.redirect(302, buildOAuthAuthorizationUrl(provider, credentials.clientId, `${origin}${callbackPath}`, state));
@@ -187,7 +207,7 @@ export function createApp(
     if (!code) { response.redirect(302, `${failurePath}?error=oauth`); return; }
     const credentials = await oauthClientCredentials(provider);
     if (!credentials) { response.redirect(302, `${failurePath}?error=provider`); return; }
-    const origin = `${request.protocol}://${request.get('host')}`;
+    const origin = requestOrigin(request);
     try {
       if (isPlatformConnection) {
         const context = authenticatedContext(request);
@@ -249,7 +269,7 @@ export function createApp(
     try {
       await publicReadRepository.issueVerificationToken(`${email}|${context}`, hashMagicLinkToken(token), new Date(Date.now() + MAGIC_LINK_TTL_SECONDS * 1000));
       if (mailSender) {
-        const origin = `${request.protocol}://${request.get('host')}`;
+        const origin = requestOrigin(request);
         await mailSender({ to: email, subject: 'Your sign-in link', verificationUrl: `${origin}/auth/email/verify?token=${encodeURIComponent(token)}&context=${context}`, context });
       } else if (config.production) {
         response.status(503).json({ error: 'delivery_unavailable' });
@@ -5071,10 +5091,7 @@ export function createApp(
   });
 
   const feedScope = (request: express.Request, title: string, description: string) => {
-    const forwardedProto = request.header('x-forwarded-proto');
-    const protocol = forwardedProto?.split(',')[0].trim() || request.protocol;
-    const host = request.get('host') || 'localhost:3001';
-    return { title, description, origin: `${protocol}://${host}` };
+    return { title, description, origin: requestOrigin(request) };
   };
 
   app.get('/api/feeds', (_request, response) => {

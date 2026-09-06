@@ -2417,22 +2417,74 @@ function LocalLoginView() {
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
   const [developmentToken, setDevelopmentToken] = useState<string | null>(null);
+  const [authProviders, setAuthProviders] = useState<{ providers: string[]; emailAuth: boolean } | null>(null);
   const isAdmin = window.location.pathname.startsWith('/admin');
+
+  useEffect(() => {
+    void fetch(apiOriginUrl('/api/auth/providers'))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { providers: string[]; emailAuth: boolean } | null) => {
+        if (data) setAuthProviders(data);
+      })
+      .catch(() => {});
+  }, []);
+
   async function login(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage('Signing in…');
-    const response = await fetch('/api/auth/dev-login', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: '{}' });
+    const response = await fetch(apiOriginUrl('/api/auth/dev-login'), { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: '{}' });
     if (!response.ok) { setMessage(response.status === 404 ? 'The local development login is disabled.' : 'Local sign-in failed. Check DEV_AUTH_USER_ID and the local database.'); return; }
     window.location.href = '/admin/pages';
   }
   async function requestMagicLink(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage('Requesting sign-in link…'); setDevelopmentToken(null);
-    const response = await fetch(isAdmin ? '/admin/auth/email' : '/user/auth/email', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ email }) });
+    const response = await fetch(apiOriginUrl(isAdmin ? '/admin/auth/email' : '/user/auth/email'), { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ email }) });
     const body = await response.json() as { error?: string; developmentToken?: string };
     if (!response.ok) { setMessage(body.error === 'invalid_email' ? 'Enter a valid email address.' : 'The sign-in link could not be created.'); return; }
     setDevelopmentToken(body.developmentToken || null); setMessage('If eligible, a sign-in link has been issued.');
   }
   const context = isAdmin ? 'admin' : 'member';
-  return <section className="content-panel" aria-labelledby="local-login-heading"><div className="section-heading"><p className="eyebrow">Local development</p><h2 id="local-login-heading">Sign in</h2></div><p>This local MVP supports the configured development user and passwordless email verification.</p><form className="admin-form page-card" onSubmit={(event) => void login(event)}><button className="button" type="submit">Sign in locally</button></form><form className="admin-form page-card" onSubmit={(event) => void requestMagicLink(event)}><h3>Email sign-in</h3><label>Email<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label><button className="button" type="submit">Request sign-in link</button>{developmentToken && <p className="status">Local verification link: <a href={`/auth/email/verify?token=${encodeURIComponent(developmentToken)}&context=${context}`}>verify email</a></p>}{message && <p className={message.endsWith('…') ? 'status' : 'status'} role="status">{message}</p>}</form><nav aria-label="OAuth providers"><p>OAuth</p><a className="button secondary-button" href={apiOriginUrl(`${isAdmin ? '/admin' : '/user'}/auth/github/start`)}>GitHub</a> <a className="button secondary-button" href={apiOriginUrl(`${isAdmin ? '/admin' : '/user'}/auth/google/start`)}>Google</a> <a className="button secondary-button" href={apiOriginUrl(`${isAdmin ? '/admin' : '/user'}/auth/microsoft/start`)}>Microsoft</a> <a className="button secondary-button" href={apiOriginUrl(`${isAdmin ? '/admin' : '/user'}/auth/facebook/start`)}>Facebook</a></nav></section>;
+  const providerLabels: Record<string, string> = {
+    github: 'GitHub',
+    google: 'Google',
+    microsoft: 'Microsoft',
+    facebook: 'Facebook',
+    wordpress_com: 'WordPress',
+  };
+  const activeProviders = authProviders ? authProviders.providers : ['github', 'google'];
+
+  return (
+    <section className="content-panel" aria-labelledby="local-login-heading">
+      <div className="section-heading">
+        <p className="eyebrow">{isAdmin ? 'Administration' : 'Sign in'}</p>
+        <h2 id="local-login-heading">Sign in</h2>
+      </div>
+      <p>Sign in using a configured OAuth provider or passwordless email verification.</p>
+      <form className="admin-form page-card" onSubmit={(event) => void login(event)}>
+        <button className="button" type="submit">Sign in locally</button>
+      </form>
+      {authProviders?.emailAuth !== false && (
+        <form className="admin-form page-card" onSubmit={(event) => void requestMagicLink(event)}>
+          <h3>Email sign-in</h3>
+          <label>Email<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+          <button className="button" type="submit">Request sign-in link</button>
+          {developmentToken && <p className="status">Local verification link: <a href={`/auth/email/verify?token=${encodeURIComponent(developmentToken)}&context=${context}`}>verify email</a></p>}
+          {message && <p className={message.endsWith('…') ? 'status' : 'status'} role="status">{message}</p>}
+        </form>
+      )}
+      <nav aria-label="OAuth providers">
+        <p>OAuth</p>
+        {activeProviders.length > 0 ? (
+          activeProviders.map((provider) => (
+            <a key={provider} className="button secondary-button" href={apiOriginUrl(`${isAdmin ? '/admin' : '/user'}/auth/${provider}/start`)}>
+              {providerLabels[provider] || provider}
+            </a>
+          ))
+        ) : (
+          <p className="muted">No OAuth providers are configured.</p>
+        )}
+      </nav>
+    </section>
+  );
 }
 
 type UserSettingsProfile = { id: string; name: string | null; username: string | null; image: string | null; bio: string; website: string | null };

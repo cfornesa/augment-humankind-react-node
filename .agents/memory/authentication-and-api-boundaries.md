@@ -13,3 +13,10 @@ If frontend and API origins differ, design CORS, SameSite cookies, CSRF,
 redirects, and TLS together. Do not make a cross-origin request the default
 workaround for an unverified deployment topology.
 
+OAuth and SMTP provider configurations degrade gracefully: omitting provider
+credentials (such as WordPress, Microsoft, Facebook, or SMTP) leaves those
+capabilities unconfigured without causing server startup failures. Incomplete
+credentials for a configured provider fail closed. Login UI and forms should
+dynamically reflect only actively configured authentication and mail mechanisms,
+avoiding non-functional buttons or submission failures.
+
