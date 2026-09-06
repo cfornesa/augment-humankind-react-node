@@ -1,8 +1,21 @@
-# Current open issue definitions — 2026-09-05
+# Current issue definitions — reconciled 2026-09-06
 
-This section is the current mirror of the six open GitHub issue bodies. Earlier
-roadmap material below is historical and does not reopen closed issues. Ordered
-manifest, evidence and duplicate/triage decisions: `docs/task-distillation.md`.
+This section is the current mirror of the remaining open GitHub issue body.
+Earlier roadmap material below is historical and does not reopen closed issues.
+Ordered manifest, evidence and duplicate/triage decisions:
+`docs/task-distillation.md`.
+
+## #64 — Prevent Replit publish from re-adding incompatible constraints
+
+[GitHub issue](https://github.com/cfornesa/augment-humankind-react-node/issues/64)
+
+Engineering and the operator-reported republish are complete. The issue is
+blocked only on credential-free post-publish smoke evidence for `/`,
+`/health`, `/health/database`, `/api/site`, `/api/navigation`, and `/api/pages`.
+The target-only version uniqueness and `ai_personas` foreign-key repairs are
+covered by PostgreSQL migrations `0005` and `0006`; no rows are deleted or
+rewritten. Run the smoke from a trusted shell with the authoritative published
+origin, attach its redacted output, then complete QA and close the issue.
 
 ## #54 — [AH-15] Provide PostgreSQL persistence compatibility for the Replit target
 
