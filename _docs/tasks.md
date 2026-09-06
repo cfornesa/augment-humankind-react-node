@@ -546,7 +546,8 @@ against an isolated Replit PostgreSQL target; never the shared MySQL source.
 
 ### AH-16 — Implement a portable Replit runtime and split frontend/API boundary
 
-Status: handed-off / verification-bound after local QA; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53) remains open for published Replit evidence.
+Status: complete / closed; [GitHub #53](https://github.com/cfornesa/augment-humankind-react-node/issues/53).
+Operator verified published Replit Cloud Run deployment.
 Make the API explicitly Replit-compatible for interface/port, long-running
 health checks, production secrets, logs, restart/redeploy, durable media,
 scheduled jobs, and rollback. Add a secure explicit API-origin boundary so
