@@ -1,0 +1,103 @@
+# Replit Agent Guide — Augment Humankind
+
+This document provides authoritative guidance for Replit Agent, Replit AI, and deployment operators when working in this Replit workspace.
+
+---
+
+## 1. Project Overview & Architecture
+
+- **Stack**: Full-stack TypeScript application organized as an npm workspaces monorepo:
+  - `apps/web/`: React 19, Vite, TypeScript frontend.
+  - `apps/api/`: Node.js, Express, TypeScript backend.
+  - `legacy/`: **READ-ONLY** historical PHP/MySQL snapshot. **Never edit, delete, or run migrations in `legacy/`.**
+  - `docs/`: Architecture, database schemas, API parity crosswalks, and migration contracts.
+- **Production Runtime Shape**: Single-process Node.js/Express application.
+  Express serves all `/api/*` REST routes, `/health*` probes, media endpoints, and the compiled React SPA from `apps/web/dist` (`WEB_DIST_DIR`).
+- **Deployment Target**: Google Cloud Run via Replit Deployments (`deploymentTarget = "cloudrun"` in `.replit`).
+
+---
+
+## 2. Replit Run & Build Configuration
+
+| Setting | Value | Notes |
+|---|---|---|
+| **Run Command** | `npm start` | Spawns API server; auto-builds frontend if `apps/web/dist` is missing |
+| **Build Command** | `npm run build` | Builds `@augment-humankind/web` via `tsc` + Vite |
+| **Development Command** | `npm run dev` | Launches hot-reloading Vite dev server (5173) + Express API (3001) |
+| **Entrypoint** | `apps/api/src/server.ts` | Configured in `.replit` |
+| **Host & Port** | Binds to `0.0.0.0` and `PORT` | Respects Replit environment-provided `PORT` and `HOST` |
+
+---
+
+## 3. Database Architecture
+
+- **Authoritative Target**: **PostgreSQL** (provided natively via Replit's PostgreSQL tool).
+- **Connection Variable**: `DATABASE_URL` (automatically injected by Replit PostgreSQL, or manually configured in Secrets).
+- **Dialect**: `DB_DIALECT=postgres` (defaults to PostgreSQL when `DATABASE_URL` is postgresql://).
+- **Safety Rule**: Never create SQLite databases as substitutes. Never run unisolated automated fixtures or destructive queries against live shared databases.
+
+---
+
+## 4. Replit Secrets & Environment Variables
+
+Configure these in the **Tools → Secrets** panel:
+
+### Required Secrets
+- `DATABASE_URL`: PostgreSQL connection URI (e.g. `postgresql://user:pass@host:5432/dbname?sslmode=require`).
+- `SESSION_SECRET`: Random string, minimum 32 characters (used for cookie signatures & token hashes).
+- `CRON_SECRET`: Random string, minimum 32 characters (secures `/api/cron/*` endpoints).
+- `NODE_ENV`: Set to `production` for published deployments (or `development` in workspace).
+
+### Optional Secrets
+- `CORS_ALLOWED_ORIGINS`: Comma-separated allowlist for split-origin setups (e.g. `https://my-frontend.example.com`).
+- `AI_SETTINGS_ENCRYPTION_KEY`: 32-byte key for encrypting provider settings in the database.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`: SMTP mail transport settings.
+- OAuth App Credentials: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, etc.
+
+**Security Invariant**: Never commit `.env` files. Secrets are automatically redacted from logs during startup.
+
+---
+
+## 5. Health Probes & Endpoint Routing
+
+- **Liveness Probe**: `GET /health`
+  - Returns `200 OK`: `{"status":"ok","service":"api","database":"configured"|"not_configured"}`
+  - Credential-free. Stays healthy even before database connection pool initializes.
+- **Readiness Probe**: `GET /health/database`
+  - Returns `200 OK` when PostgreSQL probe query succeeds.
+  - Returns `503 Unavailable` with `reason: "not_configured"` or `reason: "connection_failed"` if unreachable.
+  - Never leaks database passwords or driver internals.
+- **SPA Shell**: `GET /` and client routes return `apps/web/dist/index.html`.
+- **API 404 Isolation**: `GET /api/*` requests for nonexistent endpoints return JSON `404 {"error":"not_found"}` and are **never** intercepted by the SPA HTML fallback.
+
+---
+
+## 6. Verification & Quality Commands
+
+Always run these commands to verify changes before committing:
+
+```bash
+# Type check both web and API
+npm run typecheck
+
+# Run API unit & integration test suite
+npm run test
+
+# Run Web frontend unit tests
+npm run test --workspace @augment-humankind/web
+
+# Comprehensive Replit runtime verifier (verifies port binding, health, shell, CORS, cron auth, redaction)
+npm run replit:verify
+
+# Safety scanner (verifies no tracked .env, no prohibited files, no secret leaks)
+npm run safety:verify
+```
+
+---
+
+## 7. Rules for Replit Agent
+
+1. **Do not modify `legacy/`**: The legacy PHP code is read-only reference.
+2. **Preserve boundaries**: Active rewrite code lives strictly in `apps/web/` and `apps/api/`.
+3. **No secret leaking**: Do not print, commit, or hardcode credentials.
+4. **Follow task governance**: Track work in `_docs/tasks.md` and `BACKLOG.md`.

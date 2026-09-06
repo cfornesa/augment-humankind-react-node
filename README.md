@@ -1,29 +1,22 @@
 # Augment Humankind — React/Node Rewrite
 
-This is a private migration lab for a React application
-with a Node.js backend and a properly managed shared MySQL database.
+Full-stack React and Node.js application rewrite with PostgreSQL persistence and Replit Cloud Run deployment.
 
-## Repository shape
+## Repository Architecture
 
-- `legacy/` — read-only reference snapshot of the current PHP/MySQL app.
-- `apps/web/` — React/Vite frontend implementation.
-- `apps/api/` — Node.js/Express backend implementation.
-- `docs/` — architecture, hosting, security, and migration decisions.
-- `docs/local-mvp-scope.md` — first secure local vertical-slice boundary.
+- `apps/web/` — React 19, Vite, TypeScript frontend application.
+- `apps/api/` — Node.js, Express, TypeScript backend API, database adapters, and migrations.
+- `legacy/` — **Read-only** historical PHP/MySQL snapshot (coexistence and migration reference; never modify).
+- `docs/` — Architecture, database schemas, parity crosswalks, and migration contracts.
+- `REPLIT.md` — Authoritative guide for Replit Agent, Replit AI, and deployment operators.
 
-## Current status
+## Runtime & Target Architecture
 
-The repository is intentionally local-first. The approved direction is
-React/Vite/TypeScript in `apps/web/`, Express/Node/TypeScript in `apps/api/`,
-and MySQL through `mysql2`. The existing PHP and replacement React/Node
-applications may connect to the same MySQL backend during coexistence.
-Hostinger deployment, authentication providers, and public URL cutover remain
-deferred gates. The local production-style entry path is `npm run build` then
-`npm start`; it serves the React build and Node API from one process.
-
-The GitHub remote is configured for this repository. No deployment target is
-configured. The copied `.env` is ignored and must not be exposed, logged,
-bundled, or used for automated tests, imports, or migrations.
+- **Runtime Shape**: Single-process Node.js/Express application in production. Express serves all `/api/*` routes, `/health*` probes, media endpoints, and the compiled React SPA from `apps/web/dist` (`WEB_DIST_DIR`).
+- **Deployment Platform**: Replit Cloud Run (`deploymentTarget = "cloudrun"` in `.replit`).
+- **Primary Database**: PostgreSQL (via Replit PostgreSQL integration, supplying `DATABASE_URL` with dialect `postgres`). MySQL is also supported for legacy coexistence.
+- **Port & Binding**: Listens on the environment-provided `PORT` and `HOST` (`0.0.0.0` or `127.0.0.1`), complying with Replit and container platforms.
+- **Secret Isolation**: Secrets are loaded from Replit Secrets (or local environment) and automatically redacted from runtime logs. Never commit `.env` files.
 
 ## Run locally
 
@@ -130,8 +123,39 @@ that backend; automated destructive tests still use a disposable target.
 for this repository's GitHub Issues tab. Actionable tasks must be reconciled to
 actual issue links using valid authenticated access.
 
+## Replit Setup & Deployment Guide
+
+When importing this repository into Replit:
+
+1. **Import from GitHub**:
+   - Repository URL: `https://github.com/cfornesa/augment-humankind-react-node`
+   - Language/Runtime: **Node.js** (Node >= 20.19.0).
+2. **Replit Checkpoints Configuration**:
+   - **Run Command**: `npm start` (defined in `.replit`; runs the Express server and auto-builds frontend if missing).
+   - **Build Command**: `npm run build` (builds `@augment-humankind/web`).
+   - **Development Command**: `npm run dev` (for interactive dev with hot reloading).
+   - **Entrypoint**: `apps/api/src/server.ts`.
+   - **Deployment Target**: `cloudrun` (Google Cloud Run via Replit Deployments).
+3. **Database Provisioning**:
+   - In Replit, open **Tools → PostgreSQL**. Click **Create database**.
+   - Replit automatically creates a PostgreSQL instance and injects the `DATABASE_URL` environment secret.
+   - The backend automatically uses dialect `postgres` when `DATABASE_URL` points to PostgreSQL.
+4. **Required Secrets (Tools → Secrets)**:
+   - `DATABASE_URL`: Injected by Replit PostgreSQL.
+   - `SESSION_SECRET`: Secure random string (minimum 32 characters).
+   - `CRON_SECRET`: Secure random string (minimum 32 characters).
+   - `NODE_ENV`: `production` (for published Cloud Run deployments).
+5. **Deployment to Cloud Run**:
+   - Click **Deploy** in the Replit interface.
+   - Replit runs `npm run build` then launches `npm start`.
+   - Liveness probe: `GET /health` returns HTTP 200 `{"status":"ok","service":"api","database":"configured"}`.
+   - Database readiness probe: `GET /health/database` returns HTTP 200.
+
+For full instructions and guidelines for the Replit Agent, see [`REPLIT.md`](REPLIT.md).
+
 ## Agentic project structure
 
+- REPLIT.md — authoritative instructions for Replit Agent and deployment operators.
 - AGENTS.md — authoritative agent workflow and rewrite context.
 - CLAUDE.md / GEMINI.md — tool-specific entry points.
 - CONSTRAINTS.md — active rewrite boundaries.
@@ -139,6 +163,7 @@ actual issue links using valid authenticated access.
 - BACKLOG.md / _docs/tasks.md — proposed and active work.
 - DESIGN.md — creative identity and design decisions.
 - .agents/memory/MEMORY.md — adapted durable context with linked topics.
+- .claude/memory/MEMORY.md — Claude-compatible mirror of durable memory.
 
 ## Local safety rule
 
