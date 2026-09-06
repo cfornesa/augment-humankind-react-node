@@ -59,14 +59,16 @@ Durable context: `.agents/memory/ai-and-provider-failures.md`.
 
 ### FP-19 — Public blog/search filter parity
 
-Status: PROPOSED / dependency-blocked by #54/#55. Owner: web/API engineer;
+Status: CLOSED. Owner: web/API engineer;
 QA: public parity/browser QA. [GitHub #58](https://github.com/cfornesa/augment-humankind-react-node/issues/58).
 Goal: combined blog query/category/sort and retained site-search type/sort.
 Acceptance: the six linked issue criteria cover URL state, bounded queries,
-published privacy, invalid/empty states and API/browser verification. Next
-action: PM compares the legacy parameter matrix to the existing API. Reuse
-closed search/blog foundations; no new search vendor. Durable context:
-`.agents/memory/legacy-product-contracts.md`.
+published privacy, invalid/empty states and API/browser verification.
+Evidence: `apps/api/tests/blog-filters.test.ts` (9/9 passed),
+`apps/web/src/search-params.test.ts` (5/5 passed, 16/16 total web passed),
+`scripts/verify-postgres-harness.mjs` live PostgreSQL verification, `npm run check`,
+and `npm run release:verify`. Terminal status: closed.
+Durable context: `.agents/memory/legacy-product-contracts.md`.
 
 ### AH-16 — Current deployment evidence scope
 

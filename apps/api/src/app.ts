@@ -4139,12 +4139,42 @@ export function createApp(
     }
     const limit = Number(request.query.limit ?? 25);
     const offset = Number(request.query.offset ?? 0);
-    if (!Number.isInteger(limit) || !Number.isInteger(offset) || limit < 1 || limit > 100 || offset < 0) {
+    if (!Number.isInteger(limit) || !Number.isInteger(offset) || limit < 1 || limit > 100 || offset < 0 || offset > 10_000) {
       response.status(400).json({ error: 'invalid_pagination' });
       return;
     }
+    const rawQ = request.query.q !== undefined ? String(request.query.q) : undefined;
+    const rawCat = request.query.cat !== undefined ? String(request.query.cat) : undefined;
+    const rawSort = request.query.sort !== undefined ? String(request.query.sort) : undefined;
+
+    if (rawQ !== undefined && rawQ.length > 200) {
+      response.status(400).json({ error: 'invalid_filter_query' });
+      return;
+    }
+    if (rawCat !== undefined && rawCat.length > 160) {
+      response.status(400).json({ error: 'invalid_category' });
+      return;
+    }
+    if (rawCat !== undefined && rawCat.trim() !== '' && !/^[a-z0-9-]+$/.test(rawCat.trim())) {
+      response.status(400).json({ error: 'invalid_category' });
+      return;
+    }
+    let sort: 'newest' | 'oldest' | 'relevance' | undefined = undefined;
+    if (rawSort !== undefined && rawSort.trim() !== '') {
+      const trimmedSort = rawSort.trim();
+      if (trimmedSort === 'newest' || trimmedSort === 'oldest' || trimmedSort === 'relevance') {
+        sort = trimmedSort;
+      } else {
+        response.status(400).json({ error: 'invalid_sort' });
+        return;
+      }
+    }
     try {
-      response.json(await publicReadRepository.posts(limit, offset));
+      response.json(await publicReadRepository.posts(limit, offset, {
+        q: rawQ !== undefined ? rawQ.trim() : undefined,
+        cat: rawCat !== undefined ? rawCat.trim() : undefined,
+        sort,
+      }));
     } catch {
       response.status(503).json({ error: 'service_unavailable' });
     }

@@ -2763,6 +2763,9 @@ function App() {
   const searchQuery = searchParams.get('q') || '';
   const searchType = searchParams.get('type') || '';
   const searchSort = searchParams.get('sort') === 'relevance' ? 'relevance' : 'newest';
+  const blogQ = searchParams.get('q') || '';
+  const blogCat = searchParams.get('cat') || '';
+  const blogSort = searchParams.get('sort') === 'oldest' || searchParams.get('sort') === 'relevance' ? searchParams.get('sort')! : 'newest';
   const contentFixture = import.meta.env.DEV ? searchParams.get('__fixture') : null;
   const pieceMatch = requestedPath.match(/^\/pieces\/(\d+)$/);
   const runtimePieceMatch = requestedPath.match(/^\/(?:embed|immersive)\/pieces\/(\d+)$/);
@@ -2825,7 +2828,12 @@ function App() {
       return;
     }
     try {
-      const blogPostsPath = blogCategoryMatch ? `/api/categories/${blogCategoryMatch[1]}/posts?limit=25` : '/api/posts?limit=25';
+      const blogParams = new URLSearchParams();
+      blogParams.set('limit', '25');
+      if (blogQ.trim()) blogParams.set('q', blogQ.trim());
+      if (blogCat.trim()) blogParams.set('cat', blogCat.trim());
+      if (blogSort !== 'newest') blogParams.set('sort', blogSort);
+      const blogPostsPath = blogCategoryMatch ? `/api/categories/${blogCategoryMatch[1]}/posts?limit=25` : `/api/posts?${blogParams.toString()}`;
       const categoriesPath = isPortfolioRoute ? '/api/categories?scope=portfolio' : '/api/categories';
       const [site, navigation, pages, postsResponse, categories, piecesResponse, collectionsResponse, nativeCollectionsResponse, exhibitsResponse, selectedPost, fullPost, selectedPiece, selectedRender, selectedCollection, selectedNativeCollection, selectedExhibit, searchResponse, commentsResponse, profileResponse] = await Promise.all([
         getJson<SiteResponse>('/api/site'),
@@ -2852,7 +2860,7 @@ function App() {
     } catch {
       setState((current) => ({ ...current, loading: false, error: 'Published content could not be loaded.' }));
     }
-  }, [contentFixture, isAdminAiSettingsRoute, isAdminCategoriesRoute, isAdminCommentsRoute, isAdminExhibitCollectionsRoute, isAdminExhibitsRoute, isAdminFeaturesRoute, isAdminFeedImportsRoute, isAdminFeedSourcesRoute, isAdminFormsRoute, isAdminMediaRoute, isAdminNavigationRoute, isAdminPagesRoute, isAdminPiecesRoute, isAdminPlatformCollectionsRoute, isAdminPlatformConnectionsRoute, isAdminPostsRoute, isAdminPublicCopyRoute, isAdminSiteSettingsRoute, isAdminTrashRoute, isAdminUserProfilesRoute, isLoginRoute, isUserSettingsRoute, nativeCollectionSlug, runtimePieceId, runtimePostId]);
+  }, [blogCat, blogPostMatch, blogQ, blogSort, contentFixture, isAdminAiSettingsRoute, isAdminCategoriesRoute, isAdminCommentsRoute, isAdminExhibitCollectionsRoute, isAdminExhibitsRoute, isAdminFeaturesRoute, isAdminFeedImportsRoute, isAdminFeedSourcesRoute, isAdminFormsRoute, isAdminMediaRoute, isAdminNavigationRoute, isAdminPagesRoute, isAdminPiecesRoute, isAdminPlatformCollectionsRoute, isAdminPlatformConnectionsRoute, isAdminPostsRoute, isAdminPublicCopyRoute, isAdminSiteSettingsRoute, isAdminTrashRoute, isAdminUserProfilesRoute, isLoginRoute, isPortfolioRoute, isProfileRoute, isSearchRoute, isUserSettingsRoute, nativeCollectionSlug, pieceMatch, profileMatch, runtimePieceId, runtimePostId, searchQuery, searchSort, searchType]);
 
   useEffect(() => { void loadContent(); }, [loadContent]);
   const title = state.site?.site.title || 'Augment Humankind';
@@ -2960,11 +2968,78 @@ function App() {
         {!state.loading && !state.error && isSearchRoute && (
           <section className="content-panel search-panel" aria-labelledby="search-heading">
             <div className="section-heading"><p className="eyebrow">Site search</p><h2 id="search-heading">Search</h2></div>
-            <form className="search-form" action="/search" method="get" role="search">
-              <label htmlFor="search-query">Search published content</label>
-              <input id="search-query" name="q" type="search" defaultValue={searchQuery} maxLength={200} />
-              <button className="button" type="submit">Search</button>
+            <form className="search-form" action="/search" method="get" role="search" aria-label="Site search">
+              <div className="filter-group">
+                <label htmlFor="search-query">Search published content</label>
+                <input id="search-query" name="q" type="search" defaultValue={searchQuery} maxLength={200} />
+              </div>
+              <div className="filter-group">
+                <label htmlFor="search-type">Content type</label>
+                <select id="search-type" name="type" defaultValue={searchType}>
+                  <option value="">All content</option>
+                  <option value="posts">Posts</option>
+                  <option value="pieces">Pieces</option>
+                  <option value="platform-collections">Platform collections</option>
+                  <option value="collections">Exhibit collections</option>
+                  <option value="exhibits">Exhibits</option>
+                  <option value="pages">Pages</option>
+                </select>
+              </div>
+              <div className="filter-group">
+                <label htmlFor="search-sort">Sort</label>
+                <select id="search-sort" name="sort" defaultValue={searchSort}>
+                  <option value="newest">Newest first</option>
+                  <option value="relevance">Relevance</option>
+                </select>
+              </div>
+              <div className="filter-actions">
+                <button className="button" type="submit">Search</button>
+                {(searchQuery.trim() !== '' || searchType !== '' || searchSort !== 'newest') && (
+                  <a href="/search" className="button secondary-button filter-reset">Reset</a>
+                )}
+              </div>
             </form>
+            {searchQuery.trim() !== '' && (
+              <div className="search-controls">
+                <nav className="search-type-strip" aria-label="Filter by content type">
+                  {[
+                    { val: '', label: 'All' },
+                    { val: 'posts', label: 'Posts' },
+                    { val: 'pieces', label: 'Pieces' },
+                    { val: 'platform-collections', label: 'Platform collections' },
+                    { val: 'collections', label: 'Exhibit collections' },
+                    { val: 'exhibits', label: 'Exhibits' },
+                    { val: 'pages', label: 'Pages' },
+                  ].map((item) => (
+                    <a
+                      key={item.val}
+                      href={`/search?q=${encodeURIComponent(searchQuery)}${item.val ? `&type=${encodeURIComponent(item.val)}` : ''}${searchSort !== 'newest' ? `&sort=${encodeURIComponent(searchSort)}` : ''}`}
+                      className={`search-type-chip${searchType === item.val ? ' search-type-chip-active' : ''}`}
+                      aria-current={searchType === item.val ? 'true' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </nav>
+                <div className="search-sort-row">
+                  <span className="search-sort-label">Sort:</span>
+                  <a
+                    href={`/search?q=${encodeURIComponent(searchQuery)}${searchType ? `&type=${encodeURIComponent(searchType)}` : ''}&sort=newest`}
+                    className={`search-sort-link${searchSort === 'newest' ? ' search-sort-active' : ''}`}
+                    aria-current={searchSort === 'newest' ? 'true' : undefined}
+                  >
+                    Newest first
+                  </a>
+                  <a
+                    href={`/search?q=${encodeURIComponent(searchQuery)}${searchType ? `&type=${encodeURIComponent(searchType)}` : ''}&sort=relevance`}
+                    className={`search-sort-link${searchSort === 'relevance' ? ' search-sort-active' : ''}`}
+                    aria-current={searchSort === 'relevance' ? 'true' : undefined}
+                  >
+                    Relevance
+                  </a>
+                </div>
+              </div>
+            )}
             {searchQuery.trim() === '' ? <p className="empty-state">Enter a search term above.</p> : state.searchResults.length === 0 ? <p className="empty-state">No published content matched that search.</p> : <div className="page-list">{state.searchResults.map((result) => <article className="page-card" key={`${result.type}-${result.id}`}><p className="page-kind">{result.type}{result.engine ? ` · ${result.engine}` : ''}</p><h3>{result.url ? <a href={result.url}>{result.title || 'Untitled result'}</a> : result.title || 'Untitled result'}</h3><p>{result.snippet.replace(/<\/?mark>/gu, '')}</p></article>)}</div>}
           </section>
         )}
@@ -2994,7 +3069,38 @@ function App() {
         {!state.loading && !state.error && isBlogRoute && (
           <section className="content-panel blog-panel" aria-labelledby="blog-heading">
             <div className="section-heading"><p className="eyebrow">Published writing</p><h2 id="blog-heading">{blogPostMatch ? state.selectedPost?.title || 'Post not found' : blogCategoryMatch ? `Category: ${blogCategoryMatch[1]}` : requestedPath === '/blog/categories' ? 'Blog categories' : requestedPath === '/blog/feeds' ? 'Feeds' : 'Blog'}</h2></div>
-            {requestedPath === '/blog/feeds' ? <div className="category-list"><article className="page-card"><h3>All posts</h3><p>Subscribe to the complete published-post feed.</p><p><a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/feeds/mf2">h-feed JSON</a></p></article>{state.categories.map((category) => <article className="page-card" key={category.id}><h3>{category.name}</h3><p>{category.publishedPostCount} published posts</p><p><a href={`/blog/category/${category.slug}/feed.xml`}>Atom</a> · <a href={`/blog/category/${category.slug}/feed.json`}>JSON Feed</a></p></article>)}</div> : blogPostMatch ? state.selectedPost ? <article className="post-detail">{safeImageUrl(state.selectedPost.featuredImageUrl) && <img className="content-thumbnail" src={safeImageUrl(state.selectedPost.featuredImageUrl)!} alt={state.selectedPost.title || 'Post'} />}<p className="page-kind">{state.selectedPost.author.name}</p>{state.fullPostContent ? <div className="rich-content" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(state.fullPostContent) }} /> : <p className="section-content">{state.selectedPost.content}</p>}{state.selectedPost.commentsEnabled && <CommentsView comments={state.comments} endpoint={`/api/posts/${state.selectedPost.id}/comments`} />}<a href="/blog">Back to blog</a></article> : <p className="empty-state">That post is not available.</p> : requestedPath === '/blog/categories' ? <div className="category-list">{state.categories.map((category) => <article className="page-card" key={category.id}><h3><a href={`/blog/category/${category.slug}`}>{category.name}</a></h3><p>{category.publishedPostCount} published posts</p>{category.description && <p>{category.description}</p>}</article>)}</div> : state.posts.length === 0 ? <p className="empty-state">No published posts are available yet.</p> : <div className="page-list">{state.posts.map((post) => <article className="page-card" key={post.id}>{safeImageUrl(post.featuredImageUrl) && <img className="content-thumbnail" src={safeImageUrl(post.featuredImageUrl)!} alt={post.title || 'Post'} loading="lazy" />}<p className="page-kind">{post.categories[0]?.name || 'Post'}</p><h3><a href={`/blog/posts/${post.id}`}>{post.title || 'Untitled post'}</a></h3><p>{post.content.slice(0, 220)}{post.content.length > 220 ? '…' : ''}</p></article>)}</div>}
+            {requestedPath === '/blog' && !blogPostMatch && !blogCategoryMatch && (
+              <form className="blog-filter-toolbar" action="/blog" method="get" role="search" aria-label="Filter blog posts">
+                <div className="filter-group">
+                  <label htmlFor="blog-filter-q">Search posts</label>
+                  <input id="blog-filter-q" name="q" type="search" defaultValue={blogQ} placeholder="Search posts…" maxLength={200} />
+                </div>
+                <div className="filter-group">
+                  <label htmlFor="blog-filter-cat">Category</label>
+                  <select id="blog-filter-cat" name="cat" defaultValue={blogCat}>
+                    <option value="">All categories</option>
+                    {state.categories.map((category) => (
+                      <option key={category.id} value={category.slug}>{category.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="filter-group">
+                  <label htmlFor="blog-filter-sort">Sort</label>
+                  <select id="blog-filter-sort" name="sort" defaultValue={blogSort}>
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="relevance">Relevance</option>
+                  </select>
+                </div>
+                <div className="filter-actions">
+                  <button className="button" type="submit">Filter</button>
+                  {(blogQ.trim() !== '' || blogCat.trim() !== '' || (blogSort !== 'newest' && blogSort !== '')) && (
+                    <a href="/blog" className="button secondary-button filter-reset">Reset</a>
+                  )}
+                </div>
+              </form>
+            )}
+            {requestedPath === '/blog/feeds' ? <div className="category-list"><article className="page-card"><h3>All posts</h3><p>Subscribe to the complete published-post feed.</p><p><a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/feeds/mf2">h-feed JSON</a></p></article>{state.categories.map((category) => <article className="page-card" key={category.id}><h3>{category.name}</h3><p>{category.publishedPostCount} published posts</p><p><a href={`/blog/category/${category.slug}/feed.xml`}>Atom</a> · <a href={`/blog/category/${category.slug}/feed.json`}>JSON Feed</a></p></article>)}</div> : blogPostMatch ? state.selectedPost ? <article className="post-detail">{safeImageUrl(state.selectedPost.featuredImageUrl) && <img className="content-thumbnail" src={safeImageUrl(state.selectedPost.featuredImageUrl)!} alt={state.selectedPost.title || 'Post'} />}<p className="page-kind">{state.selectedPost.author.name}</p>{state.fullPostContent ? <div className="rich-content" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(state.fullPostContent) }} /> : <p className="section-content">{state.selectedPost.content}</p>}{state.selectedPost.commentsEnabled && <CommentsView comments={state.comments} endpoint={`/api/posts/${state.selectedPost.id}/comments`} />}<a href="/blog">Back to blog</a></article> : <p className="empty-state">That post is not available.</p> : requestedPath === '/blog/categories' ? <div className="category-list">{state.categories.map((category) => <article className="page-card" key={category.id}><h3><a href={`/blog/category/${category.slug}`}>{category.name}</a></h3><p>{category.publishedPostCount} published posts</p>{category.description && <p>{category.description}</p>}</article>)}</div> : state.posts.length === 0 ? <p className="empty-state">{(blogQ.trim() !== '' || blogCat.trim() !== '' || (blogSort !== 'newest' && blogSort !== '')) ? 'No published posts match your filters.' : 'No published posts are available yet.'}</p> : <div className="page-list">{state.posts.map((post) => <article className="page-card" key={post.id}>{safeImageUrl(post.featuredImageUrl) && <img className="content-thumbnail" src={safeImageUrl(post.featuredImageUrl)!} alt={post.title || 'Post'} loading="lazy" />}<p className="page-kind">{post.categories[0]?.name || 'Post'}</p><h3><a href={`/blog/posts/${post.id}`}>{post.title || 'Untitled post'}</a></h3><p>{post.content.slice(0, 220)}{post.content.length > 220 ? '…' : ''}</p></article>)}</div>}
             {!blogPostMatch && <p className="section-links"><a href="/blog">All posts</a> · <a href="/blog/categories">Categories</a></p>}
           </section>
         )}

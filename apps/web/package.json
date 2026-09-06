@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --import tsx/esm --test src/immersive-device.test.ts src/origin.test.ts src/artwork-editor.test.ts",
+    "test": "node --import tsx/esm --test src/immersive-device.test.ts src/origin.test.ts src/artwork-editor.test.ts src/search-params.test.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
