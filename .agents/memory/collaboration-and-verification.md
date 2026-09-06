@@ -26,3 +26,15 @@ repository and GitHub permissions are valid. When the user has requested the
 operation, retry the narrowly scoped Git command with elevated execution
 approval. A pull request is a separate external write: create it only on an
 explicit request and through authenticated GitHub access.
+
+Treat `.local/tasks/` as checkpoint-local working state and never force-add its
+files to Git. Preserve completed task evidence under `_docs/task-records/` and
+link it from the canonical task map instead.
+
+**Why:** Replit checkpoints remove completed local task records. If those files
+are tracked, a missed checkpoint conflicts with later remote evidence updates
+as a delete/modify rebase conflict.
+
+**How to apply:** Keep `.local/tasks/` ignored. Before closing or publishing a
+task whose detailed record must remain versioned, archive that record under
+`_docs/task-records/` and update its canonical documentation link.
