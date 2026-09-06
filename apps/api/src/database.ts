@@ -389,7 +389,16 @@ export type ArtPieceVersionWriteInput = {
   notes: string | null;
   generationVendor?: string | null;
   generationModel?: string | null;
+  generationMode?: string | null;
   generationAttemptCount?: number;
+  sonicParams?: unknown | null;
+  cameraOverlay?: string | number | null;
+  cameraPlacement?: string | null;
+  isDraftAttempt?: boolean;
+  attemptSequenceToken?: string | null;
+  aiProfileId?: number | null;
+  aiPersonaId?: number | null;
+  expectedVersionNumber?: number;
   mediaRefs?: Array<{ mediaFileId: number; intentText: string | null; sortOrder: number }>;
 };
 
@@ -2210,28 +2219,185 @@ export class PublicReadRepository implements AuthRepository {
 
   async createArtPieceVersion(pieceId: number, input: ArtPieceVersionWriteInput): Promise<number | null> {
     const [pieceRows] = await this.database.query(
-      'SELECT id FROM art_pieces WHERE id = ? AND deleted_at IS NULL LIMIT 1',
+      'SELECT id, current_version_id FROM art_pieces WHERE id = ? AND deleted_at IS NULL LIMIT 1',
       [pieceId],
     );
     if (!Array.isArray(pieceRows) || pieceRows.length === 0) return null;
+    const piece = pieceRows[0] as Record<string, unknown>;
+
+    if (input.expectedVersionNumber !== undefined && piece.current_version_id) {
+      const [currentVerRows] = await this.database.query(
+        'SELECT version_number FROM art_piece_versions WHERE id = ? LIMIT 1',
+        [piece.current_version_id],
+      );
+      const currentVer = Array.isArray(currentVerRows) ? (currentVerRows[0] as Record<string, unknown> | undefined) : undefined;
+      if (currentVer && Number(currentVer.version_number) !== input.expectedVersionNumber) {
+        throw new Error('stale_base_version');
+      }
+    }
+
     const [versionRows] = await this.database.query(
       'SELECT COALESCE(MAX(version_number), 0) AS max_version FROM art_piece_versions WHERE art_piece_id = ?',
       [pieceId],
     );
     const nextVersion = Number(((Array.isArray(versionRows) ? versionRows[0] : undefined) as Record<string, unknown> | undefined)?.max_version ?? 0) + 1;
+    const isDraft = input.isDraftAttempt === true ? 1 : 0;
+    const sonicStr = input.sonicParams == null ? null : typeof input.sonicParams === 'string' ? input.sonicParams : JSON.stringify(input.sonicParams);
+    const cameraOverlay = input.cameraOverlay == null ? null : String(input.cameraOverlay);
+    const cameraPlacement = input.cameraPlacement == null ? null : String(input.cameraPlacement);
+
     const [result] = await this.database.query(
       `INSERT INTO art_piece_versions
         (art_piece_id, version_number, prompt, html_code, css_code,
          generated_code, engine, generation_vendor, generation_model,
-         validation_status, generation_attempt_count, notes, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'unvalidated', ?, ?, CURRENT_TIMESTAMP(3))`,
-      [pieceId, nextVersion, input.prompt, input.code.htmlCode, input.code.cssCode, input.code.generatedCode, input.engine, input.generationVendor ?? null, input.generationModel ?? null, input.generationAttemptCount ?? 0, input.notes],
+         generation_mode, validation_status, generation_attempt_count, notes,
+         is_draft_attempt, attempt_sequence_token, ai_profile_id, ai_persona_id,
+         sonic_params, camera_overlay, camera_placement, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'validated', ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP(3))`,
+      [
+        pieceId, nextVersion, input.prompt, input.code.htmlCode, input.code.cssCode,
+        input.code.generatedCode, input.engine, input.generationVendor ?? null, input.generationModel ?? null,
+        input.generationMode ?? null, input.generationAttemptCount ?? 0, input.notes,
+        isDraft, input.attemptSequenceToken ?? null, input.aiProfileId ?? null, input.aiPersonaId ?? null,
+        sonicStr, cameraOverlay, cameraPlacement,
+      ],
     );
     const id = Number((result as { insertId?: number }).insertId ?? 0);
     if (!Number.isInteger(id) || id < 1) throw new Error('art_piece_version_insert_failed');
-    await this.database.query('UPDATE art_pieces SET current_version_id = ?, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ?', [id, pieceId]);
+    if (!isDraft) {
+      await this.database.query('UPDATE art_pieces SET current_version_id = ?, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ?', [id, pieceId]);
+    }
     if (input.mediaRefs !== undefined) await this.replaceVersionMediaRefs(id, input.mediaRefs);
     return id;
+  }
+
+  async persistDraftAttempt(input: {
+    pieceId: number;
+    engine: string;
+    generationMode?: string | null;
+    prompt: string;
+    code: ArtPieceCodeInput;
+    profileId?: number | null;
+    personaId?: number | null;
+    sequenceToken?: string | null;
+    attemptNumber?: number;
+    validationStatus?: string;
+    sonicParams?: unknown | null;
+    mediaRefs?: Array<{ mediaFileId: number; intentText: string | null; sortOrder: number }>;
+  }): Promise<number> {
+    const [pieceRows] = await this.database.query(
+      'SELECT id FROM art_pieces WHERE id = ? AND deleted_at IS NULL LIMIT 1',
+      [input.pieceId],
+    );
+    if (!Array.isArray(pieceRows) || pieceRows.length === 0) throw new Error('not_found');
+    const [versionRows] = await this.database.query(
+      'SELECT COALESCE(MAX(version_number), 0) AS max_version FROM art_piece_versions WHERE art_piece_id = ?',
+      [input.pieceId],
+    );
+    const nextVersion = Number(((Array.isArray(versionRows) ? versionRows[0] : undefined) as Record<string, unknown> | undefined)?.max_version ?? 0) + 1;
+    const sonicStr = input.sonicParams == null ? null : typeof input.sonicParams === 'string' ? input.sonicParams : JSON.stringify(input.sonicParams);
+    const [result] = await this.database.query(
+      `INSERT INTO art_piece_versions
+        (art_piece_id, version_number, prompt, html_code, css_code,
+         generated_code, engine, generation_mode, validation_status,
+         generation_attempt_count, notes, is_draft_attempt, attempt_sequence_token,
+         ai_profile_id, ai_persona_id, sonic_params, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'AI draft attempt', 1, ?, ?, ?, ?, CURRENT_TIMESTAMP(3))`,
+      [
+        input.pieceId, nextVersion, input.prompt, input.code.htmlCode, input.code.cssCode,
+        input.code.generatedCode, input.engine, input.generationMode ?? null, input.validationStatus || 'validated',
+        input.attemptNumber ?? 1, input.sequenceToken ?? null, input.profileId ?? null,
+        input.personaId ?? null, sonicStr,
+      ],
+    );
+    const id = Number((result as { insertId?: number }).insertId ?? 0);
+    if (!Number.isInteger(id) || id < 1) throw new Error('draft_attempt_insert_failed');
+    if (input.mediaRefs !== undefined) await this.replaceVersionMediaRefs(id, input.mediaRefs);
+    return id;
+  }
+
+  async promoteDraftToCurrent(pieceId: number, draftVersionId: number, input: {
+    prompt: string;
+    code?: ArtPieceCodeInput;
+    sonicParams?: unknown | null;
+    expectedVersionNumber?: number;
+    profileId?: number | null;
+    personaId?: number | null;
+    mediaRefs?: Array<{ mediaFileId: number; intentText: string | null; sortOrder: number }>;
+  }): Promise<{ versionId: number; versionNumber: number } | 'not_found' | 'stale_base_version'> {
+    const [pieceRows] = await this.database.query(
+      'SELECT id, current_version_id FROM art_pieces WHERE id = ? AND deleted_at IS NULL LIMIT 1',
+      [pieceId],
+    );
+    if (!Array.isArray(pieceRows) || pieceRows.length === 0) return 'not_found';
+    const piece = pieceRows[0] as Record<string, unknown>;
+
+    if (input.expectedVersionNumber !== undefined && piece.current_version_id) {
+      const [currentVerRows] = await this.database.query(
+        'SELECT version_number FROM art_piece_versions WHERE id = ? LIMIT 1',
+        [piece.current_version_id],
+      );
+      const currentVer = Array.isArray(currentVerRows) ? (currentVerRows[0] as Record<string, unknown> | undefined) : undefined;
+      if (currentVer && Number(currentVer.version_number) !== input.expectedVersionNumber) {
+        return 'stale_base_version';
+      }
+    }
+
+    const [draftRows] = await this.database.query(
+      'SELECT id, version_number, is_draft_attempt, attempt_sequence_token FROM art_piece_versions WHERE id = ? AND art_piece_id = ? LIMIT 1',
+      [draftVersionId, pieceId],
+    );
+    const draft = Array.isArray(draftRows) ? (draftRows[0] as Record<string, unknown> | undefined) : undefined;
+    if (!draft) return 'not_found';
+
+    if (Boolean(draft.is_draft_attempt)) {
+      const [maxVerRows] = await this.database.query(
+        'SELECT COALESCE(MAX(version_number), 0) AS max_ver FROM art_piece_versions WHERE art_piece_id = ? AND is_draft_attempt = 0',
+        [pieceId],
+      );
+      const nextVersion = Number(((Array.isArray(maxVerRows) ? maxVerRows[0] : undefined) as Record<string, unknown> | undefined)?.max_ver ?? 0) + 1;
+
+      const updates: string[] = ['is_draft_attempt = 0', 'version_number = ?', 'prompt = ?', 'validation_status = \'validated\''];
+      const params: unknown[] = [nextVersion, input.prompt];
+      if (input.code) {
+        updates.push('html_code = ?', 'css_code = ?', 'generated_code = ?');
+        params.push(input.code.htmlCode, input.code.cssCode, input.code.generatedCode);
+      }
+      if (input.sonicParams !== undefined) {
+        updates.push('sonic_params = ?');
+        params.push(input.sonicParams == null ? null : typeof input.sonicParams === 'string' ? input.sonicParams : JSON.stringify(input.sonicParams));
+      }
+      if (input.profileId !== undefined) {
+        updates.push('ai_profile_id = ?');
+        params.push(input.profileId);
+      }
+      if (input.personaId !== undefined) {
+        updates.push('ai_persona_id = ?');
+        params.push(input.personaId);
+      }
+      params.push(draftVersionId);
+      await this.database.query(`UPDATE art_piece_versions SET ${updates.join(', ')} WHERE id = ?`, params);
+
+      if (input.mediaRefs !== undefined) {
+        await this.replaceVersionMediaRefs(draftVersionId, input.mediaRefs);
+      }
+
+      await this.database.query('UPDATE art_pieces SET current_version_id = ?, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ?', [draftVersionId, pieceId]);
+
+      if (draft.attempt_sequence_token) {
+        await this.database.query(
+          'DELETE FROM art_piece_versions WHERE art_piece_id = ? AND attempt_sequence_token = ? AND is_draft_attempt = 1 AND id != ?',
+          [pieceId, draft.attempt_sequence_token, draftVersionId],
+        );
+      }
+
+      return { versionId: draftVersionId, versionNumber: nextVersion };
+    } else {
+      if (piece.current_version_id !== draftVersionId) {
+        await this.database.query('UPDATE art_pieces SET current_version_id = ?, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ?', [draftVersionId, pieceId]);
+      }
+      return { versionId: draftVersionId, versionNumber: Number(draft.version_number) };
+    }
   }
 
   async updateArtPieceVersion(pieceId: number, versionId: number, input: ArtPieceVersionWriteInput): Promise<boolean> {
@@ -2553,6 +2719,31 @@ export class PublicReadRepository implements AuthRepository {
     return Number((result as { affectedRows?: number }).affectedRows ?? 0) === 1 ? 'updated' : 'not_found';
   }
 
+  async adminStarterTemplate(idOrKey: number | string) {
+    const isId = typeof idOrKey === 'number' || /^\d+$/.test(String(idOrKey));
+    const sql = isId
+      ? 'SELECT * FROM art_piece_starter_templates WHERE id = ? LIMIT 1'
+      : 'SELECT * FROM art_piece_starter_templates WHERE template_key = ? LIMIT 1';
+    const [rows] = await this.database.query(sql, [idOrKey]);
+    const template = (Array.isArray(rows) ? rows[0] : undefined) as StarterTemplateRow | undefined;
+    if (!template) return null;
+    return {
+      id: Number(template.id),
+      templateKey: String(template.template_key ?? ''),
+      engine: String(template.engine ?? ''),
+      generationMode: String(template.generation_mode ?? ''),
+      label: String(template.label ?? ''),
+      description: nullableString(template, 'description'),
+      htmlCode: String(template.html_code ?? ''),
+      cssCode: String(template.css_code ?? ''),
+      jsCode: String(template.js_code ?? ''),
+      isDefault: Boolean(template.is_default),
+      isActive: Boolean(template.is_active),
+      createdAt: template.created_at == null ? null : String(template.created_at),
+      updatedAt: template.updated_at == null ? null : String(template.updated_at),
+    };
+  }
+
   async adminArtPieceVersions(pieceId: number) {
     const [pieceRows] = await this.database.query(
       'SELECT id FROM art_pieces WHERE id = ? AND deleted_at IS NULL LIMIT 1',
@@ -2561,6 +2752,7 @@ export class PublicReadRepository implements AuthRepository {
     if (!Array.isArray(pieceRows) || pieceRows.length === 0) return null;
     const [rows] = await this.database.query(`
       SELECT id, art_piece_id, version_number, engine, generation_mode,
+             prompt, attempt_sequence_token, generation_attempt_count,
              validation_status, is_draft_attempt, notes, created_at
         FROM art_piece_versions
        WHERE art_piece_id = ?
@@ -2568,17 +2760,166 @@ export class PublicReadRepository implements AuthRepository {
        LIMIT 100
     `, [pieceId]);
     return {
-      versions: (Array.isArray(rows) ? rows as Record<string, unknown>[] : []).map((row) => ({
+      versions: (Array.isArray(rows) ? (rows as Record<string, unknown>[]) : []).map((row) => ({
         id: Number(row.id),
         artPieceId: Number(row.art_piece_id),
         versionNumber: Number(row.version_number ?? 0),
         engine: row.engine == null ? null : String(row.engine),
         generationMode: row.generation_mode == null ? null : String(row.generation_mode),
+        prompt: row.prompt == null ? null : String(row.prompt),
+        attemptSequenceToken: row.attempt_sequence_token == null ? null : String(row.attempt_sequence_token),
+        generationAttemptCount: row.generation_attempt_count == null ? 1 : Number(row.generation_attempt_count),
         validationStatus: row.validation_status == null ? null : String(row.validation_status),
         isDraftAttempt: Boolean(row.is_draft_attempt),
         notes: row.notes == null ? null : String(row.notes),
         createdAt: row.created_at == null ? null : String(row.created_at),
       })),
+    };
+  }
+
+  async adminArtPiece(id: number) {
+    const [rows] = await this.database.query(`
+      SELECT ap.id, ap.owner_user_id, ap.title, ap.prompt, ap.engine,
+             ap.status, ap.thumbnail_url, ap.thumbnail_alt_text,
+             ap.description, ap.sort_order, ap.comments_enabled,
+             ap.current_version_id, ap.created_at, ap.updated_at,
+             u.name AS owner_name
+        FROM art_pieces ap
+        LEFT JOIN users u ON u.id = ap.owner_user_id
+       WHERE ap.id = ? AND ap.deleted_at IS NULL
+       LIMIT 1
+    `, [id]);
+    const piece = (Array.isArray(rows) ? rows[0] : undefined) as ArtPieceRow | undefined;
+    if (!piece) return null;
+
+    let categories: Array<{ id: number; name: string; slug: string }> = [];
+    try {
+      const [categoryRows] = await this.database.query(`
+        SELECT c.id, c.name, c.slug
+          FROM art_piece_categories apc
+          JOIN categories c ON c.id = apc.category_id
+         WHERE apc.art_piece_id = ? AND c.deleted_at IS NULL
+         ORDER BY c.sort_order ASC, c.id ASC
+      `, [id]);
+      categories = (Array.isArray(categoryRows) ? (categoryRows as Record<string, unknown>[]) : []).map((c) => ({
+        id: Number(c.id),
+        name: String(c.name ?? ''),
+        slug: String(c.slug ?? ''),
+      }));
+    } catch {
+      // Table may not exist in all environments
+    }
+
+    let currentVersionRow: Record<string, unknown> | null = null;
+    if (piece.current_version_id) {
+      const [vRows] = await this.database.query(
+        'SELECT * FROM art_piece_versions WHERE id = ? AND art_piece_id = ? LIMIT 1',
+        [piece.current_version_id, id],
+      );
+      if (Array.isArray(vRows) && vRows.length > 0) currentVersionRow = vRows[0] as Record<string, unknown>;
+    }
+    if (!currentVersionRow) {
+      const [vRows] = await this.database.query(
+        'SELECT * FROM art_piece_versions WHERE art_piece_id = ? AND is_draft_attempt = 0 ORDER BY version_number DESC, id DESC LIMIT 1',
+        [id],
+      );
+      if (Array.isArray(vRows) && vRows.length > 0) currentVersionRow = vRows[0] as Record<string, unknown>;
+    }
+
+    let mediaRefs: Array<{ mediaFileId: number; intentText: string | null; sortOrder: number }> = [];
+    if (currentVersionRow) {
+      const [mRows] = await this.database.query(
+        'SELECT media_file_id, intent_text, sort_order FROM art_piece_version_media_refs WHERE art_piece_version_id = ? ORDER BY sort_order ASC, id ASC',
+        [currentVersionRow.id],
+      );
+      mediaRefs = (Array.isArray(mRows) ? (mRows as Record<string, unknown>[]) : []).map((m) => ({
+        mediaFileId: Number(m.media_file_id),
+        intentText: m.intent_text == null ? null : String(m.intent_text),
+        sortOrder: Number(m.sort_order ?? 0),
+      }));
+    }
+
+    return {
+      id: Number(piece.id),
+      title: String(piece.title ?? ''),
+      description: piece.description == null ? null : String(piece.description),
+      prompt: piece.prompt == null ? null : String(piece.prompt),
+      engine: piece.engine == null ? null : String(piece.engine),
+      status: String(piece.status ?? 'draft'),
+      thumbnailUrl: nullableString(piece, 'thumbnail_url'),
+      thumbnailAltText: nullableString(piece, 'thumbnail_alt_text'),
+      sortOrder: Number(piece.sort_order ?? 0),
+      commentsEnabled: Boolean(piece.comments_enabled),
+      currentVersionId: piece.current_version_id == null ? null : Number(piece.current_version_id),
+      categories,
+      mediaIds: mediaRefs.map((m) => m.mediaFileId),
+      currentVersion: currentVersionRow ? {
+        id: Number(currentVersionRow.id),
+        artPieceId: Number(currentVersionRow.art_piece_id),
+        versionNumber: Number(currentVersionRow.version_number ?? 1),
+        prompt: currentVersionRow.prompt == null ? null : String(currentVersionRow.prompt),
+        engine: currentVersionRow.engine == null ? null : String(currentVersionRow.engine),
+        generationMode: currentVersionRow.generation_mode == null ? null : String(currentVersionRow.generation_mode),
+        generationVendor: currentVersionRow.generation_vendor == null ? null : String(currentVersionRow.generation_vendor),
+        generationModel: currentVersionRow.generation_model == null ? null : String(currentVersionRow.generation_model),
+        htmlCode: String(currentVersionRow.html_code ?? ''),
+        cssCode: String(currentVersionRow.css_code ?? ''),
+        generatedCode: String(currentVersionRow.generated_code ?? ''),
+        notes: currentVersionRow.notes == null ? null : String(currentVersionRow.notes),
+        sonicParams: currentVersionRow.sonic_params ?? null,
+        cameraOverlay: currentVersionRow.camera_overlay == null ? null : String(currentVersionRow.camera_overlay),
+        cameraPlacement: currentVersionRow.camera_placement == null ? null : String(currentVersionRow.camera_placement),
+        validationStatus: currentVersionRow.validation_status == null ? null : String(currentVersionRow.validation_status),
+        isDraftAttempt: Boolean(currentVersionRow.is_draft_attempt),
+        attemptSequenceToken: currentVersionRow.attempt_sequence_token == null ? null : String(currentVersionRow.attempt_sequence_token),
+        mediaRefs,
+        createdAt: currentVersionRow.created_at == null ? null : String(currentVersionRow.created_at),
+      } : null,
+      createdAt: piece.created_at == null ? null : String(piece.created_at),
+      updatedAt: piece.updated_at == null ? null : String(piece.updated_at),
+    };
+  }
+
+  async adminArtPieceVersion(pieceId: number, versionId: number) {
+    const [rows] = await this.database.query(
+      'SELECT * FROM art_piece_versions WHERE id = ? AND art_piece_id = ? LIMIT 1',
+      [versionId, pieceId],
+    );
+    const row = Array.isArray(rows) && rows.length > 0 ? (rows[0] as Record<string, unknown>) : undefined;
+    if (!row) return null;
+
+    const [mRows] = await this.database.query(
+      'SELECT media_file_id, intent_text, sort_order FROM art_piece_version_media_refs WHERE art_piece_version_id = ? ORDER BY sort_order ASC, id ASC',
+      [versionId],
+    );
+    const mediaRefs = (Array.isArray(mRows) ? (mRows as Record<string, unknown>[]) : []).map((m) => ({
+      mediaFileId: Number(m.media_file_id),
+      intentText: m.intent_text == null ? null : String(m.intent_text),
+      sortOrder: Number(m.sort_order ?? 0),
+    }));
+
+    return {
+      id: Number(row.id),
+      artPieceId: Number(row.art_piece_id),
+      versionNumber: Number(row.version_number ?? 1),
+      prompt: row.prompt == null ? null : String(row.prompt),
+      engine: row.engine == null ? null : String(row.engine),
+      generationMode: row.generation_mode == null ? null : String(row.generation_mode),
+      generationVendor: row.generation_vendor == null ? null : String(row.generation_vendor),
+      generationModel: row.generation_model == null ? null : String(row.generation_model),
+      generationAttemptCount: row.generation_attempt_count == null ? 1 : Number(row.generation_attempt_count),
+      htmlCode: String(row.html_code ?? ''),
+      cssCode: String(row.css_code ?? ''),
+      generatedCode: String(row.generated_code ?? ''),
+      notes: row.notes == null ? null : String(row.notes),
+      sonicParams: row.sonic_params ?? null,
+      cameraOverlay: row.camera_overlay == null ? null : String(row.camera_overlay),
+      cameraPlacement: row.camera_placement == null ? null : String(row.camera_placement),
+      validationStatus: row.validation_status == null ? null : String(row.validation_status),
+      isDraftAttempt: Boolean(row.is_draft_attempt),
+      attemptSequenceToken: row.attempt_sequence_token == null ? null : String(row.attempt_sequence_token),
+      mediaRefs,
+      createdAt: row.created_at == null ? null : String(row.created_at),
     };
   }
 

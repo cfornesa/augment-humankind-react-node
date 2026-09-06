@@ -32,14 +32,15 @@ Terminal status: closed.
 
 ### FP-18 — Complete artwork authoring parity
 
-Status: PROPOSED / dependency-blocked by #54/#55. Owner: artwork engineer;
+Status: CLOSED. Owner: artwork engineer;
 QA: parity/API/browser QA. [GitHub #56](https://github.com/cfornesa/augment-humankind-react-node/issues/56).
 Goal: connect template creation, selected-version source, contextual/scoped
 refinement, plan/diff/preview, accept/reject and recoverable draft attempts.
 Acceptance: all eight criteria in the issue, including optional settings/media
 preservation, atomic/stale-safe acceptance and deterministic browser evidence.
-Next action: PM maps the complete legacy workflow to existing schema/API,
-then engineers the integrated feature. Closed #14/#15/#34 remain closed.
+Evidence: `## QA: PASS` on issue #56. Verified by `apps/api/tests/art-piece-authoring.test.ts`,
+`apps/web/src/artwork-editor.test.ts`, `npm run db:postgres:verify`, and `npm run check`.
+Terminal status: closed.
 Durable context: `.agents/memory/ai-and-provider-failures.md`.
 
 ### AG-01 — Agentic piece creation and targeted layer editing

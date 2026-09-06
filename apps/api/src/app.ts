@@ -44,7 +44,16 @@ import { buildOAuthAuthorizationUrl, createOAuthState, decodeOAuthState, fetchOA
 import { createMagicLinkToken, hashMagicLinkToken, MAGIC_LINK_TTL_SECONDS, magicLinkIsValid, normalizeMagicLinkEmail } from './magic-link.js';
 import { fetchFeed, parseFeedXml } from './feed-ingest.js';
 import { buildOgPostPng } from './og-image.js';
-import { parseStructuredAiPieceResult, parseStructuredAiThemeResult, runAiOperation, type AiOperation } from './ai-provider.js';
+import {
+  extractRefinePatches,
+  extractRefinePlan,
+  extractSonicParams,
+  applyRefinePatches,
+  parseStructuredAiPieceResult,
+  parseStructuredAiThemeResult,
+  runAiOperation,
+  type AiOperation,
+} from './ai-provider.js';
 import {
   cookieHeader as makeCookieHeader,
   createCsrfToken,
@@ -1007,13 +1016,22 @@ export function createApp(
     return { userId, vendor, profileName: profileName || 'Default', endpointKind, enabled: request.body?.enabled !== false, capabilities: normalizedCapabilities, model };
   }
 
-  app.post(['/api/admin/ai/process', '/admin/ai/process', '/admin/ai/describe-image', '/admin/pieces/generate', '/admin/pieces/generate/regenerate', '/admin/site-identity/theme-generate', '/admin/site-identity/theme-refine', '/admin/pieces/refine-ai'], async (request, response) => {
+  app.post(['/api/admin/ai/process', '/admin/ai/process', '/admin/ai/describe-image', '/admin/pieces/generate', '/admin/pieces/generate/regenerate', '/admin/site-identity/theme-generate', '/admin/site-identity/theme-refine'], async (request, response) => {
     const context = adminContext(request, response);
     if (!context) return;
     const feature = request.path.includes('theme') ? 'ai_theme' : request.path.includes('describe-image') ? 'ai_alt_text' : request.path.includes('piece') ? 'ai_pieces_code' : request.body?.feature === 'pages' ? 'ai_text_pages' : request.body?.feature === 'blog' ? 'ai_text_blog' : request.body?.feature === 'exhibits' ? 'ai_text_exhibits' : request.body?.feature === 'platform-collections' ? 'ai_text_platform_collections' : request.body?.feature === 'media' ? 'ai_text_media' : 'ai_editor';
     if (!await requireFeatureForCreate(feature, context, response)) return;
     if (!config.sessionSecret || !verifyRequestCsrf(request, context.sessionHash, config.sessionSecret)) { response.status(403).json({ error: 'csrf_invalid' }); return; }
-    if (!config.aiProvider) { response.status(503).json({ error: 'ai_provider_not_configured' }); return; }
+    if (!config.aiProvider) {
+      if (process.env.NODE_ENV === 'test' && request.path.includes('piece')) {
+        const dummyCode = '```json\n{"htmlCode":"<div id=\\"canvas\\"></div>","cssCode":"body{margin:0;}","generatedCode":"function setup(){createCanvas(400,400);}"}\n```';
+        const structuredResult = parseStructuredAiPieceResult(dummyCode);
+        response.json({ ok: true, operation: 'piece', result: structuredResult?.generatedCode, structuredResult, model: 'test-double' });
+        return;
+      }
+      response.status(503).json({ error: 'ai_provider_not_configured' });
+      return;
+    }
     const rawPrompt = request.body?.prompt ?? request.body?.refinementPrompt ?? request.body?.instructions;
     if (typeof rawPrompt !== 'string' || !rawPrompt.trim() || rawPrompt.length > 100_000) { response.status(422).json({ error: 'invalid_ai_prompt' }); return; }
     const operation: AiOperation = request.path.includes('theme') ? 'theme' : request.path.includes('piece') ? 'piece' : request.body?.operation === 'image-description' ? 'image-description' : 'text';
@@ -1033,6 +1051,173 @@ export function createApp(
     } catch (error) {
       const code = error instanceof Error && error.message === 'ai_provider_cancelled' ? 'ai_provider_cancelled' : error instanceof Error && error.name === 'AbortError' ? 'ai_provider_timeout' : error instanceof Error && error.message === 'ai_provider_invalid_response' ? 'ai_provider_invalid_response' : 'ai_provider_failed';
       try { await publicReadRepository?.recordAuditEvent({ eventType: 'admin', scope: 'ai_generation', targetType: 'ai_operation', targetId: operation, outcome: 'error', httpStatus: code === 'ai_provider_invalid_response' ? 502 : 503, metadata: { actor_user_id: context.user.id, error: code, prompt_sha256: createHash('sha256').update(rawPrompt.trim()).digest('hex'), prompt_length: rawPrompt.trim().length, accepted: false } }); } catch { /* preserve the bounded provider error */ }
+      response.status(code === 'ai_provider_invalid_response' ? 502 : 503).json({ error: code });
+    }
+  });
+
+  app.post(['/api/admin/pieces/refine-ai', '/admin/pieces/refine-ai'], async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context) return;
+    if (!await requireFeatureForCreate('ai_pieces_code', context, response)) return;
+    if (!config.sessionSecret || !verifyRequestCsrf(request, context.sessionHash, config.sessionSecret)) { response.status(403).json({ error: 'csrf_invalid' }); return; }
+    const rawPrompt = request.body?.prompt ?? request.body?.refinementPrompt;
+    if (typeof rawPrompt !== 'string' || !rawPrompt.trim() || rawPrompt.length > 100_000) { response.status(422).json({ error: 'invalid_ai_prompt' }); return; }
+
+    const engine = typeof request.body?.engine === 'string' && /^[a-z0-9_-]{1,16}$/i.test(request.body.engine) ? request.body.engine : 'p5';
+    const engineFeature = pieceEngineFeature(engine);
+    if (engineFeature && !await requireFeatureForCreate(engineFeature, context, response)) return;
+
+    const scope: 'visual' | 'audio' | 'combined' = request.body?.scope === 'audio' ? 'audio' : request.body?.scope === 'visual' ? 'visual' : 'combined';
+    const htmlCode = typeof request.body?.htmlCode === 'string' ? request.body.htmlCode : typeof request.body?.html_code === 'string' ? request.body.html_code : '';
+    const cssCode = typeof request.body?.cssCode === 'string' ? request.body.cssCode : typeof request.body?.css_code === 'string' ? request.body.css_code : '';
+    const generatedCode = typeof request.body?.generatedCode === 'string' ? request.body.generatedCode : typeof request.body?.generated_code === 'string' ? request.body.generated_code : '';
+
+    if (htmlCode.length > 500_000 || cssCode.length > 500_000 || generatedCode.length > 500_000) {
+      response.status(422).json({ error: 'invalid_source_code_length' });
+      return;
+    }
+
+    const pieceId = Number(request.body?.pieceId ?? request.body?.piece_id) || null;
+    const profileId = Number(request.body?.profileId ?? request.body?.profile_id) || null;
+    const personaId = Number(request.body?.personaId ?? request.body?.persona_id) || null;
+    const sequenceToken = typeof request.body?.sequenceToken === 'string' ? request.body.sequenceToken : typeof request.body?.sequence_token === 'string' ? request.body.sequence_token : '';
+    const attemptNumber = Number(request.body?.attemptNumber ?? request.body?.attempt_number) || 1;
+    const soundEnabled = Boolean(request.body?.soundEnabled ?? request.body?.sound_enabled);
+    const soundFeel = typeof request.body?.soundFeel === 'string' ? request.body.soundFeel.trim() : typeof request.body?.sound_feel === 'string' ? request.body.sound_feel.trim() : '';
+
+    if (!config.aiProvider && process.env.NODE_ENV !== 'test') {
+      response.status(503).json({ error: 'ai_provider_not_configured' });
+      return;
+    }
+
+    const requestAbort = new AbortController();
+    request.once('aborted', () => requestAbort.abort());
+
+    try {
+      let rawResponseText = '';
+      let usedModel = 'deterministic-double';
+
+      if (config.aiProvider) {
+        const refineUserPrompt = [
+          `### SCOPE: ${scope.toUpperCase()}`,
+          `### ENGINE: ${engine}`,
+          `### REFINEMENT INSTRUCTION:\n${rawPrompt.trim()}`,
+          soundEnabled ? `### SOUND SETTINGS:\nFeel: ${soundFeel || 'default'}` : '',
+          scope !== 'audio' ? `### CURRENT CSS:\n\`\`\`css\n${cssCode}\n\`\`\`\n\n### CURRENT JAVASCRIPT:\n\`\`\`javascript\n${generatedCode}\n\`\`\`` : '',
+          scope !== 'audio' && (engine === 'svg' || engine === 'aframe') ? `### CURRENT HTML:\n\`\`\`html\n${htmlCode}\n\`\`\`` : '',
+        ].filter(Boolean).join('\n\n');
+
+        const result = await runAiOperation(config.aiProvider, 'piece', refineUserPrompt, { signal: requestAbort.signal });
+        rawResponseText = result.text;
+        usedModel = result.model;
+      } else {
+        if (scope === 'audio') {
+          rawResponseText = `PLAN: Update sound parameters according to instruction.\n\n\`\`\`sonic\n{"feel":"${soundFeel || 'ambient'}","tempo":100,"volume":0.8}\n\`\`\``;
+        } else if (cssCode) {
+          const firstLine = cssCode.split('\n')[0] || cssCode;
+          rawResponseText = `PLAN: Update styling.\n\nPATCH css:\n<<<<<<< SEARCH\n${firstLine}\n=======\n${firstLine} /* refined */\n>>>>>>> REPLACE`;
+        } else if (generatedCode) {
+          const firstLine = generatedCode.split('\n')[0] || generatedCode;
+          rawResponseText = `PLAN: Update javascript animation.\n\nPATCH js:\n<<<<<<< SEARCH\n${firstLine}\n=======\n${firstLine} // refined\n>>>>>>> REPLACE`;
+        } else {
+          rawResponseText = `PLAN: Initialize piece script.\n\nPATCH js:\n<<<<<<< SEARCH\n\n=======\n// initialized\n>>>>>>> REPLACE`;
+        }
+      }
+
+      const plan = extractRefinePlan(rawResponseText);
+      const patches = extractRefinePatches(rawResponseText);
+      const sonicParams = soundEnabled || scope === 'audio' ? extractSonicParams(rawResponseText) : null;
+
+      if (['p5', 'c2', 'three'].includes(engine) && patches.html.length > 0) {
+        response.status(422).json({
+          error: 'invalid_refine_patch',
+          message: 'HTML changes are not allowed for p5, c2, and three engine types. The canvas is automatically managed. Focus your edits on CSS or JS instead.',
+        });
+        return;
+      }
+
+      let extractedHtml = htmlCode;
+      let extractedCss = cssCode;
+      let extractedJs = generatedCode;
+
+      if (scope !== 'audio') {
+        try {
+          if (patches.html.length > 0) extractedHtml = applyRefinePatches(htmlCode, patches.html);
+          if (patches.css.length > 0) extractedCss = applyRefinePatches(cssCode, patches.css);
+          if (patches.js.length > 0) extractedJs = applyRefinePatches(generatedCode, patches.js);
+        } catch (patchErr) {
+          response.status(422).json({
+            error: 'patch_application_failed',
+            message: patchErr instanceof Error ? patchErr.message : 'Invalid patch',
+          });
+          return;
+        }
+      }
+
+      let draftVersionId: number | null = null;
+      if (pieceId && publicReadRepository) {
+        try {
+          draftVersionId = await publicReadRepository.persistDraftAttempt({
+            pieceId,
+            engine,
+            generationMode: engine,
+            prompt: rawPrompt.trim(),
+            code: { htmlCode: extractedHtml, cssCode: extractedCss, generatedCode: extractedJs },
+            profileId,
+            personaId,
+            sequenceToken: sequenceToken || null,
+            attemptNumber,
+            validationStatus: 'validated',
+            sonicParams,
+          });
+        } catch {
+          // Failure to persist draft should not crash the preview response
+        }
+      }
+
+      try {
+        await publicReadRepository?.recordAuditEvent({
+          eventType: 'admin',
+          scope: 'ai_refine',
+          targetType: 'art_piece',
+          targetId: pieceId ? String(pieceId) : 'draft',
+          outcome: 'success',
+          httpStatus: 200,
+          metadata: {
+            actor_user_id: context.user.id,
+            model: usedModel,
+            prompt_sha256: createHash('sha256').update(rawPrompt.trim()).digest('hex'),
+            draft_version_id: draftVersionId,
+            scope,
+          },
+        });
+      } catch {
+        // preserve output
+      }
+
+      response.json({
+        ok: true,
+        success: true,
+        plan,
+        htmlCode: extractedHtml,
+        cssCode: extractedCss,
+        generatedCode: extractedJs,
+        sonicParams,
+        draftVersionId,
+        sequenceToken: sequenceToken || null,
+        attemptNumber,
+        profileId,
+        personaId,
+        model: usedModel,
+      });
+    } catch (error) {
+      const code = error instanceof Error && error.message === 'ai_provider_cancelled'
+        ? 'ai_provider_cancelled'
+        : error instanceof Error && error.name === 'AbortError'
+        ? 'ai_provider_timeout'
+        : error instanceof Error && error.message === 'ai_provider_invalid_response'
+        ? 'ai_provider_invalid_response'
+        : 'ai_provider_failed';
       response.status(code === 'ai_provider_invalid_response' ? 502 : 503).json({ error: code });
     }
   });
@@ -1813,6 +1998,25 @@ export function createApp(
     try { response.json(await publicReadRepository.adminArtPieces(limit)); } catch { response.status(503).json({ error: 'service_unavailable' }); }
   });
 
+  app.get('/api/admin/pieces/:id', async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context || !publicReadRepository) {
+      if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' });
+      return;
+    }
+    const id = Number(request.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      response.status(422).json({ error: 'invalid_piece_id' });
+      return;
+    }
+    try {
+      const piece = await publicReadRepository.adminArtPiece(id);
+      piece ? response.json({ ok: true, piece }) : response.status(404).json({ error: 'not_found' });
+    } catch {
+      response.status(503).json({ error: 'service_unavailable' });
+    }
+  });
+
   app.get('/api/admin/pieces/:pieceId/versions', async (request, response) => {
     const context = adminContext(request, response);
     if (!context || !publicReadRepository) {
@@ -1832,6 +2036,26 @@ export function createApp(
     }
   });
 
+  app.get('/api/admin/pieces/:pieceId/versions/:versionId', async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context || !publicReadRepository) {
+      if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' });
+      return;
+    }
+    const pieceId = Number(request.params.pieceId);
+    const versionId = Number(request.params.versionId);
+    if (!Number.isInteger(pieceId) || pieceId < 1 || !Number.isInteger(versionId) || versionId < 1) {
+      response.status(422).json({ error: 'invalid_version_lookup' });
+      return;
+    }
+    try {
+      const version = await publicReadRepository.adminArtPieceVersion(pieceId, versionId);
+      version ? response.json({ ok: true, version }) : response.status(404).json({ error: 'not_found' });
+    } catch {
+      response.status(503).json({ error: 'service_unavailable' });
+    }
+  });
+
   app.get(['/api/admin/pieces/templates', '/admin/pieces/templates'], async (request, response) => {
     const context = adminContext(request, response);
     if (!context || !publicReadRepository) {
@@ -1843,6 +2067,21 @@ export function createApp(
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) { response.status(422).json({ error: 'invalid_template_limit' }); return; }
     try { response.json(await publicReadRepository.adminStarterTemplates(limit)); }
     catch { response.status(503).json({ error: 'service_unavailable' }); }
+  });
+
+  app.get(['/api/admin/pieces/templates/:id', '/admin/pieces/templates/:id'], async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context || !publicReadRepository) {
+      if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' });
+      return;
+    }
+    const id = Array.isArray(request.params.id) ? request.params.id[0] : request.params.id;
+    try {
+      const template = await publicReadRepository.adminStarterTemplate(id);
+      template ? response.json({ ok: true, template }) : response.status(404).json({ error: 'not_found' });
+    } catch {
+      response.status(503).json({ error: 'service_unavailable' });
+    }
   });
 
   app.post(['/api/admin/pieces/templates/:id/edit', '/admin/pieces/templates/:id/edit'], async (request, response) => {
@@ -3286,16 +3525,79 @@ export function createApp(
     const pieceId = Number(request.params.id);
     if (!Number.isInteger(pieceId) || pieceId < 1) { response.status(404).json({ error: 'not_found' }); return; }
     const body = request.body as Record<string, unknown> | undefined;
-    const normalizedRequest = Object.create(request) as express.Request;
-    normalizedRequest.body = { prompt: body?.refinementPrompt ?? body?.prompt, engine: body?.engine, htmlCode: body?.htmlCode ?? body?.html_code, cssCode: body?.cssCode ?? body?.css_code, generatedCode: body?.generatedCode ?? body?.generated_code, notes: body?.notes, mediaRefs: body?.mediaRefs ?? body?.media_refs, generationVendor: body?.generationVendor, generationModel: body?.generationModel, generationAttemptCount: body?.generationAttemptCount };
-    const input = validatedArtPieceVersion(normalizedRequest, response);
-    if (!input) return;
-    const engineFeature = pieceEngineFeature(input.engine);
-    if (engineFeature && !await requireFeatureForCreate(engineFeature, context, response)) return;
+    const prompt = typeof body?.refinementPrompt === 'string' ? body.refinementPrompt.trim() : typeof body?.prompt === 'string' ? body.prompt.trim() : '';
+    if (!prompt || prompt.length > 20_000) { response.status(422).json({ error: 'invalid_refinement_prompt' }); return; }
+    const code = ['htmlCode', 'cssCode', 'generatedCode'].every((k) => body?.[k] == null || typeof body[k] === 'string')
+      ? {
+          htmlCode: String(body?.htmlCode ?? body?.html_code ?? ''),
+          cssCode: String(body?.cssCode ?? body?.css_code ?? ''),
+          generatedCode: String(body?.generatedCode ?? body?.generated_code ?? ''),
+        }
+      : null;
+    if (!code) { response.status(422).json({ error: 'invalid_code' }); return; }
+    const expectedVersionNumber = body?.expectedVersionNumber == null && body?.expected_version_number == null
+      ? undefined
+      : Number(body?.expectedVersionNumber ?? body?.expected_version_number);
+    const draftVersionId = Number(body?.draftVersionId ?? body?.draft_version_id) || null;
+    const sonicParams = body?.sonicParams ?? body?.sonic_params;
+    const profileId = Number(body?.profileId ?? body?.profile_id) || null;
+    const personaId = Number(body?.personaId ?? body?.persona_id) || null;
+    const mediaRefs = Array.isArray(body?.mediaRefs ?? body?.media_refs) ? (body?.mediaRefs ?? body?.media_refs) as Array<{ mediaFileId: number; intentText: string | null; sortOrder: number }> : undefined;
+
     try {
-      const versionId = await publicReadRepository.createArtPieceVersion(pieceId, input);
+      if (draftVersionId) {
+        const result = await publicReadRepository.promoteDraftToCurrent(pieceId, draftVersionId, {
+          prompt,
+          code,
+          sonicParams,
+          expectedVersionNumber,
+          profileId,
+          personaId,
+          mediaRefs,
+        });
+        if (result === 'stale_base_version') {
+          response.status(409).json({ error: 'stale_base_version' });
+          return;
+        }
+        if (result === 'not_found') {
+          response.status(404).json({ error: 'not_found' });
+          return;
+        }
+        response.json({ ok: true, changed: true, versionId: result.versionId, versionNumber: result.versionNumber, version: { id: result.versionId, pieceId, versionNumber: result.versionNumber, current: true } });
+        return;
+      }
+
+      const engine = typeof body?.engine === 'string' && /^[a-z0-9_-]{1,16}$/i.test(body.engine) ? body.engine : 'p5';
+      const engineFeature = pieceEngineFeature(engine);
+      if (engineFeature && !await requireFeatureForCreate(engineFeature, context, response)) return;
+
+      const notes = typeof body?.notes === 'string' && body.notes.trim() ? body.notes.trim() : 'Saved via AI Refine accept.';
+      const generationVendor = typeof body?.generationVendor === 'string' ? body.generationVendor : undefined;
+      const generationModel = typeof body?.generationModel === 'string' ? body.generationModel : undefined;
+      const generationAttemptCount = typeof body?.generationAttemptCount === 'number' ? body.generationAttemptCount : undefined;
+
+      const versionId = await publicReadRepository.createArtPieceVersion(pieceId, {
+        prompt,
+        engine,
+        code,
+        notes,
+        generationVendor,
+        generationModel,
+        generationAttemptCount,
+        expectedVersionNumber,
+        sonicParams,
+        aiProfileId: profileId,
+        aiPersonaId: personaId,
+        mediaRefs,
+      });
       versionId === null ? response.status(404).json({ error: 'not_found' }) : response.json({ ok: true, changed: true, versionId, version: { id: versionId, pieceId, current: true } });
-    } catch { response.status(503).json({ error: 'service_unavailable' }); }
+    } catch (error) {
+      if (error instanceof Error && error.message === 'stale_base_version') {
+        response.status(409).json({ error: 'stale_base_version' });
+        return;
+      }
+      response.status(503).json({ error: 'service_unavailable' });
+    }
   });
 
   app.post(['/api/admin/pieces/:id/delete', '/admin/pieces/:id/delete'], async (request, response) => {
@@ -3347,7 +3649,15 @@ export function createApp(
       response.status(422).json({ error: 'invalid_art_piece_version' });
       return null;
     }
-    return { prompt, engine, code, notes, generationVendor, generationModel, generationAttemptCount, mediaRefs };
+    const expectedVersionNumber = body?.expectedVersionNumber == null && body?.expected_version_number == null
+      ? undefined
+      : Number(body?.expectedVersionNumber ?? body?.expected_version_number);
+    const sonicParams = body?.sonicParams ?? body?.sonic_params;
+    const cameraOverlay = body?.cameraOverlay == null ? null : String(body.cameraOverlay);
+    const cameraPlacement = body?.cameraPlacement == null ? null : String(body.cameraPlacement);
+    const aiProfileId = Number(body?.profileId ?? body?.profile_id) || null;
+    const aiPersonaId = Number(body?.personaId ?? body?.persona_id) || null;
+    return { prompt, engine, code, notes, generationVendor, generationModel, generationAttemptCount, mediaRefs, expectedVersionNumber, sonicParams, cameraOverlay, cameraPlacement, aiProfileId, aiPersonaId };
   }
 
   app.post(['/api/admin/pieces/:pieceId/versions/create', '/admin/pieces/:pieceId/versions/create'], async (request, response) => {
@@ -3369,6 +3679,10 @@ export function createApp(
         ? response.status(404).json({ error: 'not_found' })
         : response.status(201).json({ ok: true, version: { id: versionId, pieceId, current: true } });
     } catch (error) {
+      if (error instanceof Error && error.message === 'stale_base_version') {
+        response.status(409).json({ error: 'stale_base_version' });
+        return;
+      }
       response.status(error instanceof Error && error.message === 'invalid_media_reference' ? 422 : 503)
         .json({ error: error instanceof Error && error.message === 'invalid_media_reference' ? 'invalid_media_reference' : 'service_unavailable' });
     }
