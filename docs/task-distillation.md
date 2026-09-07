@@ -1,5 +1,24 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Current audit continuation — deployment gate rechecked, 2026-09-07
+
+Fresh Chrome recheck against the user-specified routes still reproduces the
+same split state. `/collections/painful-growth-mistral-vibe` eventually
+hydrates four real CMS cards after a prolonged loading surface, while
+`/pieces/123` loads the title/version metadata but leaves a broken blank
+interactive iframe. `https://augmenthumankind.com/piece-runtime/piece-runtime.js`
+still returns the 580-byte SPA shell rather than JavaScript. The published
+artifact therefore has not consumed the source runtime fix in `a9b4eb1` or the
+reconciliation commit `a83d63f`.
+
+Replit's Git panel still reports `last fetched` approximately 49 minutes ago;
+its published status is older than the pushed source. This is the same
+deployment verification boundary, not a new product issue: #65 owns the public
+route/runtime contract, #66 owns configured theme parity, and #56/#57 own
+generation/review. Exact next action is still manual Replit `Sync Changes`/Pull
+through `a83d63f`, followed by Republish, then fresh desktop/mobile Chrome QA.
+No duplicate issue or Docker issue is warranted.
+
 ## Current audit continuation — fresh live Chrome failure investigation, 2026-09-07
 
 Fresh Chrome inspection of the published custom domain and the local PHP
