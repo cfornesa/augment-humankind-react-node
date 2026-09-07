@@ -36,6 +36,17 @@ the longer details (#73); and its media carousel exposes only title/caption and
 navigation while PHP visibly loads the `emerging.codedart.org` embedded artwork
 inside the stage (#76). These are separate acceptance items, not a new issue.
 
+### Public account-surface discovery
+
+The React header source currently renders only the brand, CMS navigation, and
+`ThemeControl`; no Account/profile control or authenticated session/profile
+fetch is present. PHP provides a rightmost public Account control and replaces
+the profile icon with the signed-in user's photo. This is a distinct
+session-aware public-shell capability, so the discovery gate created existing
+GitHub issue [#77](https://github.com/cfornesa/augment-humankind-react-node/issues/77),
+linked it to #65/#66, and kept it out of #76. Backend auth/session support is
+already covered by closed #9.
+
 ## Republished Chrome/PHP recheck — 2026-09-07
 
 The user-confirmed republish was inspected in Chrome and compared directly
