@@ -2,6 +2,47 @@
 
 ## Task-distillation manifest — 2026-09-07
 
+## Current live PHP/React audit — 2026-09-07
+
+Fresh Chrome sessions were opened for the published React routes and the
+locally launched PHP reference. The published collection and piece initially
+render a loading shell whose only hydrated navigation link is Blog; after the
+API resolves, the collection hydrates four real CMS pieces and the piece
+hydrates a live A-Frame stage. Therefore the user's “nothing real/glitching”
+report is not dismissed: it is an observable loading/runtime failure mode that
+needs truthful, recoverable loading/error behavior and a runtime console check.
+It is covered by #72 and #74, not a new data issue.
+
+The PHP piece AX tree orders heading/description → stage controls and artwork
+→ one Embed disclosure → Prompt/context → Versions → full footer. React
+currently exposes heading/description → stage → self-linking View piece
+details → EMBED plus Copy embed → Versions → current-version context → a
+duplicate download action → generic database footer. This is a direct
+#74/#66 acceptance correction: keep compact Embed and Share below the stage,
+remove only redundant duplicate actions, place Versions after all other piece
+content, and restore the PHP footer content/navigation.
+
+The PHP exhibit detail renders return navigation, title/year, and the actual
+embedded The Emerging media surface before its contextual text. React renders
+the full description before its carousel and its carousel currently exposes
+only a title/caption/empty-looking embedded surface. This remains #73/#76.
+React exhibit listings expose two image nodes and bounded excerpts; exhibit
+collections expose one thumbnail and bounded excerpts for the first record but
+no thumbnail for the second. The PHP reference uses thumbnail-led cards with
+short supporting text. Keep the preferred React gallery enhancements while
+finishing #72's complete listing/card matrix.
+
+The current published shell exposes only the lower-right light/dark icon after
+hydration; visitor System/Light/Dark pills were not reproduced in this audit.
+The initial Blog-only shell, missing PHP footer/account affordance, and
+session-aware profile control remain shared-shell work under #66/#77. The
+authenticated PHP generation/refinement/review loop remains unverified and is
+still owned by #56, with #57 downstream.
+
+No new GitHub issue is warranted. The complete actionable manifest is #72,
+#73, #74, #75, #76, #66, #77, #56, and #57; the parent issues remain tracking
+only.
+
 ## Post-publish verification — c63ffc0 — 2026-09-07
 
 The user confirmed republishing, and `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published` passed: the origin, health, database health, site, navigation, and pages probes all returned successfully. Fresh Chrome inspection of the published `?audit=c63ffc0` routes confirms that the catalog-card change is live: the collection has four CMS-backed items, thumbnails, slideshow/chooser/list content, and the compact theme control.
