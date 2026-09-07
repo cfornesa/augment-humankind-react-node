@@ -2982,9 +2982,12 @@ function App() {
     } catch {
       setState((current) => ({ ...current, loading: false, error: 'Published content could not be loaded.' }));
     }
-  }, [blogCat, blogPostMatch, blogQ, blogSort, contentFixture, isAdminAiSettingsRoute, isAdminCategoriesRoute, isAdminCommentsRoute, isAdminExhibitCollectionsRoute, isAdminExhibitsRoute, isAdminFeaturesRoute, isAdminFeedImportsRoute, isAdminFeedSourcesRoute, isAdminFormsRoute, isAdminMediaRoute, isAdminNavigationRoute, isAdminPagesRoute, isAdminPiecesRoute, isAdminPlatformCollectionsRoute, isAdminPlatformConnectionsRoute, isAdminPostsRoute, isAdminPublicCopyRoute, isAdminSiteSettingsRoute, isAdminTrashRoute, isAdminUserProfilesRoute, isLoginRoute, isPortfolioRoute, isProfileRoute, isSearchRoute, isUserSettingsRoute, nativeCollectionSlug, pieceMatch, profileMatch, runtimePieceId, runtimePostId, searchQuery, searchSort, searchType]);
+  }, [blogCat, blogCategoryMatch?.[1], blogPostMatch?.[1], blogQ, blogSort, collectionMatch?.[1], contentFixture, exhibitMatch?.[1], isAdminAiSettingsRoute, isAdminCategoriesRoute, isAdminCommentsRoute, isAdminExhibitCollectionsRoute, isAdminExhibitsRoute, isAdminFeaturesRoute, isAdminFeedImportsRoute, isAdminFeedSourcesRoute, isAdminFormsRoute, isAdminMediaRoute, isAdminNavigationRoute, isAdminPagesRoute, isAdminPiecesRoute, isAdminPlatformCollectionsRoute, isAdminPlatformConnectionsRoute, isAdminPostsRoute, isAdminPublicCopyRoute, isAdminSiteSettingsRoute, isAdminTrashRoute, isAdminUserProfilesRoute, isLoginRoute, isPortfolioRoute, isProfileRoute, isSearchRoute, isUserSettingsRoute, nativeCollectionSlug, pieceMatch?.[1], profileMatch?.[1], runtimePieceId, runtimePostId, searchQuery, searchSort, searchType]);
 
-  useEffect(() => { void loadContent(); }, [loadContent]);
+  // Public navigation uses document URLs, so load this route once per App mount.
+  // Keeping the fetch effect independent from its callback also prevents fresh
+  // RegExp match objects from retriggering the load loop on detail routes.
+  useEffect(() => { void loadContent(); }, []);
   const title = state.site?.site.title || 'Augment Humankind';
   const description = state.site?.site.description || 'A local-first content system.';
   const publicCopy = state.site?.site.publicCopy;
