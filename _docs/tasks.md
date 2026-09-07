@@ -8,6 +8,12 @@ incomplete, and the piece-generation loop has not been proven end to end. The
 issues below were reopened rather than duplicated and must proceed through
 PM → engineer → QA → remote closure one issue at a time.
 
+Current deployment handoff: fresh Chrome still observes the published build
+from remote commit `9f69b33`, while local `main` is clean at `f10e882` with the
+verified public-detail/gallery fixes. This is a deployment authorization
+boundary, not evidence that the retained CMS records are absent: the same
+routes render populated data against the disposable PostgreSQL runtime.
+
 | Order | Issue | Class / status | Dependencies | Exact next action |
 |---:|---|---|---|---|
 | 1 | [#68](https://github.com/cfornesa/augment-humankind-react-node/issues/68) local rewrite launcher environment/data availability | P0 / COMPLETE / CLOSED | none | Complete; QA PASS, commit `cf9974b`, and remote closure verified. |
