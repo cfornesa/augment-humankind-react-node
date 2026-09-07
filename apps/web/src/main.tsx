@@ -3093,6 +3093,10 @@ function App() {
       });
       return;
     }
+    if (contentFixture === 'error') {
+      setState((current) => ({ ...current, loading: false, error: 'Published content could not be loaded.' }));
+      return;
+    }
     try {
       const blogParams = new URLSearchParams();
       blogParams.set('limit', '25');
