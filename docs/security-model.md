@@ -121,3 +121,9 @@ documentation cannot prove these account-specific controls.
 No secure-MVP claim is valid until the testing strategy passes the controls in
 this document and evidence shows that no secret, live connection, unbounded
 upload, unauthorized mutation, or misleading provider failure path remains.
+
+The artwork-runtime iframe is intentionally opaque, so the server emits
+`Cross-Origin-Resource-Policy: cross-origin` only for the static
+`/piece-runtime/*` bundles it must load. This narrowly scoped exception lets
+the runtime bootstrap after a cold/mobile reload without adding
+`allow-same-origin` or weakening the iframe's no-parent-access sandbox.

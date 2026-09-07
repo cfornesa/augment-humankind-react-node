@@ -93,6 +93,15 @@ export function createApp(
 
   app.disable('x-powered-by');
   app.use(helmet());
+  // Public artwork runtimes execute inside opaque `sandbox="allow-scripts"`
+  // srcdoc frames. Helmet's default same-origin CORP policy blocks their
+  // external runtime bundles because an opaque frame is never same-origin,
+  // even when it is embedded by this application. Keep the sandbox boundary
+  // and relax CORP only for the static runtime assets that it must load.
+  app.use('/piece-runtime', (_request, response, next) => {
+    response.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    next();
+  });
   const allowedOrigins = new Set(config.corsAllowedOrigins || []);
   app.use((request, response, next) => {
     const origin = request.header('origin');

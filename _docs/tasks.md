@@ -34,6 +34,18 @@ refinement, and version review), then #57 (agentic authoring, dependent on
 is the PM/engineer pass for reopened #65, followed by commit/push, manual
 republish, and desktop/mobile Chrome QA.
 
+## Open-issue distillation — #65 mobile runtime follow-up — 2026-09-07
+
+Post-republish desktop verification passed, but a fresh mobile reload exposed
+the underlying runtime boundary defect: the opaque artwork iframe contains the
+`<a-scene>` markup but no A-Frame canvas because Helmet's default
+`Cross-Origin-Resource-Policy: same-origin` blocks the external
+`/piece-runtime/*` bundles from an opaque `sandbox="allow-scripts"` frame.
+This remains within #65. The narrowly scoped server fix emits
+`Cross-Origin-Resource-Policy: cross-origin` only for the static runtime
+assets, then requires commit/push, republish, and renewed desktop/mobile PHP
+comparison. The opaque sandbox remains in place.
+
 ## Open-issue distillation — #65 reopened after stage-sizing QA — 2026-09-07
 
 Fresh post-republish Chrome verification passed the #65 public parity gate.
