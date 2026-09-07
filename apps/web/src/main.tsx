@@ -72,25 +72,6 @@ function safeThemeToken(value: string): string | null {
   return /^-?\d+(?:\.\d+)?\s+(?:\d+(?:\.\d+)?%?)\s+(?:\d+(?:\.\d+)?%?)$/u.test(normalized) ? `hsl(${normalized})` : normalized;
 }
 
-function themeRuntimeDocument(runtime: { css: string; js: string; html: string }): string {
-  const css = runtime.css.replace(/<\/style/giu, '<\\/style');
-  const js = runtime.js.replace(/<\/script/giu, '<\\/script');
-  const html = runtime.html.replace(/<\/script/giu, '<\\/script');
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><style>${css}</style></head><body>${html}<script>window.addEventListener('error',()=>parent.postMessage({type:'theme-runtime-error'},'*'));try{${js}}catch{parent.postMessage({type:'theme-runtime-error'},'*')}</script></body></html>`;
-}
-
-function ThemeRuntimeFrame({ runtime }: { runtime: SiteResponse['site']['themeRuntime'] }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => { if (event.data?.type === 'theme-runtime-error') setFailed(true); };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, []);
-  if (!runtime || runtime.status === 'rejected' || (!runtime.css && !runtime.js && !runtime.html)) return runtime?.status === 'rejected' ? <p className="runtime-piece-status" role="status">Custom site theme is unavailable; the saved runtime exceeded the safe size limit.</p> : null;
-  if (failed) return <p className="runtime-piece-status" role="status">Custom site theme could not be loaded safely; the default theme remains active.</p>;
-  return <section className="theme-runtime" aria-label="Custom site theme"><iframe title="Custom site theme" sandbox="allow-scripts" srcDoc={themeRuntimeDocument(runtime)} onError={() => setFailed(true)} /></section>;
-}
-
 function ThemeControl({ value, onChange }: { value: ThemePreference; onChange: (value: ThemePreference) => void }) {
   const toggle = () => {
     const isDark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -3324,7 +3305,6 @@ function App() {
           </section>
         )}
       </main>
-      {!isAdminRoute && <ThemeRuntimeFrame runtime={state.site?.site.themeRuntime} />}
       <footer className="site-footer"><p>{publicCopyText(publicCopy?.publicArt, ['footer_copy'], publicCopyText(publicCopy?.portfolio, ['footer_copy'], 'Content is served from the configured CMS database.'))}</p></footer>
     </div>
   );
