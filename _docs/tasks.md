@@ -26,6 +26,38 @@ after all other piece content, immediately before the closing footer/page
 boundary. This is a correction to the implementation interpretation, not a
 new backlog item.
 
+## Fresh Chrome/PHP parity recheck — 2026-09-07
+
+Discovery-only evidence from the active Chrome session and the locally
+launched PHP app:
+
+- The published painful-growth collection initially shows only fallback Blog
+  navigation and `Loading public content…`, then hydrates four real records
+  with the preferred slideshow/chooser/list. After hydration its stage actions
+  are visually oversized (`Open immersive view`, `EMBED`, `Copy embed`, and
+  `Share`).
+- The published `/pieces/123` screenshot has no visibly usable artwork stage
+  in the viewport while the oversized `EMBED`/`Copy embed` block dominates.
+  Its AX tree still exposes `View piece details`, both embed actions, Versions
+  before Current version context, and `Download complete piece`. This remains
+  #74/#75 implementation work.
+- PHP exhibit and exhibit-collection archive routes expose search/filter
+  controls, thumbnail-led cards, bounded supporting text, and complete footer
+  navigation. React has populated thumbnails and bounded excerpts but omits
+  the archive controls on those routes and retains the generic CMS footer.
+  PHP The Emerging puts the actual embedded artwork and metadata before the
+  long description; React currently puts the long description before its
+  effectively empty carousel. These findings remain #72/#73/#76/#66.
+- The exact published shell currently exposes only one lower-right light/dark
+  icon; visitor System/Light/Dark pills were not reproduced. Preserve the
+  explicit #66 rule that System is admin-selected initial mode only.
+- Published and local PHP generation entry points require administrator
+  authentication. Without an authenticated browser run, #56's complete
+  create/generate/refine/version-review/preview/accept-reject/draft-recovery
+  matrix remains unverified; #57 remains downstream.
+
+No new issue is warranted; all findings map to existing atomic issues.
+
 ## Exact published URL recheck — 2026-09-07
 
 The exact user URLs were opened without an audit query parameter. Both first
