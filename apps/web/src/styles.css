@@ -105,6 +105,21 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .piece-detail { max-width: none; }
 .piece-detail .runtime-piece { margin-left: -1.5rem; margin-right: -1.5rem; }
 .collection-detail { max-width: 48rem; }
+.collection-surface { margin: 2rem 0; }
+.collection-stage { background: #111; border: 1px solid var(--color-border); color: #fff; min-height: 28rem; padding: 1rem; position: relative; }
+.collection-stage:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.collection-stage-toolbar { align-items: center; display: flex; gap: .6rem; justify-content: space-between; position: absolute; right: 1rem; top: 1rem; z-index: 2; }
+.collection-stage-toolbar .button { background: rgba(0, 0, 0, .78); border-color: rgba(255, 255, 255, .5); color: #fff; min-width: 2.5rem; padding: .4rem .65rem; }
+.collection-stage-counter { background: rgba(0, 0, 0, .78); border: 1px solid rgba(255, 255, 255, .5); padding: .35rem .6rem; }
+.collection-stage-artwork { align-items: center; display: flex; flex-direction: column; justify-content: center; margin: 0; min-height: 24rem; padding: 2.5rem 1rem 4rem; text-align: center; }
+.collection-stage-artwork img { display: block; max-height: 20rem; max-width: min(100%, 48rem); object-fit: contain; width: auto; }
+.collection-stage-artwork figcaption { margin-top: 1rem; }
+.collection-stage-artwork a { color: #fff; }
+.collection-stage-thumbnails { align-items: center; bottom: .75rem; display: flex; gap: .45rem; justify-content: center; left: 1rem; overflow-x: auto; position: absolute; right: 1rem; }
+.collection-stage-thumbnails button { background: rgba(0, 0, 0, .7); border: 2px solid transparent; border-radius: .15rem; color: #fff; min-height: 2.75rem; min-width: 2.75rem; padding: .2rem; }
+.collection-stage-thumbnails button.is-active { border-color: var(--color-accent); }
+.collection-stage-thumbnails .content-thumbnail { border-radius: 0; height: 2.25rem; margin: 0; object-fit: cover; width: 3.25rem; }
+.collection-surface .surface-actions { margin-top: .75rem; }
 .item-list { background: #e7e2d8; list-style: none; margin: 2rem 0; padding: 1rem 1.25rem; }
 .admin-layout { align-items: start; display: grid; gap: 1.5rem; grid-template-columns: minmax(12rem, 0.35fr) minmax(0, 1fr); }
 .admin-layout > * { min-width: 0; }
