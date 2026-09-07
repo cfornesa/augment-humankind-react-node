@@ -517,6 +517,8 @@ function publicVersion(row: ArtPieceVersionRow) {
     generationMode: row.generation_mode == null ? null : String(row.generation_mode),
     generationVendor: row.generation_vendor == null ? null : String(row.generation_vendor),
     generationModel: row.generation_model == null ? null : String(row.generation_model),
+    aiProfileName: row.ai_profile_name == null ? null : String(row.ai_profile_name),
+    aiPersonaName: row.ai_persona_name == null ? null : String(row.ai_persona_name),
     sonicParams,
     validationStatus: row.validation_status == null ? null : String(row.validation_status),
     createdAt: row.created_at == null ? null : String(row.created_at),
@@ -4960,12 +4962,15 @@ export class PublicReadRepository implements AuthRepository {
     if (pieceIds.length === 0) return result;
     const placeholders = pieceIds.map(() => '?').join(', ');
     const [rows] = await this.database.query(`
-      SELECT id, art_piece_id, version_number, prompt, structured_spec,
+      SELECT v.id, v.art_piece_id, v.version_number, v.prompt, v.structured_spec,
              html_code, css_code, generated_code, engine, generation_mode,
-             generation_vendor, generation_model, sonic_params, validation_status, created_at
-        FROM art_piece_versions
-       WHERE art_piece_id IN (${placeholders}) AND is_draft_attempt = 0
-       ORDER BY version_number DESC, created_at DESC, id DESC
+             generation_vendor, generation_model, sonic_params, validation_status, v.created_at,
+             uavs.profile_name AS ai_profile_name, personas.name AS ai_persona_name
+        FROM art_piece_versions v
+        LEFT JOIN user_ai_vendor_settings uavs ON uavs.id = v.ai_profile_id
+        LEFT JOIN ai_personas personas ON personas.id = v.ai_persona_id
+       WHERE v.art_piece_id IN (${placeholders}) AND v.is_draft_attempt = 0
+       ORDER BY v.version_number DESC, v.created_at DESC, v.id DESC
     `, pieceIds);
     for (const row of (Array.isArray(rows) ? rows : []) as ArtPieceVersionRow[]) {
       const pieceId = Number(row.art_piece_id);
