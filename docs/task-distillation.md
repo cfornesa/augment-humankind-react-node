@@ -31,6 +31,16 @@ authenticated generation/refinement/review remains #56/#57. Next ordered
 action is deploy `0aa4ff0`, re-run the piece/embed probes, then PM/engineer
 the complete #65 gallery/detail matrix before advancing to #66.
 
+### Surface-control invariant
+
+The user clarified that PHP-style functional overlays are the end-state for
+all public art surfaces, not just individual pieces. The #65 matrix must
+therefore verify the appropriate in-surface controls, gallery navigation,
+thumbnail/media actions, immersive links, fullscreen/sound/download behavior,
+and embed behavior for pieces, piece collections, exhibit collections,
+exhibits, immersive routes, and embeddable routes. A generic page-level action
+row is not sufficient evidence of parity.
+
 ## Current audit continuation — live Chrome parity audit, 2026-09-07
 
 The current cache-busted Chrome session and launched PHP reference produce this
