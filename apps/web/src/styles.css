@@ -44,6 +44,10 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .piece-detail > .page-kind { order: 2; }
 .piece-detail > .runtime-piece { order: 3; }
 .piece-detail > .surface-actions { order: 4; }
+.piece-detail > .surface-actions { display: contents; }
+.piece-detail > .surface-actions > .surface-actions { order: 4; }
+.piece-detail > .surface-actions > .embed-code-panel { order: 4.5; }
+.piece-detail > .surface-actions > .piece-versions { order: 6.5; }
 .piece-detail > .piece-context { order: 5; }
 .piece-detail > .section-content { order: 6; }
 .piece-detail > .button, .piece-detail > .comments { order: 7; }
