@@ -28,6 +28,11 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .page-list { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
 .page-card { background: color-mix(in srgb, var(--color-background) 88%, var(--color-foreground)); min-height: 12rem; padding: 1.5rem; }
 .content-thumbnail { display: block; width: min(100%, 32rem); max-height: 18rem; object-fit: cover; border-radius: 0.5rem; margin-bottom: 1rem; }
+.catalog-filters { align-items: end; display: grid; gap: .5rem 1rem; grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1fr); margin: 1.5rem 0; max-width: 42rem; }
+.catalog-filters label { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.catalog-filters input, .catalog-filters select { min-width: 0; }
+.catalog-loading-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.5rem; }
+.catalog-loading-grid span { aspect-ratio: 16 / 10; background: var(--color-secondary); opacity: .55; }
 .piece-runtime { margin: 1.5rem 0; }
 .piece-runtime-frame { display: block; width: 100%; min-height: 28rem; border: 1px solid #d7d0c4; border-radius: 0.75rem; background: #fff; }
 .piece-stage-controls { left: 1rem; margin: 0; position: absolute; right: 1rem; top: 1rem; z-index: 2; }

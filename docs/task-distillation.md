@@ -216,6 +216,16 @@ section before the closing page boundary/footer. No new issue is warranted.
 
 ## Latest user correction — piece action and version ordering — 2026-09-07
 
+The latest clarification supersedes any accidental implementation drift: the
+piece action row belongs under the stage and remains visually secondary. Keep
+the functional Share action alongside the single Embed/copy-embed action; do
+not make either action a prominent panel or move it above the stage. The
+Versions section belongs under all other piece content as the final piece
+content immediately before the surrounding page/footer boundary—not above the
+description, stage, or supporting context. This is a refinement of existing
+#74/#75 acceptance criteria, not permission to broaden the current #72 catalog
+implementation.
+
 The current piece-surface distillation is corrected as follows: keep Embed and
 Share under the stage as compact, visually subordinate actions. Embed copies
 the iframe code, while Share must use Web Share when available and a copy
