@@ -14,6 +14,13 @@ source fix sets `Cross-Origin-Resource-Policy: cross-origin` only on
 iframe sandbox. It requires commit/push, manual republish, and fresh desktop
 and mobile verification.
 
+The header fix reached production but the valid A-Frame piece still falls
+back. Commit `e5802f9` now relays only a bounded first line of the isolated
+runtime error into the visible fallback, allowing the next deployed check to
+identify the remaining bootstrap defect without exposing generated source or
+weakening the sandbox. Replit sync/republish is the current verification
+boundary.
+
 The active Chrome session was used to inspect both the published React app and
 the launched PHP reference. This is a reconciliation pass, not proof of
 completion:

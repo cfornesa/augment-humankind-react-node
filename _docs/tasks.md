@@ -46,6 +46,12 @@ This remains within #65. The narrowly scoped server fix emits
 assets, then requires commit/push, republish, and renewed desktop/mobile PHP
 comparison. The opaque sandbox remains in place.
 
+The deployed artifact still falls back on a valid `/pieces/123` render after
+that header fix, so the next issue-scoped source change is commit `e5802f9`.
+It preserves a bounded first-line runtime error in the fallback instead of
+discarding the iframe's diagnostic message. Replit must consume this commit
+before the exact A-Frame bootstrap failure can be fixed and reverified.
+
 ## Open-issue distillation — #65 reopened after stage-sizing QA — 2026-09-07
 
 Fresh post-republish Chrome verification passed the #65 public parity gate.
