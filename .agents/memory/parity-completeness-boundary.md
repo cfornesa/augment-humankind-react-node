@@ -7,6 +7,13 @@ same applies to workflow and visual contracts: a protected endpoint or generic
 form does not establish parity with a dedicated public gallery or admin
 console.
 
+For this project, “parity” means full-stack parity by default: preserve the
+PHP capability in the React/Node context and preserve the PHP interaction and
+visual intent unless an intentional improvement is documented. Functional
+route/API coverage and styling/layout resemblance are separate evidence
+requirements, and a route is not complete while either side is materially
+missing.
+
 The 2026-09-06 audit found three separate work streams: public route/gallery
 behavior (#65), public design system plus a local visitor-controlled
 light/dark/system preference (#66), and operator-console IA/workflow/visual
