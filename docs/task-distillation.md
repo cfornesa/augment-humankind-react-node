@@ -18,7 +18,7 @@ portfolio data, so deployed and local runtime state must be verified separately.
 | 1 | [#68](https://github.com/cfornesa/augment-humankind-react-node/issues/68) | workflow/infrastructure-defect / COMPLETE / CLOSED / P0 | none | Complete; QA PASS, commit `cf9974b`, and remote closure verified. |
 | 2 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) | implementation/verification defect / COMPLETE / CLOSED | none (formerly #68) | Complete; QA PASS, commit `02b80c3`, and remote closure verified. |
 | 3 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | implementation/verification defect / COMPLETE / CLOSED | #65, #68 | Complete; QA PASS, commit `334035c`, and remote closure verified. |
-| 4 | [#67](https://github.com/cfornesa/augment-humankind-react-node/issues/67) | implementation/verification defect / OPEN / REOPENED | #66, #68 | Reconcile all legacy admin GET routes and authenticated workflows. |
+| 4 | [#67](https://github.com/cfornesa/augment-humankind-react-node/issues/67) | implementation/verification defect / IN PROGRESS / REOPENED | #66, #68 | QA: run authenticated representative workflows with isolated fixtures before closure. |
 
 ### Duplicate and blocker report
 
