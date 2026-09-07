@@ -14,6 +14,19 @@ media fallback states, and collection immersive/embed actions while retaining
 the ordered detail cards. Source checks pass; deployment and live visual QA
 remain required before #76 can close.
 
+### Post-republish correction
+
+The published collection slideshow is now confirmed as a valuable React
+improvement and must be retained alongside the ordered list. However, its
+`/immersive/collections/*` route still keeps the public shell and renders the
+portfolio surface beneath the isolated collection view, while a dedicated
+`/embed/collections/*` route is absent and the collection embed action points
+to the immersive route. These are #76 implementation defects. Separately,
+published portfolio card links compute as browser-default blue/underlined/bold
+while PHP artwork links use ivory, non-underlined Lora; this is already covered
+by #66's visual-system scope. The current published piece A-Frame canvas is
+healthy, so the earlier glitch is historical for `0d0fdba`.
+
 ## Republished Chrome/PHP recheck — 2026-09-07
 
 The user-confirmed republish was inspected in Chrome and compared directly

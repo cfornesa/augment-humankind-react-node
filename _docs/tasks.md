@@ -2,6 +2,33 @@
 
 ## Task-distillation manifest — 2026-09-07
 
+## Latest post-republish distillation — 2026-09-07
+
+The user confirmed `0d0fdba` was successfully republished. Fresh Chrome
+comparison with the launched PHP reference produced this ordered update:
+
+- **#76 remains open:** the platform collection now has a useful real-CMS
+  slideshow with thumbnails, arrow/keyboard navigation, chooser tabs, and the
+  ordered list below it. Preserve both views. Its immersive collection route
+  still incorrectly retains the public shell and falls through into the
+  portfolio page, and there is no dedicated `/embed/collections/*` route; the
+  collection embed action currently points at the immersive route.
+- **#66 remains open:** published portfolio card links still compute as
+  browser-default blue/underlined/bold (`rgb(0, 0, 238)`), while the PHP
+  artwork-card links are ivory, non-underlined, normal-weight Lora
+  (`rgb(232, 221, 191)`). This is the user's reported regular-blue-link gap.
+- **#74's former live failure is not reproduced:** published `/pieces/123`
+  now shows a live A-Frame canvas and required controls without application
+  console errors; the extension warning is non-actionable. The issue remains
+  closed.
+- **Theme semantics are correct in the current artifact:** only the lower-right
+  light/dark icon is exposed; System remains an admin-selected initial mode,
+  not a visitor-facing third button.
+
+GitHub comments were added to #76 and #66. No duplicate issue is warranted;
+the next implementation unit is #76's isolated collection/embed correction,
+followed by #66's shared visual-link/token pass under the existing PM gates.
+
 The current actionable parity manifest is reconciled to existing GitHub issues;
 no duplicate issue is warranted:
 
