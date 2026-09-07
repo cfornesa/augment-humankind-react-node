@@ -215,6 +215,7 @@ body { background: var(--color-background); }
 .page-card, .content-card, .post-card, .piece-card, .collection-card, .exhibit-card { border: 3px solid var(--color-border); box-shadow: 6px 6px 0 var(--color-border); min-height: 0; padding: 1.25rem; }
 .page-card h3 { font-weight: 700; }
 .content-thumbnail { aspect-ratio: 16 / 10; background: var(--color-secondary); border: 0; border-radius: 0; max-height: none; object-fit: cover; width: 100%; }
+.thumbnail-placeholder { align-items: center; color: var(--color-muted-foreground); display: flex; font-family: system-ui, sans-serif; font-size: .78rem; letter-spacing: .08em; justify-content: center; text-transform: uppercase; }
 .collection-items .page-card, .exhibit-card { display: flex; flex-direction: column; }
 .piece-versions { border-top: 3px solid var(--color-border); margin: 2rem 0; padding-top: 1rem; }
 .piece-versions h3 { margin-top: 0; }
