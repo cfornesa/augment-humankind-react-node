@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { sanitizeRichHtml } from './rich-content.js';
-import { excerptText } from './artwork-utils.js';
+import { excerptText as boundedText } from './artwork-utils.js';
 import { bindStreamLifecycle, deviceAvailability, permissionFailure } from './immersive-device.js';
 import { resolveApiUrl, resolveSafeImageUrl } from './origin.js';
 import { computeDiffLines } from './artwork-utils.js';
@@ -11,6 +11,10 @@ import { effectiveThemeMode, readStoredThemePreference, type ThemePreference, wr
 
 const configuredApiOrigin = (import.meta.env.VITE_API_ORIGIN || '').trim().replace(/\/$/u, '');
 const apiOriginUrl = (path: string): string => resolveApiUrl(path, configuredApiOrigin);
+// Public gallery cards and supporting portfolio surfaces should expose a
+// useful summary, not the entire CMS description. Explicit longer limits are
+// still available for version prompts where the extra context is intentional.
+const excerptText = (value: string | null | undefined, maxLength = 140): string => boundedText(value, maxLength);
 const fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
   if (!configuredApiOrigin) return window.fetch(input, init);
   const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -393,6 +397,12 @@ function nativeCollectionThumbnailUrl(collection: NativeCollection): string | nu
   return collection.thumbnailValue ? safeImageUrl(collection.thumbnailValue) : collection.exhibits?.[0] ? exhibitThumbnailUrl(collection.exhibits[0]) : null;
 }
 
+function GalleryThumbnail({ url, alt }: { url: string | null; alt: string }) {
+  return url
+    ? <img className="content-thumbnail" src={url} alt={alt} loading="lazy" />
+    : <div className="content-thumbnail thumbnail-placeholder" role="img" aria-label={`${alt} thumbnail unavailable`}>Thumbnail unavailable</div>;
+}
+
 function safeHref(value: string | null): string | null {
   if (!value) return null;
   try {
@@ -601,7 +611,7 @@ function CollectionItems({ items, pieces }: { items: CollectionItem[]; pieces: A
   return <div className="page-list collection-items">{items.map((item) => {
     const piece = item.itemType === 'art_piece' ? pieces.find((candidate) => candidate.id === item.itemId) : null;
     const mediaAsset = item.itemType === 'media_asset' ? apiOriginUrl(`/api/media-assets/${item.itemId}`) : null;
-    return <article className="page-card" key={`${item.itemType}-${item.itemId}`}>{piece ? <>{safeImageUrl(piece.thumbnailUrl) && <img className="content-thumbnail" src={safeImageUrl(piece.thumbnailUrl)!} alt={piece.thumbnailAltText || piece.title || 'Art piece'} loading="lazy" />}<p className="page-kind">{piece.engine || 'Art piece'} · {piece.versionCount} versions</p><h3><a href={`/pieces/${piece.id}`}>{piece.title || 'Untitled piece'}</a></h3>{piece.description && <p>{excerptText(piece.description)}</p>}</> : mediaAsset ? <><img className="content-thumbnail" src={mediaAsset} alt={`Collection media asset ${item.itemId}`} loading="lazy" /><h3><a href={mediaAsset}>Media asset #{item.itemId}</a></h3></> : <p>{item.itemType} #{item.itemId}</p>}</article>;
+    return <article className="page-card" key={`${item.itemType}-${item.itemId}`}>{piece ? <><GalleryThumbnail url={safeImageUrl(piece.thumbnailUrl)} alt={piece.thumbnailAltText || piece.title || 'Art piece'} /><p className="page-kind">{piece.engine || 'Art piece'} · {piece.versionCount} versions</p><h3><a href={`/pieces/${piece.id}`}>{piece.title || 'Untitled piece'}</a></h3>{piece.description && <p>{excerptText(piece.description)}</p>}</> : mediaAsset ? <><GalleryThumbnail url={mediaAsset} alt={`Collection media asset ${item.itemId}`} /><h3><a href={mediaAsset}>Media asset #{item.itemId}</a></h3></> : <p>{item.itemType} #{item.itemId}</p>}</article>;
   })}</div>;
 }
 
@@ -622,7 +632,7 @@ function PublicPieceVersions({ pieceId, currentVersionNumber }: { pieceId: numbe
 
 function NativeCollectionItems({ items }: { items: NonNullable<NativeCollection['exhibits']> }) {
   if (items.length === 0) return <p className="empty-state">This collection has no exhibits.</p>;
-  return <div className="page-list exhibit-collection-items">{items.map((item) => <article className="page-card" key={item.id}>{exhibitThumbnailUrl(item) && <img className="content-thumbnail" src={exhibitThumbnailUrl(item)!} alt={item.title || 'Exhibit'} loading="lazy" />}<p className="page-kind">Exhibit</p><h3><a href={`/portfolio/exhibit/${item.slug}`}>{item.title || 'Untitled exhibit'}</a></h3>{item.description && <p>{excerptText(item.description)}</p>}</article>)}</div>;
+  return <div className="page-list exhibit-collection-items">{items.map((item) => <article className="page-card" key={item.id}><GalleryThumbnail url={exhibitThumbnailUrl(item)} alt={item.title || 'Exhibit'} /><p className="page-kind">Exhibit</p><h3><a href={`/portfolio/exhibit/${item.slug}`}>{item.title || 'Untitled exhibit'}</a></h3>{item.description && <p>{excerptText(item.description)}</p>}</article>)}</div>;
 }
 
 function ProfileView({ profile }: { profile: PublicProfile | null }) {
