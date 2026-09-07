@@ -109,6 +109,12 @@ window.addEventListener('unhandledrejection', (event) => {
   showPieceError(reason || 'Unhandled promise rejection');
 });
 const pieceContext = window.CREATR_PIECE_CONTEXT || {};
+// The runtime is loaded by a separate classic script in an opaque srcdoc
+// frame. Pass the render contract through window so it remains available
+// regardless of how the browser scopes top-level bindings between scripts.
+const PIECE_ENGINE = typeof window.PIECE_ENGINE === 'string' ? window.PIECE_ENGINE : (window.__CREATR_RUNTIME_CONFIG?.engine || 'custom');
+const PIECE_CODE = typeof window.PIECE_CODE === 'string' ? window.PIECE_CODE : (window.__CREATR_RUNTIME_CONFIG?.code || '');
+const PIECE_ID = window.PIECE_ID ?? window.__CREATR_RUNTIME_CONFIG?.id ?? null;
 const pieceDisableMotion = pieceContext.disableMotion === true;
 
 // Movement sonification (Tone.js, via the shared CreatrSonicController
