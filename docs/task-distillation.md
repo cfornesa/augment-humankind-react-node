@@ -1,5 +1,35 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Criterion-ready atomic handoff — current goal
+
+The active goal is decomposed into these existing issues, in dependency order:
+
+1. **#72 catalog/listing parity:** real CMS records, thumbnail-led bounded
+   cards, canonical links, progressive/gallery navigation, truthful loading and
+   empty/error states, responsive keyboard behavior.
+2. **#73 detail presentation:** PHP ordering for return navigation,
+   title/metadata, media surface, concise context, and long text; supported
+   actions and comments remain functional.
+3. **#74 ordinary piece runtime:** real inner scene/canvas readiness, compact
+   in-stage controls, compact secondary Embed and functional Share below the
+   stage, no redundant outer actions, final Versions section, and PHP footer.
+4. **#75 isolated piece routes:** artwork-only immersive/embed surfaces,
+   correct iframe-copy action, viewport-safe stage, and no leaked shell/Site
+   content/footer/detail link.
+5. **#76 collection/exhibit media:** preserve the preferred React slideshow,
+   chooser, keyboard navigation, and ordered list while completing real media,
+   thumbnails, captions, controls, and isolated routes.
+6. **#66 shared visual system:** PHP visual tokens/layout/footer/navigation,
+   admin-selected initial theme, and one lower-right light/dark icon only.
+7. **#77 account surface:** rightmost desktop Account/profile affordance and
+   session-aware profile photo/actions.
+8. **#56 → #57 authoring:** complete authenticated generation/refinement,
+   selected-version review, preview, accept/reject, recoverable failures, then
+   plan-preview-approve targeted editing.
+
+Each item has an existing GitHub issue, acceptance scope, and next action;
+none is a newly discovered duplicate. #57 remains dependency-blocked by #56.
+
 ## Exact published URL recheck — 2026-09-07
 
 Opening the exact user URLs without query parameters reproduces the loading
