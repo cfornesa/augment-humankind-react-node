@@ -67,6 +67,10 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .exhibit-media-item figcaption { margin-top: .25rem; color: #686d64; }
 .surface-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.25rem 0; }
 .surface-actions .status { padding: 0; }
+.embed-code-panel { background: var(--color-panel); border: 3px solid var(--color-border); box-shadow: 4px 4px 0 var(--color-border); display: grid; gap: .65rem; margin: 1rem 0 1.5rem; max-width: 52rem; padding: 1rem; }
+.embed-code-panel h3 { margin: 0; }
+.embed-code-panel label { font-family: system-ui, sans-serif; font-size: .85rem; font-weight: 700; }
+.embed-code-panel textarea { background: var(--color-background); border: 2px solid var(--color-border); color: var(--color-foreground); font: .8rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 6rem; padding: .65rem; resize: vertical; width: 100%; }
 .exhibit-carousel { border: 1px solid var(--color-border); margin: 2rem 0; padding: 1rem; }
 .exhibit-carousel:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
 .exhibit-carousel-title { color: var(--color-muted); font-family: system-ui, sans-serif; font-size: .85rem; font-weight: 700; min-height: 1.4rem; }
