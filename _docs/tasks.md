@@ -1,5 +1,37 @@
 # Augment Humankind Rewrite Task Map
 
+## Open-issue distillation — fresh Chrome/PHP re-audit — 2026-09-07
+
+The user-reported parity failures remain actionable. Fresh Chrome inspection of
+the published React routes and the launched PHP application found:
+
+- React `/collections/painful-growth-mistral-vibe` hydrates four retained CMS
+  pieces with thumbnails and links, but the collection/detail presentation is
+  not yet equivalent to the PHP compact gallery/card treatment and must be
+  verified across the portfolio gallery and exhibit surfaces rather than only
+  the one direct route.
+- React `/pieces/123` exposes the expected metadata and controls, but its
+  isolated runtime still renders a small intrinsic canvas in the upper-left of
+  a large black stage. PHP fills the stage and exposes its camera/screenshot,
+  download, VR, sound, hand, and fullscreen controls around the live artwork.
+  The latest local fix is commit `839652e`; it is not yet published.
+- PHP `/portfolio` visibly provides compact thumbnail/text cards for native
+  exhibit collections, exhibits, platform collections, and platform pieces,
+  progressive `See More` loading, and one lower-right dark-mode icon. React
+  must preserve that compact gallery behavior and must not expose visitor
+  System/Light/Dark pills; `system` is only the admin-selected initial mode.
+- PHP `/pieces/123` confirms the complete piece surface: stage controls,
+  immersive/VR link, embed action, prompt/context, version history, and live
+  artwork. React needs a criterion-level comparison of each action, not only
+  route/DOM presence.
+
+Reconciled order remains #65 (runtime/gallery route parity), then #66
+(configured PHP visual/theme parity), then #56 (authenticated generation,
+refinement, and version review), then #57 (agentic authoring, dependent on
+#56). No duplicate issue or Docker service is warranted. The exact next action
+is the PM/engineer pass for reopened #65, followed by commit/push, manual
+republish, and desktop/mobile Chrome QA.
+
 ## Open-issue distillation — #65 reopened after stage-sizing QA — 2026-09-07
 
 Fresh post-republish Chrome verification passed the #65 public parity gate.
