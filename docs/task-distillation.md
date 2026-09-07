@@ -1,23 +1,63 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
-## Current audit continuation — deployment gate rechecked, 2026-09-07
+## Current audit continuation — fresh user-reported parity re-audit, 2026-09-07
 
-Fresh Chrome recheck against the user-specified routes still reproduces the
-same split state. `/collections/painful-growth-mistral-vibe` eventually
-hydrates four real CMS cards after a prolonged loading surface, while
-`/pieces/123` loads the title/version metadata but leaves a broken blank
-interactive iframe. `https://augmenthumankind.com/piece-runtime/piece-runtime.js`
-still returns the 580-byte SPA shell rather than JavaScript. The published
-artifact therefore has not consumed the source runtime fix in `a9b4eb1` or the
-reconciliation commit `a83d63f`.
+The user-reported failure remains materially valid at the visual layer. Fresh
+Chrome confirms real retained CMS data on the published collection and piece
+routes, but the React shell is generic black/editorial styling rather than the
+PHP reference's configured celestial runtime. The PHP collection visibly
+provides a star/nebula field, script-style collection title, configured
+logo/navigation arrangement, blue framed gallery, and icon theme control;
+React currently lacks those visual/runtime effects. The collection reached
+four real CMS cards within the observed 2.5-second audit window, so missing
+database content is not the primary current defect.
 
-Replit's Git panel still reports `last fetched` approximately 49 minutes ago;
-its published status is older than the pushed source. This is the same
-deployment verification boundary, not a new product issue: #65 owns the public
-route/runtime contract, #66 owns configured theme parity, and #56/#57 own
-generation/review. Exact next action is still manual Replit `Sync Changes`/Pull
-through `a83d63f`, followed by Republish, then fresh desktop/mobile Chrome QA.
-No duplicate issue or Docker issue is warranted.
+The published React shell exposes only the lower-right light/dark icon toggle;
+System/Light/Dark pills were not present in this audit. System therefore stays
+an admin-chosen initial mode, not a visitor-facing third option. No duplicate
+issue is needed. The isolated piece stage is a separate reopened #65 finding:
+the valid runtime renders at intrinsic width in the upper-left instead of
+filling the responsive PHP stage. #65 therefore precedes #66 in the manifest.
+
+### Reconciled ordered manifest
+
+| Order | Issue | Classification / status | Dependencies | Criterion-ready next action |
+|---:|---|---|---|---|
+| 1 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) | implementation-defect / OPEN / reopened | none | Finish responsive isolated-stage sizing; deploy and verify the rendered A-Frame stage against PHP at desktop/mobile sizes. |
+| 2 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | implementation-defect / OPEN / queued | #65 | Apply the configured PHP visual runtime and tokens across public pages; preserve the single icon toggle and admin-selected default; verify PHP desktop/mobile and reduced-motion behavior. |
+| 3 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) | implementation-defect / OPEN | #66, #67 | PM-groom and browser-verify authenticated PHP generation, refinement, version selection, preview, and recoverable review. |
+| 4 | [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) | dependency-blocked / OPEN | #56 | Start only after #56 passes; then groom plan-preview-approve and targeted layer editing. |
+
+### Duplicate, blocker, and boundary report
+
+- The visual mismatch is already covered by #66; no new issue was created.
+- Public route/content and isolated runtime work is owned by reopened #65; the
+  current evidence proves the runtime starts but contradicts responsive stage
+  sizing parity.
+- Generation/refinement and agentic authoring remain owned by #56/#57 and are
+  not being omitted.
+- The worktree contains an uncommitted #66 runtime-theme implementation;
+  GitHub `main` and the published artifact have not consumed it. Commit/push
+  and Replit sync/republish are explicit deployment gates.
+- Docker Desktop is running, but neither repo exposes an applicable Compose
+  service for this pass; no container issue was found.
+
+## Current audit continuation — #65 closed after post-republish QA, 2026-09-07
+
+The user-confirmed republish consumed the runtime changes. Fresh Chrome and
+direct HTTP verification now show the public collection, piece, immersive,
+embed, and portfolio routes hydrated with retained CMS content. The isolated
+piece runtime renders artwork; `/piece-runtime/piece-runtime.js` returns
+JavaScript (`text/javascript`, 158399 bytes), and the piece stage exposes the
+PHP-equivalent control/context contract. Portfolio progressive loading and the
+icon-only visitor theme toggle were also exercised. GitHub #65 received a
+criterion-level `QA: PASS` and is closed; the remote closed state was verified.
+
+This resolves the public route/gallery/runtime issue, not the entire parity
+goal. The ordered manifest remains #66 (configured visual system/theme), #56
+(generation/refinement/version review), and #57 (plan-preview-approve editing).
+The next task must begin with PM grooming for #66; no duplicate or Docker issue
+is warranted.
 
 ## Current audit continuation — fresh live Chrome failure investigation, 2026-09-07
 
