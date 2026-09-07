@@ -38,8 +38,8 @@ This is the authoritative durable-memory index for the React/Node rewrite.
   interaction intent, each requiring its own browser evidence.
 - [User-directed parity adaptations](user-directed-parity-adaptations.md) —
   preserve useful React gallery enhancements while enforcing the owner’s
-  stage-first controls, bounded cards, theme semantics, and artwork-only embed
-  composition.
+  stage-first controls, bounded cards, theme semantics, artwork-only embed
+  composition, and inner-canvas runtime readiness.
 
 Current decision: Replit with PostgreSQL is the approved primary architecture.
 Account-specific Replit deployment evidence is a later release-verification
