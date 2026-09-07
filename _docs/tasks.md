@@ -19,6 +19,13 @@ inside it, Embed and Share must remain compact actions below it, redundant
 outer actions must be removed, and Versions must be the final piece-content
 section after the other content. No new issue is warranted.
 
+Credential-free runtime diagnostics strengthen the #74 boundary: the
+published render API returns the expected A-Frame HTML, generated code, and
+two media records, and the published runtime assets all return JavaScript
+200s. The browser still exposes no inner scene/canvas. QA must inspect iframe
+DOM/canvas readiness and runtime error messages rather than treating API or
+asset HTTP success as proof that the artwork works.
+
 ## Current live PHP/React audit — 2026-09-07
 
 Fresh Chrome sessions were opened for the published React routes and the

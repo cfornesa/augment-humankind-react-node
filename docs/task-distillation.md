@@ -15,6 +15,13 @@ retain compact Embed and Share below it, remove only redundant outer actions,
 and place Versions after every other piece-content section. No duplicate issue
 is warranted.
 
+Credential-free HTTP diagnostics show the render API returns A-Frame HTML,
+generated code, two media records, and version 3; the published runtime
+bundles also return JavaScript 200 responses. The browser iframe nevertheless
+has no inner scene/canvas. This makes iframe DOM/canvas readiness and runtime
+error capture mandatory #74 QA evidence; API and asset status alone are
+insufficient.
+
 ## Current live PHP/React audit — 2026-09-07
 
 Fresh Chrome sessions compared the published React collection, piece, exhibit,
