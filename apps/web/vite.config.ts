@@ -28,12 +28,10 @@ function legacyRedirectPlugin() {
         const post = path.match(/^\/posts\/(\d+)$/);
         const legacyCategory = path.match(/^\/categories\/([a-z0-9-]+)$/);
         const category = path.match(/^\/portfolio\/category\/([a-z0-9-]+)$/);
-        const immersiveExhibit = path.match(/^\/immersive\/exhibits\/([a-z0-9-]+)$/);
         const target = fixedTarget
           || (post ? `/blog/posts/${post[1]}` : null)
           || (legacyCategory ? `/blog/category/${encodeURIComponent(legacyCategory[1])}` : null)
-          || (category ? `/portfolio/art-media/${encodeURIComponent(category[1])}` : null)
-          || (immersiveExhibit ? `/immersive/collections/${encodeURIComponent(immersiveExhibit[1])}` : null);
+          || (category ? `/portfolio/art-media/${encodeURIComponent(category[1])}` : null);
         if (!target) {
           next();
           return;
