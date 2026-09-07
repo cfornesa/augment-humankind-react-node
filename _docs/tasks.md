@@ -2,6 +2,32 @@
 
 ## Task-distillation manifest — 2026-09-07
 
+## Fresh republished Chrome/PHP discrepancy update — 2026-09-07
+
+After the user confirmed `508d51c` was republished, fresh Chrome comparison
+with the launched PHP app added two criterion-level findings to the existing
+manifest:
+
+- **#66 shared visual-system scope:** React's public shell currently ends with
+  the generic CMS-database footer message and lacks the PHP footer attribution
+  and footer navigation content. This is shared shell parity, not a new issue.
+- **#65 public art-surface scope:** React's Beating HeART stage exposes
+  text-labelled controls (`Screenshot`, `Immersive / VR`, `Download`,
+  `Fullscreen`, and `Interaction guide`) while PHP uses compact icon controls
+  with accessible labels. The controls must retain their behavior while
+  matching the PHP icon affordance and in-stage placement.
+
+The published collection now hydrates four real CMS pieces and the published
+piece now exposes a live stage in this audit, so the earlier “nothing real”
+and glitch symptoms are not reproduced. Existing visual and functional parity
+issues remain open under #65/#66; no duplicate issue is warranted.
+
+The same accessibility-tree comparison shows duplicated piece heading and
+description content: React presents the title/description in the detail
+wrapper and repeats the piece heading inside the runtime surface, while PHP
+presents the title/description once before the stage. This is added to #65's
+piece composition/order acceptance; no new issue is warranted.
+
 ## Latest post-republish distillation — 2026-09-07
 
 The user confirmed `0d0fdba` was successfully republished. Fresh Chrome
