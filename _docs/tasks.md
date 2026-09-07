@@ -1,6 +1,6 @@
 # Augment Humankind Rewrite Task Map
 
-## Open-issue distillation — 2026-09-07 (live detail/runtime parity re-audit)
+## Open-issue distillation — 2026-09-07 (Chrome/PHP comparison after republish)
 
 GitHub is the remote status authority. A fresh Chrome audit contradicted the
 prior closure evidence: live public detail routes still fail or remain visually
@@ -10,11 +10,10 @@ PM → engineer → QA → remote closure one issue at a time.
 
 Current deployment handoff: fresh Chrome verifies the published collection,
 piece, navigation, theme-toggle, and exhibit-collection thumbnail surfaces,
-but still observes the prior artifact for the newly restored immersive exhibit
-route (`/immersive/exhibits/{slug}` redirects to the collection surface).
-Local `main` is clean at `3679f23`, which includes the route implementation and
-removes both conflicting redirect rules. This remains a deployment-sync
-boundary, not evidence that the retained CMS records are absent.
+but the PHP comparison still finds bounded-excerpt, piece-stage-control, and
+configured-theme-runtime parity gaps. The custom domain also still observes
+the prior artifact for `/immersive/exhibits/{slug}`. Local `main` is clean at
+`626be3f`; source/tests are not evidence that this exact revision is live.
 
 | Order | Issue | Class / status | Dependencies | Exact next action |
 |---:|---|---|---|---|
