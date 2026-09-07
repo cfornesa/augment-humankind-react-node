@@ -1,5 +1,20 @@
 # Augment Humankind Rewrite Task Map
 
+## Open-issue distillation — fresh live runtime failure investigation — 2026-09-07
+
+Fresh Chrome evidence supersedes the earlier live-pass wording: the published
+collection API and DOM contain the four real CMS cards, but the initial route
+shows a prolonged loading state and remains visually far from the PHP gallery.
+The published piece API/render payload is real, yet `/pieces/123` displays a
+white/broken isolated iframe because the A-Frame/THREE runtime bootstrap and
+PHP stage controls are not present. The collection comments resource is a
+known disabled-comments 404 and must remain optional in the deployed artifact.
+
+The ordered work remains #65 → #66 → #56 → #57. No duplicate issue is needed.
+`919176e` is verified locally but remains one commit ahead of `origin/main`, so
+its live excerpt/context behavior is not yet proven. Manual sync/publish is a
+deployment gate, not evidence of completion.
+
 ## Open-issue distillation — 2026-09-07 (Chrome/PHP comparison after republish)
 
 GitHub is the remote status authority. A fresh Chrome audit contradicted the

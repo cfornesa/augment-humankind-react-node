@@ -1,5 +1,53 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Current audit continuation — fresh live Chrome failure investigation, 2026-09-07
+
+Fresh Chrome inspection of the published custom domain and the local PHP
+reference refines, rather than narrows, the open parity work. The collection
+API returns the real four-item CMS collection and the live DOM eventually
+contains four image-backed cards (piece IDs 48–51), but the first several
+seconds present only `Loading public content…`, and the visual treatment is
+still a generic black/editorial shell rather than the PHP portfolio surface.
+The collection comments endpoint returns 404 because comments are disabled;
+the current source has the optional-resource boundary fix, but the deployed
+artifact must be verified against the current revision.
+
+The live `/pieces/123` API and render API both return real data. Chrome shows
+the detail metadata and an iframe, but the iframe is a white/broken surface.
+The render payload is an A-Frame scene with a GLB and image assets and
+generated code that expects AFRAME/THREE; the current isolated document does
+not provide the PHP stage runtime/library bootstrap. The PHP reference also
+has screenshot, download variants, immersive/VR, sound, controls, hand-guide,
+fullscreen, prompt/profile/persona/sound context, and version presentation,
+which remain absent or incomplete in React.
+
+### Fresh ordered manifest
+
+| Order | Issue | Classification / status | Dependencies | Exact next action |
+|---:|---|---|---|---|
+| 1 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) | implementation-defect plus deployment verification boundary / OPEN / REOPENED / P0 | none | PM: groom the complete public detail contract: optional-resource loading, real collection hydration, bounded gallery cards, working isolated A-Frame/runtime bootstrap, PHP piece-stage controls/metadata, and populated/empty/error browser evidence. |
+| 2 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | implementation-defect / OPEN / REOPENED / P1 | #65 | PM: groom the admin-configured celestial visual runtime, PHP-derived layout/background, and single lower-right visitor icon toggle; do not restore public System/Light/Dark pills. |
+| 3 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) | implementation-defect / OPEN / REOPENED / P1 | #65, #67 | PM: groom and browser-verify the complete authenticated PHP generation/refinement/version-review workflow. |
+| 4 | [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) | dependency-blocked / OPEN / REOPENED / P1 | #56 | Remains downstream until #56’s generation/review boundary is verified. |
+
+### Fresh duplicate and blocker report
+
+- No new issue is needed. The broken piece runtime, detail loading, collection
+  hydration/gallery contract, and piece-stage parity are all within #65;
+  configured visual/runtime-theme work is #66; generation/review is #56 and
+  #57.
+- The live comments 404 is an implementation boundary only when it can reject
+  primary content; the current source fix must be proven in the deployed
+  artifact. It is not a schema or production-data problem.
+- The blank iframe is an implementation defect, not a harmless browser
+  limitation: the published render payload is present, but the isolated
+  runtime has no usable A-Frame/THREE bootstrap and no explicit failure state
+  for this case.
+- The source commit `919176e` remains local-only (`main` is one commit ahead
+  of `origin/main`), so live verification of its prompt metadata and excerpt
+  fixes is still a deployment boundary. Manual Replit sync/publish must not be
+  silently inferred from local tests.
+
 ## Current audit continuation — Chrome/PHP comparison after user-initiated republish, 2026-09-07
 
 Fresh Chrome and the launched PHP reference were compared again after the
