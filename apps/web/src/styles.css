@@ -197,6 +197,13 @@ body { background: var(--color-background); }
 .page-card h3 { font-weight: 700; }
 .content-thumbnail { aspect-ratio: 16 / 10; background: var(--color-secondary); border: 0; border-radius: 0; max-height: none; object-fit: cover; width: 100%; }
 .collection-items .page-card, .exhibit-card { display: flex; flex-direction: column; }
+.piece-versions { border-top: 3px solid var(--color-border); margin: 2rem 0; padding-top: 1rem; }
+.piece-versions h3 { margin-top: 0; }
+.piece-versions ol { display: grid; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.piece-versions li { align-items: center; border: 2px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; padding: .65rem .8rem; }
+.piece-versions li.is-current { border-color: var(--color-accent); box-shadow: 3px 3px 0 var(--color-accent); }
+.piece-versions li span:nth-child(2) { color: var(--color-muted-foreground); font-size: .9rem; }
+.piece-versions li strong { color: var(--color-accent); font-family: system-ui, sans-serif; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
 .collection-items .page-card .content-thumbnail, .exhibit-card .content-thumbnail { margin: -1.25rem -1.25rem 1rem; width: calc(100% + 2.5rem); }
 .surface-actions .button, .button, button { border-width: 2px; font-weight: 700; }
 .site-footer { border-top-width: 3px; }
