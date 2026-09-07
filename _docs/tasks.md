@@ -24,8 +24,15 @@ comparison with the launched PHP reference produced this ordered update:
 - **Theme semantics are correct in the current artifact:** only the lower-right
   light/dark icon is exposed; System remains an admin-selected initial mode,
   not a visitor-facing third button.
+- **The Emerging adds two bounded findings:** PHP orders return navigation,
+  title/year, and the artwork media surface before the long contextual detail;
+  React currently puts the full description before the carousel. That ordering
+  belongs to #73. PHP's embedded `emerging.codedart.org` artwork is visible
+  inside the media surface while React's carousel exposes only the title,
+  caption, and controls with an empty embedded surface; that media defect
+  belongs to #76.
 
-GitHub comments were added to #76 and #66. No duplicate issue is warranted;
+GitHub comments were added to #73, #76, and #66. No duplicate issue is warranted;
 the next implementation unit is #76's isolated collection/embed correction,
 followed by #66's shared visual-link/token pass under the existing PM gates.
 
