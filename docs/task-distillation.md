@@ -27,6 +27,15 @@ while PHP artwork links use ivory, non-underlined Lora; this is already covered
 by #66's visual-system scope. The current published piece A-Frame canvas is
 healthy, so the earlier glitch is historical for `0d0fdba`.
 
+### The Emerging correction
+
+The published React `/portfolio/exhibit/the-emerging` surface also diverges in
+two distinct ways: its full contextual description appears before the media
+surface, whereas PHP orders return navigation, title/year, and artwork before
+the longer details (#73); and its media carousel exposes only title/caption and
+navigation while PHP visibly loads the `emerging.codedart.org` embedded artwork
+inside the stage (#76). These are separate acceptance items, not a new issue.
+
 ## Republished Chrome/PHP recheck — 2026-09-07
 
 The user-confirmed republish was inspected in Chrome and compared directly
