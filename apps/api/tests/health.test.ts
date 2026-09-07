@@ -564,6 +564,14 @@ describe('authentication boundary', () => {
     expect((await agent.post('/api/admin/users/dev-user/style').set('x-csrf-token', csrf.body.csrfToken).send({ color_primary: 'unsafe' })).status).toBe(422);
   });
 
+  it('allows the legacy owner role to use the administrator console', async () => {
+    const fixture = authFixture('owner');
+    const agent = request.agent(fixture.app);
+    await agent.post('/api/auth/dev-login').send({});
+    const pages = await agent.get('/api/admin/pages');
+    expect(pages.status).toBe(200);
+  });
+
   it('requires CSRF and records redacted audits for AI administration writes', async () => {
     const fixture = authFixture();
     const agent = request.agent(fixture.app);

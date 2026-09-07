@@ -696,7 +696,9 @@ export function createApp(
       response.status(401).json({ error: 'authentication_required' });
       return null;
     }
-    if (!['admin', 'superadmin'].includes(context.user.role)) {
+    // The legacy database names the primary administrator role `owner`.
+    // Treat it as an admin for the full console, not only native-media writes.
+    if (!['admin', 'owner', 'superadmin'].includes(context.user.role)) {
       response.status(403).json({ error: 'forbidden' });
       return null;
     }
