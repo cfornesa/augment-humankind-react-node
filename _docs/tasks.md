@@ -15,6 +15,22 @@
 | 7 | [#77](https://github.com/cfornesa/augment-humankind-react-node/issues/77) | Add the rightmost desktop Account/profile affordance, session-aware profile photo, and authenticated account actions without regressing anonymous navigation. | PHP has the account control; React shell lacks it. | PM groom against existing auth/session contract. |
 | 8 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) → [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) | Complete authenticated generation/refinement, selected-version editing/review, preview, accept/reject, recoverable drafts/failures; only then add plan-preview-approve targeted editing. | No authenticated end-to-end React browser proof exists; #57 is dependency-blocked by #56. | PM map the complete PHP authoring workflow before engineering. |
 
+## Current published recheck after remote deployment commit — 2026-09-07
+
+`origin/main` advanced to `c72326d`, which changes only documentation/memory
+files and no application implementation. The current published collection
+again shows the fallback Blog-only/loading shell before hydrating four real
+items. The piece AX tree exposes an inner A-Frame scene/image/VR control, but
+the rendered screenshot still lacks a visibly usable artwork surface while the
+oversized Embed/Copy embed block dominates. The outer runtime iframe has
+nonzero `945×816` geometry, but that does not establish visual readiness.
+
+The runtime acceptance for #74 must therefore prove visible artwork rendering
+and in-stage interaction, not just iframe geometry, AX nodes, or successful
+API/assets. The same tree still exposes View piece details, separate EMBED and
+Copy embed, Versions before Current version context, and Download complete
+piece. No new issue is warranted.
+
 ### Final piece action/order correction
 
 For #74/#75, Embed and Share stay underneath the stage as compact secondary
