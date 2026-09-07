@@ -188,6 +188,13 @@ No new issue is warranted. Existing #74 owns ordinary piece composition/runtime 
 
 ## Latest user correction — piece action and version ordering — 2026-09-07
 
+The piece action row must remain below the stage and visually secondary: retain
+one functional Embed/copy-embed action and the functional Share action. Do not
+promote either into a large panel or place them above the stage. Versions must
+be the final piece-content section beneath the other piece content, immediately
+before the surrounding page/footer boundary. This clarification refines #74/#75
+and remains out of the active #72 catalog issue.
+
 The previous implementation interpretation was incorrect and is superseded by
 this requirement. The piece surface keeps both Embed and Share beneath the
 stage as compact, secondary actions. Embed remains the copy-embed-code action;

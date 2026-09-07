@@ -19,3 +19,12 @@ test('public catalog cards retain bounded descriptions and thumbnail fallbacks',
   assert.match(source, /excerptText\(item\.description\)/u);
   assert.match(source, /Thumbnail unavailable/u);
 });
+
+test('catalog routes use truthful loading and archive filter controls', () => {
+  assert.match(source, /const isCatalogRoute = requestedPath === '\/portfolio'/u);
+  assert.match(source, /isCatalogRoute \? Promise\.resolve\(\{ pages: \[\] as Page\[\] \}\)/u);
+  assert.match(source, /function CatalogFilters\(/u);
+  assert.match(source, /No exhibits match your search\./u);
+  assert.match(source, /No exhibit collections match your search\./u);
+  assert.match(source, /Loading portfolio items…/u);
+});
