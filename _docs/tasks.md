@@ -8,11 +8,13 @@ incomplete, and the piece-generation loop has not been proven end to end. The
 issues below were reopened rather than duplicated and must proceed through
 PM → engineer → QA → remote closure one issue at a time.
 
-Current deployment handoff: fresh Chrome still observes the published build
-from remote commit `9f69b33`, while local `main` is clean at `f10e882` with the
-verified public-detail/gallery fixes. This is a deployment authorization
-boundary, not evidence that the retained CMS records are absent: the same
-routes render populated data against the disposable PostgreSQL runtime.
+Current deployment handoff: fresh Chrome verifies the published collection,
+piece, navigation, theme-toggle, and exhibit-collection thumbnail surfaces,
+but still observes the prior artifact for the newly restored immersive exhibit
+route (`/immersive/exhibits/{slug}` redirects to the collection surface).
+Local `main` is clean at `3679f23`, which includes the route implementation and
+removes both conflicting redirect rules. This remains a deployment-sync
+boundary, not evidence that the retained CMS records are absent.
 
 | Order | Issue | Class / status | Dependencies | Exact next action |
 |---:|---|---|---|---|
