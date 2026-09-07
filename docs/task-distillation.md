@@ -22,6 +22,13 @@ has no inner scene/canvas. This makes iframe DOM/canvas readiness and runtime
 error capture mandatory #74 QA evidence; API and asset status alone are
 insufficient.
 
+The source narrows the likely product defect: `RuntimePieceFrame` treats the
+iframe's generic `onLoad` as ready, while the runtime-started message occurs
+before A-Frame necessarily creates its canvas. The UI can thus show a blank
+stage without a truthful failure state. Engineer acceptance must wait for
+inner scene/canvas readiness, enforce a bounded startup timeout, and expose a
+visible diagnostic/fallback when rendering never starts.
+
 ## Current live PHP/React audit — 2026-09-07
 
 Fresh Chrome sessions compared the published React collection, piece, exhibit,
