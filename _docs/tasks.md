@@ -1,5 +1,30 @@
 # Augment Humankind Rewrite Task Map
 
+## Task-distillation manifest — 2026-09-07
+
+The current actionable parity manifest is reconciled to existing GitHub issues;
+no duplicate issue is warranted:
+
+1. **#65 OPEN / P0** — public route, gallery, runtime, embed, and
+   cross-surface functional overlay parity. The complete matrix includes
+   pieces, piece collections, exhibit collections, exhibits, immersive routes,
+   and embeddable routes, with PHP-style control placement, thumbnails/media,
+   navigation, and responsive behavior. Current blocker is a deployment/
+   verification boundary: the live A-Frame srcdoc still lacks the corrected
+   `unsafe-eval` policy, while local source is ahead.
+2. **#66 OPEN / P1 / after #65** — PHP visual system and theme semantics:
+   admin-selected initial mode plus one lower-right visitor light/dark icon;
+   no visitor System/Light/Dark pills. Issue body reconciled on GitHub.
+3. **#56 OPEN / P1 / after #65 and prerequisites** — complete contextual
+   artwork generation, refinement, selected-version editing, preview, and
+   recoverable review workflow.
+4. **#57 OPEN / P1 / dependency-blocked by #56** — plan-preview-approve
+   agentic creation and targeted layer editing.
+
+Closed #67 and #68 are already reconciled. The user’s newly emphasized
+cross-surface control invariant is an acceptance expansion of #65, not a new
+issue. No Docker or schema/provider issue was discovered in this pass.
+
 ## #65 PM / engineer / QA handoff — 2026-09-07
 
 PM groomed #65 into the complete public route/action matrix and reconciled
