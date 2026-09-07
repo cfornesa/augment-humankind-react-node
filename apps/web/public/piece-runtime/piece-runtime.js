@@ -2234,10 +2234,7 @@ function bootAFrame() {
     }
   }
   const runtimeScript = document.currentScript && document.currentScript.src ? document.currentScript.src : window.location.href;
-  const script = document.createElement('script');
-  script.src = new URL('/piece-runtime/aframe.min.js', runtimeScript).toString();
-  script.onerror = () => showPieceError('Could not load A-Frame runtime: ' + script.src);
-  script.onload = () => {
+  const startAFrame = () => {
     // A-Frame's external bundle can finish loading before its <a-scene>
     // custom element has completed its own upgrade/initialization pass. Run
     // the authored scene only on the next task so the renderer lifecycle is
@@ -2676,8 +2673,15 @@ function bootAFrame() {
       }
     }, 0);
   };
-  script.onerror = () => showPieceError('Could not load self-hosted A-Frame runtime.');
-  document.head.appendChild(script);
+  if (window.AFRAME) {
+    startAFrame();
+  } else {
+    const script = document.createElement('script');
+    script.src = new URL('/piece-runtime/aframe.min.js', runtimeScript).toString();
+    script.onerror = () => showPieceError('Could not load self-hosted A-Frame runtime.');
+    script.onload = startAFrame;
+    document.head.appendChild(script);
+  }
 }
 
 // A-Frame's gltf-model component reports a successful network/parse load, but
