@@ -3168,6 +3168,7 @@ function App() {
   const hasBlogNavigation = state.navigation.some((item) => item.url === '/blog');
   const isAdminRoute = isAdminCommentsRoute || isAdminSiteSettingsRoute || isAdminPublicCopyRoute || isAdminNavigationRoute || isAdminUserProfilesRoute || isAdminAiSettingsRoute || isAdminFeaturesRoute || isAdminPlatformConnectionsRoute || isAdminPagesRoute || isAdminPostsRoute || isAdminMediaRoute || isAdminFormsRoute || isAdminPiecesRoute || isAdminCategoriesRoute || isAdminTrashRoute || isAdminFeedSourcesRoute || isAdminFeedImportsRoute || isAdminExhibitsRoute || isAdminExhibitCollectionsRoute || isAdminPlatformCollectionsRoute || isUserSettingsRoute;
   const showGlobalHero = !pieceMatch && !isRuntimePieceRoute;
+  const isolatedRoute = isRuntimePieceRoute || isRuntimeExhibitRoute || isImmersiveImageRoute || Boolean(runtimePostId);
 
   useEffect(() => {
     const routeTitle = blogPostMatch && state.selectedPost?.title
@@ -3208,9 +3209,9 @@ function App() {
   }, [currentPage?.url, isAdminRoute, isNotFound, requestedPath, state.error, state.site?.site.canonicalPublicUrl]);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${isolatedRoute ? ' isolated-app' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <header className="site-header">
+      {!isolatedRoute && <header className="site-header">
         <a className="brand" href="/" aria-label={`${title} home`}>
           {safeImageUrl(state.site?.site.logo?.light || null) && <span className="brand-logos" aria-hidden="true">
             <img className="brand-logo-light" src={safeImageUrl(state.site!.site.logo!.light)!} alt="" />
@@ -3225,7 +3226,7 @@ function App() {
           {!hasBlogNavigation && <a href="/blog">Blog</a>}
         </nav>
         <ThemeControl value={visitorThemeMode} onChange={updateVisitorTheme} />
-      </header>
+      </header>}
       <main id="main-content">
         {showGlobalHero && <section className={`hero${isAdminRoute ? ' admin-hero' : ''}`} aria-labelledby="page-title">
           <p className="eyebrow">{publicCopyText(publicCopy?.publicArt, ['site_eyebrow'], publicCopyText(publicCopy?.portfolio, ['site_eyebrow'], 'Local-first rewrite'))}</p>
@@ -3399,8 +3400,8 @@ function App() {
           </section>
         )}
       </main>
-      {!isAdminRoute && <ThemeRuntimeFrame runtime={state.site?.site.themeRuntime} theme={state.site?.site.theme} />}
-      <footer className="site-footer"><p>{publicCopyText(publicCopy?.publicArt, ['footer_copy'], publicCopyText(publicCopy?.portfolio, ['footer_copy'], 'Content is served from the configured CMS database.'))}</p></footer>
+      {!isAdminRoute && !isolatedRoute && <ThemeRuntimeFrame runtime={state.site?.site.themeRuntime} theme={state.site?.site.theme} />}
+      {!isolatedRoute && <footer className="site-footer"><p>{publicCopyText(publicCopy?.publicArt, ['footer_copy'], publicCopyText(publicCopy?.portfolio, ['footer_copy'], 'Content is served from the configured CMS database.'))}</p></footer>}
     </div>
   );
 }
