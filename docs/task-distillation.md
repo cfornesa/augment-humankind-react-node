@@ -1,5 +1,94 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Post-publish verification — c63ffc0 — 2026-09-07
+
+After the user's republish confirmation, the credential-free published smoke
+check passed for the origin, health, database health, site, navigation, and
+pages probes. Fresh Chrome inspection of the published collection and piece
+routes confirms that c63ffc0 is live. The collection has four CMS-backed
+items, thumbnails, slideshow/chooser/list content, and the compact theme
+control. The piece route still exposes the known outer action/order gap and
+therefore remains open under #74/#75.
+
+This live evidence does not change the corrected requirement below: keep
+compact Embed and Share below the stage, remove only redundant duplicate
+actions, and put versions after the other piece content as the final content
+section before the closing page boundary/footer. No new issue is warranted.
+
+## Latest user correction — piece action and version ordering — 2026-09-07
+
+The current piece-surface distillation is corrected as follows: keep Embed and
+Share under the stage as compact, visually subordinate actions. Embed copies
+the iframe code, while Share must use Web Share when available and a copy
+fallback otherwise. Do not promote either action into the stage toolbar or
+remove either one. Remove only the redundant outer actions already identified
+by the user: Open immersive view, separate Copy embed, Download complete piece,
+and the self-linking View piece details action.
+
+Place versions after all other piece content as the final content section
+before the closing page boundary/footer. They must not appear above the
+heading, description, stage, or supporting piece content. This is a direct
+correction to the existing #74/#75 acceptance wording; it is not a new issue.
+
+## Current Chrome reconciliation — 2026-09-07
+
+The currently published React artifact was inspected again in Chrome. The
+collection route hydrates four real CMS pieces and preserves the preferred
+slideshow, chooser, and ordered list, so the earlier empty-data symptom is
+not reproduced in this audit. The piece route still contains redundant outer
+actions (`View piece details`, `Open immersive view`, separate `EMBED`, `Copy
+embed`, `Share`, and `Download complete piece`) alongside the stage, and its
+stage actions remain text-labelled rather than matching the PHP compact icon
+affordances. These are still implementation defects under the existing
+#74/#75/#66 issues. The published artifact is only a baseline observation;
+it does not verify the unpublished `45e71d8` revision.
+
+The live issue list was rechecked: #66, #72, #73, #74, #75, #76, #77, #56,
+and #57 remain open. No duplicate issue is needed, and no application code or
+tests were changed during this reconciliation.
+
+The read-only legacy source comparison further narrows the runtime handoff:
+`legacy/public/app/helpers/immersive-chrome.php` is the source of the compact
+icon toolbar, download menu, sound/piece-controls panel, microphone/camera
+controls, hand guide, VR affordance, and fullscreen affordance. The React
+runtime work should reproduce that interaction contract with React-owned
+components and accessible labels; it should not copy PHP markup or modify
+`legacy/`.
+
+The current React source also has a direct composition smell for the next
+engineer pass: `PublicPortfolio` returns early for `pieceRoute`, then retains
+an unreachable second `pieceRoute` branch. `RuntimePieceView` and
+`RuntimeCollectionView` still emit detail links from runtime surfaces,
+including isolated contexts. These findings belong to #74/#75 and require no
+new issue.
+
+## User-directed full-parity reconciliation — 2026-09-07
+
+The owner clarified that the React rewrite should be adapted to explicit user
+preferences rather than copied literally. The authoritative atomic mapping is
+recorded in `_docs/tasks.md`; criterion-ready GitHub comments were added to
+#56, #66, #72, #73, #74, #75, and #76. No duplicate issue was created.
+
+- Preserve the React slideshow, thumbnail chooser, keyboard navigation, and
+  ordered list where the owner prefers them.
+- Keep the single lower-right light/dark icon; System remains admin-selected
+  initial mode only.
+- Use thumbnails and bounded supporting text for portfolio, exhibit,
+  exhibit-collection, and intentional site-content cards.
+- Keep piece stages first and put artwork controls inside the stage; ordinary
+  piece pages get one copyable Embed action and a functional Share fallback,
+  without redundant immersive/copy/download/detail actions.
+- Make immersive/embed piece routes artwork-only and remove Site content,
+  footer, shell, and redundant detail links from those surfaces.
+- Retain full authenticated generation/refinement/version-review scope under
+  #56.
+
+Discovery evidence: Chrome AX trees from the published React collection,
+piece, embed, and immersive routes plus the locally launched PHP portfolio,
+collection, piece, exhibit-list, exhibit-collection-list, and The Emerging
+routes. This is a discovery pass only; no application code or tests were
+changed.
+
 ## Latest reconciliation — 2026-09-07
 
 ### Fresh republished Chrome/PHP discrepancy update

@@ -124,16 +124,33 @@ requests additionally require an explicit user request and authenticated
 GitHub connector access; do not create one implicitly from a successful local
 commit.
 
-### Manual republish hard stop
+### Manual republish handoff
 
-If a pushed revision requires the user to sync or republish it in Replit, enter
-`WAITING_FOR_MANUAL_REPUBLISH` immediately after the push. Until the user
-explicitly confirms that the pushed revision was synced and republished, do
-not implement, investigate, use Chrome, inspect the published site, poll
-deployment state, run QA, create follow-up work, commit, or push. Repeated
-goal text, “continue,” or an automatic continuation is not confirmation. The
-only permitted action is a short handoff asking the user to complete and
-confirm the manual republish.
+Implementation authorization is implied by the active goal and its selected
+GitHub issue. Do not block the goal, ask for a second implementation approval,
+or wait for a user to repeat authorization before implementing that scoped
+issue. The sole exception is newly discovered work outside the selected issue:
+pause the implementation pass long enough to deduplicate, document, and
+distill that additional issue, then return to the selected issue unless the
+user changes scope.
+
+When a non-empty implementation commit has been pushed to `main` and requires
+the user to sync or republish it in Replit, enter
+`WAITING_FOR_MANUAL_REPUBLISH`. Until the user explicitly confirms that the
+pushed revision was synced and republished, do not implement further changes,
+use Chrome against that unpublished revision, treat the published artifact as
+verification of that revision, poll deployment state, run QA, commit, or push.
+The user's explicit republish confirmation clears this handoff. Never create
+or request an empty commit merely to trigger, clear, or satisfy the handoff;
+if documentation or discovery needs to be published, make a meaningful
+non-empty documentation commit.
+
+Discovery-only work (task distillation, backlog reconciliation, issue
+grooming, repository/source comparison, and documentation updates) may be
+performed while waiting when the user explicitly requests that named work.
+That exception does not authorize application implementation or QA against an
+unpublished revision, and it does not require a second implementation approval
+after the republish confirmation.
 
 **Discovery gate:** whenever exploration, implementation, QA, or review finds
 an actionable issue outside the current scope, stop and check for duplicates
