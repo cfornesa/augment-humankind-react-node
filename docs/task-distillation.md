@@ -1,5 +1,58 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Current audit continuation — Chrome/PHP comparison after user-initiated republish, 2026-09-07
+
+Fresh Chrome and the launched PHP reference were compared again after the
+user-initiated republish. The published React routes now return retained CMS
+content: `/collections/painful-growth-mistral-vibe` shows four image-backed
+piece cards, `/pieces/123` shows Beating HeART, an interactive iframe, and
+three versions, and the public shell shows configured navigation plus only the
+lower-right icon theme control. This supersedes the earlier “global content
+load failure” observation for those two routes.
+
+The comparison also found remaining parity defects. PHP `/portfolio/exhibits`
+uses thumbnail cards with bounded excerpts, while React renders the complete
+exhibit descriptions. PHP `/pieces/123` exposes the current prompt, AI
+profile/persona, sound context, download variants, screenshot, sound, hand
+guide, fullscreen and immersive controls; React exposes only a generic
+immersive/embed/share row, versions, preview, and one download link. PHP also
+renders the configured `celestial` layout theme (`data-layout-theme`, runtime
+CSS, and `#celestial-background`), while React receives `themeRuntime` from
+`/api/site` but does not apply the configured visual system. The source-level
+immersive exhibit implementation is present at `626be3f`, but the custom
+domain still redirects `/immersive/exhibits/{slug}` to the collection surface,
+so the published artifact has not yet been proven to contain that revision.
+
+### Ordered issue manifest
+
+| Order | Issue | Classification / status | Dependencies | Exact next action |
+|---:|---|---|---|---|
+| 1 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) | implementation-defect plus deployment verification boundary / OPEN / REOPENED / P0 | none | PM: groom bounded exhibit excerpts, PHP piece-stage controls/metadata, gallery routes, and live artifact verification as one public interaction contract. |
+| 2 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | implementation-defect / OPEN / REOPENED / P1 | #65 | PM: groom configured runtime-theme application, celestial visual tokens/background, and one admin-gated default plus visitor icon toggle. |
+| 3 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) | implementation-defect / OPEN / REOPENED / P1 | #65, #67 | PM: groom the complete PHP generation/refinement/version-review workflow and prove it with an isolated authenticated browser fixture. |
+| 4 | [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) | dependency-blocked / OPEN / REOPENED / P1 | #56 | Remains downstream; do not claim plan-preview-approve parity until #56’s context/version boundary is browser-verified. |
+
+### Duplicate, blocker, and boundary report
+
+- No new issue is needed: public excerpts, piece-stage parity, gallery
+  navigation, immersive routes, and visual parity are already owned by #65 and
+  #66; generation and agentic authoring remain owned by #56 and #57.
+- The published-domain immersive-exhibit mismatch is a verification boundary
+  only for the newest source revision after the user’s republish. It becomes a
+  workflow/deployment follow-up only if Replit’s Git/deployment state cannot
+  consume the clean remote `main` revision after a manual sync/publish.
+- The PHP server is running at `127.0.0.1:8080`. Docker Desktop is running but
+  neither the PHP repo nor the rewrite exposes an applicable Compose runtime.
+  PHP and published data were inspected read-only; no shared-data mutation or
+  authenticated fixture was attempted.
+
+### Durable memory
+
+The repeated distinction between GitHub `main`, Replit’s fetched workspace,
+the published artifact, and the custom-domain cache is recorded in
+`.agents/memory/published-artifact-sync.md`. It is a release-verification
+boundary and must not be used to claim live parity from source/tests alone.
+
 ## Current audit continuation — live detail/runtime parity re-audit, 2026-09-07
 
 Fresh Chrome verification contradicted the earlier closure evidence. The live

@@ -27,6 +27,9 @@ This is the authoritative durable-memory index for the React/Node rewrite.
   optional comments/runtime resources must not reject primary detail content;
   PHP detail pages require thumbnail, excerpt, action, version, and safe-runtime
   parity evidence.
+- [Published artifact synchronization](published-artifact-sync.md) — GitHub
+  `main`, Replit’s fetched workspace, the published artifact, and the custom
+  domain require separate evidence; source/test parity is not live parity.
 
 Current decision: Replit with PostgreSQL is the approved primary architecture.
 Account-specific Replit deployment evidence is a later release-verification
