@@ -504,12 +504,20 @@ function publicPost(row: PostRow, categories: Array<{ name: string; slug: string
 }
 
 function publicVersion(row: ArtPieceVersionRow) {
+  let sonicParams: unknown = null;
+  if (row.sonic_params != null) {
+    try { sonicParams = typeof row.sonic_params === 'string' ? JSON.parse(row.sonic_params) : row.sonic_params; } catch { sonicParams = null; }
+  }
   return {
     id: Number(row.id),
     artPieceId: Number(row.art_piece_id),
     versionNumber: Number(row.version_number ?? 0),
+    prompt: row.prompt == null ? null : String(row.prompt),
     engine: row.engine == null ? null : String(row.engine),
     generationMode: row.generation_mode == null ? null : String(row.generation_mode),
+    generationVendor: row.generation_vendor == null ? null : String(row.generation_vendor),
+    generationModel: row.generation_model == null ? null : String(row.generation_model),
+    sonicParams,
     validationStatus: row.validation_status == null ? null : String(row.validation_status),
     createdAt: row.created_at == null ? null : String(row.created_at),
   };
@@ -4953,7 +4961,7 @@ export class PublicReadRepository implements AuthRepository {
     const [rows] = await this.database.query(`
       SELECT id, art_piece_id, version_number, prompt, structured_spec,
              html_code, css_code, generated_code, engine, generation_mode,
-             generation_vendor, generation_model, validation_status, created_at
+             generation_vendor, generation_model, sonic_params, validation_status, created_at
         FROM art_piece_versions
        WHERE art_piece_id IN (${placeholders}) AND is_draft_attempt = 0
        ORDER BY version_number DESC, created_at DESC, id DESC
