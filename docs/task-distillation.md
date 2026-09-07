@@ -92,6 +92,29 @@ application code was changed.
 No new issue is warranted. Every finding maps to #72, #73, #74, #75, #76,
 #66, or #56/#57; the parent issues remain tracking-only.
 
+## Legacy capability crosswalk update — 2026-09-07
+
+The read-only `legacy/public/app/router.php` comparison confirms that the
+requested “everything available in PHP” boundary includes, at minimum, the
+public portfolio indexes/detail routes, platform collections, piece and
+collection downloads, embed and immersive routes, comments, feeds, auth,
+media delivery, and the authenticated artwork workflow. The React dispatcher
+contains corresponding public/admin route predicates and the Node API exposes
+the corresponding read/write aliases, so no absent route family was discovered
+that warrants a new issue.
+
+The PHP authoring routes are specifically `/admin/pieces/generate`, its
+preview/regenerate/save actions, `/admin/pieces/refine-ai`, piece create/edit,
+thumbnail/status/delete, and version create/edit/delete/set-current/fork.
+These map to #56's complete authoring acceptance matrix; source endpoints are
+not proof of authenticated browser parity. The next #56 QA boundary must
+exercise the selected version, profile/persona, preview, accept/reject,
+recoverable draft, and version-history flow through the browser.
+
+Parent issues #65, #69, #70, and #71 remain tracking-only and do not receive
+duplicate child work. Any future route/capability finding must first be
+classified against #72–#77 or #56/#57 through the discovery gate.
+
 ## Exact published URL recheck — 2026-09-07
 
 Opening the exact user URLs without query parameters reproduces the loading
