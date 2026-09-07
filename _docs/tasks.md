@@ -35,6 +35,23 @@ and deployment verification. Exact next action is deploy that source and
 re-run the piece and embed browser probes, then compare portfolio/exhibit
 cards against the PHP thumbnails and bounded excerpts.
 
+The next user-confirmed republish removed the `PIECE_ENGINE is not defined`
+failure, proving the runtime-contract fix reached the live bundle, but the
+published srcdoc still has the older CSP without `unsafe-eval`; A-Frame now
+fails specifically on that remaining policy. Local commit `7f75536` also adds
+the visible PHP-style `EMBED` disclosure with the exact iframe code and copy
+action. The full suite passes after one transient redirect-test retry:
+`npm run typecheck`, `npm run build`, and `npm test`. Deploy the current
+commits, then verify the A-Frame canvas, embed surface, and portfolio card
+framing in Chrome before closing #65.
+
+Parity clarification from the user: functional in-surface button overlays are
+the target interaction model for every public art surface, not only individual
+pieces. #65 acceptance therefore covers the appropriate PHP-style overlay and
+navigation controls for art pieces, piece collections, exhibit collections,
+exhibits, immersive routes, and embeddable routes; each surface must retain
+its own valid actions, thumbnails/media, and responsive placement.
+
 ## Open-issue distillation — live Chrome parity audit — 2026-09-07
 
 The current cache-busted Chrome audit distinguishes retained data from parity
