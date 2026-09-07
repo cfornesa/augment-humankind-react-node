@@ -92,6 +92,24 @@ application code was changed.
 No new issue is warranted. Every finding maps to #72, #73, #74, #75, #76,
 #66, or #56/#57; the parent issues remain tracking-only.
 
+## Loading-path diagnosis — 2026-09-07
+
+Source tracing identifies why real CMS content can appear absent for a long
+initial interval. `apps/web/src/main.tsx` gates the first usable render behind
+one large `Promise.all`: portfolio/detail routes request site, navigation,
+pages, posts, categories, every piece, every platform collection, every
+native collection, every exhibit, the selected record/render, and optional
+comments before setting `loading` false. The published endpoints for the
+painful-growth collection and piece 123 currently return 200, so the observed
+empty/loading experience is not evidence of missing CMS data.
+
+The actionable requirement is progressive route-aware hydration: render a
+truthful loading shell/skeleton, resolve the primary catalog/detail payload
+without waiting for unrelated datasets, isolate optional resources, and show a
+bounded retry/error state for the resource that actually failed. #72 owns
+catalog/listing loading; #74 owns piece/detail runtime loading. No new issue
+is warranted.
+
 ## Legacy capability crosswalk update — 2026-09-07
 
 The read-only `legacy/public/app/router.php` comparison confirms that the
