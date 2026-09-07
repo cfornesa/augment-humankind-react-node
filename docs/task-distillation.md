@@ -1,5 +1,20 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Exact published URL recheck — 2026-09-07
+
+Opening the exact user URLs without query parameters reproduces the loading
+shell on both routes. The collection subsequently hydrates four real CMS
+items with the preferred React slideshow/chooser/list. The piece subsequently
+hydrates metadata and outer controls, but its artwork iframe contains no inner
+scene or canvas in the accessibility tree. This is confirmed #74 runtime
+failure evidence, not merely a cache or audit-query discrepancy.
+
+The remaining acceptance boundary is unchanged: repair the runtime so the
+stage is visibly usable, keep compact PHP-equivalent controls in the stage,
+retain compact Embed and Share below it, remove only redundant outer actions,
+and place Versions after every other piece-content section. No duplicate issue
+is warranted.
+
 ## Current live PHP/React audit — 2026-09-07
 
 Fresh Chrome sessions compared the published React collection, piece, exhibit,

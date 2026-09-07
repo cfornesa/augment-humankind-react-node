@@ -2,6 +2,23 @@
 
 ## Task-distillation manifest — 2026-09-07
 
+## Exact published URL recheck — 2026-09-07
+
+The exact user URLs were opened without an audit query parameter. Both first
+render as `Loading public content…` with only Blog in the navigation. The
+collection then consistently hydrates four real CMS items with the React
+slideshow, chooser, and ordered list. The piece then resolves its metadata and
+outer controls, but the artwork iframe is empty: the expected inner scene and
+canvas are absent from the accessibility tree while the surrounding
+`Beating HeART embed` container remains. This confirms #74's runtime failure
+as an implementation defect rather than a data-only or query-string issue.
+
+The exact-route evidence does not change the visual/action requirements: the
+stage must become visibly usable, compact PHP-equivalent controls must remain
+inside it, Embed and Share must remain compact actions below it, redundant
+outer actions must be removed, and Versions must be the final piece-content
+section after the other content. No new issue is warranted.
+
 ## Current live PHP/React audit — 2026-09-07
 
 Fresh Chrome sessions were opened for the published React routes and the
