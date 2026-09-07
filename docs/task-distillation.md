@@ -2,6 +2,30 @@
 
 ## Latest reconciliation — 2026-09-07
 
+### Fresh republished Chrome/PHP discrepancy update
+
+After the user confirmed that `508d51c` was republished, Chrome comparison of
+the published React app with the launched PHP reference found two additional
+criterion-level gaps. The React public shell currently ends with the generic
+CMS-database footer message and does not expose the PHP footer attribution and
+footer navigation; this is shared shell treatment covered by #66, not a new
+issue. On `/pieces/123`, React's in-stage actions are text-labelled
+(`Screenshot`, `Immersive / VR`, `Download`, `Fullscreen`, and `Interaction
+guide`) while PHP uses compact icon controls with accessible labels and the
+same actions. This is route-specific functional/stylistic overlay parity
+covered by #65, not a new issue.
+
+The live artifact otherwise now hydrates the painful-growth collection with
+four real pieces and renders a live Beating HeART stage; the earlier data-empty
+and runtime-glitch symptoms are not reproduced in this audit. The remaining
+visual differences are still actionable under the existing #65/#66 scopes.
+
+The same AX comparison also shows duplicated piece heading/description
+content: React presents the title and description in the detail wrapper and
+then repeats the piece heading inside the runtime surface, while PHP presents
+the title/description once before the stage. This is part of #65's piece
+composition/order acceptance, not a new issue.
+
 Issue #74 is now CLOSED after the user-confirmed republish of `90631a5` and
 fresh Chrome QA. The published piece route produces a live A-Frame canvas with
 no console errors at desktop and 320/375/390px widths; the AX tree confirms
