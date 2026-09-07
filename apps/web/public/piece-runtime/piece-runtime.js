@@ -54,6 +54,7 @@ function showPieceError(error) {
   el.textContent = formatPieceError(error);
   el.style.display = 'block';
   try { window.parent.postMessage({ type: 'sketch-status', valid: false, error: el.textContent }, '*'); } catch (_) {}
+  try { window.parent.postMessage({ type: 'creatr-runtime-error', message: el.textContent }, '*'); } catch (_) {}
 }
 function isNonImpactingRuntimeIssue(error, source) {
   const message = typeof error?.message === 'string' ? error.message : String(error || '');
@@ -143,7 +144,7 @@ function pieceLoadSonicControllerOnce() {
   _pieceSonicControllerPromise = new Promise((resolve, reject) => {
     const src = (pieceContext && typeof pieceContext.sonicControllerSource === 'string' && pieceContext.sonicControllerSource !== '')
       ? pieceContext.sonicControllerSource
-      : '/assets/js/sonic-controller.js';
+      : '/piece-runtime/sonic-controller.js';
     const s = document.createElement('script');
     s.src = src;
     s.onload = () => (window.CreatrSonicController ? resolve(window.CreatrSonicController) : reject(new Error('sonic-controller.js loaded but window.CreatrSonicController missing')));
@@ -3400,6 +3401,7 @@ async function bootThree() {
   }
 }
 window.__CREATR_RUNTIME_STARTED = true;
+try { window.parent.postMessage({ type: 'creatr-runtime-started', pieceId: PIECE_ID, engine: PIECE_ENGINE }, '*'); } catch (_) {}
 if (PIECE_ENGINE === 'p5') {
   bootP5();
 } else if (PIECE_ENGINE === 'three') {
