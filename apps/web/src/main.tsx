@@ -97,7 +97,7 @@ function ThemeControl({ value, onChange }: { value: ThemePreference; onChange: (
     onChange(isDark ? 'light' : 'dark');
   };
   const isDark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  return <button className="theme-toggle" id="theme-toggle" type="button" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle}><span className="theme-icon" aria-hidden="true">{isDark ? '☀' : '☾'}</span></button>;
+  return <button className="theme-toggle" id="theme-toggle" type="button" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle}><svg className="theme-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><title>{isDark ? 'Light mode' : 'Dark mode'}</title>{isDark ? <path d="M12 3v2m0 14v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M3 12h2m14 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" /> : <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />}</svg></button>;
 }
 
 function AdminNavigation({ path }: { path: string }) {
@@ -318,8 +318,13 @@ async function getJson<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-async function getOptionalJson<T>(path: string, fallback: T): Promise<T> {
-  try { return await getJson<T>(path); } catch { return fallback; }
+async function getOptionalJson<T>(path: string, fallback: T, timeoutMs = 8000): Promise<T> {
+  try {
+    return await Promise.race([
+      getJson<T>(path),
+      new Promise<T>((resolve) => window.setTimeout(() => resolve(fallback), timeoutMs)),
+    ]);
+  } catch { return fallback; }
 }
 
 function safeImageUrl(value: string | null): string | null {
