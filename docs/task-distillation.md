@@ -1,5 +1,22 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Current audit continuation — live runtime recheck, 2026-09-07
+
+Cache-busted Chrome verification now shows the retained collection cards,
+celestial PHP-style shell, primary navigation, and the single lower-right
+visitor theme icon on the published React routes. The PHP piece still renders
+live A-Frame content, while React `/pieces/123` retains the isolated scene
+without a canvas. This remains an implementation defect in #65, not a missing
+CMS payload: `/api/art-pieces/123/render` and the PHP route both return/render
+the retained piece.
+
+Commit `26aa45d` defers the generated A-Frame scene bootstrap until the task
+after the A-Frame bundle loads, so large generated scenes do not race the
+scene lifecycle. Typecheck, build, and the full test suite pass. Manual
+verification boundary: sync and republish `26aa45d`, then rerun desktop/mobile
+Chrome against PHP and the complete #65 acceptance matrix. The order remains
+#65 → #66 → #56 → #57; no new issue or Docker service is warranted.
+
 ## Current audit continuation — fresh Chrome/PHP re-audit, 2026-09-07
 
 ### #65 mobile runtime follow-up

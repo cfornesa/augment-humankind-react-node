@@ -1,5 +1,27 @@
 # Augment Humankind Rewrite Task Map
 
+## Open-issue distillation — live recheck and runtime lifecycle fix — 2026-09-07
+
+The cache-busted published React routes now show the retained collection data,
+PHP-style celestial shell, primary navigation, compact thumbnails, and one
+lower-right light/dark icon. The visitor-facing System/Light/Dark pills are not
+present. PHP `/pieces/123` still renders the live A-Frame artwork, while React
+renders the isolated `<a-scene>` without a canvas, so #65 remains open.
+
+This is classified as an implementation defect, not a data or deployment
+absence: the live collection API and `/api/art-pieces/123/render` both return
+the retained content and the PHP route renders the same piece. The latest
+issue-scoped source revision is `26aa45d`, which defers the generated A-Frame
+scene bootstrap to the next task after the A-Frame bundle loads; typecheck,
+build, and the full test suite pass. Manual next action: sync `main` and
+republish `26aa45d`, then rerun the desktop/mobile PHP comparison and verify a
+live canvas, model, controls, and gallery matrix before closing #65.
+
+The ordered manifest remains #65 → #66 → #56 → #57. No duplicate issue,
+schema/URL/provider change, or Docker service is warranted. #66 remains the
+visual/theme issue after #65; #56 owns authenticated generation/refinement/
+version review; #57 remains dependency-blocked by #56.
+
 ## Open-issue distillation — fresh Chrome/PHP re-audit — 2026-09-07
 
 The user-reported parity failures remain actionable. Fresh Chrome inspection of
