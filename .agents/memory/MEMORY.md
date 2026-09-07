@@ -30,6 +30,8 @@ This is the authoritative durable-memory index for the React/Node rewrite.
 - [Published artifact synchronization](published-artifact-sync.md) — GitHub
   `main`, Replit’s fetched workspace, the published artifact, and the custom
   domain require separate evidence; source/test parity is not live parity.
+  Manual republish handoff requires pushing the committed revision to `main`
+  first, then pausing until the user confirms republishing is complete.
 - [Full-stack parity boundary](parity-completeness-boundary.md) — “Parity” means
   both PHP capability preservation in React/Node and close PHP visual/
   interaction intent, each requiring its own browser evidence.

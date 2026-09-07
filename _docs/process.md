@@ -7,6 +7,10 @@
   gates.
 - Read the acceptance criteria before starting and before closing
 - Commit regularly
+- For any change that requires a manual Replit sync/republish, commit the
+  complete scoped change and push it to `main` before handing off. Pause the
+  active goal immediately after the push; wait for the user to confirm that
+  manual sync/republish is complete before doing further published-site QA.
 
 Roles
 

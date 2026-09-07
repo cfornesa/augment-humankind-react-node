@@ -17,6 +17,14 @@ Keep the PHP reference and production/shared databases read-only during this
 comparison. Link the exact source commit, observed custom-domain behavior, and
 the manual next action to the owning GitHub issue.
 
+Operational rule: whenever a source change is intended for manual Replit
+republish, the agent must first commit it and push the commit to `main`. After
+that push, pause the active goal at the manual sync/republish boundary and
+wait for the user to confirm that republishing is complete before spending
+additional investigation or QA effort against the published site. Never ask
+the user to republish an unpushed commit, and never continue polling or
+retesting while the user is away from the machine.
+
 For this rewrite, a particularly useful stale-artifact diagnostic is to request
 `/piece-runtime/piece-runtime.js` from the published origin. A successful HTTP
 status is insufficient: the response must be JavaScript rather than the SPA
