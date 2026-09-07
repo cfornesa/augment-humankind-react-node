@@ -15,6 +15,17 @@
 | 7 | [#77](https://github.com/cfornesa/augment-humankind-react-node/issues/77) | Add the rightmost desktop Account/profile affordance, session-aware profile photo, and authenticated account actions without regressing anonymous navigation. | PHP has the account control; React shell lacks it. | PM groom against existing auth/session contract. |
 | 8 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) → [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) | Complete authenticated generation/refinement, selected-version editing/review, preview, accept/reject, recoverable drafts/failures; only then add plan-preview-approve targeted editing. | No authenticated end-to-end React browser proof exists; #57 is dependency-blocked by #56. | PM map the complete PHP authoring workflow before engineering. |
 
+### Final piece action/order correction
+
+For #74/#75, Embed and Share stay underneath the stage as compact secondary
+actions. Embed is the one copy-iframe-code action; remove any separate Copy
+embed button. Keep Share and make it functional with Web Share plus a copy-link
+fallback. Do not promote either action into the stage toolbar or render them as
+prominent primary buttons. Versions must be the final piece-content section
+after all other piece content, immediately before the closing footer/page
+boundary. This is a correction to the implementation interpretation, not a
+new backlog item.
+
 ## Exact published URL recheck — 2026-09-07
 
 The exact user URLs were opened without an audit query parameter. Both first
