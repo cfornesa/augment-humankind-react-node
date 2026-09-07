@@ -40,9 +40,11 @@ when media is absent. Typecheck, build, and the full test suite pass.
 
 QA posted `## QA: FAIL` to GitHub #69. The source checks pass, but the required
 empty/failure and 320/375/390px browser matrix was not run, and the published
-artifact is not authoritative for the latest commits. #69 remains open; next
-action is deploy or run the approved local CMS browser environment, then
-execute the complete PHP comparison before closure.
+artifact is not authoritative for the latest commits. The local app now has a
+dev-only `?__fixture=error` path alongside the existing loading/empty fixtures;
+Chrome verified the empty portfolio sections, loading status, and retryable
+failure alert. #69 remains open; next action is the remaining local mobile
+matrix, then manual sync/republish and the final live browser QA pass.
 
 ## #65 PM / engineer / QA handoff — 2026-09-07
 
