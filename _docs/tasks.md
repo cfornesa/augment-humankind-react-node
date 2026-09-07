@@ -20,6 +20,21 @@ failure. #65 remains open; exact next action is sync the committed source and
 manually republish, then rerun the desktop/mobile PHP comparison. No
 republish was initiated by this session.
 
+## #65 live republish follow-up — 2026-09-07
+
+The user republished and a fresh Chrome audit confirms the CMS collection now
+loads four real pieces with thumbnails and working links. The remaining
+collection defect is presentation parity: the public hero is still rendered
+above the collection and the cards are less compact than the PHP gallery.
+The piece route now reaches the stage-first layout and exposes the expected
+in-stage controls, immersive/VR link, versions, context, and download actions,
+but the stage fails in the published artifact with `PIECE_ENGINE is not
+defined` and an A-Frame eval-policy error. Source fix `3bd7e5d`/`b67fd58`
+predates this evidence; the follow-up runtime contract fix is pending commit
+and deployment verification. Exact next action is deploy that source and
+re-run the piece and embed browser probes, then compare portfolio/exhibit
+cards against the PHP thumbnails and bounded excerpts.
+
 ## Open-issue distillation — live Chrome parity audit — 2026-09-07
 
 The current cache-busted Chrome audit distinguishes retained data from parity
