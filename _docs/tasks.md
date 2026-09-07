@@ -1,18 +1,21 @@
 # Augment Humankind Rewrite Task Map
 
-## Open-issue distillation — 2026-09-06 (PHP-to-React parity audit, current)
+## Open-issue distillation — 2026-09-07 (live detail/runtime parity re-audit)
 
-GitHub is the remote status authority. The source and visible-reference audit
-found a reproducible local runtime defect plus three parity issues whose prior
-QA evidence was insufficient. They are ordered by dependency and must proceed
-through PM → engineer → QA → remote closure one issue at a time.
+GitHub is the remote status authority. A fresh Chrome audit contradicted the
+prior closure evidence: live public detail routes still fail or remain visually
+incomplete, and the piece-generation loop has not been proven end to end. The
+issues below were reopened rather than duplicated and must proceed through
+PM → engineer → QA → remote closure one issue at a time.
 
 | Order | Issue | Class / status | Dependencies | Exact next action |
 |---:|---|---|---|---|
 | 1 | [#68](https://github.com/cfornesa/augment-humankind-react-node/issues/68) local rewrite launcher environment/data availability | P0 / COMPLETE / CLOSED | none | Complete; QA PASS, commit `cf9974b`, and remote closure verified. |
-| 2 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) public route and gallery interaction parity | P0 / COMPLETE / CLOSED | none (formerly #68) | Complete; QA PASS, commit `02b80c3`, and remote closure verified. |
-| 3 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) public visual system and day/night theme parity | P1 / COMPLETE / CLOSED | #65, #68 | Complete; QA PASS, commit `334035c`, and remote closure verified. |
-| 4 | [#67](https://github.com/cfornesa/augment-humankind-react-node/issues/67) full admin-console experience and visual parity | P1 / COMPLETE / CLOSED | #66, #68 | Complete; QA PASS, commit `da35144`, and remote closure verified. |
+| 2 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) public route and gallery interaction parity | P0 / OPEN / REOPENED | none (formerly #68) | PM: re-groom detail loading, thumbnails, gallery views, embeds, and immersive routes against fresh PHP/live evidence. |
+| 3 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) public visual system and day/night theme parity | P1 / OPEN / REOPENED | #65, #68 | PM: remove the unconditional System/Light/Dark pills and match the admin-configured default plus PHP lower-right icon toggle. |
+| 4 | [#67](https://github.com/cfornesa/augment-humankind-react-node/issues/67) full admin-console experience and visual parity | P1 / COMPLETE / CLOSED | #66, #68 | Complete for the reconciled admin-shell scope; QA PASS, commit `da35144`, and remote closure verified. |
+| 5 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) contextual artwork generation, refinement, and version review parity | P1 / OPEN / REOPENED | #67, #68 | PM: re-groom PHP piece generation, version selection, runtime preview, and recoverable review workflow with isolated fixtures. |
+| 6 | [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) plan-preview-approve agentic piece creation and targeted layer editing | P1 / OPEN / REOPENED | #56 | Dependency-blocked until #56’s generation/review boundary is reverified; then PM grooming. |
 
 Evidence: the local PHP reference is running at `127.0.0.1:8080` and visibly
 shows populated portfolio collections/exhibits, primary navigation, a theme
@@ -24,11 +27,13 @@ populated navigation, portfolio items, and System/Light/Dark controls, so the
 attached failure is deployment/runtime-state evidence that must be reconciled,
 not proof that the PHP reference lacks those features.
 
-Blockers: #65–#67 are dependency-blocked by #68 for reliable local populated
-verification. No Docker Compose runtime exists in the PHP repo; Docker Desktop
-is running but has no applicable PHP container. Production data access remains
-read-only; all mutation/browser fixtures must be isolated. No schema, URL,
-OAuth, provider, or sandbox-policy change is authorized by this distillation.
+Blockers: the live deployment remains a verification boundary for diagnosing
+which deployed artifact/API combination is active; local configured PostgreSQL
+and the launched PHP app are available. No Docker Compose runtime exists in the
+PHP repo; Docker Desktop is running but has no applicable PHP container.
+Production data access remains read-only; all mutation/browser fixtures must be
+isolated. No schema, URL, OAuth, provider, or sandbox-policy change is
+authorized by this distillation.
 
 ### P0 — Prevent Replit publish from re-adding invalid version uniqueness
 

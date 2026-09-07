@@ -1,5 +1,50 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Current audit continuation — live detail/runtime parity re-audit, 2026-09-07
+
+Fresh Chrome verification contradicted the earlier closure evidence. The live
+collection route displays the global content-load failure; the live piece route
+does not reliably render the PHP piece-stage experience; and the PHP reference
+shows thumbnails, concise excerpts, immersive/embed controls, version context,
+and a single lower-right light/dark icon toggle that the rewrite does not yet
+match. The live JSON endpoints can individually return data, so this is a
+frontend orchestration/deployed-artifact parity problem, not proof that the CMS
+rows are absent.
+
+### Ordered issue manifest
+
+| Order | Issue | Classification / status | Dependencies | Exact next action |
+|---:|---|---|---|---|
+| 1 | [#68](https://github.com/cfornesa/augment-humankind-react-node/issues/68) | workflow/infrastructure-defect / COMPLETE / CLOSED / P0 | none | Complete; QA PASS and remote closure verified. |
+| 2 | [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65) | implementation-defect / OPEN / REOPENED / P0 | none (formerly #68) | PM: groom detail loading, thumbnails, gallery views, embeds, and immersive routes. |
+| 3 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | implementation-defect / OPEN / REOPENED / P1 | #65, #68 | PM: groom admin-configured theme default and single PHP-compatible icon toggle. |
+| 4 | [#67](https://github.com/cfornesa/augment-humankind-react-node/issues/67) | implementation/verification defect / COMPLETE / CLOSED / P1 | #66, #68 | Complete for the reconciled admin-shell scope; remote closure verified. |
+| 5 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) | implementation-defect / OPEN / REOPENED / P1 | #67, #68 | PM: groom PHP generation/refinement/version-review parity. |
+| 6 | [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) | implementation-defect / OPEN / REOPENED / P1 | #56 | Dependency-blocked until #56 is reverified. |
+
+### Duplicate and blocker report
+
+- #65 and #66 are existing issues reopened because fresh runtime evidence
+  contradicts their prior QA closure; no duplicate issues were created.
+- #56 and #57 already own the generation and plan-preview-approve workflows
+  explicitly requested by the user; they were reopened rather than split or
+  duplicated.
+- The collection failure is a current implementation defect: the frontend
+  requests an unavailable comments resource even when comments are disabled,
+  allowing one 404 to reject the entire detail-page `Promise.all`.
+- The individual live render API response is available, but browser rendering
+  still needs a complete piece-stage/asset verification pass. This remains an
+  implementation investigation in #65, not a new deployment issue yet.
+- No Docker issue was created: the PHP checkout has no Compose/Docker runtime;
+  its local PHP server is available, while Docker Desktop has no applicable
+  container.
+
+### Durable memory
+
+The optional-resource/global-load failure and the requirement to compare detail
+pages through the PHP piece-stage contract are recorded in
+`.agents/memory/public-detail-loading-boundary.md`.
+
 ## Current audit continuation — local runtime defect and reopened parity work
 
 The PHP reference was launched successfully at `http://127.0.0.1:8080` and

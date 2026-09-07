@@ -41,3 +41,17 @@ export function computeDiffLines(oldText: string, newText: string): Array<{ type
   }
   return result;
 }
+
+/** Return a bounded, readable card summary from plain text or stored HTML. */
+export function excerptText(value: string | null | undefined, maxLength = 180): string {
+  const text = (value || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, Math.max(0, maxLength - 1)).trimEnd()}…`;
+}
