@@ -1,5 +1,24 @@
 # Augment Humankind Rewrite Task Map
 
+## #65 PM / engineer / QA handoff — 2026-09-07
+
+PM groomed #65 into the complete public route/action matrix and reconciled
+out-of-scope authoring to #56/#57 and shared visual-system work to #66. The
+engineer committed `35c3913` after the earlier `bf55d12` source work: isolated
+immersive/embed routes now omit the public shell, the piece source is
+stage-first with in-stage controls and an immersive action, and the A-Frame
+loader has a disposable Chrome proof of `aframe=true, canvas=1` in the opaque
+sandbox. `npm run typecheck`, `npm run build`, and `npm test` pass.
+
+QA is `FAIL`, posted to GitHub #65. The current published artifact is older
+(`index-DdJLUPKy.js`, runtime markers from `226b1ab`), so live `/pieces/123`
+and `/embed/pieces/123` still show the old hero/control ordering and black
+stage; the deployed portfolio still differs from PHP in card density and
+spacing. This is a manual deployment verification boundary, not a source-test
+failure. #65 remains open; exact next action is sync the committed source and
+manually republish, then rerun the desktop/mobile PHP comparison. No
+republish was initiated by this session.
+
 ## Open-issue distillation — live Chrome parity audit — 2026-09-07
 
 The current cache-busted Chrome audit distinguishes retained data from parity
