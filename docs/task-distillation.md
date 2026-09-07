@@ -2,6 +2,18 @@
 
 ## Current audit continuation — fresh Chrome/PHP re-audit, 2026-09-07
 
+### #65 mobile runtime follow-up
+
+Post-republish desktop checks passed, but a fresh mobile reload showed the
+opaque React artwork iframe retaining `<a-scene>` markup without an A-Frame
+canvas. The published runtime bundle is served with Helmet's default
+`Cross-Origin-Resource-Policy: same-origin`, which blocks a subresource loaded
+from an opaque `sandbox="allow-scripts"` srcdoc frame. This remains #65. The
+source fix sets `Cross-Origin-Resource-Policy: cross-origin` only on
+`/piece-runtime/*`; it does not add `allow-same-origin` or otherwise weaken the
+iframe sandbox. It requires commit/push, manual republish, and fresh desktop
+and mobile verification.
+
 The active Chrome session was used to inspect both the published React app and
 the launched PHP reference. This is a reconciliation pass, not proof of
 completion:
