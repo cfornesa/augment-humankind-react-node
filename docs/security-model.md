@@ -73,6 +73,9 @@ future capability expansion requires a new security review and regression
 evidence.
 
 The separate artwork-runtime iframe also permits `script-src 'unsafe-eval'`.
+Its `connect-src` policy permits only `data:` and `blob:` because the runtime
+parses CMS artwork assets that the parent has already inlined into the
+document; it still cannot make network requests.
 This is required by the generated-art contract: the runtime evaluates stored
 piece programs and A-Frame uses `new Function` during startup. The allowance
 is confined to the opaque `sandbox="allow-scripts"` document; that document
