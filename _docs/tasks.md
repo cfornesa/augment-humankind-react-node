@@ -5,20 +5,24 @@
 The current actionable parity manifest is reconciled to existing GitHub issues;
 no duplicate issue is warranted:
 
-1. **#65 OPEN / P0** — public route, gallery, runtime, embed, and
-   cross-surface functional overlay parity. The complete matrix includes
-   pieces, piece collections, exhibit collections, exhibits, immersive routes,
-   and embeddable routes, with PHP-style control placement, thumbnails/media,
-   navigation, and responsive behavior. Current blocker is a deployment/
-   verification boundary: the live A-Frame srcdoc still lacks the corrected
-   `unsafe-eval` policy, while local source is ahead.
-2. **#66 OPEN / P1 / after #65** — PHP visual system and theme semantics:
+1. **#65 OPEN / P0 tracking parent** — coordinates the atomic public-parity
+   child issues #69, #70, and #71; it has no direct implementation scope.
+2. **#69 OPEN / P0** — atomic public gallery/catalog parity for portfolio,
+   piece collections, exhibit collections, and exhibits: thumbnails,
+   bounded excerpts, navigation, and populated/empty/error states.
+3. **#70 OPEN / P0** — atomic individual piece runtime/embed parity:
+   stage-first layout, functional overlays, immersive/VR, canvas/runtime,
+   embed route, prompt/context/version ordering, and diagnostics.
+4. **#71 OPEN / P1 / after #69 and #70** — atomic collection, exhibit, and
+   immersive-surface controls, navigation, media actions, and isolated embed
+   behavior.
+5. **#66 OPEN / P1 / after #69–#71** — PHP visual system and theme semantics:
    admin-selected initial mode plus one lower-right visitor light/dark icon;
    no visitor System/Light/Dark pills. Issue body reconciled on GitHub.
-3. **#56 OPEN / P1 / after #65 and prerequisites** — complete contextual
+6. **#56 OPEN / P1 / after public-surface work and prerequisites** — complete contextual
    artwork generation, refinement, selected-version editing, preview, and
    recoverable review workflow.
-4. **#57 OPEN / P1 / dependency-blocked by #56** — plan-preview-approve
+7. **#57 OPEN / P1 / dependency-blocked by #56** — plan-preview-approve
    agentic creation and targeted layer editing.
 
 Closed #67 and #68 are already reconciled. The user’s newly emphasized
