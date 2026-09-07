@@ -1,5 +1,19 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Latest reconciliation — 2026-09-07
+
+Issue #74 is now CLOSED after the user-confirmed republish of `90631a5` and
+fresh Chrome QA. The published piece route produces a live A-Frame canvas with
+no console errors at desktop and 320/375/390px widths; the AX tree confirms
+stage-first ordering and accessible in-stage controls. The older runtime-failure
+observations below are retained as historical discovery evidence.
+
+The next selected atomic unit is #76. Its engineer change adds a PHP-like
+collection/exhibit stage with ordered thumbnail navigation, keyboard controls,
+media fallback states, and collection immersive/embed actions while retaining
+the ordered detail cards. Source checks pass; deployment and live visual QA
+remain required before #76 can close.
+
 ## Republished Chrome/PHP recheck — 2026-09-07
 
 The user-confirmed republish was inspected in Chrome and compared directly

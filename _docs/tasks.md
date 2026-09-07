@@ -17,9 +17,9 @@ no duplicate issue is warranted:
    supported actions/states.
 5. **#70 OPEN / P0 tracking parent** — coordinates atomic individual piece
    runtime work: #74 and #75.
-6. **#74 OPEN / P0** — atomic individual piece runtime bootstrap/stage parity:
+6. **#74 CLOSED / P0** — atomic individual piece runtime bootstrap/stage parity:
    supported engines, responsive canvas, CSP/resource isolation, and in-stage
-   controls. Current live evidence is the CSP `unsafe-eval` failure.
+   controls. Closed after live post-republish Chrome QA on 2026-09-07.
 7. **#75 OPEN / P0** — atomic individual piece immersive/embed route parity:
    viewport-safe isolated routes, return navigation, and copied iframe code.
 8. **#71 OPEN / P1 tracking parent** — coordinates atomic collection/exhibit
@@ -57,7 +57,7 @@ Chrome verified the empty portfolio sections, loading status, and retryable
 failure alert. #69 remains open; next action is the remaining local mobile
 matrix, then manual sync/republish and the final live browser QA pass.
 
-## #74 PM / engineer handoff — 2026-09-07
+## #74 PM / engineer / QA reconciliation — 2026-09-07
 
 PM confirmed #74 as the selected atomic unit for ordinary individual-piece
 runtime bootstrap and stage policy. Fresh post-republish Chrome evidence still
@@ -71,9 +71,13 @@ Engineer changed only the piece runtime shell routes (`/pieces/:id`,
 that permits the isolated runtime's inline/eval bootstrap and required media
 transport. Ordinary routes retain Helmet's default stricter policy. API tests
 assert the scoped header on piece/embed routes and its absence on `/admin/pages`.
-Typecheck, full test suite, build, and diff checks pass. The next gate is commit,
-push, manual Replit sync/republish, then fresh desktop/mobile Chrome QA against
-PHP; no claim of live runtime recovery is made before that evidence.
+Typecheck, full test suite, build, and diff checks passed. After the user
+confirmed the successful republish of `90631a5`, Chrome verified a live A-Frame
+canvas with no console errors at desktop and 320/375/390px widths. The AX tree
+verified stage-first ordering, in-stage controls, navigation, theme control,
+versions, context, embed, share, and download surfaces. GitHub #74 received
+`## QA: PASS` and was closed after remote-state verification. Collection/exhibit
+stage work remains isolated in #76.
 
 ## #65 PM / engineer / QA handoff — 2026-09-07
 
