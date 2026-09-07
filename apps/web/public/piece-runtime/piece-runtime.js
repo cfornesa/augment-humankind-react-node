@@ -73,6 +73,15 @@ window.addEventListener('error', (event) => {
   const error = event.error || (event.message === 'Script error.'
     ? 'Script error at ' + (event.filename || 'unknown source') + ':' + (event.lineno || 0)
     : event.message);
+  // Sandboxed opaque-origin documents redact errors raised by external
+  // libraries to the useless string "Script error.". Do not tear down an
+  // otherwise-live artwork for that redacted signal: explicit runtime,
+  // model, and authored-code failures still call showPieceError with their
+  // actionable message, and the parent retains the startup watchdog.
+  if (event.message === 'Script error.') {
+    try { window.parent.postMessage({ type: 'creatr-runtime-diagnostic', message: error }, '*'); } catch (_) {}
+    return;
+  }
   if (isNonImpactingRuntimeIssue(error, event.filename)) return;
   showPieceError(error);
 });
