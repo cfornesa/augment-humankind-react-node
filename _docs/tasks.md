@@ -11,9 +11,11 @@ PHP stage controls are not present. The collection comments resource is a
 known disabled-comments 404 and must remain optional in the deployed artifact.
 
 The ordered work remains #65 → #66 → #56 → #57. No duplicate issue is needed.
-`919176e` is verified locally but remains one commit ahead of `origin/main`, so
-its live excerpt/context behavior is not yet proven. Manual sync/publish is a
-deployment gate, not evidence of completion.
+Issue #65 now has implementation commit `caf1817` and a criterion-level
+`QA: FAIL`: automated checks pass, but populated browser proof is pending
+because the configured local PostgreSQL database is absent and the commit is
+not yet in the published artifact. Manual sync/publish is a deployment gate,
+not evidence of completion.
 
 ## Open-issue distillation — 2026-09-07 (Chrome/PHP comparison after republish)
 
