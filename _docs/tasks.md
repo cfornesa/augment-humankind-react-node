@@ -74,6 +74,23 @@ launched PHP app:
 
 No new issue is warranted; all findings map to existing atomic issues.
 
+## Legacy capability crosswalk update — 2026-09-07
+
+The read-only `legacy/public/app/router.php` comparison confirms that the
+full parity boundary includes public portfolio indexes/detail routes, platform
+collections, piece and collection downloads, embed/immersive routes, comments,
+feeds, authentication, media delivery, and authenticated artwork authoring.
+React has matching public/admin route predicates and Node API aliases; no
+additional route family was discovered that warrants a new issue.
+
+The PHP authoring contract is `/admin/pieces/generate` plus
+preview/regenerate/save, `/admin/pieces/refine-ai`, piece create/edit,
+thumbnail/status/delete, and version create/edit/delete/set-current/fork.
+These remain #56's complete acceptance matrix. Endpoint presence is not
+authenticated browser proof; #56 QA must exercise selected-version context,
+profile/persona, preview, accept/reject, recoverable drafts, and version
+history end to end. Parent issues #65/#69/#70/#71 remain tracking-only.
+
 ## Exact published URL recheck — 2026-09-07
 
 The exact user URLs were opened without an audit query parameter. Both first
