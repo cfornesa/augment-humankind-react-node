@@ -65,7 +65,14 @@ function isNonImpactingRuntimeIssue(error, source) {
     || /A listener indicated an asynchronous response.*message channel closed/i.test(message);
 }
 window.addEventListener('error', (event) => {
-  const error = event.error || event.message;
+  const target = event.target;
+  if (target instanceof HTMLScriptElement && target.src) {
+    showPieceError('Could not load runtime script: ' + target.src);
+    return;
+  }
+  const error = event.error || (event.message === 'Script error.'
+    ? 'Script error at ' + (event.filename || 'unknown source') + ':' + (event.lineno || 0)
+    : event.message);
   if (isNonImpactingRuntimeIssue(error, event.filename)) return;
   showPieceError(error);
 });
@@ -2220,10 +2227,12 @@ function bootAFrame() {
   const runtimeScript = document.currentScript && document.currentScript.src ? document.currentScript.src : window.location.href;
   const script = document.createElement('script');
   script.src = new URL('/piece-runtime/aframe.min.js', runtimeScript).toString();
+  script.onerror = () => showPieceError('Could not load A-Frame runtime: ' + script.src);
   script.onload = () => {
     disableAFrameWASD();
     const modelRuntime = document.createElement('script');
     modelRuntime.src = new URL('/piece-runtime/aframe-model-runtime.js', runtimeScript).toString();
+    modelRuntime.onerror = () => showPieceError('Could not load A-Frame model runtime: ' + modelRuntime.src);
     document.head.appendChild(modelRuntime);
     try {
       let scene = document.querySelector('a-scene#scene') || document.querySelector('a-scene');
