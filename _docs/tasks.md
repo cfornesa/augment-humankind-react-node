@@ -1,5 +1,15 @@
 # Augment Humankind Rewrite Task Map
 
+## Open-issue distillation — deployment gate rechecked — 2026-09-07
+
+Fresh Chrome still reproduces the live split state: the collection eventually
+shows four real CMS cards, but `/pieces/123` has a broken blank iframe, and the
+published `/piece-runtime/piece-runtime.js` path still returns the 580-byte SPA
+shell. Replit reports its remote ref was fetched approximately 49 minutes ago,
+so it has not consumed pushed `a83d63f`/`a9b4eb1`. #65 remains open with the
+same manual Sync Changes/Pull → Republish → Chrome QA gate; no duplicate issue
+is needed.
+
 ## Open-issue distillation — fresh live runtime failure investigation — 2026-09-07
 
 Fresh Chrome evidence supersedes the earlier live-pass wording: the published
