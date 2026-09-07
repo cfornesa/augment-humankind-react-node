@@ -223,6 +223,7 @@ body { background: var(--color-background); }
 .surface-actions .button, .button, button { border-width: 2px; font-weight: 700; }
 .site-footer { border-top-width: 3px; }
 .theme-toggle { border-width: 3px; box-shadow: 3px 3px 0 var(--color-border); }
+.portfolio-gallery-sections .page-card > p:not(.page-kind), .collection-items .page-card > p:not(.page-kind), .exhibit-collection-items .page-card > p:not(.page-kind) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 @media (min-width: 52rem) { .page-list.collection-items, .page-list.exhibit-list, .page-list.collection-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 44rem) { .site-header { align-items: stretch; } .admin-shell-nav { grid-template-columns: 1fr 1fr; } .admin-shell-nav-footer { flex-direction: column; } }
 @media (max-width: 44rem) { .site-header { align-items: flex-start; flex-direction: column; gap: 1rem; } .site-header nav { gap: 0.25rem 0.5rem; width: 100%; } .site-header nav a { flex: 0 1 auto; } .hero { padding-top: 4rem; } .admin-layout { grid-template-columns: 1fr; } .admin-layout aside { position: static; } .content-panel { padding-top: 2.5rem; } .page-card { padding: 1.1rem; } .page-list, .category-list { grid-template-columns: 1fr; } .exhibit-carousel-stage { grid-template-columns: 1fr; } .exhibit-carousel-stage > button { justify-self: center; } }
