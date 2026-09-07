@@ -114,17 +114,17 @@ function ThemeControl({ value, onChange }: { value: ThemePreference; onChange: (
 
 function AdminNavigation({ path }: { path: string }) {
   const groups = [
-    { label: 'Content', links: [['/admin', 'Dashboard'], ['/admin/posts', 'Posts'], ['/admin/media', 'Media'], ['/admin/forms', 'Forms'], ['/admin/categories', 'Categories']] },
+    { label: 'Content', links: [['/admin', 'Dashboard'], ['/admin/pages', 'Pages'], ['/admin/posts', 'Posts'], ['/admin/posts/calendar', 'Calendar'], ['/admin/media', 'Media'], ['/admin/forms', 'Forms'], ['/admin/categories', 'Categories']] },
     { label: 'Portfolio', links: [['/admin/pieces', 'Pieces'], ['/admin/platform-collections', 'Platform collections'], ['/admin/exhibit-collections', 'Exhibit collections'], ['/admin/exhibits', 'Exhibits']] },
-    { label: 'Operations', links: [['/admin/comments', 'Moderation'], ['/admin/trash', 'Trash'], ['/admin/feed-sources', 'Feeds']] },
-    { label: 'Settings', links: [['/admin/site-identity', 'Site identity'], ['/admin/public-copy', 'Public copy'], ['/admin/features', 'Features'], ['/admin/ai-settings', 'AI settings'], ['/admin/user-profiles', 'Users']] },
+    { label: 'Operations', links: [['/admin/comments', 'Moderation'], ['/admin/trash', 'Trash'], ['/admin/feed-sources', 'Feed sources'], ['/admin/feed-imports', 'Feed imports']] },
+    { label: 'Settings', links: [['/admin/site-identity', 'Site identity'], ['/admin/public-copy', 'Public copy'], ['/admin/navigation', 'Navigation'], ['/admin/features', 'Features'], ['/admin/ai-settings', 'AI settings'], ['/admin/user-profiles', 'Users'], ['/admin/platform-connections', 'Integrations']] },
   ];
   return <aside className="admin-shell-nav" aria-label="Administration navigation">
     <div className="admin-shell-nav-heading"><p className="eyebrow">Operator console</p><h2>Administration</h2></div>
     {groups.map((group) => <section key={group.label} aria-labelledby={`admin-nav-${group.label.toLowerCase()}`}><h3 id={`admin-nav-${group.label.toLowerCase()}`}>{group.label}</h3><nav aria-label={`${group.label} administration`}>
       {group.links.map(([href, label]) => <a key={href} href={href} aria-current={path === href || (href !== '/admin' && path.startsWith(`${href}/`)) ? 'page' : undefined}>{label}</a>)}
     </nav></section>)}
-    <div className="admin-shell-nav-footer"><a href="/user/settings">Account settings</a><a href="/">View public site</a></div>
+    <div className="admin-shell-nav-footer"><a href="/user/settings">Account settings</a><a href="/admin/logout">Sign out</a><a href="/">View public site</a></div>
   </aside>;
 }
 
@@ -3091,7 +3091,7 @@ function App() {
           ))}
           {!hasBlogNavigation && <a href="/blog">Blog</a>}
         </nav>
-        {!isAdminRoute && <ThemeControl value={visitorThemeMode} onChange={updateVisitorTheme} />}
+        <ThemeControl value={visitorThemeMode} onChange={updateVisitorTheme} />
       </header>
       <main id="main-content">
         <section className={`hero${isAdminRoute ? ' admin-hero' : ''}`} aria-labelledby="page-title">
