@@ -33,7 +33,8 @@ issue. No Docker or schema/provider issue was discovered in this pass.
 
 PM groomed #69 in `.local/tasks/69-gallery-catalog.md` after fresh Chrome
 comparison with the launched PHP `/portfolio`. The engineer committed
-`35ff008` and `7d5a765`: public summaries now use bounded excerpts, and
+`35ff008`, `7d5a765`, and `999150f`: public summaries now use bounded excerpts,
+mobile gallery cards match PHP's compact two-column density, and
 collection/exhibit detail cards retain stable accessible thumbnail geometry
 when media is absent. Typecheck, build, and the full test suite pass.
 
