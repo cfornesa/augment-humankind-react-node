@@ -1,5 +1,36 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Republished Chrome/PHP recheck — 2026-09-07
+
+The user-confirmed republish was inspected in Chrome and compared directly
+with `http://127.0.0.1:8080/pieces/123`:
+
+- React collection hydration is now confirmed: the painful-growth collection
+  renders four real CMS pieces. Its remaining #65 gap is composition and
+  density: the global hero appears above the detail, while PHP presents the
+  portfolio/gallery as compact thumbnail cards with bounded supporting text.
+- React `/pieces/123` now places the runtime before versions/context and exposes
+  in-stage Screenshot, Immersive/VR, sound, Download, Fullscreen, and
+  Interaction guide controls. PHP additionally presents a distinct in-stage
+  icon toolbar, a visible `EMBED` action, a Prompt section, and the immersive
+  link in the metadata area; these are acceptance details for #65, not optional
+  polish.
+- The live React stage still fails with `PIECE_ENGINE is not defined` plus an
+  A-Frame eval-policy error. Root cause is the fragile cross-script render
+  contract. Commit `0aa4ff0` passes engine/code/id through `window` and the
+  shared runtime reads that explicit contract; deploy and browser-verify it
+  before treating the runtime criterion as complete.
+- PHP’s current piece route has the expected icon-only lower-right theme
+  toggle. The React live route also exposes only the icon, so the previously
+  reported System/Light/Dark-pill symptom is not present in this artifact;
+  configured default semantics and visual styling remain #66.
+
+No new issue was created: runtime, embeds, gallery composition, thumbnails,
+and action ordering remain covered by #65; shell/theme parity remains #66;
+authenticated generation/refinement/review remains #56/#57. Next ordered
+action is deploy `0aa4ff0`, re-run the piece/embed probes, then PM/engineer
+the complete #65 gallery/detail matrix before advancing to #66.
+
 ## Current audit continuation — live Chrome parity audit, 2026-09-07
 
 The current cache-busted Chrome session and launched PHP reference produce this
