@@ -41,6 +41,23 @@ and embed behavior for pieces, piece collections, exhibit collections,
 exhibits, immersive routes, and embeddable routes. A generic page-level action
 row is not sufficient evidence of parity.
 
+## Atomicity reconciliation — 2026-09-07
+
+The former broad #65 scope was decomposed through the discovery gate into
+independently implementable and verifiable children:
+
+| Issue | Atomic scope | Dependency/order |
+|---|---|---|
+| [#69](https://github.com/cfornesa/augment-humankind-react-node/issues/69) | Portfolio/gallery/catalog surfaces, thumbnails, excerpts, navigation, and states | P0; first public-surface unit |
+| [#70](https://github.com/cfornesa/augment-humankind-react-node/issues/70) | Individual piece runtime, functional stage overlays, immersive/VR, and piece embed | P0; parallel with #69 |
+| [#71](https://github.com/cfornesa/augment-humankind-react-node/issues/71) | Collection/exhibit/immersive surface-specific controls and media navigation | P1; after #69/#70 conventions |
+
+#65 is now a tracking parent only. #66 remains the separate visual-system and
+theme issue; #56 remains contextual generation/refinement/version review; #57
+remains dependency-blocked by #56. No duplicate issue was created for those
+existing scopes. Each atomic child must pass its own PM → engineer → QA →
+reconciliation gates before the parent or downstream issue advances.
+
 ## Current audit continuation — live Chrome parity audit, 2026-09-07
 
 The current cache-busted Chrome session and launched PHP reference produce this
