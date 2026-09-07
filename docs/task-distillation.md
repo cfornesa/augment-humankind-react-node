@@ -1,5 +1,37 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Current audit continuation — fresh Chrome/PHP re-audit, 2026-09-07
+
+The active Chrome session was used to inspect both the published React app and
+the launched PHP reference. This is a reconciliation pass, not proof of
+completion:
+
+| Finding | Classification | Existing issue | Evidence / next action |
+|---|---|---|---|
+| React piece runtime is intrinsically sized at the upper-left instead of filling the stage | implementation-defect | #65 | Live screenshot versus PHP `/pieces/123`; commit `839652e` adds the second sizing fix; publish and rerun desktop/mobile QA |
+| Collection route contains four real CMS cards, but gallery/card parity must be audited across all portfolio/exhibit surfaces | implementation-defect / covered | #65 | Live AX tree and screenshot contain four items; PHP `/portfolio` shows compact thumbnail/text cards and progressive loading; compare all route families |
+| React shell must preserve PHP celestial runtime and one lower-right icon toggle; visitor System/Light/Dark is not allowed | implementation-defect | #66 | PHP screenshot/AX tree has one `Toggle dark mode`; live React has one icon toggle; continue configured runtime/token parity without adding pills |
+| PHP piece generation/refinement/version review remains unverified end-to-end in React | implementation-defect / covered | #56 | Existing issue and authenticated boundary; PM-groom complete generation/review workflow before implementation |
+| Agentic piece creation/layer editing depends on generation/review parity | dependency-blocked | #57 | Existing issue; no new issue; start only after #56 |
+
+### Reconciled manifest
+
+1. **#65** — open/reopened, P0, no dependency. Owns public routes,
+   thumbnails/cards, gallery/immersive navigation, and isolated piece runtime.
+   Next: PM/engineer pass for stage sizing and compact gallery parity, then
+   commit/push, republish, and desktop/mobile QA.
+2. **#66** — open, P1, queued behind #65. Owns admin-configured initial mode,
+   PHP celestial visual runtime, typography/logo/navigation/framing, and the
+   single visitor light/dark icon control.
+3. **#56** — open, P1, queued behind the public parity gates. Owns the complete
+   authenticated PHP generation/refinement/version-review loop.
+4. **#57** — open, dependency-blocked by #56. Owns plan-preview-approve and
+   targeted layer editing after #56 is verified.
+
+No new GitHub issue or memory topic is warranted: each actionable gap is
+already covered by an existing issue, and no applicable Docker Compose service
+was found.
+
 ## Current audit continuation — fresh user-reported parity re-audit, 2026-09-07
 
 The user-reported failure remains materially valid at the visual layer. Fresh
