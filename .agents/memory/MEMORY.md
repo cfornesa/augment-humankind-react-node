@@ -23,6 +23,10 @@ This is the authoritative durable-memory index for the React/Node rewrite.
 - [Local rewrite runtime environment](local-runtime-environment.md) — the
   documented dev launcher must load the intended non-production `.env` so CMS
   data availability is verified instead of silently rendering an error shell.
+- [Public detail loading boundary](public-detail-loading-boundary.md) —
+  optional comments/runtime resources must not reject primary detail content;
+  PHP detail pages require thumbnail, excerpt, action, version, and safe-runtime
+  parity evidence.
 
 Current decision: Replit with PostgreSQL is the approved primary architecture.
 Account-specific Replit deployment evidence is a later release-verification
