@@ -12,6 +12,7 @@ export type PieceArtifact = {
   id: number;
   title: string;
   versionNumber: number;
+  engine?: string | null;
   htmlCode: string;
   cssCode: string;
   generatedCode: string;
