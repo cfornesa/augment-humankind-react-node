@@ -284,6 +284,7 @@ function ImmersiveInteractionControls({ surfaceRef }: { surfaceRef: RefObject<HT
 
 function RuntimePieceFrame({ render, immersive, context, soundAvailable }: { render: ArtPieceRender; immersive: boolean; context: Record<string, unknown>; soundAvailable: boolean }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [runtimeError, setRuntimeError] = useState('');
   const [reducedMotion, setReducedMotion] = useState(false);
   const [runtimeRender, setRuntimeRender] = useState<ArtPieceRender | null>(null);
   const [failedAssets, setFailedAssets] = useState(0);
@@ -301,8 +302,11 @@ function RuntimePieceFrame({ render, immersive, context, soundAvailable }: { ren
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return;
-      if (event.data?.type === 'creatr-runtime-error') setState('failed');
-      if (event.data?.type === 'sketch-status' && event.data?.valid === false) setState('failed');
+      if (event.data?.type === 'creatr-runtime-error' || (event.data?.type === 'sketch-status' && event.data?.valid === false)) {
+        const message = typeof event.data?.message === 'string' ? event.data.message : typeof event.data?.error === 'string' ? event.data.error : '';
+        setRuntimeError(message.split('\n', 1)[0].slice(0, 240));
+        setState('failed');
+      }
       if (event.data?.type === 'creatr-runtime-started') setState('ready');
     };
     window.addEventListener('message', onMessage);
@@ -314,7 +318,7 @@ function RuntimePieceFrame({ render, immersive, context, soundAvailable }: { ren
     update(); media.addEventListener?.('change', update);
     return () => media.removeEventListener?.('change', update);
   }, []);
-  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-labelledby="runtime-piece-heading"><h1 id="runtime-piece-heading" className="sr-only">{render.title || 'Interactive piece'}</h1>{immersive && <><p className="runtime-piece-status" role="status">Interactive mode is isolated from the site. Camera, microphone, fullscreen, and motion access are requested by the artwork only after visitor interaction and may be unavailable in this browser or context.</p><ImmersiveDeviceControls releaseRef={releaseDeviceRef} /><ImmersiveInteractionControls surfaceRef={surfaceRef} /></>}{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}{failedAssets > 0 && <p className="runtime-piece-status" role="status">Some artwork assets could not be loaded; the runtime may be incomplete.</p>}<PieceStageControls frameRef={frameRef} surfaceRef={surfaceRef} pieceId={render.id} soundAvailable={soundAvailable} /><div ref={surfaceRef} className="runtime-piece-surface">{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>The isolated runtime could not be loaded. Try the detail page or another compatible browser.</p><a className="button" href={`/pieces/${render.id}`}>View piece details</a></section> : runtimeRender && <iframe ref={frameRef} title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox="allow-scripts" allow="fullscreen; camera; microphone; accelerometer; gyroscope; autoplay" onLoad={() => setState('ready')} onError={() => { releaseDeviceRef.current?.(); setState('failed'); }} srcDoc={pieceRenderDocument(runtimeRender, context)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}<p className="runtime-piece-footer"><a href={`/pieces/${render.id}`}>View piece details</a></p></main>;
+  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-labelledby="runtime-piece-heading"><h1 id="runtime-piece-heading" className="sr-only">{render.title || 'Interactive piece'}</h1>{immersive && <><p className="runtime-piece-status" role="status">Interactive mode is isolated from the site. Camera, microphone, fullscreen, and motion access are requested by the artwork only after visitor interaction and may be unavailable in this browser or context.</p><ImmersiveDeviceControls releaseRef={releaseDeviceRef} /><ImmersiveInteractionControls surfaceRef={surfaceRef} /></>}{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}{failedAssets > 0 && <p className="runtime-piece-status" role="status">Some artwork assets could not be loaded; the runtime may be incomplete.</p>}<PieceStageControls frameRef={frameRef} surfaceRef={surfaceRef} pieceId={render.id} soundAvailable={soundAvailable} /><div ref={surfaceRef} className="runtime-piece-surface">{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>{runtimeError ? `Runtime error: ${runtimeError}` : 'The isolated runtime could not be loaded. Try the detail page or another compatible browser.'}</p><a className="button" href={`/pieces/${render.id}`}>View piece details</a></section> : runtimeRender && <iframe ref={frameRef} title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox="allow-scripts" allow="fullscreen; camera; microphone; accelerometer; gyroscope; autoplay" onLoad={() => setState('ready')} onError={() => { releaseDeviceRef.current?.(); setRuntimeError('The isolated artwork frame failed to load.'); setState('failed'); }} srcDoc={pieceRenderDocument(runtimeRender, context)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}<p className="runtime-piece-footer"><a href={`/pieces/${render.id}`}>View piece details</a></p></main>;
 }
 
 function RuntimeCollectionView({ collection, pieces }: { collection: PortfolioCollection | null; pieces: ArtPiece[] }) {
