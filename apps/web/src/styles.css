@@ -77,7 +77,8 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .exhibit-carousel-stage { align-items: center; display: grid; gap: 1rem; grid-template-columns: auto minmax(0, 1fr) auto; margin-top: .75rem; }
 .exhibit-carousel-stage figure { min-width: 0; text-align: center; }
 .exhibit-carousel-stage figure > img, .exhibit-carousel-stage figure > video, .exhibit-carousel-stage figure > iframe { max-height: 32rem; width: 100%; }
-.exhibit-embed-frame { background: #fff; border: 0; min-height: 20rem; }
+.exhibit-embed-frame { background: #fff; border: 0; height: min(70vh, 42rem); min-height: 20rem; }
+.exhibit-carousel-actions { display: flex; justify-content: center; margin-top: .65rem; }
 .exhibit-carousel-dots { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: .75rem; }
 .exhibit-carousel-dots button { background: var(--color-muted); border: 2px solid transparent; border-radius: 50%; height: 1rem; min-height: 1rem; padding: 0; width: 1rem; }
 .exhibit-carousel-dots button.is-active { background: var(--color-primary); border-color: var(--color-accent); }

@@ -326,9 +326,9 @@ function RuntimePieceFrame({ render, immersive, context, soundAvailable }: { ren
   return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-labelledby="runtime-piece-heading"><h1 id="runtime-piece-heading" className="sr-only">{render.title || 'Interactive piece'}</h1>{immersive && <><p className="runtime-piece-status" role="status">Interactive mode is isolated from the site. Camera, microphone, fullscreen, and motion access are requested by the artwork only after visitor interaction and may be unavailable in this browser or context.</p><ImmersiveDeviceControls releaseRef={releaseDeviceRef} /><ImmersiveInteractionControls surfaceRef={surfaceRef} /></>}{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}{failedAssets > 0 && <p className="runtime-piece-status" role="status">Some artwork assets could not be loaded; the runtime may be incomplete.</p>}<div ref={surfaceRef} className="runtime-piece-surface"><PieceStageControls frameRef={frameRef} surfaceRef={surfaceRef} pieceId={render.id} soundAvailable={soundAvailable} />{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>{runtimeError ? `Runtime error: ${runtimeError}` : 'The isolated runtime could not be loaded. Try the detail page or another compatible browser.'}</p><a className="button" href={`/pieces/${render.id}`}>View piece details</a></section> : runtimeRender && <iframe ref={frameRef} title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox="allow-scripts" allow="fullscreen; camera; microphone; accelerometer; gyroscope; autoplay" onLoad={() => setState('ready')} onError={() => { releaseDeviceRef.current?.(); setRuntimeError('The isolated artwork frame failed to load.'); setState('failed'); }} srcDoc={pieceRenderDocument(runtimeRender, context)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}<p className="runtime-piece-footer"><a href={`/pieces/${render.id}`}>View piece details</a></p></main>;
 }
 
-function RuntimeCollectionView({ collection, pieces }: { collection: PortfolioCollection | null; pieces: ArtPiece[] }) {
+function RuntimeCollectionView({ collection, pieces, isolated = false }: { collection: PortfolioCollection | null; pieces: ArtPiece[]; isolated?: boolean }) {
   if (!collection) return <section className="content-panel" aria-labelledby="runtime-collection-heading"><h1 id="runtime-collection-heading">Collection unavailable</h1><p className="empty-state">This collection is not available.</p></section>;
-  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-collection-heading"><h1 id="runtime-collection-heading" className="sr-only">{collection.name || 'Interactive collection'}</h1><section className="runtime-collection-content"><p>{collection.description}</p><CollectionStage items={collection.items || []} pieces={pieces} title={collection.name || 'Collection'} /><SurfaceActions title={collection.name || 'Collection'} kind="collection" slugOrId={collection.slug} /><CollectionItems items={collection.items || []} pieces={pieces} /></section><p className="runtime-piece-footer"><a href={`/collections/${collection.slug}`}>View collection details</a></p></main>;
+  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-collection-heading"><h1 id="runtime-collection-heading" className="sr-only">{collection.name || 'Interactive collection'}</h1><section className="runtime-collection-content"><p>{collection.description}</p><CollectionStage items={collection.items || []} pieces={pieces} title={collection.name || 'Collection'} />{!isolated && <SurfaceActions title={collection.name || 'Collection'} kind="collection" slugOrId={collection.slug} />}<CollectionItems items={collection.items || []} pieces={pieces} /></section><p className="runtime-piece-footer"><a href={`/collections/${collection.slug}`}>View collection details</a></p></main>;
 }
 
 function RuntimeExhibitView({ exhibit }: { exhibit: Exhibit | null }) {
@@ -569,7 +569,7 @@ function SurfaceActions({ title, kind, slugOrId }: { title: string; kind: 'piece
   const [message, setMessage] = useState('');
   const [embedOpen, setEmbedOpen] = useState(false);
   const path = kind === 'piece' ? `/immersive/pieces/${slugOrId}?returnTo=${encodeURIComponent(window.location.pathname)}` : kind === 'collection' ? `/immersive/collections/${encodeURIComponent(String(slugOrId))}` : `/immersive/exhibits/${encodeURIComponent(String(slugOrId))}`;
-  const embedPath = kind === 'piece' ? `/embed/pieces/${slugOrId}` : path;
+  const embedPath = kind === 'piece' ? `/embed/pieces/${slugOrId}` : kind === 'collection' ? `/embed/collections/${encodeURIComponent(String(slugOrId))}` : `/embed/exhibits/${encodeURIComponent(String(slugOrId))}`;
   const canonical = canonicalHref(window.location.origin, kind === 'piece' ? `/pieces/${slugOrId}` : kind === 'collection' ? `/collections/${slugOrId}` : `/portfolio/exhibit/${slugOrId}`) || window.location.href;
   const embed = `<iframe src="${canonicalHref(window.location.origin, embedPath) || embedPath}" title="${title.replace(/["<>]/g, '')}" loading="lazy" allow="fullscreen; camera; microphone" sandbox="allow-scripts"></iframe>`;
   async function copyEmbed() { try { await copyText(embed); setMessage('Embed code copied.'); } catch { setMessage('Copy was blocked; select the embed code from the page source.'); } }
@@ -584,6 +584,17 @@ function ProgressiveGrid<T>({ items, label, render, batchSize = 6 }: { items: T[
   return <><div className="page-list" aria-label={label}>{visibleItems.map(render)}</div>{visibleCount < items.length && <div className="progressive-controls"><p className="status" aria-live="polite">Showing {visibleItems.length} of {items.length} {label.toLowerCase()}.</p><button className="button secondary-button" type="button" onClick={() => setVisibleCount((current) => Math.min(items.length, current + batchSize))}>See more {label.toLowerCase()}</button></div>}</>;
 }
 
+function safeExternalIframeSource(value: string): string | null {
+  try {
+    const documentFragment = new DOMParser().parseFromString(value, 'text/html');
+    const source = documentFragment.querySelector('iframe')?.getAttribute('src')?.trim() || '';
+    const url = new URL(source.startsWith('//') ? `https:${source}` : source, window.location.origin);
+    return url.protocol === 'https:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function mediaFrame(item: NonNullable<Exhibit['items']>[number]) {
   const mediaUrl = item.mediaFileId ? `/media/${item.mediaFileId}` : null;
   const posterUrl = item.posterMediaFileId ? `/media/${item.posterMediaFileId}` : undefined;
@@ -591,7 +602,10 @@ function mediaFrame(item: NonNullable<Exhibit['items']>[number]) {
   if (item.mediaKind === 'image' && mediaUrl) return <img className="content-thumbnail" src={mediaUrl} alt={item.altText || label} decoding="async" />;
   if (item.mediaKind === 'video' && mediaUrl) return <video controls preload="metadata" poster={posterUrl} aria-label={label} src={mediaUrl} />;
   if (item.mediaKind === 'audio' && mediaUrl) return <audio controls preload="metadata" aria-label={label} src={mediaUrl} />;
-  if (item.mediaKind === 'iframe' && item.iframeHtml) return <iframe className="exhibit-embed-frame" title={label} sandbox="allow-scripts" srcDoc={`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data: blob:">${item.iframeHtml.replace(/<\/script/giu, '<\\/script')}`} />;
+  if (item.mediaKind === 'iframe' && item.iframeHtml) {
+    const source = safeExternalIframeSource(item.iframeHtml);
+    return source ? <iframe className="exhibit-embed-frame" title={label} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" allow="fullscreen; autoplay; clipboard-read; clipboard-write" src={source} /> : <span className="media-placeholder">Embedded artwork is unavailable.</span>;
+  }
   if (item.mediaKind === 'content' && item.contentHtml) return <div className={item.contentWrapperClass || 'rich-content'} dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(item.contentHtml) }} />;
   if (mediaUrl) return <a href={mediaUrl}>{label}</a>;
   return <span>{label}</span>;
@@ -599,11 +613,12 @@ function mediaFrame(item: NonNullable<Exhibit['items']>[number]) {
 
 function ExhibitMedia({ items }: { items: NonNullable<Exhibit['items']> }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const carouselRef = useRef<HTMLElement>(null);
   if (items.length === 0) return <p className="empty-state">This exhibit has no media items.</p>;
   const active = Math.min(activeIndex, items.length - 1);
   const item = items[active];
   const move = (offset: number) => setActiveIndex((current) => Math.min(items.length - 1, Math.max(0, current + offset)));
-  return <section className="exhibit-carousel" aria-label="Exhibit media carousel" tabIndex={0} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); move(1); } }}><div className="exhibit-carousel-title" aria-live="polite">{item.title || `Slide ${active + 1} of ${items.length}`}</div><div className="exhibit-carousel-stage"><button className="button secondary-button" type="button" aria-label="Show previous artwork slide" disabled={active === 0} onClick={() => move(-1)}>←</button><figure className="exhibit-media-item">{mediaFrame(item)}{item.caption && <figcaption>{item.caption}</figcaption>}</figure><button className="button secondary-button" type="button" aria-label="Show next artwork slide" disabled={active === items.length - 1} onClick={() => move(1)}>→</button></div><div className="exhibit-carousel-dots" role="tablist" aria-label="Artwork slide chooser">{items.map((candidate, index) => <button key={candidate.id} type="button" role="tab" aria-selected={index === active} aria-label={`Show slide ${index + 1}`} className={index === active ? 'is-active' : ''} onClick={() => setActiveIndex(index)} />)}</div></section>;
+  return <section ref={carouselRef} className="exhibit-carousel" aria-label="Exhibit media carousel" tabIndex={0} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); move(1); } }}><div className="exhibit-carousel-title" aria-live="polite">{item.title || `Slide ${active + 1} of ${items.length}`}</div><div className="exhibit-carousel-stage"><button className="button secondary-button" type="button" aria-label="Show previous artwork slide" disabled={active === 0} onClick={() => move(-1)}>←</button><figure className="exhibit-media-item">{mediaFrame(item)}{item.caption && <figcaption>{item.caption}</figcaption>}</figure><button className="button secondary-button" type="button" aria-label="Show next artwork slide" disabled={active === items.length - 1} onClick={() => move(1)}>→</button></div><div className="exhibit-carousel-actions"><button className="button secondary-button" type="button" onClick={() => void carouselRef.current?.requestFullscreen?.()}>Fullscreen</button></div><div className="exhibit-carousel-dots" role="tablist" aria-label="Artwork slide chooser">{items.map((candidate, index) => <button key={candidate.id} type="button" role="tab" aria-selected={index === active} aria-label={`Show slide ${index + 1}`} className={index === active ? 'is-active' : ''} onClick={() => setActiveIndex(index)} />)}</div></section>;
 }
 
 function CollectionItems({ items, pieces }: { items: CollectionItem[]; pieces: ArtPiece[] }) {
@@ -3071,10 +3086,10 @@ function App() {
   const collectionMatch = requestedPath.match(/^\/collections\/([a-z0-9-]+)$/);
   const nativeCollectionMatch = requestedPath.match(/^\/portfolio\/collection\/([a-z0-9-]+)$/);
   const nativeCollectionSlug = nativeCollectionMatch?.[1] || null;
-  const immersiveCollectionMatch = requestedPath.match(/^\/immersive\/collections\/([a-z0-9-]+)$/);
-  const immersiveCollectionSlug = immersiveCollectionMatch?.[1] || null;
-  const immersiveExhibitMatch = requestedPath.match(/^\/immersive\/exhibits\/([a-z0-9-]+)$/);
-  const immersiveExhibitSlug = immersiveExhibitMatch?.[1] || null;
+  const runtimeCollectionMatch = requestedPath.match(/^\/(?:embed|immersive)\/collections\/([a-z0-9-]+)$/);
+  const runtimeCollectionSlug = runtimeCollectionMatch?.[1] || null;
+  const runtimeExhibitMatch = requestedPath.match(/^\/(?:embed|immersive)\/exhibits\/([a-z0-9-]+)$/);
+  const runtimeExhibitSlug = runtimeExhibitMatch?.[1] || null;
   const exhibitMatch = requestedPath.match(/^\/portfolio\/exhibit\/([a-z0-9-]+)$/);
   const portfolioCategoryMatch = requestedPath.match(/^\/portfolio\/art-media\/([a-z0-9-]+)$/);
   const portfolioCategorySlug = portfolioCategoryMatch?.[1] || null;
@@ -3084,7 +3099,8 @@ function App() {
   const isLoginRoute = requestedPath === '/login' || requestedPath === '/user/login' || requestedPath === '/user/auth/email' || requestedPath === '/admin/login' || requestedPath === '/admin/auth/email' || requestedPath === '/admin/setup';
   const isUserSettingsRoute = requestedPath === '/user/settings';
   const isRuntimePieceRoute = Boolean(runtimePieceMatch);
-  const isRuntimeExhibitRoute = Boolean(immersiveExhibitMatch);
+  const isRuntimeCollectionRoute = Boolean(runtimeCollectionMatch);
+  const isRuntimeExhibitRoute = Boolean(runtimeExhibitMatch);
   const isAdminCommentsRoute = requestedPath === '/admin/comments';
   const isAdminSiteSettingsRoute = requestedPath === '/admin/site-identity';
   const isAdminPublicCopyRoute = requestedPath === '/admin/public-copy';
@@ -3105,7 +3121,8 @@ function App() {
   const isAdminExhibitsRoute = requestedPath === '/admin/exhibits' || requestedPath === '/admin/exhibits/create' || /^\/admin\/exhibits\/[0-9]+\/edit$/.test(requestedPath);
   const isAdminExhibitCollectionsRoute = requestedPath === '/admin/exhibit-collections' || requestedPath === '/admin/exhibit-collections/create' || /^\/admin\/exhibit-collections\/[0-9]+\/edit$/.test(requestedPath) || requestedPath === '/admin/collections' || requestedPath === '/admin/collections/create' || /^\/admin\/collections\/[0-9]+\/edit$/.test(requestedPath);
   const isAdminPlatformCollectionsRoute = requestedPath === '/admin/platform-collections' || requestedPath === '/admin/platform-collections/create' || requestedPath === '/admin/platform-collections/library' || /^\/admin\/platform-collections\/[0-9]+\/edit$/.test(requestedPath);
-  const isPortfolioRoute = requestedPath === '/portfolio' || requestedPath === '/portfolio/pieces' || requestedPath === '/portfolio/art-media' || requestedPath === '/portfolio/exhibit-collections' || requestedPath === '/portfolio/platform-collections' || requestedPath === '/portfolio/exhibits' || requestedPath === '/pieces' || requestedPath === '/collections' || Boolean(pieceMatch || collectionMatch || exhibitMatch || portfolioCategorySlug || nativeCollectionSlug || immersiveCollectionSlug || immersiveExhibitSlug);
+  const isPortfolioRoute = requestedPath === '/portfolio' || requestedPath === '/portfolio/pieces' || requestedPath === '/portfolio/art-media' || requestedPath === '/portfolio/exhibit-collections' || requestedPath === '/portfolio/platform-collections' || requestedPath === '/portfolio/exhibits' || requestedPath === '/pieces' || requestedPath === '/collections' || Boolean(pieceMatch || collectionMatch || exhibitMatch || portfolioCategorySlug || nativeCollectionSlug);
+  const needsPortfolioData = isPortfolioRoute || isRuntimeCollectionRoute || isRuntimeExhibitRoute;
   const isBlogRoute = requestedPath === '/blog' || requestedPath === '/blog/categories' || requestedPath === '/blog/feeds' || Boolean(blogPostMatch || blogCategoryMatch);
   const loadContent = useCallback(async () => {
     setState((current) => ({ ...current, loading: true, error: null }));
@@ -3142,17 +3159,17 @@ function App() {
         getOptionalJson<{ pages: Page[] }>('/api/pages', { pages: [] }),
         getOptionalJson<{ posts: BlogPost[] }>(blogPostsPath, { posts: [] }),
         getOptionalJson<{ categories: BlogCategory[] }>(categoriesPath, { categories: [] }),
-        isPortfolioRoute ? getJson<{ pieces: ArtPiece[] }>('/api/art-pieces?limit=100') : Promise.resolve({ pieces: [] as ArtPiece[] }),
-        isPortfolioRoute ? getJson<{ collections: PortfolioCollection[] }>('/api/collections?limit=100') : Promise.resolve({ collections: [] as PortfolioCollection[] }),
-        isPortfolioRoute ? getJson<{ collections: NativeCollection[] }>('/api/exhibit-collections?limit=100') : Promise.resolve({ collections: [] as NativeCollection[] }),
-        isPortfolioRoute ? getJson<{ exhibits: Exhibit[] }>('/api/exhibits?limit=100') : Promise.resolve({ exhibits: [] as Exhibit[] }),
+        needsPortfolioData ? getJson<{ pieces: ArtPiece[] }>('/api/art-pieces?limit=100') : Promise.resolve({ pieces: [] as ArtPiece[] }),
+        needsPortfolioData ? getJson<{ collections: PortfolioCollection[] }>('/api/collections?limit=100') : Promise.resolve({ collections: [] as PortfolioCollection[] }),
+        needsPortfolioData ? getJson<{ collections: NativeCollection[] }>('/api/exhibit-collections?limit=100') : Promise.resolve({ collections: [] as NativeCollection[] }),
+        needsPortfolioData ? getJson<{ exhibits: Exhibit[] }>('/api/exhibits?limit=100') : Promise.resolve({ exhibits: [] as Exhibit[] }),
         (blogPostMatch || runtimePostId) ? getJson<{ post: BlogPost }>(`/api/posts/${blogPostMatch?.[1] || runtimePostId}`) : Promise.resolve(null),
         (blogPostMatch || runtimePostId) ? getJson<{ content: string }>(`/api/posts/${blogPostMatch?.[1] || runtimePostId}/full`) : Promise.resolve(null),
         pieceMatch ? getJson<{ piece: ArtPiece }>(`/api/art-pieces/${pieceMatch[1]}`) : Promise.resolve(null),
         (pieceMatch || runtimePieceId) ? getOptionalJson<{ render: ArtPieceRender } | null>(`/api/art-pieces/${pieceMatch?.[1] || runtimePieceId}/render`, null) : Promise.resolve(null),
-        (collectionMatch || immersiveCollectionSlug) ? getJson<{ collection: PortfolioCollection }>(`/api/collections/${collectionMatch?.[1] || immersiveCollectionSlug}`) : Promise.resolve(null),
+        (collectionMatch || runtimeCollectionSlug) ? getJson<{ collection: PortfolioCollection }>(`/api/collections/${collectionMatch?.[1] || runtimeCollectionSlug}`) : Promise.resolve(null),
         nativeCollectionSlug ? getJson<{ collection: NativeCollection }>(`/api/exhibit-collections/${nativeCollectionSlug}`) : Promise.resolve(null),
-        (exhibitMatch || immersiveExhibitMatch) ? getJson<{ exhibit: Exhibit }>(`/api/exhibits/${exhibitMatch?.[1] || immersiveExhibitMatch?.[1]}`) : Promise.resolve(null),
+        (exhibitMatch || runtimeExhibitMatch) ? getJson<{ exhibit: Exhibit }>(`/api/exhibits/${exhibitMatch?.[1] || runtimeExhibitSlug}`) : Promise.resolve(null),
         isSearchRoute ? getJson<{ results: SearchResult[] }>(`/api/search?q=${encodeURIComponent(searchQuery)}&type=${encodeURIComponent(searchType)}&sort=${searchSort}`) : Promise.resolve({ results: [] as SearchResult[] }),
         blogPostMatch ? getOptionalJson<PublicComment[]>(`/api/posts/${blogPostMatch[1]}/comments`, []) : pieceMatch ? getOptionalJson<PublicComment[]>(`/api/pieces/${pieceMatch[1]}/comments`, []) : exhibitMatch ? getOptionalJson<PublicComment[]>(`/api/exhibits/${exhibitMatch[1]}/comments`, []) : nativeCollectionSlug ? getOptionalJson<PublicComment[]>(`/api/exhibit-collections/${nativeCollectionSlug}/comments`, []) : collectionMatch ? getOptionalJson<PublicComment[]>(`/api/collections/${collectionMatch[1]}/comments`, []) : Promise.resolve([] as PublicComment[]),
         isProfileRoute ? getJson<PublicProfile>(`/api/users/${encodeURIComponent(profileMatch![1])}`) : Promise.resolve(null),
@@ -3161,7 +3178,7 @@ function App() {
     } catch {
       setState((current) => ({ ...current, loading: false, error: 'Published content could not be loaded.' }));
     }
-  }, [blogCat, blogCategoryMatch?.[1], blogPostMatch?.[1], blogQ, blogSort, collectionMatch?.[1], contentFixture, exhibitMatch?.[1], immersiveExhibitSlug, isAdminAiSettingsRoute, isAdminCategoriesRoute, isAdminCommentsRoute, isAdminExhibitCollectionsRoute, isAdminExhibitsRoute, isAdminFeaturesRoute, isAdminFeedImportsRoute, isAdminFeedSourcesRoute, isAdminFormsRoute, isAdminMediaRoute, isAdminNavigationRoute, isAdminPagesRoute, isAdminPiecesRoute, isAdminPlatformCollectionsRoute, isAdminPlatformConnectionsRoute, isAdminPostsRoute, isAdminPublicCopyRoute, isAdminSiteSettingsRoute, isAdminTrashRoute, isAdminUserProfilesRoute, isLoginRoute, isPortfolioRoute, isProfileRoute, isSearchRoute, isUserSettingsRoute, nativeCollectionSlug, pieceMatch?.[1], profileMatch?.[1], runtimePieceId, runtimePostId, searchQuery, searchSort, searchType]);
+  }, [blogCat, blogCategoryMatch?.[1], blogPostMatch?.[1], blogQ, blogSort, collectionMatch?.[1], contentFixture, exhibitMatch?.[1], isAdminAiSettingsRoute, isAdminCategoriesRoute, isAdminCommentsRoute, isAdminExhibitCollectionsRoute, isAdminExhibitsRoute, isAdminFeaturesRoute, isAdminFeedImportsRoute, isAdminFeedSourcesRoute, isAdminFormsRoute, isAdminMediaRoute, isAdminNavigationRoute, isAdminPagesRoute, isAdminPiecesRoute, isAdminPlatformCollectionsRoute, isAdminPlatformConnectionsRoute, isAdminPostsRoute, isAdminPublicCopyRoute, isAdminSiteSettingsRoute, isAdminTrashRoute, isAdminUserProfilesRoute, isLoginRoute, isPortfolioRoute, isProfileRoute, isSearchRoute, isUserSettingsRoute, nativeCollectionSlug, needsPortfolioData, pieceMatch?.[1], profileMatch?.[1], runtimeCollectionSlug, runtimeExhibitSlug, runtimePieceId, runtimePostId, searchQuery, searchSort, searchType]);
 
   // Public navigation uses document URLs, so load this route once per App mount.
   // Keeping the fetch effect independent from its callback also prevents fresh
@@ -3210,10 +3227,10 @@ function App() {
     };
   }, [state.site?.site.colors, visitorThemeMode]);
   const currentPage = state.pages.find((page) => page.url === requestedPath || (pageAliasMatch ? page.slug === pageAliasMatch[1] : false) || (requestedPath === '/' && page.systemKey === 'home'));
-  const isNotFound = !state.loading && !state.error && requestedPath !== '/' && !currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminCommentsRoute && !isAdminSiteSettingsRoute && !isAdminPublicCopyRoute && !isAdminNavigationRoute && !isAdminUserProfilesRoute && !isAdminAiSettingsRoute && !isAdminFeaturesRoute && !isAdminPlatformConnectionsRoute && !isAdminPagesRoute && !isAdminPostsRoute && !isAdminMediaRoute && !isAdminFormsRoute && !isAdminPiecesRoute && !isAdminCategoriesRoute && !isAdminTrashRoute && !isAdminFeedSourcesRoute && !isAdminFeedImportsRoute && !isAdminExhibitsRoute && !isAdminExhibitCollectionsRoute && !isAdminPlatformCollectionsRoute;
+  const isNotFound = !state.loading && !state.error && requestedPath !== '/' && !currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminCommentsRoute && !isAdminSiteSettingsRoute && !isAdminPublicCopyRoute && !isAdminNavigationRoute && !isAdminUserProfilesRoute && !isAdminAiSettingsRoute && !isAdminFeaturesRoute && !isAdminPlatformConnectionsRoute && !isAdminPagesRoute && !isAdminPostsRoute && !isAdminMediaRoute && !isAdminFormsRoute && !isAdminPiecesRoute && !isAdminCategoriesRoute && !isAdminTrashRoute && !isAdminFeedSourcesRoute && !isAdminFeedImportsRoute && !isAdminExhibitsRoute && !isAdminExhibitCollectionsRoute && !isAdminPlatformCollectionsRoute;
   const hasBlogNavigation = state.navigation.some((item) => item.url === '/blog');
   const isAdminRoute = isAdminCommentsRoute || isAdminSiteSettingsRoute || isAdminPublicCopyRoute || isAdminNavigationRoute || isAdminUserProfilesRoute || isAdminAiSettingsRoute || isAdminFeaturesRoute || isAdminPlatformConnectionsRoute || isAdminPagesRoute || isAdminPostsRoute || isAdminMediaRoute || isAdminFormsRoute || isAdminPiecesRoute || isAdminCategoriesRoute || isAdminTrashRoute || isAdminFeedSourcesRoute || isAdminFeedImportsRoute || isAdminExhibitsRoute || isAdminExhibitCollectionsRoute || isAdminPlatformCollectionsRoute || isUserSettingsRoute;
-  const isolatedRoute = isRuntimePieceRoute || isRuntimeExhibitRoute || isImmersiveImageRoute || Boolean(runtimePostId);
+  const isolatedRoute = isRuntimePieceRoute || isRuntimeCollectionRoute || isRuntimeExhibitRoute || isImmersiveImageRoute || Boolean(runtimePostId);
   const showGlobalHero = !isPortfolioRoute && !isolatedRoute;
 
   useEffect(() => {
@@ -3223,7 +3240,7 @@ function App() {
         ? `${state.selectedPiece.title} · ${title}`
       : collectionMatch && state.selectedCollection?.name
           ? `${state.selectedCollection.name} · ${title}`
-      : exhibitMatch && state.selectedExhibit?.title
+      : (exhibitMatch || runtimeExhibitSlug) && state.selectedExhibit?.title
         ? `${state.selectedExhibit.title} · ${title}`
       : requestedPath === '/blog' || blogCategoryMatch || requestedPath === '/blog/feeds'
         ? `Blog · ${title}`
@@ -3235,7 +3252,7 @@ function App() {
           ? `Portfolio · ${title}`
         : title;
     document.title = routeTitle;
-  }, [blogCategoryMatch, blogPostMatch, collectionMatch, exhibitMatch, immersiveCollectionSlug, isPortfolioRoute, isProfileRoute, isSearchRoute, nativeCollectionSlug, pieceMatch, requestedPath, state.profile?.user.name, state.selectedCollection?.name, state.selectedExhibit?.title, state.selectedPiece?.title, state.selectedPost?.title, title]);
+  }, [blogCategoryMatch, blogPostMatch, collectionMatch, exhibitMatch, isPortfolioRoute, isProfileRoute, isSearchRoute, nativeCollectionSlug, pieceMatch, requestedPath, runtimeExhibitSlug, state.profile?.user.name, state.selectedCollection?.name, state.selectedExhibit?.title, state.selectedPiece?.title, state.selectedPost?.title, title]);
 
   useEffect(() => {
     const existing = document.head.querySelector('link[rel="canonical"]');
@@ -3284,7 +3301,7 @@ function App() {
         {state.loading && <p className="status" role="status">Loading public content…</p>}
         {state.error && <div className="error" role="alert"><p>{state.error}</p><button type="button" onClick={() => void loadContent()}>Try again</button></div>}
         {!state.loading && !state.error && isRuntimePieceRoute && <RuntimePieceView render={state.selectedRender} immersive={requestedPath.startsWith('/immersive/')} />}
-        {!state.loading && !state.error && immersiveCollectionSlug && <RuntimeCollectionView collection={state.selectedCollection} pieces={state.pieces} />}
+        {!state.loading && !state.error && runtimeCollectionSlug && <RuntimeCollectionView collection={state.selectedCollection} pieces={state.pieces} isolated />}
         {!state.loading && !state.error && isRuntimeExhibitRoute && <RuntimeExhibitView exhibit={state.selectedExhibit} />}
         {!state.loading && !state.error && isImmersiveImageRoute && <RuntimeImageView source={decodeImmersiveImageReference(immersiveImageMatch![1])} title={searchParams.get('title') || ''} alt={searchParams.get('alt') || ''} caption={searchParams.get('caption') || ''} description={searchParams.get('description') || ''} />}
         {!state.loading && !state.error && runtimePostId && <EmbedPostView post={state.selectedPost} content={state.fullPostContent} />}
@@ -3427,7 +3444,7 @@ function App() {
             {!blogPostMatch && <p className="section-links"><a href="/blog">All posts</a> · <a href="/blog/categories">Categories</a></p>}
           </section>
         )}
-        {!state.loading && !state.error && isPortfolioRoute && !isRuntimeExhibitRoute && <PortfolioView path={requestedPath} piece={state.selectedPiece} render={state.selectedRender} collection={state.selectedCollection} nativeCollection={state.selectedNativeCollection} exhibit={state.selectedExhibit} pieces={state.pieces} collections={state.collections} nativeCollections={state.nativeCollections} exhibits={state.exhibits} comments={state.comments} categories={state.categories} copy={publicCopy?.portfolio} />}
+        {!state.loading && !state.error && isPortfolioRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && <PortfolioView path={requestedPath} piece={state.selectedPiece} render={state.selectedRender} collection={state.selectedCollection} nativeCollection={state.selectedNativeCollection} exhibit={state.selectedExhibit} pieces={state.pieces} collections={state.collections} nativeCollections={state.nativeCollections} exhibits={state.exhibits} comments={state.comments} categories={state.categories} copy={publicCopy?.portfolio} />}
         {!state.loading && !state.error && isNotFound && (
           <section className="content-panel" aria-labelledby="not-found-heading">
             <div className="section-heading"><p className="eyebrow">404</p><h2 id="not-found-heading">Page not found</h2></div>
