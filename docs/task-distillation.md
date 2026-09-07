@@ -20,11 +20,13 @@ four real pieces and renders a live Beating HeART stage; the earlier data-empty
 and runtime-glitch symptoms are not reproduced in this audit. The remaining
 visual differences are still actionable under the existing #65/#66 scopes.
 
-The same AX comparison also shows duplicated piece heading/description
-content: React presents the title and description in the detail wrapper and
-then repeats the piece heading inside the runtime surface, while PHP presents
-the title/description once before the stage. This is part of #65's piece
-composition/order acceptance, not a new issue.
+The same AX comparison also shows a duplicated piece heading: React presents
+the title in the detail wrapper and repeats the heading inside the runtime
+surface. The detail description is present once but is positioned incorrectly
+relative to the title/stage. The PHP-equivalent composition keeps one larger
+outer heading, places the description in the correct position, and removes the
+runtime's repeated heading. This is part of #65's piece composition/order
+acceptance, not a new issue.
 
 Issue #74 is now CLOSED after the user-confirmed republish of `90631a5` and
 fresh Chrome QA. The published piece route produces a live A-Frame canvas with

@@ -22,11 +22,12 @@ piece now exposes a live stage in this audit, so the earlier “nothing real”
 and glitch symptoms are not reproduced. Existing visual and functional parity
 issues remain open under #65/#66; no duplicate issue is warranted.
 
-The same accessibility-tree comparison shows duplicated piece heading and
-description content: React presents the title/description in the detail
-wrapper and repeats the piece heading inside the runtime surface, while PHP
-presents the title/description once before the stage. This is added to #65's
-piece composition/order acceptance; no new issue is warranted.
+The same accessibility-tree comparison shows a duplicated piece heading:
+React presents the title in the detail wrapper and repeats the heading inside
+the runtime surface. The description is present once but is misplaced relative
+to the title/stage. The #65 composition acceptance is corrected to require one
+larger outer heading, correctly positioned description text, and no repeated
+runtime heading. No new issue is warranted.
 
 ## Latest post-republish distillation — 2026-09-07
 
