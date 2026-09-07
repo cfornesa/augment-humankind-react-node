@@ -92,25 +92,12 @@ function ThemeRuntimeFrame({ runtime }: { runtime: SiteResponse['site']['themeRu
 }
 
 function ThemeControl({ value, onChange }: { value: ThemePreference; onChange: (value: ThemePreference) => void }) {
-  const options: Array<{ value: ThemePreference; label: string }> = [
-    { value: 'system', label: 'System' },
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
-  ];
   const toggle = () => {
     const isDark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     onChange(isDark ? 'light' : 'dark');
   };
   const isDark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  return <>
-    <button className="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" onClick={toggle}><span className="theme-icon" aria-hidden="true">{isDark ? '☀' : '☾'}</span></button>
-    <fieldset className="theme-control">
-    <legend>Color theme</legend>
-    <div className="theme-control-options">
-      {options.map((option) => <button key={option.value} className="theme-control-option" type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}>{option.label}</button>)}
-    </div>
-    </fieldset>
-  </>;
+  return <button className="theme-toggle" id="theme-toggle" type="button" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle}><span className="theme-icon" aria-hidden="true">{isDark ? '☀' : '☾'}</span></button>;
 }
 
 function AdminNavigation({ path }: { path: string }) {
