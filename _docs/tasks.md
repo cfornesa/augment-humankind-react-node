@@ -2,6 +2,112 @@
 
 ## Task-distillation manifest — 2026-09-07
 
+## Post-publish verification — c63ffc0 — 2026-09-07
+
+The user confirmed republishing, and `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published` passed: the origin, health, database health, site, navigation, and pages probes all returned successfully. Fresh Chrome inspection of the published `?audit=c63ffc0` routes confirms that the catalog-card change is live: the collection has four CMS-backed items, thumbnails, slideshow/chooser/list content, and the compact theme control.
+
+The same inspection confirms that the piece-surface work remains open: `/pieces/123` still shows outer `View piece details`, in-stage controls, below-stage `EMBED` plus `Copy embed`, versions, current-version context, and `Download complete piece`. This is useful evidence for #74/#75, but it does not authorize changing the newly corrected action/order requirements. The latest user correction remains authoritative: retain compact Embed and Share below the stage, remove only redundant duplicate actions, and place versions as the final content section after the other piece content.
+
+No new issue is warranted. Existing #74 owns ordinary piece composition/runtime controls and #75 owns isolated immersive/embed composition.
+
+## Latest user correction — piece action and version ordering — 2026-09-07
+
+The previous implementation interpretation was incorrect and is superseded by
+this requirement. The piece surface keeps both Embed and Share beneath the
+stage as compact, secondary actions. Embed remains the copy-embed-code action;
+Share remains functional with Web Share plus a copy fallback. Neither action
+belongs in the stage toolbar or as a prominent primary control, and neither is
+removed. Redundant actions such as Open immersive view, separate Copy embed,
+Download complete piece, and a self-linking View piece details action remain
+out of scope for the final outer action row because their capabilities are
+already represented by the stage or Embed behavior.
+
+Version history belongs after the rest of the piece content as the final
+content section before the page's closing boundary/footer. It must not appear
+above the heading, description, stage, or other piece content. This is a
+correction to the ordering language in #74/#75 and must be included in PM,
+implementation, and QA acceptance criteria. No duplicate issue is warranted.
+
+## Current Chrome reconciliation — 2026-09-07
+
+Fresh Chrome inspection of the currently published public artifact confirms
+that the distillation remains actionable. The collection route now hydrates
+four real CMS pieces and retains the preferred slideshow plus ordered list;
+the earlier empty-data symptom was not reproduced in this audit. The piece
+route still exposes `View piece details`, outer `Open immersive view`,
+`EMBED`, `Copy embed`, `Share`, and `Download complete piece` actions in
+addition to the stage controls, while the PHP reference keeps the stage
+first and uses a single Embed action around the stage. The React stage also
+uses text-labelled controls where the PHP reference uses compact icon
+controls. These observations remain implementation work under #74/#75 and
+#66; they are not evidence that the unpublished `45e71d8` revision is live.
+
+The issue tracker was rechecked during this audit: #72, #73, #74, #75,
+#76, #77, and #66 remain open, as do their parent issues and #56/#57. No
+new issue is warranted because each current finding maps to an existing
+atomic issue. No application code or tests were changed.
+
+The read-only PHP comparison identifies
+`legacy/public/app/helpers/immersive-chrome.php` as the authoritative source
+for the runtime interaction contract: compact icon toolbar, download menu,
+sound/piece-controls panel, camera/microphone controls, hand guide, VR link,
+and fullscreen control. React should adapt this contract into React-owned
+components with accessible labels; `legacy/` remains read-only.
+
+Runtime boundary check: `http://127.0.0.1:8080` is currently serving the PHP
+reference directly (PHP 8.5.5). Docker Desktop is running, but `docker ps`
+shows no active containers, so no container needs to be opened for the current
+source comparison.
+
+Source handoff findings: `PublicPortfolio` has an early `pieceRoute` return
+and a second, unreachable legacy `pieceRoute` branch later in the same render
+expression. `RuntimePieceView` still renders a `View piece details` link in
+the runtime surface, and `RuntimeCollectionView` still renders a
+`View collection details` link even when isolated. These are direct #74/#75
+cleanup targets; they should be resolved as part of the issue-scoped
+composition work rather than through a separate duplicate task.
+
+## User-directed full-parity distillation — 2026-09-07
+
+This discovery pass is intentionally non-implementation. The owner clarified
+that the target is an adapted React experience, not a carbon-copy PHP clone.
+Existing React slideshow and ordered-list improvements remain desired. Fresh
+Chrome evidence from the published React app and the locally launched PHP app
+reconciles the following atomic work to existing issues:
+
+| Issue | User-directed scope | Evidence/classification | Next action |
+|---|---|---|---|
+| #74 | Ordinary piece: versions below stage/embed/prompt/context; remove redundant outer immersive/copy-embed/download/detail actions; keep one Embed copy action and functional Share fallback; retain in-stage controls. | Published React `/pieces/123` still exposes redundant controls and `View piece details`; PHP confirms stage → embed → prompt → versions. Implementation-defect. | PM re-grooms #74, then engineer implements only its acceptance matrix. |
+| #75 | Immersive/embed piece routes are stage-only; move fullscreen/camera/microphone/sound/motion/screenshot/download/interaction controls into compact in-stage chrome; remove Site content and detail link. | Live React `/embed/pieces/123` shows `View piece details` and Site content; `/immersive/pieces/123` shows runtime plus Site content. Implementation-defect. | PM re-grooms #75; engineer owns isolated route/control composition. |
+| #66 | Adapted public shell: one lower-right light/dark icon; System admin-only; bounded thumbnails/excerpts and full-width intentional site-content cards; preserve preferred React enhancements. | Current live artifact exposes the icon only; no visitor pills reproduced. Remaining visual/card/footer/navigation styling is open. Implementation-defect. | PM/design maps user-approved tokens and representative states. |
+| #72 | Portfolio/exhibit/exhibit-collection listings use real thumbnails, titles/metadata, and bounded text; no full descriptions in cards; preserve gallery enhancements. | PHP portfolio uses compact visual cards; React still has card-density/text parity gaps. Implementation-defect. | PM re-grooms listing acceptance and mobile matrix. |
+| #73 | Detail pages are art-first: media/thumbnail and concise context before long descriptions; preserve full detail access. | PHP The Emerging places media before long contextual text; React needs ordering correction. Implementation-defect. | PM re-grooms detail ordering; #76 owns media execution. |
+| #76 | Preserve React slideshow, chooser, keyboard/arrow navigation, and ordered list; ensure real collection/exhibit media, thumbnails, bounded text, and isolated routes. | React enhancement is preferred; media/isolated-route gaps remain. Implementation-defect. | PM/engineer after #72/#73 dependencies. |
+| #56 | Full authenticated generation/refinement/selected-version review, preview, accept/reject, and recoverable failures. | Existing issue already owns the missing authoring loop. Implementation-defect. | PM maps the PHP authoring workflow to the existing API/UI contract. |
+
+### Duplicate and blocker report
+
+- No new GitHub issue is warranted. #74/#75 own piece controls and isolated
+  routes; #66 owns shared shell/theme; #72/#73/#76 own catalog, detail, and
+  collection/exhibit surfaces; #56 owns authoring.
+- The “nothing real” collection symptom is not reproduced by current Chrome:
+  the published route hydrates four real CMS pieces. Treat that report as a
+  deployment/data verification boundary until a reproducible failure is
+  captured; do not fabricate data or create a duplicate data issue.
+- The piece black/glitching runtime and Site content leakage are
+  implementation defects with direct browser evidence, not verification-only
+  blockers.
+- The manual republish gate remains a later verification boundary. This pass
+  does not claim the unpublished revision is live and does not modify
+  application code.
+
+### Ordered handoff
+
+Backlog order remains #72/#73 → #74/#75 → #76 → #66 → #56 → #57, subject to
+the existing parent gates and dependencies. The next action is PM grooming of
+the selected issue using the criterion-ready GitHub comments; no engineer
+pass begins from this distillation alone.
+
 ## Fresh republished Chrome/PHP discrepancy update — 2026-09-07
 
 After the user confirmed `508d51c` was republished, fresh Chrome comparison

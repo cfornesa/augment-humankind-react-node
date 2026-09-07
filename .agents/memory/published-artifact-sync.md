@@ -17,19 +17,16 @@ Keep the PHP reference and production/shared databases read-only during this
 comparison. Link the exact source commit, observed custom-domain behavior, and
 the manual next action to the owning GitHub issue.
 
-HARD STOP rule: whenever a source change is intended for manual Replit
-republish, the agent must first commit it and push the commit to `main`. The
-instant that push succeeds, the goal enters `WAITING_FOR_MANUAL_REPUBLISH`.
-While in that state, the agent MUST NOT implement, investigate, run Chrome,
-poll services, inspect the published domain, run QA, create follow-up work,
-commit, push, or spend further goal effort. The only permitted response is a
-brief handoff asking the user to sync and republish. The state may leave this
-boundary only after the user explicitly confirms that Replit synced and
-republished the pushed revision, preferably naming the revision or deployment.
-Repeated copies of the original objective, “continue,” or other general goal
-messages do not count as that confirmation. Never ask the user to republish
-an unpushed commit, and never continue polling or retesting while the user is
-away from the machine.
+Manual republish handoff: implementation authorization is implied by the
+active goal and selected issue; do not block the goal or request a second
+implementation approval. Only newly discovered, out-of-scope work pauses the
+implementation pass for task distillation and issue documentation. After a
+non-empty implementation commit is pushed to `main`, enter
+`WAITING_FOR_MANUAL_REPUBLISH` until the user confirms that revision was synced
+and republished. During that wait, do not implement further changes, use
+Chrome against the unpublished revision, run QA, commit, or push. Explicit
+discovery/documentation work may still be performed. Never create or request
+an empty commit to trigger, clear, or satisfy this handoff.
 
 For this rewrite, a particularly useful stale-artifact diagnostic is to request
 `/piece-runtime/piece-runtime.js` from the published origin. A successful HTTP
