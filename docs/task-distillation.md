@@ -58,6 +58,35 @@ remains dependency-blocked by #56. No duplicate issue was created for those
 existing scopes. Each atomic child must pass its own PM → engineer → QA →
 reconciliation gates before the parent or downstream issue advances.
 
+## Atomicity re-groom — current user-reported re-audit, 2026-09-07
+
+The fresh Chrome comparison exposed that #69, #70, and #71 still bundled
+independently implementable surfaces. They are now tracking parents with
+criterion-ready children:
+
+| Parent | Atomic child | Scope |
+|---|---|---|
+| #69 | [#72](https://github.com/cfornesa/augment-humankind-react-node/issues/72) | Portfolio/catalog listing surfaces and states |
+| #69 | [#73](https://github.com/cfornesa/augment-humankind-react-node/issues/73) | Collection/exhibit non-runtime detail presentation |
+| #70 | [#74](https://github.com/cfornesa/augment-humankind-react-node/issues/74) | Individual piece runtime bootstrap, stage, and controls |
+| #70 | [#75](https://github.com/cfornesa/augment-humankind-react-node/issues/75) | Individual piece immersive/embed routes and iframe copy |
+| #71 | [#76](https://github.com/cfornesa/augment-humankind-react-node/issues/76) | Collection/exhibit stage, media, immersive, and embed surfaces |
+
+Fresh evidence: PHP `/collections/painful-growth-mistral-vibe` is stage-first
+with a framed canvas, immersive link, EMBED control, and ordered piece media;
+the live React route has four real CMS cards and generic collection actions but
+does not render that collection stage. PHP `/pieces/123` renders a live A-Frame
+canvas; the live React route currently reports `EvalError` because the served
+srcdoc CSP lacks `unsafe-eval`, despite the current source containing the fix.
+The visitor theme control symptom is one lower-right icon in the current live
+artifact; System/Light/Dark visitor pills remain prohibited and are owned by
+#66's existing visual-system scope.
+
+No duplicate issue remains: #72–#76 are linked to their existing tracking
+parents, and #66/#56/#57 retain their existing scopes. The next implementation
+unit is selected through the parent/child PM gate; no code was changed during
+this distillation pass.
+
 ## Current audit continuation — live Chrome parity audit, 2026-09-07
 
 The current cache-busted Chrome session and launched PHP reference produce this
