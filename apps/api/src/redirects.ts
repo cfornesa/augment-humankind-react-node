@@ -10,9 +10,6 @@ export function legacyRedirectTarget(path: string): string | null {
   if (path === '/portfolio/collections') return '/portfolio/exhibit-collections';
   if (path === '/portfolio/categories') return '/portfolio/art-media';
 
-  const immersiveExhibit = path.match(/^\/immersive\/exhibits\/([a-z0-9-]+)$/);
-  if (immersiveExhibit) return `/immersive/collections/${encodeSegment(immersiveExhibit[1])}`;
-
   const post = path.match(/^\/posts\/(\d+)$/);
   if (post) return `/blog/posts/${post[1]}`;
 

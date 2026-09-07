@@ -108,8 +108,8 @@ describe('OAuth contract', () => {
 });
 
 describe('legacy redirects', () => {
-  it('preserves immersive exhibit URLs with a permanent collection redirect', () => {
-    expect(legacyRedirectTarget('/immersive/exhibits/my-exhibit')).toBe('/immersive/collections/my-exhibit');
+  it('does not redirect the dedicated immersive exhibit surface', () => {
+    expect(legacyRedirectTarget('/immersive/exhibits/my-exhibit')).toBeNull();
     expect(legacyRedirectTarget('/immersive/exhibits/not%20safe')).toBeNull();
   });
 });
