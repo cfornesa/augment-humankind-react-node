@@ -4,7 +4,8 @@
 
 PM groomed #65 into the complete public route/action matrix and reconciled
 out-of-scope authoring to #56/#57 and shared visual-system work to #66. The
-engineer committed `35c3913` after the earlier `bf55d12` source work: isolated
+engineer committed `35c3913` and follow-up `3bd7e5d` after the earlier
+`bf55d12` source work: isolated
 immersive/embed routes now omit the public shell, the piece source is
 stage-first with in-stage controls and an immersive action, and the A-Frame
 loader has a disposable Chrome proof of `aframe=true, canvas=1` in the opaque
