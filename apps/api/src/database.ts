@@ -4202,7 +4202,7 @@ export class PublicReadRepository implements AuthRepository {
       id: artifact.id,
       title: artifact.title,
       versionNumber: artifact.versionNumber,
-      engine: null,
+      engine: artifact.engine ?? null,
       htmlCode: rewrite(artifact.htmlCode),
       cssCode: rewrite(artifact.cssCode),
       generatedCode: rewrite(artifact.generatedCode),
@@ -4537,7 +4537,7 @@ export class PublicReadRepository implements AuthRepository {
 
   private async loadPieceArtifact(id: number, requestedVersionId?: number): Promise<PieceArtifact | null> {
     const [pieceRows] = await this.database.query(`
-      SELECT id, title, current_version_id
+      SELECT id, title, engine, current_version_id
         FROM art_pieces
        WHERE id = ? AND deleted_at IS NULL AND status = 'active'
        LIMIT 1
@@ -4557,6 +4557,7 @@ export class PublicReadRepository implements AuthRepository {
       id,
       title: String(piece.title ?? `Piece ${id}`),
       versionNumber: Number(selected.version_number ?? 0),
+      engine: piece.engine == null ? null : String(piece.engine),
       htmlCode: String(selected.html_code ?? ''),
       cssCode: String(selected.css_code ?? ''),
       generatedCode: String(selected.generated_code ?? ''),
