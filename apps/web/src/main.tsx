@@ -3004,10 +3004,10 @@ function App() {
       const categoriesPath = isPortfolioRoute ? '/api/categories?scope=portfolio' : '/api/categories';
       const [site, navigation, pages, postsResponse, categories, piecesResponse, collectionsResponse, nativeCollectionsResponse, exhibitsResponse, selectedPost, fullPost, selectedPiece, selectedRender, selectedCollection, selectedNativeCollection, selectedExhibit, searchResponse, commentsResponse, profileResponse] = await Promise.all([
         getJson<SiteResponse>('/api/site'),
-        getJson<{ navigation: NavigationItem[] }>('/api/navigation'),
-        getJson<{ pages: Page[] }>('/api/pages'),
-        getJson<{ posts: BlogPost[] }>(blogPostsPath),
-        getJson<{ categories: BlogCategory[] }>(categoriesPath),
+        getOptionalJson<{ navigation: NavigationItem[] }>('/api/navigation', { navigation: [] }),
+        getOptionalJson<{ pages: Page[] }>('/api/pages', { pages: [] }),
+        getOptionalJson<{ posts: BlogPost[] }>(blogPostsPath, { posts: [] }),
+        getOptionalJson<{ categories: BlogCategory[] }>(categoriesPath, { categories: [] }),
         isPortfolioRoute ? getJson<{ pieces: ArtPiece[] }>('/api/art-pieces?limit=100') : Promise.resolve({ pieces: [] as ArtPiece[] }),
         isPortfolioRoute ? getJson<{ collections: PortfolioCollection[] }>('/api/collections?limit=100') : Promise.resolve({ collections: [] as PortfolioCollection[] }),
         isPortfolioRoute ? getJson<{ collections: NativeCollection[] }>('/api/exhibit-collections?limit=100') : Promise.resolve({ collections: [] as NativeCollection[] }),
