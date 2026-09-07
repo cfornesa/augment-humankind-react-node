@@ -3,19 +3,21 @@
 ## Open-issue distillation — fresh live runtime failure investigation — 2026-09-07
 
 Fresh Chrome evidence supersedes the earlier live-pass wording: the published
-collection API and DOM contain the four real CMS cards, but the initial route
-shows a prolonged loading state and remains visually far from the PHP gallery.
-The published piece API/render payload is real, yet `/pieces/123` displays a
-white/broken isolated iframe because the A-Frame/THREE runtime bootstrap and
-PHP stage controls are not present. The collection comments resource is a
-known disabled-comments 404 and must remain optional in the deployed artifact.
+collection API and DOM now contain the four real CMS cards, navigation, and the
+icon-only theme control. The published piece route still displays a blank
+isolated iframe because the runtime asset is not in the deployed artifact:
+`/piece-runtime/piece-runtime.js` returns the app shell instead of JavaScript.
+The collection comments resource is a known disabled-comments 404 and must
+remain optional in the deployed artifact.
 
 The ordered work remains #65 → #66 → #56 → #57. No duplicate issue is needed.
 Issue #65 now has implementation commit `caf1817` and a criterion-level
 `QA: FAIL`: automated checks pass, but populated browser proof is pending
-because the configured local PostgreSQL database is absent and the commit is
-not yet in the published artifact. Manual sync/publish is a deployment gate,
-not evidence of completion.
+because the configured local PostgreSQL database is absent and the runtime
+commits were not yet in the published artifact. The reviewed commits are now
+pushed through `8fa4f04`; Replit must pull/sync `main` and republish before
+the final browser QA pass. Manual sync/publish is a deployment gate, not
+evidence of completion.
 
 ## Open-issue distillation — 2026-09-07 (Chrome/PHP comparison after republish)
 
