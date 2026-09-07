@@ -103,7 +103,7 @@ function ThemeControl({ value, onChange }: { value: ThemePreference; onChange: (
 function AdminNavigation({ path }: { path: string }) {
   const groups = [
     { label: 'Content', links: [['/admin', 'Dashboard'], ['/admin/pages', 'Pages'], ['/admin/posts', 'Posts'], ['/admin/posts/calendar', 'Calendar'], ['/admin/media', 'Media'], ['/admin/forms', 'Forms'], ['/admin/categories', 'Categories']] },
-    { label: 'Portfolio', links: [['/admin/pieces', 'Pieces'], ['/admin/platform-collections', 'Platform collections'], ['/admin/exhibit-collections', 'Exhibit collections'], ['/admin/exhibits', 'Exhibits']] },
+    { label: 'Portfolio', links: [['/admin/pieces', 'Pieces'], ['/admin/pieces/generate', 'Generate with AI'], ['/admin/platform-collections', 'Platform collections'], ['/admin/exhibit-collections', 'Exhibit collections'], ['/admin/exhibits', 'Exhibits']] },
     { label: 'Operations', links: [['/admin/comments', 'Moderation'], ['/admin/trash', 'Trash'], ['/admin/feed-sources', 'Feed sources'], ['/admin/feed-imports', 'Feed imports']] },
     { label: 'Settings', links: [['/admin/site-identity', 'Site identity'], ['/admin/public-copy', 'Public copy'], ['/admin/navigation', 'Navigation'], ['/admin/features', 'Features'], ['/admin/ai-settings', 'AI settings'], ['/admin/user-profiles', 'Users'], ['/admin/platform-connections', 'Integrations']] },
   ];
@@ -1335,6 +1335,8 @@ type AdminPieceDraft = {
   soundEnabled: boolean;
   soundFeel: string;
   refineScope: 'visual' | 'audio' | 'combined';
+  profileId: number | null;
+  personaId: number | null;
 };
 
 function pieceDraft(piece?: AdminPiece | null): AdminPieceDraft {
@@ -1356,6 +1358,8 @@ function pieceDraft(piece?: AdminPiece | null): AdminPieceDraft {
     soundEnabled: false,
     soundFeel: '',
     refineScope: 'combined',
+    profileId: null,
+    personaId: null,
   };
 }
 
@@ -1378,6 +1382,8 @@ function AdminPieceForm({
   const [message, setMessage] = useState('');
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [templates, setTemplates] = useState<AdminStarterTemplate[]>([]);
+  const [profiles, setProfiles] = useState<AdminAiProfile[]>([]);
+  const [personas, setPersonas] = useState<AdminAiPersona[]>([]);
   const [selectedTemplateKey, setSelectedTemplateKey] = useState('');
   const [agentInstruction, setAgentInstruction] = useState('');
   const [agentTarget, setAgentTarget] = useState('auto');
@@ -1402,6 +1408,16 @@ function AdminPieceForm({
       .then(async (res) => (res.ok ? (res.json() as Promise<{ templates: AdminStarterTemplate[] }>) : Promise.reject()))
       .then((data) => setTemplates(data.templates || []))
       .catch(() => {});
+    void Promise.all([
+      getJson<{ profiles: AdminAiProfile[] }>('/api/admin/ai-profiles?limit=100'),
+      getJson<{ personas: AdminAiPersona[] }>('/api/admin/ai-personas?limit=100'),
+    ]).then(([profileBody, personaBody]) => {
+      setProfiles(profileBody.profiles || []);
+      setPersonas(personaBody.personas || []);
+    }).catch(() => {
+      setProfiles([]);
+      setPersonas([]);
+    });
   }, [csrfToken]);
 
   useEffect(() => {
@@ -1435,6 +1451,8 @@ function AdminPieceForm({
           soundEnabled: Boolean(curVer?.sonicParams),
           soundFeel: typeof curVer?.sonicParams === 'object' && curVer?.sonicParams?.feel ? String(curVer.sonicParams.feel) : '',
           refineScope: 'combined',
+          profileId: curVer?.aiProfileId || null,
+          personaId: curVer?.aiPersonaId || null,
         });
       })
       .catch(() => {
@@ -1595,6 +1613,8 @@ function AdminPieceForm({
           pieceId: piece?.id || null,
           soundEnabled: draft.soundEnabled,
           soundFeel: draft.soundFeel,
+          profileId: draft.profileId,
+          personaId: draft.personaId,
         }),
       });
       const body = (await response.json()) as {
@@ -1868,6 +1888,20 @@ function AdminPieceForm({
         <label>
           Refinement prompt
           <textarea maxLength={20000} value={draft.prompt} onChange={(event) => setDraft({ ...draft, prompt: event.target.value })} />
+        </label>
+        <label>
+          AI profile
+          <select value={draft.profileId ? String(draft.profileId) : ''} onChange={(event) => setDraft({ ...draft, profileId: event.target.value ? Number(event.target.value) : null })}>
+            <option value="">Use configured default</option>
+            {profiles.filter((profile) => profile.enabled).map((profile) => <option key={profile.id} value={profile.id}>{profile.profileName} ({profile.vendor}{profile.model ? ` · ${profile.model}` : ''})</option>)}
+          </select>
+        </label>
+        <label>
+          AI persona
+          <select value={draft.personaId ? String(draft.personaId) : ''} onChange={(event) => setDraft({ ...draft, personaId: event.target.value ? Number(event.target.value) : null })}>
+            <option value="">None</option>
+            {personas.map((persona) => <option key={persona.id} value={persona.id}>{persona.name}</option>)}
+          </select>
         </label>
         <label>
           Refinement scope
@@ -2201,7 +2235,8 @@ function AdminPiecesView() {
       setCsrfToken(csrf);
       setMessage('');
       const routeId = Number(window.location.pathname.match(/^\/admin\/pieces\/(\d+)\/edit$/)?.[1] || 0);
-      setSelectedId(routeId && body.pieces.some((piece) => piece.id === routeId) ? routeId : (current) => (current && body.pieces.some((piece) => piece.id === current) ? current : body.pieces[0]?.id || null));
+      const isCreateRoute = window.location.pathname === '/admin/pieces/create' || window.location.pathname === '/admin/pieces/generate' || window.location.pathname === '/admin/pieces/generate/preview';
+      setSelectedId(isCreateRoute ? null : routeId && body.pieces.some((piece) => piece.id === routeId) ? routeId : (current) => (current && body.pieces.some((piece) => piece.id === current) ? current : body.pieces[0]?.id || null));
     } catch (error) {
       setMessage(error instanceof Error && error.message === 'authentication_required' ? 'An administrator session is required to edit artwork.' : 'The artwork editor could not be loaded.');
     }
