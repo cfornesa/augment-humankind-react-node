@@ -72,6 +72,14 @@ providers and executable parent-shell customization remain unsupported. Any
 future capability expansion requires a new security review and regression
 evidence.
 
+The separate artwork-runtime iframe also permits `script-src 'unsafe-eval'`.
+This is required by the generated-art contract: the runtime evaluates stored
+piece programs and A-Frame uses `new Function` during startup. The allowance
+is confined to the opaque `sandbox="allow-scripts"` document; that document
+still has no `allow-same-origin`, network, parent DOM, form, nested-frame, or
+external-provider capability. The custom theme runtime does not receive this
+allowance.
+
 ## MVP security boundary
 
 The first local MVP should use isolated databases, local test identities,
