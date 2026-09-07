@@ -30,6 +30,47 @@ The active goal is decomposed into these existing issues, in dependency order:
 Each item has an existing GitHub issue, acceptance scope, and next action;
 none is a newly discovered duplicate. #57 remains dependency-blocked by #56.
 
+## Fresh Chrome/PHP parity recheck — 2026-09-07
+
+The published routes were opened again in the active Chrome session alongside
+the locally launched PHP reference. This is discovery evidence only; no
+application code was changed.
+
+- `/collections/painful-growth-mistral-vibe` first exposes only the fallback
+  Blog navigation and `Loading public content…`, then hydrates four real CMS
+  items and the preferred React slideshow/chooser/list. After hydration, the
+  collection screenshot shows oversized primary `Open immersive view`,
+  `EMBED`, `Copy embed`, and `Share` buttons beneath the stage; the action
+  hierarchy remains covered by the existing atomic criteria.
+- `/pieces/123` hydrates metadata, but the published screenshot shows the
+  expected artwork stage effectively absent in the viewport while the large
+  `EMBED`/`Copy embed` block dominates the page. Its AX tree still exposes
+  `View piece details`, both embed actions, Versions before Current version
+  context, and `Download complete piece`. This is an implementation defect in
+  #74, with isolated-route variants in #75.
+- PHP `/portfolio/exhibits` and `/portfolio/exhibit-collections` expose
+  search/filter controls, thumbnail-led archive cards, short supporting text,
+  and complete attribution/footer navigation. React has real exhibit
+  thumbnails and bounded excerpts, but omits the archive controls on those
+  routes and still ends with the generic CMS footer. PHP The Emerging places
+  the actual `emerging.codedart.org` artwork surface and metadata before long
+  contextual text; React places the long description before an effectively
+  empty carousel. These findings remain #72/#73/#76/#66.
+- The live published shell currently exposes one lower-right light/dark icon;
+  the reported visitor System/Light/Dark pills were not reproduced in this
+  exact recheck. The requirement remains explicit: System is an admin-selected
+  initial-mode setting, not a visitor control row, and #66 owns the shared
+  visual/footer/navigation correction.
+- Published `/admin/pieces/generate` exposes the admin navigation but reports
+  that an administrator session is required. The PHP generation entry point
+  likewise requires admin authentication. No authenticated browser proof of
+  React create/generate/refine/selected-version review/preview/accept/reject
+  and draft recovery exists in this pass, so the complete workflow remains
+  open under #56, with #57 downstream.
+
+No new issue is warranted. Every finding maps to #72, #73, #74, #75, #76,
+#66, or #56/#57; the parent issues remain tracking-only.
+
 ## Exact published URL recheck — 2026-09-07
 
 Opening the exact user URLs without query parameters reproduces the loading
