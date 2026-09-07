@@ -12,6 +12,16 @@
   active goal immediately after the push; wait for the user to confirm that
   manual sync/republish is complete before doing further published-site QA.
 
+## HARD STOP: manual republish handoff
+
+After pushing a revision that the user must manually sync or republish, stop
+all goal work immediately. Do not implement, investigate, open Chrome, inspect
+the published domain, poll deployment state, run QA, create follow-up tasks,
+commit, or push anything else. Respond only with the handoff request. Resume
+only when the user explicitly confirms that Replit synced and republished the
+pushed revision; repeating the original request or saying “continue” is not
+confirmation. This rule overrides any automatic goal continuation.
+
 Roles
 
 - PM - grooms a task before anyone implements it, follows _docs/team/pm.md
