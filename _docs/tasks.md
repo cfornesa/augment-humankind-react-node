@@ -1,5 +1,46 @@
 # Augment Humankind Rewrite Task Map
 
+## Open-issue distillation — live Chrome parity audit — 2026-09-07
+
+The current cache-busted Chrome audit distinguishes retained data from parity
+failures:
+
+- Published React `/collections/painful-growth-mistral-vibe` currently exposes
+  four real CMS pieces, thumbnails, titles, links, immersive/share/embed
+  actions, and the single lower-right icon. The user's “nothing real” symptom
+  is not reproduced in this audit, so data absence is classified as
+  non-actionable for this evidence boundary; the route remains visually unlike
+  PHP because the global hero is present and cards show too much text.
+- Published React `/pieces/123` still shows the global hero before the piece,
+  places metadata/version/context before the stage, renders the old controls
+  outside the stage, and the A-Frame iframe remains black/glitching. PHP puts
+  the stage first with controls inside it, then embed/prompt/context/version
+  content. This is an implementation defect in #65.
+- Published React `/embed/pieces/123` is not a clean PHP-equivalent embed
+  surface: it retains the site shell/hero and shows a black runtime stage,
+  while PHP `/embed/pieces/123` fills the viewport with the artwork and its
+  overlay controls. This remains #65, not a new route issue.
+- PHP `/portfolio` uses compact thumbnail cards with short text/excerpts;
+  React `/portfolio` uses the celestial background but still has an oversized
+  hero and exhibit/collection cards with overly long descriptions and generic
+  spacing. This is covered by #65 gallery behavior and #66 full visual-system
+  parity.
+- Current live React AX exposes only the icon theme toggle, not visitor
+  System/Light/Dark pills. That specific pill defect is not reproduced in the
+  current artifact, but #66 still owns the PHP theme semantics and styling.
+- PHP `/pieces/123` also exposes the direct immersive/VR link, real embed
+  action, screenshot/download/VR/sound/controls/fullscreen, prompt, AI
+  context, sound feel, and version history. React's route data contains much
+  of this, but composition and runtime behavior are not yet equivalent.
+
+The complete manifest remains #65 → #66 → #56 → #57. No duplicate issue or
+Docker service is warranted. #65 must be re-groomed with the full route/action
+matrix before implementation; #66 follows for the cross-site PHP visual
+system; #56 owns authenticated generation/refinement/version review; #57 is
+dependency-blocked by #56. Current source commits `bf55d12` and `3827493` are
+not live: the published artifact still identifies `index-DdJLUPKy.js` and the
+runtime markers from `226b1ab`.
+
 ## Open-issue distillation — PHP piece-surface parity scope — 2026-09-07
 
 The PHP reference comparison adds explicit acceptance criteria to #65 before
