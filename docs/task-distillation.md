@@ -126,6 +126,20 @@ before the closing page boundary/footer. They must not appear above the
 heading, description, stage, or supporting piece content. This is a direct
 correction to the existing #74/#75 acceptance wording; it is not a new issue.
 
+### Final prominence/order clarification — 2026-09-07
+
+The owner further clarified the visual hierarchy after reviewing the current
+implementation: Embed and Share must remain compact, visually subordinate
+actions underneath the stage. Neither belongs in the stage toolbar or as a
+prominent primary button. Share must remain present and functional through Web
+Share with a copy-link fallback. Embed is the single copy-iframe-code action;
+there must be no separate `Copy embed` action.
+
+Versions are the final piece-content section, after the stage and every other
+piece-content/action section, immediately before the closing footer/page
+boundary. This explicit ordering is part of #74/#75 acceptance and is not a
+new issue.
+
 ## Current Chrome reconciliation — 2026-09-07
 
 The currently published React artifact was inspected again in Chrome. The
