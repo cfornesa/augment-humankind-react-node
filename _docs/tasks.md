@@ -29,6 +29,20 @@ Closed #67 and #68 are already reconciled. The user’s newly emphasized
 cross-surface control invariant is an acceptance expansion of #65, not a new
 issue. No Docker or schema/provider issue was discovered in this pass.
 
+## #69 PM / engineer / QA handoff — 2026-09-07
+
+PM groomed #69 in `.local/tasks/69-gallery-catalog.md` after fresh Chrome
+comparison with the launched PHP `/portfolio`. The engineer committed
+`35ff008` and `7d5a765`: public summaries now use bounded excerpts, and
+collection/exhibit detail cards retain stable accessible thumbnail geometry
+when media is absent. Typecheck, build, and the full test suite pass.
+
+QA posted `## QA: FAIL` to GitHub #69. The source checks pass, but the required
+empty/failure and 320/375/390px browser matrix was not run, and the published
+artifact is not authoritative for the latest commits. #69 remains open; next
+action is deploy or run the approved local CMS browser environment, then
+execute the complete PHP comparison before closure.
+
 ## #65 PM / engineer / QA handoff — 2026-09-07
 
 PM groomed #65 into the complete public route/action matrix and reconciled
