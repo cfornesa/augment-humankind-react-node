@@ -1,5 +1,50 @@
 # Augment Humankind Rewrite Task Map
 
+## Open-issue distillation — PHP piece-surface parity scope — 2026-09-07
+
+The PHP reference comparison adds explicit acceptance criteria to #65 before
+further implementation:
+
+- the piece detail surface must be stage-first and must not place the global
+  hero ahead of the artwork;
+- screenshot, download, sound, hand/interaction, fullscreen, and related
+  runtime controls must be overlaid inside the artwork stage/canvas;
+- the piece must expose a direct immersive/VR action using the PHP route
+  semantics;
+- the embed action must copy a usable iframe/embed snippet for external pages,
+  not merely copy a detail URL;
+- prompt, AI context, sound feel, and version history must follow the stage in
+  the PHP order, with the complete-piece download and comments retained.
+
+These are covered by existing #65 (public route/runtime parity), not a new
+issue. The current source work moves stage controls into the stage surface and
+adds the direct immersive/VR action. The remaining implementation/QA work is
+to reorder the public piece detail and verify the copied embed snippet and
+external `/embed/pieces/:id` route against the PHP behavior. #66 remains the
+separate configured shell/theme issue; #56 and #57 remain downstream.
+
+## Open-issue distillation — PHP visual-system parity scope — 2026-09-07
+
+The user requires the React app to match the refined PHP presentation as
+closely as practical, while permitting measured improvements. Reconcile these
+existing scopes before implementation:
+
+- #66 owns the configured site shell: celestial background/runtime, logo and
+  typography treatment, header/navigation framing, page spacing, palette and
+  the single icon theme control;
+- #65 owns public portfolio/piece composition: compact gallery cards and
+  thumbnails, stage-first piece layout, in-stage controls, immersive/VR and
+  real embed actions, prompt/context/version ordering, and responsive stage
+  sizing;
+- the comparison must include `/portfolio`, collection/exhibit surfaces,
+  `/pieces/:id`, `/immersive/*`, and `/embed/*` at desktop and mobile sizes;
+- visual changes must not remove CMS content, accessibility labels, safe
+  iframe isolation, or download/share/comment behavior.
+
+No new issue is warranted: these are acceptance-criteria expansions of #65 and
+#66. QA evidence must include PHP and React screenshots/AX trees plus control
+and navigation checks, not only route availability.
+
 ## Open-issue distillation — live recheck and runtime lifecycle fix — 2026-09-07
 
 The cache-busted published React routes now show the retained collection data,

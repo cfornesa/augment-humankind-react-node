@@ -1,5 +1,42 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Current audit continuation — PHP piece-surface parity scope, 2026-09-07
+
+The PHP comparison now makes the following #65 acceptance criteria explicit:
+the public piece detail is stage-first; controls are positioned inside the
+stage; immersive/VR navigation is visible from the piece; the EMBED action
+copies a usable iframe snippet for external pages; and prompt, AI context,
+sound feel, version history, download, and comments follow the stage in the
+reference order. The existing `SurfaceActions` implementation already builds
+an iframe snippet, but its placement and the public detail ordering still need
+live verification. This is an expansion of #65, not a duplicate issue.
+
+Source work in `71409ee` moves runtime controls into the stage surface and adds
+an explicit immersive/VR action. The next engineer/QA pass must reorder the
+piece detail around the stage, verify the embed route in a fresh external
+page, and compare the full control matrix with PHP. No republish is requested
+in this pass; deployment remains a later manual boundary after source QA.
+
+## Current audit continuation — PHP visual-system parity scope, 2026-09-07
+
+The user explicitly requires close visual parity with the refined PHP
+application, not only functional route parity. Reconcile this as acceptance
+criteria across the existing issues:
+
+| Surface | Existing issue | Required parity evidence |
+|---|---|---|
+| Global shell | #66 | Celestial background/runtime, logo, script/serif typography, header/navigation framing, spacing, palette, responsive behavior, and one icon theme control |
+| Portfolio/gallery | #65 and #66 | Compact thumbnail cards, borders/shadows, titles/metadata, ordered sections, progressive loading, and mobile wrapping |
+| Piece detail | #65 | Stage-first composition, in-stage controls, immersive/VR link, usable copied iframe embed code, prompt/context/version order, downloads/comments |
+| Runtime routes | #65 | `/immersive/*` and `/embed/*` render the artwork in external-page-safe isolation and retain the PHP action semantics |
+
+No new issue is needed. The next PM/engineer/QA pass must compare the launched
+PHP app and published React app at desktop and mobile sizes, preserve the
+opaque runtime sandbox and accessibility semantics, and record screenshots/AX
+trees plus interaction evidence. Implementation is paused at this scope gate;
+the already committed runtime-control experiment is not yet considered QA
+complete.
+
 ## Current audit continuation — live runtime recheck, 2026-09-07
 
 Cache-busted Chrome verification now shows the retained collection cards,

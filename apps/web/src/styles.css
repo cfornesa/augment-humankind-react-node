@@ -29,8 +29,10 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .content-thumbnail { display: block; width: min(100%, 32rem); max-height: 18rem; object-fit: cover; border-radius: 0.5rem; margin-bottom: 1rem; }
 .piece-runtime { margin: 1.5rem 0; }
 .piece-runtime-frame { display: block; width: 100%; min-height: 28rem; border: 1px solid #d7d0c4; border-radius: 0.75rem; background: #fff; }
-.piece-stage-controls { margin: 1rem 0 .75rem; }
-.piece-stage-toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.piece-stage-controls { left: 1rem; margin: 0; position: absolute; right: 1rem; top: 1rem; z-index: 2; }
+.piece-stage-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem; }
+.piece-stage-controls .button { background: rgba(0, 0, 0, .72); border-color: rgba(255, 255, 255, .35); border-radius: 999px; color: #fff; }
+.piece-stage-controls .button:hover, .piece-stage-controls .button:focus-visible { background: rgba(255, 255, 255, .92); color: #111; }
 .piece-stage-guide { max-width: 62rem; margin: .75rem 0 0; padding: .75rem 1rem; border-left: 3px solid var(--color-accent); background: color-mix(in srgb, var(--color-secondary) 18%, transparent); }
 .piece-download-control { position: relative; }
 .piece-download-menu { background: var(--color-panel); border: 2px solid var(--color-border); box-shadow: 4px 4px 0 var(--color-border); display: grid; gap: .35rem; min-width: 12rem; padding: .5rem; position: absolute; right: 0; top: calc(100% + .35rem); z-index: 4; }
@@ -48,7 +50,7 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .runtime-interaction-controls h2 { margin: 0 0 .35rem; color: #fff; font-size: 1rem; }
 .runtime-interaction-controls .runtime-piece-status { margin: 0 0 .5rem; padding: 0; background: transparent; }
 .runtime-device-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.runtime-piece-surface { position: relative; }
+.runtime-piece-surface { min-height: 24rem; position: relative; }
 .runtime-piece-fallback { box-sizing: border-box; min-height: 24rem; padding: 4rem 1.5rem; background: #222; color: #fff; }
 .runtime-piece-fallback h2 { color: #fff; }
 .immersive-piece .runtime-piece-frame { height: 100vh; }
@@ -95,7 +97,9 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .portfolio-panel { border-top: 1px solid #c9c4b8; }
 .category-list { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .post-detail, .page-detail { max-width: 48rem; }
-.piece-detail, .collection-detail { max-width: 48rem; }
+.piece-detail { max-width: none; }
+.piece-detail .runtime-piece { margin-left: -1.5rem; margin-right: -1.5rem; }
+.collection-detail { max-width: 48rem; }
 .item-list { background: #e7e2d8; list-style: none; margin: 2rem 0; padding: 1rem 1.25rem; }
 .admin-layout { align-items: start; display: grid; gap: 1.5rem; grid-template-columns: minmax(12rem, 0.35fr) minmax(0, 1fr); }
 .admin-layout > * { min-width: 0; }
