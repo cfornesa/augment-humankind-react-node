@@ -30,6 +30,27 @@ The active goal is decomposed into these existing issues, in dependency order:
 Each item has an existing GitHub issue, acceptance scope, and next action;
 none is a newly discovered duplicate. #57 remains dependency-blocked by #56.
 
+## Current published recheck after remote deployment commit — 2026-09-07
+
+The current published React routes were reopened after `origin/main` advanced
+to `c72326d`. That remote commit changes only the documentation/memory files;
+it introduces no application implementation that would alter the findings.
+
+The collection again starts with the fallback Blog-only/loading shell and then
+hydrates four real items. The piece's AX tree now exposes an inner A-Frame
+scene, image, and VR control, but the rendered screenshot still does not show
+a usable artwork surface; the oversized Embed/Copy embed block remains the
+dominant visible content. Read-only DOM measurement finds a nonzero outer
+runtime iframe (`945×816`), but the sandboxed inner document is not available
+to the parent inspection context and visual readiness is not established.
+Therefore #74 acceptance must prove visible artwork rendering and in-stage
+interaction, not merely iframe geometry, AX scene presence, or API success.
+
+The same current tree still exposes `View piece details`, separate `EMBED`
+and `Copy embed`, Versions before Current version context, and
+`Download complete piece`; these remain the existing #74/#75 corrections.
+No new issue is warranted.
+
 ## Fresh Chrome/PHP parity recheck — 2026-09-07
 
 The published routes were opened again in the active Chrome session alongside
