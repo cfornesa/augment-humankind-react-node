@@ -2238,12 +2238,17 @@ function bootAFrame() {
   script.src = new URL('/piece-runtime/aframe.min.js', runtimeScript).toString();
   script.onerror = () => showPieceError('Could not load A-Frame runtime: ' + script.src);
   script.onload = () => {
-    disableAFrameWASD();
-    const modelRuntime = document.createElement('script');
-    modelRuntime.src = new URL('/piece-runtime/aframe-model-runtime.js', runtimeScript).toString();
-    modelRuntime.onerror = () => showPieceError('Could not load A-Frame model runtime: ' + modelRuntime.src);
-    document.head.appendChild(modelRuntime);
-    try {
+    // A-Frame's external bundle can finish loading before its <a-scene>
+    // custom element has completed its own upgrade/initialization pass. Run
+    // the authored scene only on the next task so the renderer lifecycle is
+    // established before large generated programs add their entities.
+    window.setTimeout(() => {
+      disableAFrameWASD();
+      const modelRuntime = document.createElement('script');
+      modelRuntime.src = new URL('/piece-runtime/aframe-model-runtime.js', runtimeScript).toString();
+      modelRuntime.onerror = () => showPieceError('Could not load A-Frame model runtime: ' + modelRuntime.src);
+      document.head.appendChild(modelRuntime);
+      try {
       let scene = document.querySelector('a-scene#scene') || document.querySelector('a-scene');
       if (!scene) {
         throw new Error('A-Frame piece did not provide an <a-scene id="scene"> root.');
@@ -2666,9 +2671,10 @@ function bootAFrame() {
       setTimeout(disableMotionTracking, 250);
       startFrame(() => signalAFrameReadyOnce());
       setTimeout(signalAFrameReadyOnce, 2500);
-    } catch (error) {
-      showPieceError(error);
-    }
+      } catch (error) {
+        showPieceError(error);
+      }
+    }, 0);
   };
   script.onerror = () => showPieceError('Could not load self-hosted A-Frame runtime.');
   document.head.appendChild(script);
