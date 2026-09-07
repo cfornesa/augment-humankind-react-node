@@ -36,6 +36,14 @@ GitHub comments were added to #73, #76, and #66. No duplicate issue is warranted
 the next implementation unit is #76's isolated collection/embed correction,
 followed by #66's shared visual-link/token pass under the existing PM gates.
 
+### New atomic discovery — public Account control
+
+The React public header currently renders brand, CMS navigation, and the
+lower-right theme icon only. It has no PHP-equivalent rightmost Account/profile
+control, no session-aware profile-photo replacement, and no signed-in account
+actions. This is distinct authenticated shell behavior rather than a CSS-only
+theme change, so the discovery gate created [#77](https://github.com/cfornesa/augment-humankind-react-node/issues/77), linked to #65/#66 and kept separate from #76. #9 remains the backend auth/session prerequisite and is already closed.
+
 The current actionable parity manifest is reconciled to existing GitHub issues;
 no duplicate issue is warranted:
 
@@ -69,6 +77,11 @@ no duplicate issue is warranted:
    recoverable review workflow.
 12. **#57 OPEN / P1 / dependency-blocked by #56** — plan-preview-approve
    agentic creation and targeted layer editing.
+13. **#77 OPEN / P0** — atomic public account menu/profile parity: rightmost
+   desktop control, signed-out/sign-in affordance, signed-in profile-photo or
+   icon fallback, account actions, responsive/keyboard behavior, and session
+   privacy. Depends on the completed backend auth/session boundary #9; shared
+   header styling remains coordinated with #66.
 
 Closed #67 and #68 are already reconciled. The user’s newly emphasized
 cross-surface control invariant is an acceptance expansion of #65, not a new
