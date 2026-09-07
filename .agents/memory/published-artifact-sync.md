@@ -17,5 +17,13 @@ Keep the PHP reference and production/shared databases read-only during this
 comparison. Link the exact source commit, observed custom-domain behavior, and
 the manual next action to the owning GitHub issue.
 
+For this rewrite, a particularly useful stale-artifact diagnostic is to request
+`/piece-runtime/piece-runtime.js` from the published origin. A successful HTTP
+status is insufficient: the response must be JavaScript rather than the SPA
+shell. If it is the shell, the deployment has not consumed the runtime asset
+commit even when Replit reports a recent republish. The current source-side
+runtime parity fix is `a9b4eb1`; Replit must pull/sync that commit before the
+custom-domain piece route can be evaluated.
+
 Linked issues: #65 public route/gallery parity, #66 public visual/theme parity,
 and release verification for the Replit deployment boundary.

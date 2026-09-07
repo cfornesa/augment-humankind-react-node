@@ -14,10 +14,10 @@ The ordered work remains #65 → #66 → #56 → #57. No duplicate issue is need
 Issue #65 now has implementation commit `caf1817` and a criterion-level
 `QA: FAIL`: automated checks pass, but populated browser proof is pending
 because the configured local PostgreSQL database is absent and the runtime
-commits were not yet in the published artifact. The reviewed commits are now
-pushed through `8fa4f04`; Replit must pull/sync `main` and republish before
-the final browser QA pass. Manual sync/publish is a deployment gate, not
-evidence of completion.
+commits were not yet in the published artifact. The source-side hardening is
+now implemented and pushed through `a9b4eb1`; Replit must pull/sync `main` and
+republish before the final browser QA pass. Manual sync/publish is a
+deployment gate, not evidence of completion.
 
 ## Open-issue distillation — 2026-09-07 (Chrome/PHP comparison after republish)
 
