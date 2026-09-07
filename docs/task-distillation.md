@@ -1,5 +1,25 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Current audit continuation — live Chrome parity audit, 2026-09-07
+
+The current cache-busted Chrome session and launched PHP reference produce this
+reconciled evidence:
+
+| Surface | Current evidence | Classification / issue |
+|---|---|---|
+| Published platform collection | Four real CMS pieces, thumbnails, titles, links, and actions are present; the user-reported data absence is not reproduced in this audit | Data absence is non-actionable at this boundary; presentation remains #65/#66 work |
+| Published piece detail | Global hero and metadata/version/context precede the stage; old controls are outside it; A-Frame stage is black/glitching | implementation-defect / #65 |
+| Published piece embed | Retains React shell/hero and black stage; PHP embed is viewport-filling artwork with in-stage controls | implementation-defect / #65 |
+| PHP portfolio vs React portfolio | PHP uses compact thumbnail/excerpt cards; React has oversized hero/generic spacing and overly long exhibit/collection text | implementation-defect / #65 + #66 |
+| Theme controls | Current live AX has only the lower-right icon; visitor System/Light/Dark pills are not reproduced | Specific pill symptom non-actionable for current artifact; PHP theme semantics remain #66 |
+| Authoring | PHP generation/refinement/version review remains a separate complete workflow requirement | implementation-defect / #56; #57 dependency-blocked |
+
+The published artifact still identifies `index-DdJLUPKy.js` and runtime markers
+from `226b1ab`; source commits `bf55d12` and `3827493` are not live. No new
+issue or Docker service is warranted. The next handoff is PM grooming for #65
+with a route/action matrix, then #66 visual-system grooming, followed by the
+existing #56 → #57 dependency order.
+
 ## Current audit continuation — PHP piece-surface parity scope, 2026-09-07
 
 The PHP comparison now makes the following #65 acceptance criteria explicit:
