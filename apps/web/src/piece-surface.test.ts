@@ -21,3 +21,11 @@ test('piece runtime does not add a duplicate visible heading', () => {
   assert.match(source, /piece-detail-heading/);
   assert.match(styles, /\.piece-detail-heading \{ font-size:/);
 });
+
+test('piece detail keeps only non-duplicative outer actions and places versions below context', () => {
+  const surfaceActions = source.slice(source.indexOf('function SurfaceActions'), source.indexOf('function ProgressiveGrid'));
+  assert.match(surfaceActions, /kind !== 'piece' && <a className="button secondary-button" href=\{path\}/);
+  assert.match(surfaceActions, /kind !== 'piece' && <button className="button secondary-button" type="button" onClick=\{\(\) => void share\(\)\}/);
+  assert.match(surfaceActions, /<PublicPieceVersions pieceId=\{Number\(slugOrId\)\} currentVersionNumber=\{null\} \/>/);
+  assert.match(styles, /\.piece-detail > \.surface-actions > \.piece-versions \{ order: 6\.5; \}/);
+});
