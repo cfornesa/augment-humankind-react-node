@@ -36,6 +36,12 @@ describe('GET /health', () => {
       const shell = await request(app).get('/admin/pages').set('accept', 'text/html');
       expect(shell.status).toBe(200);
       expect(shell.text).toContain('id="root"');
+      expect(shell.headers['content-security-policy']).not.toContain("unsafe-eval");
+      const pieceShell = await request(app).get('/pieces/123').set('accept', 'text/html');
+      expect(pieceShell.status).toBe(200);
+      expect(pieceShell.headers['content-security-policy']).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
+      const embedShell = await request(app).get('/embed/pieces/123').set('accept', 'text/html');
+      expect(embedShell.headers['content-security-policy']).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
       const api404 = await request(app).get('/api/does-not-exist').set('accept', 'text/html');
       expect(api404.status).toBe(404);
       expect(api404.body).toEqual({ error: 'not_found' });

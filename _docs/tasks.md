@@ -57,6 +57,24 @@ Chrome verified the empty portfolio sections, loading status, and retryable
 failure alert. #69 remains open; next action is the remaining local mobile
 matrix, then manual sync/republish and the final live browser QA pass.
 
+## #74 PM / engineer handoff — 2026-09-07
+
+PM confirmed #74 as the selected atomic unit for ordinary individual-piece
+runtime bootstrap and stage policy. Fresh post-republish Chrome evidence still
+showed `/pieces/123` falling back with the CSP `unsafe-eval` error even though
+the current frontend bundle contained the srcdoc policy; the parent page's
+Helmet `script-src 'self'` policy was constraining the sandboxed srcdoc before
+its meta policy could apply.
+
+Engineer changed only the piece runtime shell routes (`/pieces/:id`,
+`/embed/pieces/:id`, and `/immersive/pieces/:id`) to emit a narrowly scoped CSP
+that permits the isolated runtime's inline/eval bootstrap and required media
+transport. Ordinary routes retain Helmet's default stricter policy. API tests
+assert the scoped header on piece/embed routes and its absence on `/admin/pages`.
+Typecheck, full test suite, build, and diff checks pass. The next gate is commit,
+push, manual Replit sync/republish, then fresh desktop/mobile Chrome QA against
+PHP; no claim of live runtime recovery is made before that evidence.
+
 ## #65 PM / engineer / QA handoff — 2026-09-07
 
 PM groomed #65 into the complete public route/action matrix and reconciled

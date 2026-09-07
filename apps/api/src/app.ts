@@ -79,6 +79,27 @@ export type MailSender = (message: MailMessage) => Promise<void>;
 export type ContactMailMessage = { to: string; subject: string; text: string };
 export type ContactMailSender = (message: ContactMailMessage) => Promise<void>;
 const OAUTH_STATE_COOKIE = 'augment_oauth_state';
+const PIECE_RUNTIME_ROUTE = /^(?:\/pieces\/\d+|\/(?:immersive|embed)\/pieces\/\d+)$/;
+// A sandboxed srcdoc inherits the embedding document's CSP. The isolated
+// artwork runtime legitimately needs inline bootstrap and eval for legacy
+// A-Frame/p5 sketches, so allow those only on piece-runtime shell routes;
+// keep the default Helmet policy for every other public route.
+const PIECE_RUNTIME_PAGE_CSP = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "font-src 'self' https: data:",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' https: data: blob:",
+  "object-src 'none'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "script-src-attr 'none'",
+  "style-src 'self' https: 'unsafe-inline'",
+  "worker-src 'self' data: blob:",
+  "connect-src 'self' https: data: blob:",
+  "frame-src 'none'",
+].join(';');
 
 export function createApp(
   config: AppConfig = readConfig(),
@@ -5256,6 +5277,7 @@ export function createApp(
         next();
         return;
       }
+      if (PIECE_RUNTIME_ROUTE.test(request.path)) response.setHeader('Content-Security-Policy', PIECE_RUNTIME_PAGE_CSP);
       response.sendFile('index.html', { root: webDistDir }, (error) => {
         if (error) next(error);
       });
