@@ -7,20 +7,24 @@
   gates.
 - Read the acceptance criteria before starting and before closing
 - Commit regularly
-- For any change that requires a manual Replit sync/republish, commit the
-  complete scoped change and push it to `main` before handing off. Pause the
-  active goal immediately after the push; wait for the user to confirm that
-  manual sync/republish is complete before doing further published-site QA.
+- For any non-empty implementation change that requires a manual Replit
+  sync/republish, commit the complete scoped change and push it to `main`
+  before handing off. Implementation authorization is implied by the active
+  goal and selected issue; do not request a second approval. Pause only after
+  that push for the user's manual sync/republish confirmation. Never create or
+  request an empty commit to satisfy this handoff.
 
-## HARD STOP: manual republish handoff
+## Manual republish handoff
 
-After pushing a revision that the user must manually sync or republish, stop
-all goal work immediately. Do not implement, investigate, open Chrome, inspect
-the published domain, poll deployment state, run QA, create follow-up tasks,
-commit, or push anything else. Respond only with the handoff request. Resume
-only when the user explicitly confirms that Replit synced and republished the
-pushed revision; repeating the original request or saying “continue” is not
-confirmation. This rule overrides any automatic goal continuation.
+After pushing a non-empty revision that the user must manually sync or
+republish, pause implementation and published-revision QA until the user
+explicitly confirms that Replit synced and republished it. Discovery-only
+work explicitly requested by the user—task distillation, issue grooming,
+repository/source comparison, and documentation updates—may proceed during
+the wait, but must not mutate application code or claim live verification for
+the unpublished revision. A confirmed republish clears the handoff. This
+workflow does not require an empty commit, and it does not block an otherwise
+authorized implementation pass merely to request permission.
 
 Roles
 

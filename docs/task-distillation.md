@@ -1,5 +1,42 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
 
+## Current live PHP/React audit — 2026-09-07
+
+Fresh Chrome sessions compared the published React collection, piece, exhibit,
+and exhibit-collection routes with the locally launched PHP application. React
+initially presents a loading shell with only Blog in the navigation; after
+hydration, the collection exposes four real CMS pieces and the piece exposes a
+live A-Frame stage. Treat the user's empty/glitching report as an observable
+loading/runtime state requiring truthful recovery and runtime console QA, not
+as proof that the dataset is absent. Reuse #72 and #74.
+
+The PHP piece surface is heading/description, stage with compact controls,
+one Embed disclosure, prompt/context, Versions, then the full footer. React's
+published AX tree still contains a self-linking View piece details action,
+EMBED plus Copy embed, Versions before current-version context, a duplicate
+download action, and only a generic CMS footer. #74/#66 must retain compact
+Embed and functional Share below the stage, remove only redundant duplicate
+actions, put Versions after every other piece-content section, and restore
+footer content/navigation.
+
+The PHP The Emerging detail surface places return navigation, title/year, and
+the actual embedded artwork before its context and long description. React
+places the full description before the carousel and its embedded surface is
+currently effectively empty in the accessibility tree. This is already
+#73/#76. React exhibit listings do have thumbnail nodes and bounded excerpts,
+but exhibit-collection listings omit a thumbnail for one populated record;
+compare all populated/empty/error card states against PHP under #72.
+
+The current published artifact exposes only the lower-right light/dark icon
+after hydration; System/Light/Dark visitor pills were not reproduced in this
+audit. Initial shell hydration, footer, account/profile affordances, and
+admin-selected System semantics remain #66/#77. Authenticated generation,
+refinement, selected-version review, preview, acceptance/rejection, and
+recoverable failures remain #56/#57 and have no authenticated browser proof.
+
+No new issue is warranted; every finding maps to the existing atomic manifest
+#72/#73/#74/#75/#76/#66/#77/#56/#57.
+
 ## Post-publish verification — c63ffc0 — 2026-09-07
 
 After the user's republish confirmation, the credential-free published smoke
