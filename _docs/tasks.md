@@ -26,6 +26,13 @@ two media records, and the published runtime assets all return JavaScript
 DOM/canvas readiness and runtime error messages rather than treating API or
 asset HTTP success as proof that the artwork works.
 
+Source tracing identifies the specific readiness risk: `RuntimePieceFrame`
+marks the iframe ready on its generic `onLoad`, while the runtime startup
+message is emitted before A-Frame has necessarily created a canvas. A blank
+scene can therefore remain visible as a nominally loaded stage. #74's engineer
+acceptance must require inner scene/canvas readiness, bounded startup timeout,
+and visible runtime diagnostics/fallback when the artwork never renders.
+
 ## Current live PHP/React audit — 2026-09-07
 
 Fresh Chrome sessions were opened for the published React routes and the
