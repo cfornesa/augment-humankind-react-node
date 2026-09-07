@@ -81,6 +81,25 @@ function ThemeControl({ value, onChange }: { value: ThemePreference; onChange: (
   return <button className="theme-toggle" id="theme-toggle" type="button" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle}><svg className="theme-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><title>{isDark ? 'Light mode' : 'Dark mode'}</title>{isDark ? <path d="M12 3v2m0 14v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M3 12h2m14 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" /> : <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />}</svg></button>;
 }
 
+function themeRuntimeDocument(runtime: { css: string; js: string; html: string }, theme: string): string {
+  const css = runtime.css.replace(/<\/style/giu, '<\\/style');
+  const js = runtime.js.replace(/<\/script/giu, '<\\/script');
+  const html = runtime.html.replace(/<\/script/giu, '<\\/script');
+  const safeTheme = theme.trim().replace(/[^a-z0-9_-]/giu, '').slice(0, 64) || 'default';
+  return `<!doctype html><html data-layout-theme="${safeTheme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><style>:root{--paper:0 0% 0%;}${css}</style></head><body>${html}<script>window.addEventListener('error',()=>parent.postMessage({type:'theme-runtime-error'},'*'));try{${js}}catch{parent.postMessage({type:'theme-runtime-error'},'*')}</script></body></html>`;
+}
+
+function ThemeRuntimeFrame({ runtime, theme }: { runtime: SiteResponse['site']['themeRuntime']; theme?: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => { if (event.data?.type === 'theme-runtime-error') setFailed(true); };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+  if (!runtime || runtime.status === 'rejected' || (!runtime.css && !runtime.js && !runtime.html) || failed) return null;
+  return <iframe className="theme-runtime" title="Custom site theme" aria-hidden="true" tabIndex={-1} sandbox="allow-scripts" srcDoc={themeRuntimeDocument(runtime, theme || '')} />;
+}
+
 function AdminNavigation({ path }: { path: string }) {
   const groups = [
     { label: 'Content', links: [['/admin', 'Dashboard'], ['/admin/pages', 'Pages'], ['/admin/posts', 'Posts'], ['/admin/posts/calendar', 'Calendar'], ['/admin/media', 'Media'], ['/admin/forms', 'Forms'], ['/admin/categories', 'Categories']] },
@@ -108,7 +127,8 @@ function pieceRenderDocument(render: ArtPieceRender, context: Record<string, unk
   const runtimeOrigin = window.location.origin;
   const runtimeContext = JSON.stringify(context).replace(/</g, '\\u003c');
   const runtimeConfig = JSON.stringify({ id: render.id, engine, code: script });
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' ${runtimeOrigin} data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' ${runtimeOrigin}; media-src 'self' ${runtimeOrigin} data: blob:; font-src 'self' ${runtimeOrigin} data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><style>${css}</style></head><body><div id="piece-error" role="alert" hidden></div>${html}<script>window.CREATR_PIECE_CONTEXT=${runtimeContext};const PIECE_ENGINE=${JSON.stringify(engine)};const PIECE_CODE=${JSON.stringify(script)};const PIECE_ID=${JSON.stringify(render.id)};window.__CREATR_RUNTIME_CONFIG=${runtimeConfig};</script><script src="${runtimeOrigin}/piece-runtime/piece-runtime.js"></script><script>window.setTimeout(()=>{if(!window.__CREATR_RUNTIME_STARTED){const error=document.getElementById('piece-error');if(error){error.hidden=false;error.textContent='The interactive runtime could not be started.';}try{window.parent.postMessage({type:'creatr-runtime-error',message:'The interactive runtime could not be started.'},'*');}catch(_){} }},10000);</script></body></html>`;
+  const stageCss = 'html,body{height:100%;width:100%;margin:0;overflow:hidden;background:#000}body{display:block}a-scene{display:block!important;height:100%!important;width:100%!important}canvas{display:block;max-height:100%;max-width:100%;}';
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' ${runtimeOrigin} data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' ${runtimeOrigin}; media-src 'self' ${runtimeOrigin} data: blob:; font-src 'self' ${runtimeOrigin} data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><style>${css}${stageCss}</style></head><body><div id="piece-error" role="alert" hidden></div>${html}<script>window.CREATR_PIECE_CONTEXT=${runtimeContext};const PIECE_ENGINE=${JSON.stringify(engine)};const PIECE_CODE=${JSON.stringify(script)};const PIECE_ID=${JSON.stringify(render.id)};window.__CREATR_RUNTIME_CONFIG=${runtimeConfig};</script><script src="${runtimeOrigin}/piece-runtime/piece-runtime.js"></script><script>window.setTimeout(()=>{if(!window.__CREATR_RUNTIME_STARTED){const error=document.getElementById('piece-error');if(error){error.hidden=false;error.textContent='The interactive runtime could not be started.';}try{window.parent.postMessage({type:'creatr-runtime-error',message:'The interactive runtime could not be started.'},'*');}catch(_){} }},10000);</script></body></html>`;
 }
 
 function blobDataUrl(blob: Blob): Promise<string> {
@@ -3108,6 +3128,9 @@ function App() {
       const effectiveMode = effectiveThemeMode(visitorThemeMode, media.matches);
       root.dataset.themeMode = effectiveMode;
       root.dataset.themePreference = visitorThemeMode;
+      const layoutTheme = state.site?.site.theme?.trim().toLowerCase().replace(/[^a-z0-9_-]/giu, '');
+      if (layoutTheme) root.dataset.layoutTheme = layoutTheme;
+      else delete root.dataset.layoutTheme;
       const tokens = state.site?.site.colors?.[effectiveMode] || {};
       for (const token of allowedTokens) {
         const value = tokens[token];
@@ -3123,6 +3146,7 @@ function App() {
       media.removeEventListener?.('change', applyTokens);
       delete root.dataset.themeMode;
       delete root.dataset.themePreference;
+      delete root.dataset.layoutTheme;
       for (const token of allowedTokens) root.style.removeProperty(`--color-${token.replaceAll('_', '-')}`);
     };
   }, [state.site?.site.colors, visitorThemeMode]);
@@ -3361,6 +3385,7 @@ function App() {
           </section>
         )}
       </main>
+      {!isAdminRoute && <ThemeRuntimeFrame runtime={state.site?.site.themeRuntime} theme={state.site?.site.theme} />}
       <footer className="site-footer"><p>{publicCopyText(publicCopy?.publicArt, ['footer_copy'], publicCopyText(publicCopy?.portfolio, ['footer_copy'], 'Content is served from the configured CMS database.'))}</p></footer>
     </div>
   );

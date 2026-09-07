@@ -1,14 +1,52 @@
 # Augment Humankind Rewrite Task Map
 
-## Open-issue distillation — deployment gate rechecked — 2026-09-07
+## Open-issue distillation — #65 reopened after stage-sizing QA — 2026-09-07
 
-Fresh Chrome still reproduces the live split state: the collection eventually
-shows four real CMS cards, but `/pieces/123` has a broken blank iframe, and the
-published `/piece-runtime/piece-runtime.js` path still returns the 580-byte SPA
-shell. Replit reports its remote ref was fetched approximately 49 minutes ago,
-so it has not consumed pushed `a83d63f`/`a9b4eb1`. #65 remains open with the
-same manual Sync Changes/Pull → Republish → Chrome QA gate; no duplicate issue
-is needed.
+Fresh post-republish Chrome verification passed the #65 public parity gate.
+The collection shows four ordered CMS cards with media, the piece iframe
+renders artwork, and the published `/piece-runtime/piece-runtime.js` path now
+serves JavaScript (`text/javascript`, 158399 bytes) rather than the SPA shell.
+The piece page exposes PHP-equivalent context and controls: prompt, AI
+profile/model, sound feel, version history, screenshot, sound, Full ZIP and
+Non-camera ZIP, fullscreen, interaction guide, embed/share, and complete-piece
+download. Immersive collection/embed routes and portfolio progressive loading
+also passed live checks. GitHub issue #65 is closed after the QA comment and
+remote-state verification.
+
+Fresh follow-up comparison found one remaining #65 defect: the published
+isolated A-Frame stage renders the artwork at intrinsic width in the upper-left
+and leaves most of the stage empty black, unlike PHP's responsive framed stage.
+GitHub #65 was reopened with this criterion-level QA finding. The source fix
+adds full-viewport sizing for html/body/A-Frame/canvas content; it still needs
+commit/push, republish, and desktop/mobile browser verification.
+
+The next ordered work is the reopened #65 stage-sizing fix, then #66
+(configured visual system and theme parity), then #56 (generation/refinement/
+version review), then #57. The new source still requires commit/push and a
+manual Replit sync/republish before #65 can return to QA.
+
+## Open-issue distillation — fresh user-reported parity re-audit — 2026-09-07
+
+Fresh Chrome confirms that the published React collection and piece routes do
+hydrate real CMS content, but the public shell does not apply the configured
+PHP `celestial` visual runtime. It remains a generic black/editorial layout
+instead of the PHP star field, script-style title treatment, logo layout, blue
+framed gallery, and celestial controls. The current published shell has only
+the lower-right icon theme toggle; no System/Light/Dark pills were present.
+
+This visual gap is mapped to existing GitHub #66, while the stage defect is
+mapped back to reopened #65; neither is duplicated. #66's criterion-ready
+scope is the admin-selected default mode and persisted theme runtime across
+public pages, PHP celestial background/logo/navigation/typography/borders/cards
+and gallery framing, responsive and reduced-motion behavior, one visitor
+light/dark icon toggle, and fail-closed behavior for rejected runtime code.
+#65 owns route/content and isolated-runtime behavior. #56 owns
+authenticated generation/refinement/version review, and #57 remains dependent
+on #56.
+
+Exact next action: finish the #65 sizing fix and its deployment QA, then
+continue #66's configured runtime-theme implementation. No new issue or Docker
+container is warranted.
 
 ## Open-issue distillation — fresh live runtime failure investigation — 2026-09-07
 
