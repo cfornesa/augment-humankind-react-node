@@ -14,7 +14,9 @@ the published React routes and the launched PHP application found:
   isolated runtime still renders a small intrinsic canvas in the upper-left of
   a large black stage. PHP fills the stage and exposes its camera/screenshot,
   download, VR, sound, hand, and fullscreen controls around the live artwork.
-  The latest local fix is commit `839652e`; it is not yet published.
+  The latest pushed fix is commit `895fde9`; it adds the missing
+  `unsafe-eval` allowance required by the generated artwork/A-Frame runtime
+  while retaining the opaque sandbox. It is pushed but not yet republished.
 - PHP `/portfolio` visibly provides compact thumbnail/text cards for native
   exhibit collections, exhibits, platform collections, and platform pieces,
   progressive `See More` loading, and one lower-right dark-mode icon. React

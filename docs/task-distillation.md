@@ -8,7 +8,7 @@ completion:
 
 | Finding | Classification | Existing issue | Evidence / next action |
 |---|---|---|---|
-| React piece runtime is intrinsically sized at the upper-left instead of filling the stage | implementation-defect | #65 | Live screenshot versus PHP `/pieces/123`; commit `839652e` adds the second sizing fix; publish and rerun desktop/mobile QA |
+| React piece runtime is intrinsically sized at the upper-left instead of filling the stage | implementation-defect | #65 | Live screenshot versus PHP `/pieces/123`; commit `895fde9` adds the missing artwork-runtime `unsafe-eval` CSP allowance after `839652e` sizing alone did not initialize A-Frame; republish and rerun desktop/mobile QA |
 | Collection route contains four real CMS cards, but gallery/card parity must be audited across all portfolio/exhibit surfaces | implementation-defect / covered | #65 | Live AX tree and screenshot contain four items; PHP `/portfolio` shows compact thumbnail/text cards and progressive loading; compare all route families |
 | React shell must preserve PHP celestial runtime and one lower-right icon toggle; visitor System/Light/Dark is not allowed | implementation-defect | #66 | PHP screenshot/AX tree has one `Toggle dark mode`; live React has one icon toggle; continue configured runtime/token parity without adding pills |
 | PHP piece generation/refinement/version review remains unverified end-to-end in React | implementation-defect / covered | #56 | Existing issue and authenticated boundary; PM-groom complete generation/review workflow before implementation |
