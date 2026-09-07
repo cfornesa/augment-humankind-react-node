@@ -124,6 +124,17 @@ requests additionally require an explicit user request and authenticated
 GitHub connector access; do not create one implicitly from a successful local
 commit.
 
+### Manual republish hard stop
+
+If a pushed revision requires the user to sync or republish it in Replit, enter
+`WAITING_FOR_MANUAL_REPUBLISH` immediately after the push. Until the user
+explicitly confirms that the pushed revision was synced and republished, do
+not implement, investigate, use Chrome, inspect the published site, poll
+deployment state, run QA, create follow-up work, commit, or push. Repeated
+goal text, “continue,” or an automatic continuation is not confirmation. The
+only permitted action is a short handoff asking the user to complete and
+confirm the manual republish.
+
 **Discovery gate:** whenever exploration, implementation, QA, or review finds
 an actionable issue outside the current scope, stop and check for duplicates
 in the backlog, task files, and GitHub issues. If it is new,
