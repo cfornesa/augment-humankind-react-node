@@ -74,6 +74,21 @@ launched PHP app:
 
 No new issue is warranted; all findings map to existing atomic issues.
 
+## Loading-path diagnosis — 2026-09-07
+
+`apps/web/src/main.tsx` gates the first usable render behind one large
+`Promise.all` that requests site, navigation, pages, posts, categories, every
+piece, collection, native collection, exhibit, the selected record/render, and
+optional comments for portfolio/detail routes. The published painful-growth
+and piece-123 APIs currently return 200, so the empty/loading impression is a
+progressive-loading defect rather than absent CMS data.
+
+Route-aware hydration must render an honest loading skeleton, resolve the
+primary catalog/detail payload without unrelated datasets, isolate optional
+resources, and provide a bounded retry/error state for the failed resource.
+#72 owns catalog/listing loading; #74 owns piece/detail runtime loading. No
+new issue is warranted.
+
 ## Legacy capability crosswalk update — 2026-09-07
 
 The read-only `legacy/public/app/router.php` comparison confirms that the
