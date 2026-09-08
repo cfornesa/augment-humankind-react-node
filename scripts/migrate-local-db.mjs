@@ -20,16 +20,28 @@ const migrationsDirectory = path.resolve('apps/api/migrations');
 const files = (await fs.readdir(migrationsDirectory)).filter((file) => /^\d{4}-[a-z0-9-]+\.sql$/u.test(file)).sort();
 if (files.length === 0) throw new Error('No versioned PostgreSQL migrations found');
 
-// Active migration files contain only ordinary SQL statements; this splitter
-// deliberately preserves semicolons within quoted strings.
+// Active migration files contain ordinary SQL statements; this splitter
+// preserves semicolons within quoted strings and ignores `--` line comments
+// and `/* */` block comments, whose text may itself contain semicolons.
 function statements(sql) {
-  const result = []; let start = 0; let quote = '';
+  const result = []; let start = 0; let quote = ''; let lineComment = false; let blockComment = false;
   for (let index = 0; index < sql.length; index += 1) {
     const char = sql[index];
+    const next = sql[index + 1];
+    if (lineComment) {
+      if (char === '\n') lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (char === '*' && next === '/') { blockComment = false; index += 1; }
+      continue;
+    }
     if (quote) {
-      if (char === quote && sql[index + 1] === quote && (quote === '\'' || quote === '"')) index += 1;
+      if (char === quote && next === quote && (quote === '\'' || quote === '"')) index += 1;
       else if (char === quote) quote = '';
-    } else if (char === '\'' || char === '"') quote = char;
+    } else if (char === '-' && next === '-') { lineComment = true; index += 1; }
+    else if (char === '/' && next === '*') { blockComment = true; index += 1; }
+    else if (char === '\'' || char === '"') quote = char;
     else if (char === ';') { const statement = sql.slice(start, index).trim(); if (statement) result.push(statement); start = index + 1; }
   }
   const finalStatement = sql.slice(start).trim(); if (finalStatement) result.push(finalStatement);
