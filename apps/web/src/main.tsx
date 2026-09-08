@@ -6,6 +6,7 @@ import { sanitizeRichHtml } from './rich-content.js';
 import { excerptText as boundedText } from './artwork-utils.js';
 import { bindStreamLifecycle, deviceAvailability, permissionFailure } from './immersive-device.js';
 import { resolveApiUrl, resolveSafeImageUrl } from './origin.js';
+import { computePageMetadata } from './public-metadata.js';
 import { computeDiffLines } from './artwork-utils.js';
 import { effectiveThemeMode, readStoredThemePreference, type ThemePreference, writeStoredThemePreference } from './theme.js';
 
@@ -3283,8 +3284,49 @@ function App() {
         : isPortfolioRoute
           ? `Portfolio · ${title}`
         : title;
-    document.title = routeTitle;
-  }, [blogCategoryMatch, blogPostMatch, collectionMatch, exhibitMatch, isPortfolioRoute, isProfileRoute, isSearchRoute, nativeCollectionSlug, pieceMatch, requestedPath, runtimeExhibitSlug, state.profile?.user.name, state.selectedCollection?.name, state.selectedExhibit?.title, state.selectedPiece?.title, state.selectedPost?.title, title]);
+    document.title = currentPage?.meta?.title?.trim() ? currentPage.meta.title.trim() : routeTitle;
+  }, [blogCategoryMatch, blogPostMatch, collectionMatch, exhibitMatch, currentPage?.meta?.title, isPortfolioRoute, isProfileRoute, isSearchRoute, nativeCollectionSlug, pieceMatch, requestedPath, runtimeExhibitSlug, state.profile?.user.name, state.selectedCollection?.name, state.selectedExhibit?.title, state.selectedPiece?.title, state.selectedPost?.title, title]);
+
+  useEffect(() => {
+    const head = document.head;
+    const applyDescription = (value: string) => {
+      const existing = head.querySelector('meta[name="description"]');
+      if (existing) existing.setAttribute('content', value);
+      else {
+        const created = document.createElement('meta');
+        created.setAttribute('name', 'description');
+        created.setAttribute('content', value);
+        head.appendChild(created);
+      }
+    };
+    const managedOpenGraph = () => Array.from(head.querySelectorAll('meta[data-page-meta="og"]'));
+    if (state.loading || state.error || isAdminRoute || isNotFound || !currentPage) {
+      for (const element of managedOpenGraph()) element.remove();
+      applyDescription(description);
+      return;
+    }
+    const resolved = computePageMetadata(currentPage.meta, { title, description }, window.location.origin);
+    applyDescription(resolved.description);
+    const openGraphValues: Array<[string, string | null]> = [
+      ['og:title', resolved.ogTitle],
+      ['og:description', resolved.ogDescription],
+      ['og:image', resolved.ogImage],
+    ];
+    const managed = managedOpenGraph();
+    for (const [property, value] of openGraphValues) {
+      const existing = managed.find((element) => element.getAttribute('property') === property);
+      if (!value) {
+        existing?.remove();
+        continue;
+      }
+      const element = existing || document.createElement('meta');
+      element.setAttribute('property', property);
+      element.setAttribute('content', value);
+      element.setAttribute('data-page-meta', 'og');
+      if (!existing) head.appendChild(element);
+    }
+    return () => { for (const element of head.querySelectorAll('meta[data-page-meta="og"]')) element.remove(); };
+  }, [currentPage, description, isAdminRoute, isNotFound, state.error, state.loading, title]);
 
   useEffect(() => {
     const existing = document.head.querySelector('link[rel="canonical"]');
