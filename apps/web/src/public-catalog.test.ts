@@ -42,7 +42,27 @@ test('exhibit detail presents the media surface before the long description', ()
   assert.notEqual(mediaIndex, -1);
   assert.notEqual(descriptionIndex, -1);
   assert.ok(mediaIndex < descriptionIndex, 'exhibit artwork must precede the long description');
-  assert.match(branch, /<a href="\/portfolio\/exhibits">Back to exhibits<\/a>/u);
+  assert.doesNotMatch(branch, /Back to exhibits/u);
+});
+
+test('return navigation renders before the detail title, matching PHP work-back order', () => {
+  const navIndex = source.indexOf('<nav className="section-links" aria-label="Return navigation">');
+  assert.notEqual(navIndex, -1);
+  const headingIndex = source.indexOf('<div className="section-heading"><p className="eyebrow">{publicCopyText(copy, [\'eyebrow\'], \'Art platform\')}</p>');
+  assert.notEqual(headingIndex, -1);
+  assert.ok(navIndex < headingIndex, 'return navigation must precede the section heading');
+  assert.match(source, /\{collectionRoute && <a href="\/collections">Back to collections<\/a>\}/u);
+  assert.match(source, /\{nativeCollectionRoute && <a href="\/portfolio\/exhibit-collections">Back to exhibit collections<\/a>\}/u);
+  assert.match(source, /\{exhibitRoute && <a href="\/portfolio\/exhibits">Back to exhibits<\/a>\}/u);
+});
+
+test('collection details present the stage surface before the description', () => {
+  const platform = detailBranch('collectionRoute ? collection ? <article className="collection-detail">');
+  assert.ok(platform.indexOf('CollectionStage') < platform.indexOf('{collection.description ||'), 'collection stage must precede the description');
+  assert.doesNotMatch(platform, /Back to collections/u);
+  const native = detailBranch('nativeCollectionRoute ? nativeCollection ? <article className="collection-detail">');
+  assert.ok(native.indexOf('ExhibitCollectionStage') < native.indexOf('{nativeCollection.description ||'), 'exhibit-collection stage must precede the description');
+  assert.doesNotMatch(native, /Back to exhibit collections/u);
 });
 
 test('collection and exhibit stage surfaces keep the slideshow, keyboard navigation, and chooser', () => {
@@ -71,11 +91,24 @@ test('dedicated embed and immersive collection and exhibit routes are isolated w
   assert.match(source, /kind === 'collection' \? `\/embed\/collections\/\$\{encodeURIComponent\(String\(slugOrId\)\)\}`/u);
 });
 
-test('collection details present the stage surface before the description with return navigation', () => {
-  const platform = detailBranch('collectionRoute ? collection ? <article className="collection-detail">');
-  assert.ok(platform.indexOf('CollectionStage') < platform.indexOf('{collection.description ||'), 'collection stage must precede the description');
-  assert.match(platform, /<a href="\/collections">Back to collections<\/a>/u);
-  const native = detailBranch('nativeCollectionRoute ? nativeCollection ? <article className="collection-detail">');
-  assert.ok(native.indexOf('ExhibitCollectionStage') < native.indexOf('{nativeCollection.description ||'), 'exhibit-collection stage must precede the description');
-  assert.match(native, /<a href="\/portfolio\/exhibit-collections">Back to exhibit collections<\/a>/u);
+test('the Site content catch-all guard suppresses isolated runtime routes', () => {
+  const guard = source.slice(source.indexOf('{!state.loading && !state.error && !isNotFound && !isBlogRoute && !isPortfolioRoute && !isSearchRoute'), source.indexOf('<section className="content-panel" aria-labelledby="pages-heading">'));
+  assert.ok(guard.includes('!isRuntimePieceRoute'), 'piece runtime routes must be excluded from the Site content fallback');
+  assert.ok(guard.includes('!isRuntimeCollectionRoute'));
+  assert.ok(guard.includes('!isRuntimeExhibitRoute'));
+  assert.ok(guard.includes('!isImmersiveImageRoute'));
+  assert.ok(guard.includes('!runtimePostId'));
+});
+
+test('isolated native collections resolve through the exhibit-collections endpoint and render their stage', () => {
+  assert.match(source, /catch \(error\) \{\s*\n\s*if \(collectionMatch\) throw error;\s*\n\s*return \{ collection: null as PortfolioCollection \| null, nativeCollection: \(await getJson<\{ collection: NativeCollection \}>\(`\/api\/exhibit-collections\/\$\{slug\}`\)\)\.collection \};/u);
+  assert.match(source, /function RuntimeNativeCollectionView\(/u);
+  assert.match(source, /<RuntimeNativeCollectionView collection=\{state\.selectedNativeCollection\} isolated \/>/u);
+  assert.match(source, /runtimeCollectionSlug && !state\.selectedCollection && <RuntimeNativeCollectionView/u);
+});
+
+test('the /portfolio gallery cards reserve thumbnail geometry with placeholders', () => {
+  const gallery = source.slice(source.indexOf('<div className="portfolio-gallery-sections">'), source.indexOf('</section>', source.indexOf('gallery-pieces-heading')));
+  assert.equal((gallery.match(/<GalleryThumbnail /gu) || []).length, 4);
+  assert.doesNotMatch(gallery, /&& <img className="content-thumbnail"/u);
 });

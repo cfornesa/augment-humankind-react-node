@@ -1462,8 +1462,12 @@ function createCameraBlendQuadHooks(THREE_NS, getScene, getCamera) {
 
 function runPieceCode() {
   try {
-    const fn = new Function(PIECE_CODE + "\n//# sourceURL=piece-runtime.js");
-    fn();
+    // Indirect eval executes in global scope, so standard global-mode p5
+    // declarations (`function setup(){}` / `function draw(){}`) attach to
+    // `window`. The former Function-constructor invocation scoped those
+    // declarations to its own local scope, which is why global-mode p5 pieces
+    // could never reach p5's global detection.
+    (0, eval)(PIECE_CODE + "\n//# sourceURL=piece-runtime.js");
   } catch (error) {
     showPieceError(error);
   }
@@ -2180,9 +2184,12 @@ function bootP5() {
   script.onload = () => {
     runPieceCode();
     try {
-      if (typeof window.sketch === 'function' && typeof window.p5 === 'function') {
+      if (typeof window.p5 === 'function' && (typeof window.sketch === 'function' || typeof window.setup === 'function' || typeof window.draw === 'function')) {
         const parent = document.getElementById('container') || document.getElementById('canvas-container') || document.getElementById('sketch-container') || document.getElementById('runtime-root');
-        const instance = new window.p5(window.sketch, parent);
+        // Instance-mode pieces define window.sketch; global-mode pieces only
+        // define window.setup/window.draw, and `new p5(parent)` activates
+        // p5's global mode against them.
+        const instance = typeof window.sketch === 'function' ? new window.p5(window.sketch, parent) : new window.p5(parent);
         const ready = createReadyController(() => parent.querySelector('canvas') || document.querySelector('canvas'));
         // p5's own frameCount only increments after a real draw() call —
         // wait for that instead of signaling right after setup(), when the

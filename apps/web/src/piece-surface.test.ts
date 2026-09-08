@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const source = readFileSync(new URL('./main.tsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
+const runtime = readFileSync(new URL('../public/piece-runtime/piece-runtime.js', import.meta.url), 'utf8');
 const controls = source.slice(source.indexOf('function PieceStageControls'), source.indexOf('function RuntimePieceFrame'));
 
 test('piece stage controls retain PHP icon affordances with accessible labels', () => {
@@ -30,8 +31,14 @@ test('piece detail keeps only non-duplicative outer actions and places versions 
   assert.match(styles, /\.piece-detail > \.surface-actions > \.piece-versions \{ order: 6\.5; \}/);
 });
 
-test('isolated piece routes are stage-only without site chrome or a details footer', () => {
-  const frame = source.slice(source.indexOf('function RuntimePieceFrame'), source.indexOf('function RuntimeCollectionView'));
+test('global-mode p5 declarations reach the runtime global scope and boot in p5 global mode', () => {
+  assert.match(runtime, /\(0, eval\)\(PIECE_CODE/u);
+  assert.doesNotMatch(runtime, /new Function\(PIECE_CODE/u);
+  assert.match(runtime, /typeof window\.sketch === 'function' \|\| typeof window\.setup === 'function' \|\| typeof window\.draw === 'function'/u);
+  assert.match(runtime, /new window\.p5\(window\.sketch, parent\) : new window\.p5\(parent\)/u);
+});
+
+test('isolated piece routes are stage-only without site chrome or a details footer', () => {  const frame = source.slice(source.indexOf('function RuntimePieceFrame'), source.indexOf('function RuntimeCollectionView'));
   assert.doesNotMatch(frame, /runtime-piece-footer/u);
   assert.match(frame, /\{!isolatedRoute && <a className="button" href=\{`\/pieces\/\$\{render\.id\}`\}>View piece details<\/a>\}/u);
   assert.doesNotMatch(frame, /Optional device access|Optional immersive controls/u);
