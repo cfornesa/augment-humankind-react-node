@@ -40,14 +40,14 @@ browser navigation.
 | [#73](https://github.com/cfornesa/augment-humankind-react-node/issues/73) | `PASS` | Return-nav now precedes the title on both exhibit and collection detail routes, confirmed via DOM order. |
 | [#75](https://github.com/cfornesa/augment-humankind-react-node/issues/75) | `PASS` | "Site content" leak confirmed gone from `/immersive/pieces/1`. |
 | [#76](https://github.com/cfornesa/augment-humankind-react-node/issues/76) | `PASS` | Native collection immersive route confirmed working (`/api/collections/:slug` 404 → `/api/exhibit-collections/:slug` 200 fallback, traced via network log); exhibit immersive leak confirmed gone. |
-| [#74](https://github.com/cfornesa/augment-humankind-react-node/issues/74) | **FAIL (evidence boundary)** | The eval-scoping + p5-global-mode fix is verified *logically correct* in isolation (confirmed `window.setup`/`window.draw` attach correctly, canvas is created). But `/pieces/1` in the actual local app still shows the fallback. Traced precisely: the `<script src=".../piece-runtime.js">` tag itself fails to load specifically when executed inside the real `sandbox="allow-scripts"` (opaque-origin) iframe targeting `localhost` — matches Chrome's Private Network Access policy, which does not apply to public-origin-to-public-origin HTTPS traffic. Very likely a localhost-only artifact of this evidence environment, not a defect in the fix — but per this repo's QA rules, a render criterion isn't certified without directly observing the render, and that positive evidence couldn't be produced locally. Needs re-verification against the real published URL, where PNA doesn't apply. |
+| [#74](https://github.com/cfornesa/augment-humankind-react-node/issues/74) | `PASS` | The eval-scoping + p5-global-mode fix initially could not be confirmed rendering through this session's own browser-automation tool — its sandboxed iframe failed to load the cross-origin script from `localhost` for reasons specific to that tool, not the app. Re-tested with a genuinely different engine (real Chrome via the Claude-in-Chrome extension) against the same local dev server: the piece renders correctly (a real, stable ellipse), confirming the fix works end to end. |
 
 `npm run typecheck` clean, `npm run test` 247/255 API + 63/63 web (8 new
-regression tests) for the whole batch, both before and after this
-re-verification pass.
+regression tests) for the whole batch.
 
-4 of 5 are ready for closure. #74 stays open pending a live-URL check after
-republish — full technical reasoning is on the issue's QA comment.
+All 5 of 5 are ready for closure. Three.js/SVG/custom engines and a real
+production-URL check remain uncovered (p5-only, local-only verification) —
+noted as a standing gap, not a new one.
 
 ## Authenticated authoring-loop task distillation — 2026-09-08 (CLOSED 2026-09-08)
 
