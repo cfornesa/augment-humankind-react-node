@@ -10,7 +10,12 @@ test('public managed forms render select fields as labelled machine-value option
 });
 
 test('a select field with zero valid options renders a truthful unavailable state', () => {
-  assert.match(source, /field\.options\.length === 0 \? <span className="empty-state" role="status">This select field has no available options yet\.<\/span>/u);
+  assert.match(source, /field\.options\.length === 0 \? <span className="empty-state" role="alert">This select field has no available options yet\.<\/span>/u);
+});
+
+test('a dead required select disables the submit control rather than allowing a broken submission', () => {
+  assert.match(source, /const hasDeadRequiredSelect = form\.fields\.some\(\(field\) => field\.fieldType === 'select' && field\.isRequired && field\.options\.length === 0\);/u);
+  assert.match(source, /<button className="button" type="submit" disabled=\{hasDeadRequiredSelect\}>\{form\.submitLabel\}<\/button>/u);
 });
 
 test('form submission posts bounded values to the existing submit boundary', () => {
