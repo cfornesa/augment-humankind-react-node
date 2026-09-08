@@ -44,6 +44,15 @@ This is the authoritative durable-memory index for the React/Node rewrite.
   preserve useful React gallery enhancements while enforcing the owner’s
   stage-first controls, bounded cards, theme semantics, artwork-only embed
   composition, and inner-canvas runtime readiness.
+- [Express route registration order](express-route-registration-order.md) —
+  a literal path registered after a `:param` sibling under the same prefix in
+  `apps/api/src/app.ts` gets silently shadowed; an unexpected 4xx on such a
+  route may be a routing bug, not the handler's own validation.
+- [Browser-automation sandboxed-iframe limitation](browser-automation-sandboxed-iframe-limitation.md) —
+  this session's Browser-pane tool can fail to load a cross-origin script
+  inside a sandboxed `srcDoc` iframe targeting `localhost`, producing a
+  render-failure false negative unrelated to the app; cross-check a
+  contradicting render FAIL with a second browser engine before filing it.
 
 Current decision: Replit with PostgreSQL is the approved primary architecture.
 Account-specific Replit deployment evidence is a later release-verification
