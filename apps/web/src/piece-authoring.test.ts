@@ -48,3 +48,11 @@ test('acceptance is atomic with stale-base handling and rejection preserves draf
   assert.match(source, /isDraftAttempt && <span className="badge">draft attempt<\/span>/u);
   assert.match(source, /Load into editor/u);
 });
+
+test('a CSRF token rotation does not wipe the in-flight proposal review', () => {
+  const reset = source.match(/useEffect\(\(\) => \{\s*\n\s*setMessage\(''\);\s*\n\s*setProposal\(null\);[\s\S]*?\}, \[piece\?\.id\]\);/u);
+  assert.notEqual(reset, null, 'proposal reset must be keyed only to the piece identity');
+  assert.ok(!reset![0].includes('csrfToken'), 'the reset effect must not depend on csrfToken');
+  const templateEffect = source.match(/fetch\('\/api\/admin\/pieces\/templates'[\s\S]*?\}, \[csrfToken\]\);/u);
+  assert.notEqual(templateEffect, null, 'template loading still refreshes with the CSRF token');
+});

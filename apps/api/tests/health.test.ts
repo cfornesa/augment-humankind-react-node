@@ -365,6 +365,12 @@ describe('authentication boundary', () => {
       async adminArtPieces(limit: number) {
         return { pieces: [{ id: 505, title: 'Piece', status: 'draft', categories: [] }].slice(0, limit), pagination: { limit, returned: 1 } };
       },
+      async adminStarterTemplates(limit: number) {
+        return { templates: [{ id: 3, templateKey: 'p5-default', engine: 'p5', generationMode: 'p5', label: 'P5 default', description: null, htmlCode: '<main></main>', cssCode: 'main{}', jsCode: 'setup()', isDefault: true, isActive: true }].slice(0, limit), pagination: { limit, returned: 1 } };
+      },
+      async adminStarterTemplate(id: number | string) {
+        return Number(id) === 3 ? { id: 3, templateKey: 'p5-default', engine: 'p5', generationMode: 'p5', label: 'P5 default', description: null, htmlCode: '<main></main>', cssCode: 'main{}', jsCode: 'setup()', isDefault: true, isActive: true } : null;
+      },
       async adminArtPieceVersions(pieceId: number) {
         return pieceId === 505 ? { versions: [{ id: 606, artPieceId: 505, versionNumber: 1, engine: 'p5', generationMode: 'manual', validationStatus: 'validated', isDraftAttempt: false, notes: null, createdAt: '2026-08-29 12:00:00.000' }] } : null;
       },
@@ -1318,6 +1324,20 @@ describe('authentication boundary', () => {
     expect(response.status).toBe(500);
     expect(response.body).toEqual({ error: 'job_failed' });
     expect(auditScope).toBe('cron_publish_posts:error');
+  });
+
+  it('serves starter templates without the numeric piece route shadowing them', async () => {
+    const fixture = authFixture();
+    const agent = request.agent(fixture.app);
+    await agent.post('/api/auth/dev-login').send({});
+    const list = await agent.get('/api/admin/pieces/templates');
+    expect(list.status).toBe(200);
+    expect(list.body.templates[0]).toMatchObject({ templateKey: 'p5-default', isActive: true });
+    const template = await agent.get('/api/admin/pieces/templates/3');
+    expect(template.status).toBe(200);
+    expect(template.body.template).toMatchObject({ label: 'P5 default' });
+    const missing = await agent.get('/api/admin/pieces/templates/404');
+    expect(missing.status).toBe(404);
   });
 
   it('protects reusable form metadata management and excludes provider settings', async () => {

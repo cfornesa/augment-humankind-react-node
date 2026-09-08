@@ -2200,7 +2200,7 @@ export class PublicReadRepository implements AuthRepository {
          generated_code, engine, generation_vendor, generation_model,
          validation_status, generation_attempt_count, notes, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'unvalidated', ?, NULL, CURRENT_TIMESTAMP(3))`,
-      [pieceId, versionNumber, input.prompt || input.title, code.htmlCode, code.cssCode, code.generatedCode, input.engine, input.generationVendor ?? null, input.generationModel ?? null, input.generationAttemptCount ?? 0],
+      [pieceId, versionNumber, input.prompt?.trim() || null, code.htmlCode, code.cssCode, code.generatedCode, input.engine, input.generationVendor ?? null, input.generationModel ?? null, input.generationAttemptCount ?? 0],
     );
     const id = Number((result as { insertId?: number }).insertId ?? 0);
     if (!Number.isInteger(id) || id < 1) throw new Error('art_piece_version_insert_failed');

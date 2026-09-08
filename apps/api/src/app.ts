@@ -2307,6 +2307,36 @@ export function createApp(
     try { response.json(await publicReadRepository.adminArtPieces(limit)); } catch { response.status(503).json({ error: 'service_unavailable' }); }
   });
 
+  // Literal starter-template routes must register before the numeric
+  // `:id` route, otherwise Express matches "templates" as an id.
+  app.get(['/api/admin/pieces/templates', '/admin/pieces/templates'], async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context || !publicReadRepository) {
+      if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' });
+      return;
+    }
+    const rawLimit = request.query.limit;
+    const limit = rawLimit === undefined ? 100 : Number(rawLimit);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) { response.status(422).json({ error: 'invalid_template_limit' }); return; }
+    try { response.json(await publicReadRepository.adminStarterTemplates(limit)); }
+    catch { response.status(503).json({ error: 'service_unavailable' }); }
+  });
+
+  app.get(['/api/admin/pieces/templates/:id', '/admin/pieces/templates/:id'], async (request, response) => {
+    const context = adminContext(request, response);
+    if (!context || !publicReadRepository) {
+      if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' });
+      return;
+    }
+    const id = Array.isArray(request.params.id) ? request.params.id[0] : request.params.id;
+    try {
+      const template = await publicReadRepository.adminStarterTemplate(id);
+      template ? response.json({ ok: true, template }) : response.status(404).json({ error: 'not_found' });
+    } catch {
+      response.status(503).json({ error: 'service_unavailable' });
+    }
+  });
+
   app.get('/api/admin/pieces/:id', async (request, response) => {
     const context = adminContext(request, response);
     if (!context || !publicReadRepository) {
@@ -2360,34 +2390,6 @@ export function createApp(
     try {
       const version = await publicReadRepository.adminArtPieceVersion(pieceId, versionId);
       version ? response.json({ ok: true, version }) : response.status(404).json({ error: 'not_found' });
-    } catch {
-      response.status(503).json({ error: 'service_unavailable' });
-    }
-  });
-
-  app.get(['/api/admin/pieces/templates', '/admin/pieces/templates'], async (request, response) => {
-    const context = adminContext(request, response);
-    if (!context || !publicReadRepository) {
-      if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' });
-      return;
-    }
-    const rawLimit = request.query.limit;
-    const limit = rawLimit === undefined ? 100 : Number(rawLimit);
-    if (!Number.isInteger(limit) || limit < 1 || limit > 100) { response.status(422).json({ error: 'invalid_template_limit' }); return; }
-    try { response.json(await publicReadRepository.adminStarterTemplates(limit)); }
-    catch { response.status(503).json({ error: 'service_unavailable' }); }
-  });
-
-  app.get(['/api/admin/pieces/templates/:id', '/admin/pieces/templates/:id'], async (request, response) => {
-    const context = adminContext(request, response);
-    if (!context || !publicReadRepository) {
-      if (context && !publicReadRepository) response.status(503).json({ error: 'database_not_configured' });
-      return;
-    }
-    const id = Array.isArray(request.params.id) ? request.params.id[0] : request.params.id;
-    try {
-      const template = await publicReadRepository.adminStarterTemplate(id);
-      template ? response.json({ ok: true, template }) : response.status(404).json({ error: 'not_found' });
     } catch {
       response.status(503).json({ error: 'service_unavailable' });
     }

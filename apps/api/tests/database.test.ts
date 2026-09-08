@@ -458,6 +458,24 @@ describe('form-field repository operations', () => {
     const insert = calls.find(({ sql }) => sql.includes('INSERT INTO form_fields'));
     expect(insert?.params?.[6]).toBe(legacyOptionsJson);
   });
+
+  it('does not fabricate version prompt provenance from the piece title', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const database: QueryableDatabase = {
+      async query(sql: string, params?: unknown[]) {
+        calls.push({ sql, params });
+        if (sql.includes('MAX(version_number)')) return [[{ max_version: 0 }], []];
+        return [{ insertId: 21, affectedRows: 1 }, []];
+      },
+    } as unknown as QueryableDatabase;
+    await new PublicReadRepository(database).createArtPiece({
+      title: 'Untitled piece', prompt: null, engine: 'p5', status: 'draft', thumbnailUrl: null,
+      description: null, sortOrder: 0, commentsEnabled: false,
+      code: { htmlCode: '<main></main>', cssCode: '', generatedCode: 'setup()' },
+    }, { id: 'creator', name: 'Creator', username: 'creator', role: 'admin' });
+    const insert = calls.find(({ sql }) => sql.includes('INSERT INTO art_piece_versions'));
+    expect(insert?.params?.[2]).toBeNull();
+  });
 });
 
 describe('artwork version media references', () => {

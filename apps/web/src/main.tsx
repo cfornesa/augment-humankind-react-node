@@ -1610,14 +1610,19 @@ function AdminPieceForm({
     });
   }, [csrfToken]);
 
+  // Reset transient review state only when the edited piece identity
+  // changes. A CSRF token rotation (which happens whenever a draft save
+  // refetches the token) must not wipe an in-flight AI proposal review.
   useEffect(() => {
     setMessage('');
     setProposal(null);
+    setActiveDiffTab('js');
     setSelectedTemplateKey('');
-    if (!piece) {
-      setDraft(pieceDraft(null));
-      return;
-    }
+    if (!piece) setDraft(pieceDraft(null));
+  }, [piece?.id]);
+
+  useEffect(() => {
+    if (!piece) return;
     fetch(`/api/admin/pieces/${piece.id}`, { headers: { accept: 'application/json', 'x-csrf-token': csrfToken }, credentials: 'same-origin' })
       .then(async (res) => (res.ok ? (res.json() as Promise<{ ok: boolean; piece: Record<string, any> }>) : Promise.reject()))
       .then((data) => {
