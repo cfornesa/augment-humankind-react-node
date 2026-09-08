@@ -226,6 +226,25 @@ description, stage, or supporting context. This is a refinement of existing
 #74/#75 acceptance criteria, not permission to broaden the current #72 catalog
 implementation.
 
+## Fresh browser distillation — PHP ordering and published boundary — 2026-09-07
+
+The local PHP `/pieces/123` browser tree is the authoritative composition
+reference: title and description, artwork stage with compact in-stage controls,
+one Embed action below the stage, Prompt/context, Versions, then the footer.
+The published React `/pieces/123` tree still contains a self-linking `View
+piece details` action, separate `EMBED` and `Copy embed` actions, no Share
+action, a duplicate download action/current-version line, and a different
+Prompt/context/Versions composition. This remains covered by #73/#74/#75/#66;
+no duplicate issue is warranted.
+
+The current published React `/collections/painful-growth-mistral-vibe` does
+hydrate four real items and preserves the slideshow/chooser, but its surface
+still differs from PHP in shell/footer/action styling. The published React
+`/portfolio/exhibits` shows thumbnails and bounded excerpts, while the current
+published artifact does not show the newly pushed archive filter controls.
+Because `944437e` has not been explicitly confirmed as synced and republished,
+this is deployment-boundary evidence, not QA evidence for that revision.
+
 The current piece-surface distillation is corrected as follows: keep Embed and
 Share under the stage as compact, visually subordinate actions. Embed copies
 the iframe code, while Share must use Web Share when available and a copy
