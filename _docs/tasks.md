@@ -120,6 +120,33 @@ remaining gap in this project's backlog. Once republished, prioritize a live
 check of #74 (confirmed current production impact — every existing p5 piece
 fails to render on the unpatched build) and the #75/#76 isolated-route leaks.
 
+## Post-republish production verification — 2026-09-08 (gap closed)
+
+Owner confirmed a successful republish (`main` at `fe06704`). Ran
+`post-publishing`: credential-free smoke check green (`/`, `/health`,
+`/health/database`, `/api/site`, `/api/navigation`, `/api/pages` all `200`);
+confirmed `https://augmenthumankind.com/piece-runtime/piece-runtime.js` is
+byte-identical to the local fixed source, proving the republish genuinely
+picked up `34f0bc2` and not a stale build.
+
+Live-URL checks (anonymous, read-only) against real production content for
+every criterion the batch fixed:
+- **#74** — `/pieces/105` and `/pieces/96` (real p5 pieces) both render
+  actual visible canvas content on production. (One early check misread a
+  blank screenshot as a failure — traced to a Browser-pane viewport-sizing
+  artifact of the verification tool itself, resolved by explicitly resizing
+  before capturing; re-confirmed correct on both pieces afterward.)
+- **#75** — `/immersive/pieces/96` on production: no "Site content" leak.
+- **#76** — `/immersive/collections/historic-liberation` (a real native
+  collection) on production: renders correctly, no 404, no leak.
+- **#72** — `/portfolio` on production: at least one real thumbnail-less
+  item renders the geometry-reserving placeholder (1 of 11 cards).
+- **#73** — `/portfolio/exhibit/reclaiming-my-narrative` on production:
+  return navigation renders before the title.
+
+All five confirmed live. Evidence posted to each issue.
+**No remaining gaps in this project's backlog.**
+
 ## Authenticated authoring-loop task distillation — 2026-09-08 (CLOSED 2026-09-08)
 
 The complete authenticated artwork authoring loop (row 8 of the prior
