@@ -1,4 +1,79 @@
-# Task distillation — current PHP-to-React parity reconciliation, 2026-09-06
+# Task distillation — current PHP-to-React parity reconciliation, 2026-09-07
+
+## Production public-route distillation — 2026-09-07
+
+This read-only pass used visible Chrome against `https://augmenthumankind.com`
+and reconciled the resulting evidence with the current worktree, the full
+GitHub issue list, closed-issue history, the PHP source contract, and the
+existing memory index. Backlog-definition provenance: rostered owner Codex
+GPT-5.6 Luna at Medium; actual owner Codex on the available GPT-5 family model
+(exact variant/effort not exposed); substituted: yes. No product source,
+product tests, production data, authentication state, or legacy source was
+changed.
+
+### Complete issue manifest
+
+| Order | Issue / goal | Dependencies | Priority / status | Duplicate / coverage links | Routing hint and exact next action |
+|---|---|---|---|---|---|
+| 1 | [#79](https://github.com/cfornesa/augment-humankind-react-node/issues/79) apply stored CMS metadata on public page routes | none | P1 / OPEN / criterion-ready | New corrective evidence after closed #24; not a reopen | Stage 2a mechanical/frontend: PM validates the fixed `/bio` contract, then engineer implements document-head synchronization and QA runs local plus published checks. **Exactly one next issue: #79.** |
+| 2 | [#80](https://github.com/cfornesa/augment-humankind-react-node/issues/80) preserve labelled select options through the form data boundary | explicit owner approval of the backward-compatible public option shape | P0 / OPEN / decision-blocked | New corrective evidence after closed #21/#62; owns data/API/import validation, not `/contact` UI | Stage 2b complex logic: owner approves the public payload shape; PM updates the API contract; engineer uses disposable PostgreSQL only. |
+| 3 | [#81](https://github.com/cfornesa/augment-humankind-react-node/issues/81) restore usable inquiry-type choices on `/contact` | #80 QA PASS and reconciled | P0 / OPEN / dependency-blocked | New route-only corrective issue; closed #21 remains immutable | Stage 2a mechanical/frontend: after #80, render the five labelled choices and a bounded zero-option failure state, then browser QA without sending a real inquiry. |
+| 4 | [#72](https://github.com/cfornesa/augment-humankind-react-node/issues/72) public catalog/listing parity | none | P0 / OPEN | Existing coverage for thumbnails, bounded cards, loading/error states, and archive controls | Stage 2a frontend; continue its existing PM → engineer → QA transaction after the selected issue terminalizes. |
+| 5 | [#73](https://github.com/cfornesa/augment-humankind-react-node/issues/73) collection/exhibit detail presentation | #72 conventions | P0 / OPEN | Existing coverage for The Emerging ordering | Stage 2a frontend; preserve its current criterion-ready contract. |
+| 6 | [#74](https://github.com/cfornesa/augment-humankind-react-node/issues/74) ordinary piece runtime/stage parity | none | P0 / OPEN | Existing coverage for action hierarchy, runtime readiness, context, and final Versions placement | Stage 2a frontend/runtime; reverify current implementation claims before QA. |
+| 7 | [#75](https://github.com/cfornesa/augment-humankind-react-node/issues/75) isolated piece routes | #74 runtime boundary | P0 / OPEN | Existing coverage for `View piece details` and Site-content leakage | Stage 2a frontend/runtime after #74. |
+| 8 | [#76](https://github.com/cfornesa/augment-humankind-react-node/issues/76) collection/exhibit stage and media | #72/#73 | P1 / OPEN | Existing coverage for dedicated embed routes, Site-content leakage, and The Emerging media | Stage 2a frontend/runtime; implementation claims remain untrusted until QA. |
+| 9 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) shared public visual system/theme | truthful route surfaces | P1 / OPEN | Existing coverage for generic shell/footer, oversized navigation/cards, and blue links | Stage 2a frontend; keep visual work separate from #79 metadata. |
+| 10 | [#77](https://github.com/cfornesa/augment-humankind-react-node/issues/77) public account/profile affordance | existing auth/session contract | P1 / OPEN | Existing coverage; authenticated behavior not re-audited in this public-only pass | Stage 2b complex/auth integration, then signed-out and signed-in browser QA. |
+| 11 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) → [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) authoring and agentic editing | #57 depends on #56 | P1 / OPEN; #57 dependency-blocked | Existing coverage; no duplicate authenticated-authoring issue | Stage 2b complex business/data logic in strict sequence. |
+
+Tracking parents [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65),
+[#69](https://github.com/cfornesa/augment-humankind-react-node/issues/69),
+[#70](https://github.com/cfornesa/augment-humankind-react-node/issues/70), and
+[#71](https://github.com/cfornesa/augment-humankind-react-node/issues/71)
+remain reconciliation containers, not implementation units.
+
+### New criterion-ready definitions and evidence boundaries
+
+- **#79:** `/api/pages` exposes complete Bio metadata, while final Chrome state
+  on `/bio` retains generic title/description, omits all Open Graph tags, and
+  correctly emits one canonical URL. Its issue body fixes the fixture, finite
+  outcomes, files, focused/full commands, published verification boundary,
+  out-of-scope work, and stage-2a routing. It is ready for PM validation.
+- **#80:** the legacy Contact Form defines five ordered machine-value/label
+  pairs, but production `GET /api/forms/1` returns `options: []` because the
+  current parser accepts only string arrays. The issue also records that
+  submissions presently check required presence but not configured select
+  membership. It is intentionally blocked before engineering on explicit
+  approval of a backward-compatible public option representation.
+- **#81:** visible Chrome shows the required Inquiry type select with only a
+  disabled placeholder. Its route-only contract depends on #80 and requires a
+  truthful unavailable state if zero valid choices arrive. QA must use local
+  doubles and must not transmit a real contact message.
+
+### Duplicate, blocker, and already-covered report
+
+| Finding | Class | Coverage decision | Owner / evidence boundary / exact next action |
+|---|---|---|---|
+| Bio stored metadata is not applied to the hydrated document head | implementation-defect | New #79; closed #24 remains immutable because its historical canonical/route closure is not this later metadata failure | PM/Stage 2a; verify `/bio` locally and on the custom-domain artifact after republish. |
+| Required Contact inquiry select has no valid options | implementation-defect | Split into #80 data/API and #81 route UI because one issue would span stage 2b and 2a | Owner resolves #80's public-contract decision; #81 remains dependency-blocked. |
+| Public option payload may need distinct `{value,label}` data | verification-boundary / decision gate | #80 created because the decision fronts distinct actionable repository work; no silent fallback to string labels | Owner approves the compatible shape; update `docs/api-compatibility-baseline.md` before engineering. |
+| Real SMTP/contact delivery was not exercised | verification-boundary / non-actionable for this pass | No new issue: the audit deliberately avoids transmitting a real message, and #79-#81 do not claim mail delivery | Later QA uses deterministic mail doubles; production sending stays outside this distillation. |
+| Authenticated account and authoring flows were not exercised | verification-boundary | No new issue: #77 and #56/#57 already own the exact work | Authenticated QA occurs only in those issue transactions. |
+| Initial Blog-only loading shell, catalog/card density, generic footer/nav, piece action/order defects, and isolated-route Site-content leakage | implementation-defects | Already covered by #72/#74/#75/#76/#66; no duplicates created | Continue existing dependency order after #79 and any independent ready work. |
+| Blog query filter returned only `My Thoughts on AI Ethics`; categories/feeds and representative post detail hydrated successfully | non-actionable / already working | Closed #58 evidence not contradicted; no issue | No next action. |
+
+Existing durable topics already cover the new evidence:
+`.agents/memory/content-and-data-integrity.md`,
+`.agents/memory/accessibility-and-browser-evidence.md`,
+`.agents/memory/migration-and-deployment.md`, and
+`.agents/memory/published-artifact-sync.md`. No duplicate memory topic was
+created.
+
+Dependency rationale: #79 is the only independent newly discovered issue with
+a complete closure contract. #80 is higher-severity but decision-blocked; #81
+depends on #80. Existing issue ordering remains intact and no engineering
+transaction starts from this distillation pass.
 
 ## Criterion-ready atomic handoff — current goal
 

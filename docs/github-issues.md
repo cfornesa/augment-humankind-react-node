@@ -1,14 +1,31 @@
-# Current issue definitions — reconciled 2026-09-06
+# GitHub issue definitions — current corrective links and historical staging
 
-This section is the current mirror of the completed parity issue bodies. Earlier
-roadmap material below is historical and does not reopen closed issues. Ordered
-manifest, evidence and duplicate/triage decisions: `docs/task-distillation.md`.
+## Corrective production findings — 2026-09-07
+
+- [#79 — Apply stored CMS metadata on public page routes](https://github.com/cfornesa/augment-humankind-react-node/issues/79):
+  criterion-ready, independent stage-2a frontend issue and the selected next
+  transaction.
+- [#80 — Preserve labelled select options through the form data boundary](https://github.com/cfornesa/augment-humankind-react-node/issues/80):
+  stage-2b data/API issue blocked on explicit approval of the backward-compatible
+  public option representation.
+- [#81 — Restore usable inquiry-type choices on `/contact`](https://github.com/cfornesa/augment-humankind-react-node/issues/81):
+  stage-2a route issue dependency-blocked by #80.
+
+These are later production corrective issues, not reopenings of closed #21,
+#24, or #62. The complete manifest, closure contracts, duplicate report,
+blocker triage, and evidence boundaries are in `docs/task-distillation.md`.
+
+The corrective links above reflect the 2026-09-07 production audit. Earlier
+definition material below is historical staging and may describe a prior
+transaction state; it does not override the current remote issue state or
+reopen closed issues. The authoritative ordered manifest, evidence, current
+status, and duplicate/triage decisions are in `docs/task-distillation.md`.
 
 ## Active PHP-to-React parity batch
 
 ### #65 — Public route and gallery interaction parity
 
-[GitHub issue](https://github.com/cfornesa/augment-humankind-react-node/issues/65) · P0 · COMPLETE / CLOSED
+[GitHub issue](https://github.com/cfornesa/augment-humankind-react-node/issues/65) · P0 · OPEN / TRACKING PARENT
 
 Owns missing React route classification, gallery progressive loading, exhibit
 carousel interaction, embed/share affordances, and immersive behavior. It must
@@ -16,7 +33,7 @@ produce the route-to-component acceptance matrix before implementation.
 
 ### #66 — Public visual system and visitor-controlled day/night theme parity
 
-[GitHub issue](https://github.com/cfornesa/augment-humankind-react-node/issues/66) · P1 · COMPLETE / CLOSED
+[GitHub issue](https://github.com/cfornesa/augment-humankind-react-node/issues/66) · P1 · OPEN
 
 Owns the PHP-to-React public design-token/component translation and an
 accessible local visitor light/dark/system preference. It cannot loosen the
