@@ -25,7 +25,7 @@
 | 0b | Loop orchestration — ledger, manifest, reconciliation | Claude, Codex, or Antigravity | Sonnet 5; GPT-5.6 Luna; Gemini 3.8 Flash; or Antigravity Sonnet | Medium for Claude/Codex; unspecified for Antigravity | skill `backlog-session` |
 | 1 | Issue scoping / spec drafting | Codex (ChatGPT Plus) | GPT-5.6 Sol | Medium | skill `issue-scoping` |
 | 2a | Implementation — mechanical / boilerplate | Opencode Go | kimi-k2.5 (frontend) / qwen3.6-plus (backend) | — | skill `implementation-mechanical` |
-| 2b | Implementation — complex logic | Ollama Cloud | qwen3-coder:cloud | — | skill `implementation-complex` |
+| 2b | Implementation — complex logic | Opencode Desktop via native Ollama Cloud `/connect` | qwen3-coder:cloud | — | skill `implementation-complex` |
 | 3 | Second-opinion patch review (optional) | Mistral Vibe | devstral-2 | — | skill `second-opinion-review` |
 | 4 | QA self-review | Claude | Sonnet 5 | Medium | skill `qa-self-review` |
 | 5 | Production-readiness gate | Claude | **Opus 5 (mandatory)** | Low | skill `production-readiness` |
@@ -84,9 +84,15 @@ interface change, or a URL/route change.
 
 ## Stage 2b — Implementation (complex logic)
 
-**Service:** Ollama Cloud.
+**Service:** Opencode Desktop, using its native `/connect` integration with
+Ollama Cloud.
 **Model:** `qwen3-coder:cloud` — the strongest reasoning in this tier, which
 is what auth, data-layer, and schema/business-logic translation need.
+
+This is the intentional, roster-conformant Pass 2b route. Running
+`qwen3-coder:cloud` through Opencode Desktop's native Ollama Cloud connection
+is not a service or model substitution. Record the route as Opencode Desktop
+via Ollama Cloud rather than as an Opencode stand-in for Ollama Cloud.
 
 **Function:** implement a stage-1 issue whose routing hint is complex logic —
 auth, data layer, migrations, schema and business-logic translation.
