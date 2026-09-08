@@ -1589,6 +1589,7 @@ function AdminPieceForm({
     draftVersionId: number | null;
     baseVersionNumber: number;
     structuredSpec?: unknown;
+    prompt: string;
   } | null>(null);
   const [activeDiffTab, setActiveDiffTab] = useState<'js' | 'css' | 'html'>('js');
   const runtimeFrameRef = useRef<HTMLIFrameElement>(null);
@@ -1835,6 +1836,7 @@ function AdminPieceForm({
         sonicParams: body.sonicParams,
         draftVersionId: body.draftVersionId || null,
         baseVersionNumber: draft.currentVersionNumber,
+        prompt: draft.prompt,
       });
       setMessage('AI proposal received. Review plan, editable code, diff, and preview below before accepting or rejecting.');
       if (body.draftVersionId) onSaved();
@@ -1903,6 +1905,7 @@ function AdminPieceForm({
           baseVersionNumber: body.baseVersionNumber,
           sequenceToken: body.sequenceToken,
         },
+        prompt: agentInstruction,
       });
       setMessage('Agentic proposal ready! Review the plan, target diff, and isolated preview below.');
       if (body.proposalId) onSaved();
@@ -1926,7 +1929,7 @@ function AdminPieceForm({
             proposalId: proposal.draftVersionId,
             draftVersionId: proposal.draftVersionId,
             expectedVersionNumber: proposal.baseVersionNumber,
-            prompt: draft.prompt || agentInstruction || 'Agentic edit',
+            prompt: proposal.prompt || draft.prompt || agentInstruction || 'Agentic edit',
             code: {
               htmlCode: proposal.htmlCode,
               cssCode: proposal.cssCode,

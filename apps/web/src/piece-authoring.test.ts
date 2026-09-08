@@ -56,3 +56,9 @@ test('a CSRF token rotation does not wipe the in-flight proposal review', () => 
   const templateEffect = source.match(/fetch\('\/api\/admin\/pieces\/templates'[\s\S]*?\}, \[csrfToken\]\);/u);
   assert.notEqual(templateEffect, null, 'template loading still refreshes with the CSRF token');
 });
+
+test('acceptance records the prompt actually used to generate the proposal, not the live (possibly-reset) draft field', () => {
+  assert.match(source, /setProposal\(\{\s*\n\s*plan: body\.plan \|\| 'Proposal generated\.',[\s\S]*?prompt: draft\.prompt,\s*\n\s*\}\);/u);
+  assert.match(source, /structuredSpec: \{[\s\S]*?\},\s*\n\s*prompt: agentInstruction,\s*\n\s*\}\);/u);
+  assert.match(source, /prompt: proposal\.prompt \|\| draft\.prompt \|\| agentInstruction \|\| 'Agentic edit',/u);
+});
