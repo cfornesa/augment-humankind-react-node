@@ -90,6 +90,7 @@ describe('authentication boundary', () => {
     const capturedMail: Array<{ to: string; subject: string; verificationUrl: string; context: 'member' | 'admin' }> = [];
     const featureFlags = new Map<string, boolean>();
     let capturedVersionInput: Record<string, unknown> | null = null;
+    let capturedFormFieldInput: Record<string, unknown> | null = null;
     let scheduledPublished = false;
     let recordedSyndicationResult = false;
     const repository: AuthRepository = {
@@ -378,7 +379,7 @@ describe('authentication boundary', () => {
       async adminFormFields(id: number) {
         return id === 4 ? { fields: [{ id: 8, formId: 4, fieldKey: 'email', label: 'Email', fieldType: 'email', helpText: null, placeholder: null, options: [], isRequired: true, sortOrder: 0 }] } : null;
       },
-      async createFormField(formId: number) { return formId === 4 ? 12 : null; },
+      async createFormField(formId: number, input: Record<string, unknown>) { capturedFormFieldInput = input; return formId === 4 ? 12 : null; },
       async updateFormField(id: number) { return id === 8; },
       async deleteFormField(id: number) { return id === 8; },
       async adminDeleteComment(id: number) {
@@ -463,7 +464,7 @@ describe('authentication boundary', () => {
       production: false,
       adminEmails: ['dev@example.test'],
     }, undefined, publicRepository, repository, async (message) => { capturedMail.push(message); });
-    return { app, repository, publicRepository, sessions, verificationTokens, user, auditScopes, featureFlags, capturedMail, getCapturedVersionInput: () => capturedVersionInput, getRecordedSyndicationResult: () => recordedSyndicationResult };
+    return { app, repository, publicRepository, sessions, verificationTokens, user, auditScopes, featureFlags, capturedMail, getCapturedVersionInput: () => capturedVersionInput, getCapturedFormFieldInput: () => capturedFormFieldInput, getRecordedSyndicationResult: () => recordedSyndicationResult };
   }
 
   it('issues and consumes single-use member magic links while enforcing context', async () => {
@@ -1348,6 +1349,33 @@ describe('authentication boundary', () => {
     expect(invalidCategories.status).toBe(422);
   });
 
+  it('enforces the approved form-option representation on admin field writes', async () => {
+    const fixture = authFixture();
+    const agent = request.agent(fixture.app);
+    await agent.post('/api/auth/dev-login').send({});
+    const token = (await agent.get('/api/auth/csrf')).body.csrfToken as string;
+    const pairs = [
+      { value: 'collaboration', label: 'Collaboration' },
+      { value: 'hiring', label: 'Hiring' },
+      { value: 'other', label: 'Other' },
+    ];
+    const withObjects = await agent.post('/api/admin/forms/4/fields/create').set('x-csrf-token', token).send({ fieldKey: 'inquiry_type', label: 'Inquiry type', fieldType: 'select', options: pairs, isRequired: true, sortOrder: 1 });
+    expect(withObjects.status).toBe(201);
+    expect(fixture.getCapturedFormFieldInput()).toMatchObject({ fieldType: 'select', options: pairs, isRequired: true });
+    const withLegacyStrings = await agent.post('/api/admin/forms/4/fields/create').set('x-csrf-token', token).send({ fieldKey: 'topic', label: 'Topic', fieldType: 'select', options: ['collaboration', 'other'], isRequired: false, sortOrder: 2 });
+    expect(withLegacyStrings.status).toBe(201);
+    expect(fixture.getCapturedFormFieldInput()).toMatchObject({ options: [{ value: 'collaboration', label: 'collaboration' }, { value: 'other', label: 'other' }] });
+    const requiredWithoutOptions = await agent.post('/api/admin/forms/4/fields/create').set('x-csrf-token', token).send({ fieldKey: 'empty_select', label: 'Empty select', fieldType: 'select', options: [], isRequired: true, sortOrder: 3 });
+    expect(requiredWithoutOptions.status).toBe(422);
+    const duplicateValues = await agent.post('/api/admin/forms/4/fields/create').set('x-csrf-token', token).send({ fieldKey: 'duplicate', label: 'Duplicate', fieldType: 'select', options: [{ value: 'a', label: 'First' }, { value: 'a', label: 'Second' }], isRequired: false, sortOrder: 4 });
+    expect(duplicateValues.status).toBe(422);
+    const malformedOption = await agent.post('/api/admin/forms/4/fields/create').set('x-csrf-token', token).send({ fieldKey: 'malformed', label: 'Malformed', fieldType: 'select', options: [{ value: 'only-value' }], isRequired: false, sortOrder: 5 });
+    expect(malformedOption.status).toBe(422);
+    const nonSelectWithOptions = await agent.post('/api/admin/forms/4/fields/create').set('x-csrf-token', token).send({ fieldKey: 'message', label: 'Message', fieldType: 'textarea', options: pairs, isRequired: false, sortOrder: 6 });
+    expect(nonSelectWithOptions.status).toBe(201);
+    expect(fixture.getCapturedFormFieldInput()).toMatchObject({ fieldType: 'textarea', options: [] });
+  });
+
   it('protects site-settings reads and writes with admin auth, CSRF, and URL validation', async () => {
     const fixture = authFixture();
     expect((await request(fixture.app).get('/api/admin/site-settings')).status).toBe(401);
@@ -1730,6 +1758,35 @@ describe('API boundaries', () => {
     const invalid = await request(app).post('/api/forms/4/submit').send({ values: { email: 'not-an-email' } });
     expect(created.body).toEqual({ ok: true, duplicate: false });
     expect(invalid.status).toBe(422);
+  });
+
+  it('validates select submissions against the configured option values', async () => {
+    const repository = {
+      form: async (id: number) => id === 1 ? {
+        form: {
+          id: 1, formKey: 'contact', title: 'Contact Form', description: null,
+          formType: 'newsletter', submitLabel: 'Send', successMessage: null,
+          fields: [
+            { id: 8, fieldKey: 'email', label: 'Email', fieldType: 'email', helpText: null, placeholder: null, options: [], isRequired: true, sortOrder: 0 },
+            { id: 4, fieldKey: 'inquiry_type', label: 'Inquiry type', fieldType: 'select', helpText: null, placeholder: null, options: [
+              { value: 'collaboration', label: 'Collaboration' },
+              { value: 'hiring', label: 'Hiring' },
+              { value: 'other', label: 'Other' },
+            ], isRequired: true, sortOrder: 1 },
+          ],
+        },
+      } : null,
+      submitNewsletter: async () => 'created',
+    } as unknown as PublicReadRepository;
+    const app = createApp({ port: 3001, jsonBodyLimit: '1mb', database: 'configured' }, undefined, repository);
+    const unknownValue = await request(app).post('/api/forms/1/submit').send({ values: { email: 'reader@example.com', inquiry_type: 'sales' } });
+    expect(unknownValue.status).toBe(422);
+    expect(unknownValue.body).toEqual({ error: 'invalid_form_submission' });
+    const configuredValue = await request(app).post('/api/forms/1/submit').send({ values: { email: 'reader@example.com', inquiry_type: 'collaboration' } });
+    expect(configuredValue.status).toBe(200);
+    expect(configuredValue.body).toEqual({ ok: true, duplicate: false });
+    const missingRequiredValue = await request(app).post('/api/forms/1/submit').send({ values: { email: 'reader@example.com' } });
+    expect(missingRequiredValue.status).toBe(422);
   });
 
   it('only reports contact delivery success after the configured sender accepts it', async () => {

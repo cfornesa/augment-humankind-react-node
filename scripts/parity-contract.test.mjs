@@ -59,6 +59,21 @@ test('version history schema does not require unique version numbers', () => {
   }
 });
 
+test('form options_json parity digests the semantic value, not just row counts', () => {
+  const columns = [{ table: 'form_fields', name: 'options_json', dataType: 'longtext', target: { dataType: 'jsonb' } }];
+  const source = [{ options_json: '[{"value":"collaboration","label":"Collaboration"},{"value":"hiring","label":"Hiring"},{"value":"project_help","label":"Project help"},{"value":"strategy_help","label":"Strategy help"},{"value":"other","label":"Other"}]' }];
+  const target = [{ options_json: [
+    { value: 'collaboration', label: 'Collaboration' },
+    { value: 'hiring', label: 'Hiring' },
+    { value: 'project_help', label: 'Project help' },
+    { value: 'strategy_help', label: 'Strategy help' },
+    { value: 'other', label: 'Other' },
+  ] }];
+  assert.equal(digestMappedRows(source, columns, 'source'), digestMappedRows(target, columns, 'target'));
+  const mismatched = [{ options_json: [{ value: 'collaboration', label: 'Collaboration' }] }];
+  assert.notEqual(digestMappedRows(source, columns, 'source'), digestMappedRows(mismatched, columns, 'target'));
+});
+
 test('publish-conflict repair only removes the target-only version uniqueness constraint', () => {
   const migration = fs.readFileSync(postgresMigrations[0], 'utf8');
   assert.match(migration, /DROP CONSTRAINT IF EXISTS art_piece_versions_piece_version_unique/u);

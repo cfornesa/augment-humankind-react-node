@@ -66,11 +66,42 @@ describe.runIf(hasPostgres)('generated IDs against the active PostgreSQL schema'
       isRequired: true,
       sortOrder: 0,
     });
+    const selectFieldId = await repository.createFormField(formId, {
+      fieldKey: `inquiry-${suffix}`,
+      label: 'Inquiry type',
+      fieldType: 'select',
+      helpText: null,
+      placeholder: null,
+      options: [
+        { value: 'collaboration', label: 'Collaboration' },
+        { value: 'hiring', label: 'Hiring' },
+        { value: 'project_help', label: 'Project help' },
+        { value: 'strategy_help', label: 'Strategy help' },
+        { value: 'other', label: 'Other' },
+      ],
+      isRequired: true,
+      sortOrder: 1,
+    });
 
     expect(categoryId).toBeGreaterThan(0);
     expect(feedSourceId).toBeGreaterThan(0);
     expect(formId).toBeGreaterThan(0);
     expect(formFieldId).toBeTypeOf('number');
     expect(formFieldId).toBeGreaterThan(0);
+    expect(selectFieldId).toBeGreaterThan(0);
+
+    const legacyOptions = [
+      { value: 'collaboration', label: 'Collaboration' },
+      { value: 'hiring', label: 'Hiring' },
+      { value: 'project_help', label: 'Project help' },
+      { value: 'strategy_help', label: 'Strategy help' },
+      { value: 'other', label: 'Other' },
+    ];
+    const form = await repository.form(formId);
+    const selectField = form?.form.fields.find((field) => field.fieldType === 'select');
+    expect(selectField?.options).toEqual(legacyOptions);
+    const adminFields = await repository.adminFormFields(formId);
+    const adminSelectField = adminFields?.fields.find((field) => field.fieldKey.startsWith('inquiry-'));
+    expect(adminSelectField?.options).toEqual(legacyOptions);
   });
 });

@@ -866,13 +866,39 @@ export function createApp(
     const fieldType = ['text', 'email', 'textarea', 'select', 'checkbox'].includes(String(body?.fieldType)) ? String(body?.fieldType) as FormFieldWriteInput['fieldType'] : null;
     const helpText = body?.helpText == null || body.helpText === '' ? null : typeof body.helpText === 'string' && body.helpText.length <= 5000 ? body.helpText.trim() : undefined;
     const placeholder = body?.placeholder == null || body.placeholder === '' ? null : typeof body.placeholder === 'string' && body.placeholder.length <= 255 ? body.placeholder.trim() : undefined;
-    const options = Array.isArray(body?.options) && body.options.length <= 100 && body.options.every((option) => typeof option === 'string' && option.length <= 255) ? body.options.map((option) => option.trim()).filter(Boolean) : body?.options === undefined ? [] : null;
+    const rawOptions = Array.isArray(body?.options) && body.options.length <= 100 ? body.options : body?.options === undefined ? [] : null;
+    let options: FormFieldWriteInput['options'] | null = null;
+    if (rawOptions) {
+      options = [];
+      const seen = new Set<string>();
+      for (const item of rawOptions as unknown[]) {
+        let option: FormFieldWriteInput['options'][number] | null = null;
+        if (typeof item === 'string') {
+          const trimmed = item.trim();
+          if (trimmed && trimmed.length <= 255) option = { value: trimmed, label: trimmed };
+        } else if (item && typeof item === 'object' && !Array.isArray(item)) {
+          const record = item as Record<string, unknown>;
+          const optionValue = typeof record.value === 'string' ? record.value.trim() : '';
+          const optionLabel = typeof record.label === 'string' ? record.label.trim() : '';
+          if (optionValue && optionLabel && optionValue.length <= 255 && optionLabel.length <= 255) option = { value: optionValue, label: optionLabel };
+        }
+        if (!option || seen.has(option.value)) { options = null; break; }
+        seen.add(option.value);
+        options.push(option);
+      }
+    }
     const sortOrder = body?.sortOrder === undefined ? 0 : Number(body.sortOrder);
     if (!fieldKey || fieldKey.length > 100 || !label || label.length > 255 || !fieldType || helpText === undefined || placeholder === undefined || options === null || !Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 1000) {
       response.status(422).json({ error: 'invalid_form_field' });
       return null;
     }
-    return { fieldKey, label, fieldType, helpText, placeholder, options, isRequired: body?.isRequired === true, sortOrder };
+    // A required select cannot be active without at least one valid option,
+    // and non-select fields do not persist irrelevant option entries.
+    if (fieldType === 'select' && body?.isRequired === true && options.length === 0) {
+      response.status(422).json({ error: 'invalid_form_field' });
+      return null;
+    }
+    return { fieldKey, label, fieldType, helpText, placeholder, options: fieldType === 'select' ? options : [], isRequired: body?.isRequired === true, sortOrder };
   }
 
   app.get('/api/admin/forms', async (request, response) => {
@@ -4386,6 +4412,15 @@ export function createApp(
         if (field.fieldType === 'checkbox') return [field.fieldKey, value === '1' || value === 'on' || value === 'true' ? '1' : ''];
         return [field.fieldKey, typeof value === 'string' ? value : ''];
       }));
+      const invalidSelect = form.form.fields.some((field) => {
+        if (field.fieldType !== 'select') return false;
+        const value = formValues[field.fieldKey];
+        return Boolean(value) && !field.options.some((option) => option.value === value);
+      });
+      if (invalidSelect) {
+        response.status(422).json({ error: 'invalid_form_submission' });
+        return;
+      }
       const requiredFields = form.form.fields.filter((field) => field.isRequired);
       if (requiredFields.some((field) => !formValues[field.fieldKey])) {
         response.status(422).json({ error: 'invalid_form_submission' });

@@ -341,6 +341,14 @@ honeypot check. Email/contact forms return a truthful unavailable response
 when SMTP is not configured or the SMTP server rejects the message; no
 submission payload is logged.
 
+Approved form-option representation (issue #80, owner-approved 2026-09-08):
+historical `options_json` string arrays remain accepted internally, while
+public and admin reads return normalized ordered `{ value, label }` pairs.
+Malformed, blank, duplicate, or over-limit option entries fail closed per the
+bounded parser contract. Public select submissions must supply one of the
+configured machine `value`s; an unknown value is rejected with a bounded 422.
+No submitted personal data is logged.
+
 The initial CMS page-write boundary implements
 `POST /api/admin/pages/create`, `POST /api/admin/pages/{id}/edit`, and
 `POST /api/admin/pages/{id}/delete`. These routes require an admin session and

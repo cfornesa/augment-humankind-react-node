@@ -375,6 +375,77 @@ describe('form-field repository operations', () => {
     expect(await new PublicReadRepository(database).createFormField(404, field)).toBeNull();
     expect(statements).toHaveLength(1);
   });
+
+  const legacyOptionsJson = JSON.stringify([
+    { value: 'collaboration', label: 'Collaboration' },
+    { value: 'hiring', label: 'Hiring' },
+    { value: 'project_help', label: 'Project help' },
+    { value: 'strategy_help', label: 'Strategy help' },
+    { value: 'other', label: 'Other' },
+  ]);
+  const legacyOptions = [
+    { value: 'collaboration', label: 'Collaboration' },
+    { value: 'hiring', label: 'Hiring' },
+    { value: 'project_help', label: 'Project help' },
+    { value: 'strategy_help', label: 'Strategy help' },
+    { value: 'other', label: 'Other' },
+  ];
+
+  it('normalizes legacy object and string select options in public and admin reads', async () => {
+    const database: QueryableDatabase = {
+      async query(sql: string) {
+        if (sql.includes('FROM form_fields')) return [[{ id: 4, field_key: 'inquiry_type', label: 'Inquiry type', field_type: 'select', help_text: null, placeholder: null, options_json: legacyOptionsJson, is_required: 1, sort_order: 0 }], []];
+        if (sql.includes('FROM forms')) return [[{ id: 1, form_key: 'contact', title: 'Contact Form', description: null, form_type: 'email', submit_label: 'Send', success_message: null }], []];
+        throw new Error(`unexpected query: ${sql}`);
+      },
+    } as unknown as QueryableDatabase;
+    const repository = new PublicReadRepository(database);
+    const form = await repository.form(1);
+    expect(form?.form.fields[0]?.options).toEqual(legacyOptions);
+    const fields = await repository.adminFormFields(1);
+    expect(fields?.fields[0]?.options).toEqual(legacyOptions);
+  });
+
+  it('deterministically rejects malformed, blank, duplicate, and over-limit option entries', async () => {
+    const mixed = [
+      { value: 'collaboration', label: 'Collaboration' },
+      'hiring',
+      { value: '', label: 'Blank value' },
+      { value: 'blank-label', label: '' },
+      { value: 'duplicate', label: 'First' },
+      { value: 'duplicate', label: 'Second' },
+      42,
+      { value: 'other', label: 'Other' },
+      ...Array.from({ length: 105 }, (_, index) => `opt-${index + 1}`),
+    ];
+    const database: QueryableDatabase = {
+      async query(sql: string) {
+        if (sql.includes('FROM form_fields')) return [[{ id: 4, field_key: 'inquiry_type', label: 'Inquiry type', field_type: 'select', help_text: null, placeholder: null, options_json: JSON.stringify(mixed), is_required: 1, sort_order: 0 }], []];
+        if (sql.includes('FROM forms')) return [[{ id: 1, form_key: 'contact', title: 'Contact Form', description: null, form_type: 'email', submit_label: 'Send', success_message: null }], []];
+        throw new Error(`unexpected query: ${sql}`);
+      },
+    } as unknown as QueryableDatabase;
+    const form = await new PublicReadRepository(database).form(1);
+    const options = form?.form.fields[0]?.options ?? [];
+    expect(options.slice(0, 4)).toEqual([legacyOptions[0], { value: 'hiring', label: 'hiring' }, { value: 'duplicate', label: 'First' }, { value: 'other', label: 'Other' }]);
+    expect(options).toHaveLength(100);
+    expect(options[99]).toEqual({ value: 'opt-96', label: 'opt-96' });
+  });
+
+  it('round-trips normalized object options through admin writes', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const database: QueryableDatabase = {
+      async query(sql: string, params?: unknown[]) {
+        calls.push({ sql, params });
+        if (sql.startsWith('SELECT id FROM forms')) return [[{ id: 4 }], []];
+        return [{ insertId: 12, affectedRows: 1 }, []];
+      },
+    } as unknown as QueryableDatabase;
+    const repository = new PublicReadRepository(database);
+    await repository.createFormField(4, { ...field, fieldType: 'select', options: legacyOptions });
+    const insert = calls.find(({ sql }) => sql.includes('INSERT INTO form_fields'));
+    expect(insert?.params?.[6]).toBe(legacyOptionsJson);
+  });
 });
 
 describe('artwork version media references', () => {

@@ -297,10 +297,12 @@ export type FormFieldWriteInput = {
   fieldType: 'text' | 'email' | 'textarea' | 'select' | 'checkbox';
   helpText: string | null;
   placeholder: string | null;
-  options: string[];
+  options: FormOption[];
   isRequired: boolean;
   sortOrder: number;
 };
+
+export type FormOption = { value: string; label: string };
 
 export type ExhibitWriteInput = {
   title: string;
@@ -473,14 +475,39 @@ function nullableString(row: Record<string, unknown>, key: string): string | nul
   return value == null || String(value).trim() === '' ? null : String(value);
 }
 
-function parseOptions(value: unknown): string[] {
+// Stored `options_json` accepts both legacy string arrays (value = label) and
+// the legacy object shape with distinct `value`/`label` properties. Reads
+// return normalized ordered pairs; malformed, blank, duplicate, and over-limit
+// entries are deterministically rejected rather than surfaced.
+function parseOptions(value: unknown): FormOption[] {
   if (typeof value !== 'string' || value.trim() === '') return [];
+  let parsed: unknown;
   try {
-    const parsed: unknown = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string').slice(0, 100) : [];
+    parsed = JSON.parse(value);
   } catch {
     return [];
   }
+  if (!Array.isArray(parsed)) return [];
+  const options: FormOption[] = [];
+  const seen = new Set<string>();
+  for (const item of parsed) {
+    if (options.length >= 100) break;
+    let option: FormOption | null = null;
+    if (typeof item === 'string') {
+      const trimmed = item.trim();
+      if (trimmed && trimmed.length <= 255) option = { value: trimmed, label: trimmed };
+    } else if (item && typeof item === 'object' && !Array.isArray(item)) {
+      const record = item as Record<string, unknown>;
+      const optionValue = typeof record.value === 'string' ? record.value.trim() : '';
+      const optionLabel = typeof record.label === 'string' ? record.label.trim() : '';
+      if (optionValue && optionLabel && optionValue.length <= 255 && optionLabel.length <= 255) option = { value: optionValue, label: optionLabel };
+    }
+    if (option && !seen.has(option.value)) {
+      seen.add(option.value);
+      options.push(option);
+    }
+  }
+  return options;
 }
 
 function publicPost(row: PostRow, categories: Array<{ name: string; slug: string }> = []) {
