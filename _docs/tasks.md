@@ -1,5 +1,30 @@
 # Augment Humankind Rewrite Task Map
 
+## Authenticated authoring-loop task distillation — 2026-09-08 (CLOSED 2026-09-08)
+
+The complete authenticated artwork authoring loop (row 8 of the prior
+criterion-ready manifest, below) reached `## QA: PASS` on both issues this
+session and is closed as of 2026-09-08 after the owner's republish and
+re-verification against the republished build.
+
+| Order | Issue | Complete scope and acceptance gate | Terminal status | QA evidence |
+|---|---|---|---|---|
+| 1 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) | Selected-version loading, scoped generate/refine (visual/audio/combined), plan/diff/before-after sandboxed preview review workflow, atomic accept/reject with stale-base-version protection, recoverable draft attempts, no fabricated provenance. | **CLOSED** | Two rounds of `## QA: FAIL` against a live disposable-PostgreSQL + deterministic-AI-double stack found and the owner fixed three defects (`GET /admin/pieces/templates` shadowed by `GET /admin/pieces/:id`; the proposal review panel wiped by a CSRF-rotation-triggered reset effect; `prompt` provenance fabricated from the piece title, later a residual "Agentic edit" literal on accept). Commits `d8f9c23`, `01e35b2`. Full matrix re-verified live post-fix: `## QA: PASS`. |
+| 2 | [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) | Bounded plan/prepare/validate orchestration for piece creation and targeted layer edits, server-owned forbidden-operation allowlist, visible budget, targeted-edit preservation of unrelated regions, proposal-bound approval with stale/tampered rejection, atomic recoverable versions with a visible restore action, one reused orchestration boundary. | **CLOSED** | Dependency-blocked by #56 until this session; first independent QA pass found two gaps (new-piece approval wasn't atomic — required a second unprotected manual save; no dedicated undo/restore control despite the atomic `setCurrentArtPieceVersion` primitive existing and being unit-tested) — `## QA: FAIL`. Fixed in commit `7315493`. Re-verified live post-fix, including the draft-attempt restore guard (`409 draft_attempt`): `## QA: PASS`. |
+
+Evidence boundary carried forward on both: no browser-automation harness
+exists in this repository, so this session's manual Chrome-pane QA against a
+disposable local PostgreSQL database and a deterministic AI provider double is
+the actual browser evidence (not Playwright/CI). Budget/payload-size and
+canvas-engine-HTML-mutation guards on #57 have genuine unit-test coverage but
+were not additionally reproduced live; this does not block closure since the
+core plan→prepare→validate→approve/reject workflow — including both issues'
+distinguishing features — is fully verified live end to end. A route-ordering
+infrastructure defect found while provisioning the disposable database for
+this work (`scripts/migrate-local-db.mjs`'s statement splitter breaks on a SQL
+line comment containing a semicolon) does not block either issue and is
+tracked separately as #82.
+
 ## Production public-route task distillation — 2026-09-07 (CLOSED 2026-09-08)
 
 Visible Chrome and read-only production API inspection added three unique
@@ -41,7 +66,16 @@ in `docs/task-distillation.md`. Commits: `cec647b`, `74b1fc8`, `036f240`,
 | 5 | [#76](https://github.com/cfornesa/augment-humankind-react-node/issues/76) | Collection/exhibit stage and media surfaces preserve React slideshow/chooser/list improvements while adding real thumbnails/media, captions, fullscreen/embed/immersive behavior, and isolated routes. | The Emerging embedded media and collection/exhibit immersive surfaces remain incomplete. | Depend on #72/#73; PM then engineer and QA media execution. |
 | 6 | [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | Apply PHP visual tokens/layout/footer/navigation and admin-selected initial theme mode; expose only one lower-right light/dark visitor icon, never System/Light/Dark visitor pills. | Current hydrated React exposes one icon but generic footer and PHP visual differences remain; #77 owns account. | Groom shared visual baseline after route surfaces are truthful. |
 | 7 | [#77](https://github.com/cfornesa/augment-humankind-react-node/issues/77) | Add the rightmost desktop Account/profile affordance, session-aware profile photo, and authenticated account actions without regressing anonymous navigation. | PHP has the account control; React shell lacks it. | PM groom against existing auth/session contract. |
-| 8 | [#56](https://github.com/cfornesa/augment-humankind-react-node/issues/56) → [#57](https://github.com/cfornesa/augment-humankind-react-node/issues/57) | Complete authenticated generation/refinement, selected-version editing/review, preview, accept/reject, recoverable drafts/failures; only then add plan-preview-approve targeted editing. | No authenticated end-to-end React browser proof exists; #57 is dependency-blocked by #56. | PM map the complete PHP authoring workflow before engineering. |
+
+Row 8 (#56 → #57, the authenticated authoring loop) reached `## QA: PASS` on
+both issues and closed 2026-09-08; see the "Authenticated authoring-loop task
+distillation" section at the top of this file for its evidence and commits.
+It is removed from this active table rather than left listed as open.
+
+**#77 note:** its implementation (commit `76ba632`) is already on `main`, but
+the GitHub issue carries no QA comment and remains open — a reconciliation
+gap noted during this session's production-readiness pass, not acted on here
+since #77 was outside this session's scope.
 
 ## Current published recheck after remote deployment commit — 2026-09-07
 
