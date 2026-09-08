@@ -41,7 +41,7 @@ work. Two consequences that are not negotiable:
 - A diff cannot satisfy its own stage-3 review. An independent-family
   second opinion requires an independent family; if Mistral Vibe did not run,
   stage 3 is `not run`, not `covered by QA`.
-- Stage 5 never routes to another service or a lesser Claude model. Opus 5 is
+- Stage 5 never routes to another service or a lesser Claude model. Opus 5 or Sonnet 5 is
   mandatory; only its effort level is the owner's to set.
 
 ## Provenance record
