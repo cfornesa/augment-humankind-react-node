@@ -1347,3 +1347,7 @@ deletion, media-item mutation, and permanent deletion remain separate gates.
 - `mysql2` may remain only in legacy-source parity and archival tooling. Active
   migrations are PostgreSQL SQL and require explicit non-production
   confirmation; migrations refuse production execution.
+
+## 2026-09-08 — Agent roster finalized (documentation-only pass)
+
+- Roster finalized for augment-humankind-react-node — see LOOP-AGENTS.md Section 4 and GRAPH-AGENTS.md Section 5. BACKLOG.md registered as Case E extension file.

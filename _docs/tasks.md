@@ -195,6 +195,17 @@ be the final piece-content section beneath the other piece content, immediately
 before the surrounding page/footer boundary. This clarification refines #74/#75
 and remains out of the active #72 catalog issue.
 
+Fresh PHP browser evidence confirms the required piece order as title/
+description → stage/in-stage controls → one below-stage Embed action →
+Prompt/context → Versions → footer. The published React piece still differs
+with a self-linking detail action, separate Copy embed, missing Share, duplicate
+download/current-version content, and different context/version composition.
+Reuse #73/#74/#75/#66; do not create a duplicate issue. The published React
+collection now exposes four real items and its slideshow, but published
+verification of pushed commit `944437e` remains unavailable until explicit
+manual republish confirmation; the current artifact's missing archive filters
+is deployment-boundary evidence, not QA for that commit.
+
 The previous implementation interpretation was incorrect and is superseded by
 this requirement. The piece surface keeps both Embed and Share beneath the
 stage as compact, secondary actions. Embed remains the copy-embed-code action;
