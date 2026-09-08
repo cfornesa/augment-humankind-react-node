@@ -28,3 +28,28 @@ test('catalog routes use truthful loading and archive filter controls', () => {
   assert.match(source, /No exhibit collections match your search\./u);
   assert.match(source, /Loading portfolio items…/u);
 });
+
+function detailBranch(marker: string): string {
+  const start = source.indexOf(marker);
+  assert.notEqual(start, -1, `detail branch marker not found: ${marker}`);
+  return source.slice(start, start + 4000);
+}
+
+test('exhibit detail presents the media surface before the long description', () => {
+  const branch = detailBranch('exhibitRoute ? exhibit ? <article className="exhibit-detail">');
+  const mediaIndex = branch.indexOf('<ExhibitMedia items={exhibit.items || []} />');
+  const descriptionIndex = branch.indexOf('{exhibit.description && <p>{exhibit.description}</p>}');
+  assert.notEqual(mediaIndex, -1);
+  assert.notEqual(descriptionIndex, -1);
+  assert.ok(mediaIndex < descriptionIndex, 'exhibit artwork must precede the long description');
+  assert.match(branch, /<a href="\/portfolio\/exhibits">Back to exhibits<\/a>/u);
+});
+
+test('collection details present the stage surface before the description with return navigation', () => {
+  const platform = detailBranch('collectionRoute ? collection ? <article className="collection-detail">');
+  assert.ok(platform.indexOf('CollectionStage') < platform.indexOf('{collection.description ||'), 'collection stage must precede the description');
+  assert.match(platform, /<a href="\/collections">Back to collections<\/a>/u);
+  const native = detailBranch('nativeCollectionRoute ? nativeCollection ? <article className="collection-detail">');
+  assert.ok(native.indexOf('ExhibitCollectionStage') < native.indexOf('{nativeCollection.description ||'), 'exhibit-collection stage must precede the description');
+  assert.match(native, /<a href="\/portfolio\/exhibit-collections">Back to exhibit collections<\/a>/u);
+});
