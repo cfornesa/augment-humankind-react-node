@@ -36,6 +36,9 @@ This is the authoritative durable-memory index for the React/Node rewrite.
 - [Full-stack parity boundary](parity-completeness-boundary.md) — “Parity” means
   both PHP capability preservation in React/Node and close PHP visual/
   interaction intent, each requiring its own browser evidence.
+- [Multi-service stage provenance](multi-service-stage-provenance.md) — a diff
+  the verifying session did not write is untrusted; missing provenance or an
+  unrecorded service/model substitution blocks the issue.
 - [User-directed parity adaptations](user-directed-parity-adaptations.md) —
   preserve useful React gallery enhancements while enforcing the owner’s
   stage-first controls, bounded cards, theme semantics, artwork-only embed
