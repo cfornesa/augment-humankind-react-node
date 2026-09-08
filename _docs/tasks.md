@@ -1,16 +1,18 @@
 # Augment Humankind Rewrite Task Map
 
-## Production public-route task distillation — 2026-09-07
+## Production public-route task distillation — 2026-09-07 (CLOSED 2026-09-08)
 
 Visible Chrome and read-only production API inspection added three unique
 corrective issues without changing application code, tests, legacy source, or
-production data.
+production data. All three reached `## QA: PASS` and are closed as of
+2026-09-08 after the owner's Replit republish and published-browser
+verification.
 
-| Order | Issue | Complete scope and acceptance gate | Evidence / dependency | Next action |
+| Order | Issue | Complete scope and acceptance gate | Terminal status | QA evidence |
 |---|---|---|---|---|
-| 1 | [#79](https://github.com/cfornesa/augment-humankind-react-node/issues/79) | `/bio` applies its stored title, description, Open Graph title/description/image, removes stale route metadata on navigation, and preserves one safe canonical link. | Production API has complete Bio metadata; Chrome has generic title/description and no Open Graph tags. No dependency. Stage 2a. | **Selected next issue:** PM validates #79, then mechanical frontend engineering and published browser QA. |
-| 2 | [#80](https://github.com/cfornesa/augment-humankind-react-node/issues/80) | Preserve ordered form-option machine values and labels through legacy/PostgreSQL parity, repository/public/admin APIs, and select submission validation. | Production Contact Form returns `options: []`; legacy has five labelled values. Decision-blocked on explicit approval of a backward-compatible public payload extension. Stage 2b. | Owner approves the option representation; update API docs; then complex data-layer engineering using disposable PostgreSQL. |
-| 3 | [#81](https://github.com/cfornesa/augment-humankind-react-node/issues/81) | `/contact` renders the five labelled inquiry choices and a truthful unavailable state for zero valid options, with keyboard/mobile browser evidence and no real message transmission. | Dependency-blocked by #80. Stage 2a. | After #80 QA/reconciliation, PM validates and dispatches the route-only frontend issue. |
+| 1 | [#79](https://github.com/cfornesa/augment-humankind-react-node/issues/79) | `/bio` applies its stored title, description, Open Graph title/description/image, removes stale route metadata on navigation, and preserves one safe canonical link. | **CLOSED** | Local tests + independent live Chrome QA at `https://augmenthumankind.com/bio` (1440×900, 390×844) and the `/bio`→`/contact` transition. PASS. |
+| 2 | [#80](https://github.com/cfornesa/augment-humankind-react-node/issues/80) | Preserve ordered form-option machine values and labels through legacy/PostgreSQL parity, repository/public/admin APIs, and select submission validation. | **CLOSED** | Independent disposable-PostgreSQL round trip (separate database, migrated, dropped) plus full API/parity suite. PASS. No browser dependency. |
+| 3 | [#81](https://github.com/cfornesa/augment-humankind-react-node/issues/81) | `/contact` renders the five labelled inquiry choices and a truthful unavailable state for zero valid options, with keyboard/mobile browser evidence and no real message transmission. | **CLOSED** | QA found and returned a real defect (`role="status"` instead of `role="alert"`; submit button not disabled for a dead required select) — fixed in `4e3c94b`, re-verified locally and against live Chrome (five labelled options, full keyboard path, no overflow/console errors at both viewports). PASS. |
 
 Duplicate/coverage reconciliation: #79 is later corrective evidence, not a
 reopen of closed #24. #80/#81 are later corrective evidence, not a reopen of
@@ -18,8 +20,13 @@ closed #21/#62. The initial loading shell, shared visual/footer/navigation
 gaps, catalog/detail/runtime defects, and isolated-route leakage remain covered
 by #72-#76 and #66. Authenticated account/authoring verification remains #77
 and #56/#57. Real SMTP submission was not attempted and produces no new issue.
+One non-blocking follow-up remains open in the #81 QA comment: no automated
+test is specifically scoped to a `FormSection` API-failure response — small
+enough to fold into a future touch of `apps/web/src/main.tsx`, not filed as a
+separate issue.
 Full manifest, blocker triage, routing, evidence boundaries, and provenance are
-in `docs/task-distillation.md`.
+in `docs/task-distillation.md`. Commits: `cec647b`, `74b1fc8`, `036f240`,
+`4c1cf93`, `4e3c94b`, `65128a1`.
 
 ## Task-distillation manifest — 2026-09-07
 
