@@ -1,5 +1,47 @@
 # DECISIONS.md
 
+## 2026-09-07 — Backlog skills split into per-stage skills for the multi-service roster
+
+- The four backlog skills assumed one agent ran every loop stage. With the
+  roster in `LOOP-AGENTS.md` Section 2 active (Codex scoping, Opencode Go and
+  Ollama Cloud implementing, Mistral Vibe reviewing, Claude Pro for QA and the
+  readiness gate), stages are split into one skill each:
+  `stage-issue-scoping`, `stage-implementation-mechanical`,
+  `stage-implementation-complex`, `stage-second-opinion`, `stage-qa`, and
+  `stage-readiness-gate`, over a shared `handoff-contract`.
+- `backlog-session`, `task-distillation`, `production-readiness`, and
+  `session-completion` keep their names and invocation paths and become the
+  orchestration layer that dispatches into the stage skills. Per AGENTS.md
+  Section 9, no existing skill was deleted or renamed.
+- Diffs are untrusted by default: any diff the verifying session did not write
+  is re-derived against the acceptance criteria from scratch, and the producing
+  service's self-review is treated as a claim rather than evidence. A missing or
+  unverifiable provenance record blocks the issue. Alternatives considered and
+  rejected: trusting each stage's self-review (faster, weaker), and promoting
+  Mistral Vibe's second opinion to mandatory for all complex-logic diffs.
+- `handoff-contract` records service and exact model per stage; an unrecorded
+  substitution is a Rule 6 stop and a readiness blocker, not a documentation gap.
+- Where the orchestrating session stands in for an unavailable rostered service,
+  the pass must be labeled as a stand-in and the reduced verification
+  independence stated rather than reported as cross-service verification.
+- AGENTS.md Section 9's skills table was appended (user-approved, per Rule 11)
+  with the stage and orchestration skills. `.claude/skills/` and
+  `.agents/skills/` had drifted; `.agents/` was authoritative and all 17 skills
+  are now identical mirrors. `.claude/skills/` had been gitignored, which is how
+  the two halves of the required mirror drifted unnoticed; the owner removed
+  that ignore rule so both copies are tracked.
+- The readiness gate runs `Claude Opus 5` at `Low` effort. What
+  `LOOP-AGENTS.md` protects at this stage is the model *tier*, not the effort
+  level: the gate verifies that required gates ran and that their evidence
+  supports the claim, which is a pass over existing artifacts rather than fresh
+  reasoning. Raise effort for an unusually large merge; never drop below the
+  frontier tier.
+- `per-service-kickoff-prompts.md` is the canonical dispatch wording, one
+  section per stage, each naming its stage skill by path. Only Claude Code loads
+  skills as skills; the other services are told to read the skill file. The file
+  previously cited `LOOP-AGENTS.md` Section 4 for the roster, which is the
+  Extension File Mapping in this repo — corrected to Section 2.
+
 ## 2026-08-30 — AI drafting remains review-first
 
 - The artwork editor can request an opt-in provider draft and place the bounded

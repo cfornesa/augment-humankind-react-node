@@ -594,6 +594,29 @@ Base skill set, shared by every adaptation:
 | `testing` | Before releasing any spec route or merging any branch |
 | `memory-files` | End of session; proposing `MEMORY.md` or `DECISIONS.md` updates |
 
+Multi-service loop stages (`LOOP-AGENTS.md` Section 2 roster). Each is scoped to
+exactly one stage and never runs another stage's job:
+
+| Skill | Load when |
+|---|---|
+| `handoff-contract` | Any stage boundary is crossed in the multi-service roster; loaded by every stage skill |
+| `stage-issue-scoping` | Loop stage 1 — an issue needs scoping or grooming before implementation |
+| `stage-implementation-mechanical` | Loop stage 2 — scoped issue routed as mechanical/boilerplate |
+| `stage-implementation-complex` | Loop stage 2 — scoped issue routed as auth, data layer, or schema/business-logic translation |
+| `stage-second-opinion` | Optional, before QA; required for complex-logic diffs when Mistral Vibe is available |
+| `stage-qa` | Loop stage 3 — a diff needs independent verification against acceptance criteria |
+| `stage-readiness-gate` | Loop stage 4 — per-issue go/no-go on merging, frontier-tier only |
+
+Backlog orchestration skills, which dispatch into the stage skills above:
+
+| Skill | Load when |
+|---|---|
+| `backlog-session` | Working through a project backlog and its GitHub issues end to end |
+| `task-distillation` | Discovering, deduplicating, and grooming actionable backlog work before a session |
+| `production-readiness` | Assessing a whole backlog batch for local deployment, CI/browser verification, and production readiness |
+| `session-completion` | Reconciling a completed backlog run, its memory, evidence, readiness, and handoff |
+| `post-publishing` | The user confirms a republish or redeploy and verification must follow |
+
 Skills live at `.claude/skills/<name>/SKILL.md` with an identical mirror at
 `.agents/skills/<name>/SKILL.md`. Adaptations add skills on top of this set;
 they never remove one.

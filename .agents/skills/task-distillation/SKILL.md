@@ -21,6 +21,26 @@ slice because that slice is easier to implement. If an issue contains
 independent criteria, groom the complete issue and keep all criteria in its
 acceptance matrix; split or reuse issues only through the discovery gate.
 
+## Multi-service placement
+
+Distillation is the input to loop stage 1, not a stage itself. It produces the
+reconciled manifest that `backlog-session` walks, and the raw material that
+[stage-issue-scoping](../stage-issue-scoping/SKILL.md) (Codex) turns into a
+criterion-ready issue. Load [handoff-contract](../handoff-contract/SKILL.md)
+before dispatching anything outward.
+
+Distillation may run in any session, including the orchestrating one. It does not
+require a rostered service and does not carry a provenance record of its own —
+but every issue definition it hands to the scoping stage travels as an outbound
+package, and every issue definition it receives back travels as an inbound one.
+
+When grooming an item, record its expected implementation routing —
+mechanical/boilerplate (Opencode Go) or complex logic (Ollama Cloud) — and the
+reason. This is a first estimate for ordering and dispatch, not a binding
+decision; the scoping stage confirms or corrects it. Flag any item whose
+correctness depends on a cited source of truth (`legacy/`, a `docs/` decision
+record) as complex-logic routing regardless of how small the diff looks.
+
 ## Discovery and reconciliation
 
 1. Identify exactly one project and read its `tasks.md`, relevant plan, `_docs/process.md`, and applicable acceptance criteria and constraints.
@@ -72,6 +92,7 @@ Produce:
 - one criterion-ready issue definition for each actionable item;
 - linked memory topics for durable context;
 - a dependency/order rationale;
+- an expected implementation-routing estimate per actionable item, with its reason;
 - an explicit list of unresolved blockers and verification boundaries.
 - a blocker triage and follow-up issue report showing why each blocker did or did not produce a new issue.
 

@@ -28,6 +28,36 @@ passing focused test or an implementation comment is not a terminal status.
 The issue must have criterion-level QA evidence, reconciled task/backlog
 state, and the required GitHub state before advancing.
 
+## Multi-service stage routing
+
+Each pass below is a loop stage owned by a rostered service
+(`LOOP-AGENTS.md` Section 2). This skill is the orchestration layer: it selects
+and scopes the issue, dispatches each stage to its owner, and closes the issue
+only after the owning stages return evidence. Load
+[handoff-contract](../handoff-contract/SKILL.md) before the first dispatch.
+
+| Pass | Stage skill | Rostered owner |
+| --- | --- | --- |
+| PM — groom | [stage-issue-scoping](../stage-issue-scoping/SKILL.md) | Codex (via ChatGPT Plus) |
+| Engineer — mechanical | [stage-implementation-mechanical](../stage-implementation-mechanical/SKILL.md) | Opencode Go |
+| Engineer — complex logic | [stage-implementation-complex](../stage-implementation-complex/SKILL.md) | Ollama Cloud |
+| Review — second opinion (optional) | [stage-second-opinion](../stage-second-opinion/SKILL.md) | Mistral Vibe |
+| QA — verify | [stage-qa](../stage-qa/SKILL.md) | Claude Pro (Sonnet 5, Medium) |
+| Readiness — per-issue merge verdict | [stage-readiness-gate](../stage-readiness-gate/SKILL.md) | Claude Pro (Opus 5, Low) |
+
+A stage never runs another stage's job, and a stage's own claims are never its
+evidence. Every diff this session did not write is untrusted by default: QA
+re-derives it against the acceptance criteria from scratch rather than relying on
+the producing service's self-review. A missing provenance record blocks the
+issue; it does not get waived because the diff looks fine.
+
+If a rostered service is unavailable, the orchestrating session may stand in for
+that stage. It must label the pass explicitly, record
+`Service: <orchestrator, standing in for X>` in the provenance record, keep the
+stages sequential rather than collapsed, and note the reduced independence in the
+QA evidence. Never imply the rostered service ran, and never silently substitute
+a different service or model (Rule 6).
+
 ## Scope and invariants
 
 - Work in exactly one project per session. If the project is unclear, ask before changing files.
@@ -60,6 +90,12 @@ Run these passes for every manifest issue, labeling artifacts with the issue num
 
 ### PM pass — groom
 
+Dispatch to [stage-issue-scoping](../stage-issue-scoping/SKILL.md)
+(Codex) using the outbound package in the handoff contract, and verify the
+returned issue definition against the criteria below before accepting it. The
+returned scope must include the implementation routing decision — mechanical or
+complex logic — and its reason.
+
 Read the issue, relevant `tasks.md`, `_docs/process.md`, `_docs/team/pm.md`, and any required project guidance. Confirm or update:
 
 - goal and checkable acceptance criteria;
@@ -78,6 +114,24 @@ If grooming discovers distinct actionable work outside the current issue, reuse 
 
 ### Engineer pass — implement
 
+Dispatch to the stage the PM pass routed to:
+[stage-implementation-mechanical](../stage-implementation-mechanical/SKILL.md)
+(Opencode Go) for boilerplate, or
+[stage-implementation-complex](../stage-implementation-complex/SKILL.md)
+(Ollama Cloud) for auth, data-layer, and schema/business-logic translation. If
+the mechanical stage escalates, re-route to the complex stage rather than
+pressing on; escalation is the correct outcome, not a failure.
+
+When the diff returns, verify the inbound package is complete — provenance
+record, criterion-by-criterion statement, stop points, out-of-scope
+observations — before advancing. An incomplete return is requested again, not
+absorbed.
+
+For a complex-logic diff, run
+[stage-second-opinion](../stage-second-opinion/SKILL.md) (Mistral Vibe) before
+QA whenever it is available, and record its absence with a reason when it is
+not. Its findings go to QA to act on; the review stage does not fix them.
+
 Read `_docs/team/software-engineer.md`. Before writing tests, read `_docs/testing-guidelines.md`; for UI work, also read `_docs/design-system.md` when those files exist. Implement only the current issue, add focused regression coverage, and run its documented checks through the repository's automated runner or CI-equivalent environment. If a required local check is manual or cannot be repeated, automate it in the repository or classify the missing automation as a workflow/infrastructure defect before advancing; never ask the user to perform it. Commit coherent issue-scoped changes before advancing. Do not close the issue.
 
 If implementation is blocked, do not modify unrelated code. Record the attempted command or tool, exact failure, impact, and next action, then mark the issue `blocked` or `handed-off` and continue with independent issues.
@@ -85,6 +139,18 @@ If implementation is blocked, do not modify unrelated code. Record the attempted
 When engineering discovers a new defect, decide whether it belongs to the current acceptance criteria. Fix and test it within the current issue when it does. Otherwise create or reuse a follow-up issue before advancing, link the dependency, and mark the current issue `handed-off` or `dependency-blocked` as appropriate. A code change does not complete an issue until its required verification is rerun.
 
 ### QA pass — verify
+
+Run [stage-qa](../stage-qa/SKILL.md) (Claude Pro, Sonnet 5 at Medium) as its own
+pass. Treat every diff this session did not write as untrusted: re-read it
+against the acceptance criteria from scratch and independently re-derive the
+checks rather than trusting reported output. Populate `Verified by` in the
+provenance record.
+
+After QA passes, run
+[stage-readiness-gate](../stage-readiness-gate/SKILL.md) (Claude Pro, Opus 5 at
+Low) as a separate pass, in a separate reply, for the per-issue merge verdict.
+Switch both model and effort level between the two; never combine them, and
+never downgrade the readiness gate to a cheap tier.
 
 Read `_docs/team/qa-engineer.md` and the issue acceptance criteria again. Do not modify code during QA. Exercise every criterion against the running result using automated tests, browser automation, fixtures, and the exact commands/environment specified by the issue where possible. The agent owns local execution: provision disposable services, resolve ports, start/stop servers, install or reuse test browsers, and retain logs/traces through repository scripts or CI. Run focused tests and the full relevant suite, plus required builds/checks. Separate local automated, CI, and Replit deployment evidence; use manual verification only for Replit deployment acceptance that automation cannot faithfully establish.
 
@@ -124,10 +190,14 @@ Include per issue and as a batch rollup:
 | Gate | Required evidence |
 | --- | --- |
 | Scope | Project, complete issue manifest, ordering, worktree classification |
-| PM | Grooming result, issue URL, acceptance matrix, plan |
-| Engineer | Changed files, focused tests, commits, dependency decisions |
+| Stage routing | Owning service and exact model per stage, with any deviation from the `LOOP-AGENTS.md` roster and its reason |
+| Provenance | A populated provenance record per crossed stage boundary, with `Verified by` filled in by QA |
+| PM | Grooming result, issue URL, acceptance matrix, plan, implementation routing decision |
+| Engineer | Changed files, focused tests, commits, dependency decisions, producing service and model |
+| Second opinion | Mistral Vibe findings and their resolution, or a recorded reason for its absence on a complex-logic diff |
 | Automation | Repository runner/CI ownership of local and browser verification, disposable-service setup, cleanup, and retained failure artifacts |
 | QA | Exact automated focused/full commands, runner/CI environment, results, criterion verdicts, GitHub comment; any Replit-only manual evidence is explicitly labeled |
+| Readiness (per issue) | GO/NO-GO verdict with the failed check named on NO-GO |
 | Memory | Updated or explicitly unchanged topics, linked to issues |
 | Session completion | Batch reconciliation result and remaining-item audit |
 | Handoff | Every issue's status, blocker, owner/context, and exact next action |
@@ -145,7 +215,12 @@ The project batch may be reported complete only when:
 - all local and CI verification is executable by the agent or CI without a
   user-operated terminal/browser session; any remaining manual step is
   explicitly limited to Replit deployment acceptance;
-- QA results are recorded on every processed issue;
+- QA results are recorded on every processed issue, with independent verification
+  of every externally produced diff rather than adopted self-review;
+- every crossed stage boundary has a complete provenance record, and every stage
+  ran under its rostered service and model or has a recorded deviation;
+- the per-issue readiness gate returned GO under a frontier-tier model for every
+  issue reported as completed;
 - changes are committed without unrelated files;
 - backlog, GitHub, and memory links are reconciled;
 - session completion has run; and
