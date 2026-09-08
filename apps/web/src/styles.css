@@ -115,6 +115,10 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .rich-content figure { margin: 1.5rem 0; }
 .page-card h3 { font-size: 1.65rem; font-weight: 400; line-height: 1.15; margin: 0.5rem 0; }
 .page-card h3 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+/* Public gallery card links follow the PHP artwork-card treatment: inherited
+   ivory foreground, normal weight, no default browser underline. */
+.page-list .page-card a { color: inherit; font-weight: 400; text-decoration: none; }
+.page-list .page-card a:hover, .page-list .page-card a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
 .progressive-controls { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin: 1rem 0 2rem; }
 .progressive-controls .status { padding: 0; }
 .blog-panel { border-top: 1px solid #c9c4b8; }
@@ -188,6 +192,10 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .error { border-left: 0.3rem solid #9a3f32; margin-top: 2rem; padding: 1rem 1.25rem; }
 .error p { margin-top: 0; }
 .site-footer { border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: 0.9rem; padding-bottom: 2rem; padding-top: 1.5rem; }
+.site-footer-text { margin: 0 0 0.75rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.site-footer nav a { color: inherit; }
+.site-footer nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
 .theme-runtime { background: transparent; border: 0; height: 100vh; inset: 0; pointer-events: none; position: fixed; width: 100vw; z-index: 0; }
 .proposal-review-box { border: 2px solid #b1682c; padding: 1.25rem; border-radius: 0.25rem; background: #fdfbf7; margin: 1.5rem 0; display: grid; gap: 1rem; }
 .proposal-plan { background: #f4f1ea; padding: 0.75rem 1rem; border-radius: 0.25rem; border-left: 3px solid #b1682c; }

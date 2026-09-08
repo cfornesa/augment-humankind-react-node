@@ -3183,6 +3183,10 @@ function App() {
   const title = state.site?.site.title || 'Augment Humankind';
   const description = state.site?.site.description || 'A local-first content system.';
   const publicCopy = state.site?.site.publicCopy;
+  // PHP footer contract: `© YEAR copyright_line. footer_credit` plus footer
+  // navigation. The copyright line falls back to the site title, and the
+  // credit comes from the approved public-copy keys; nothing is hardcoded.
+  const footerCredit = publicCopyText(publicCopy?.publicArt, ['footer_credit'], publicCopyText(publicCopy?.portfolio, ['footer_credit'], publicCopyText(publicCopy?.publicArt, ['footer_copy'], publicCopyText(publicCopy?.portfolio, ['footer_copy'], ''))));
   useEffect(() => {
     if (readStoredThemePreference(window.localStorage)) return;
     const serverDefault = state.site?.site.defaultThemeMode;
@@ -3501,7 +3505,9 @@ function App() {
         )}
       </main>
       {!isAdminRoute && !isolatedRoute && <ThemeRuntimeFrame runtime={state.site?.site.themeRuntime} theme={state.site?.site.theme} />}
-      {!isolatedRoute && <footer className="site-footer"><p>{publicCopyText(publicCopy?.publicArt, ['footer_copy'], publicCopyText(publicCopy?.portfolio, ['footer_copy'], 'Content is served from the configured CMS database.'))}</p></footer>}
+      {!isolatedRoute && <footer className="site-footer"><div className="site-footer-text">&copy; {new Date().getFullYear()} {title}{footerCredit ? `. ${footerCredit}` : ''}</div><nav aria-label="Footer navigation">{state.navigation.map((item) => (
+            safeHref(item.url) && <a key={item.id} href={safeHref(item.url)!} target={item.target || undefined} rel={item.target === '_blank' ? 'noreferrer noopener' : undefined}>{item.label}</a>
+          ))}</nav></footer>}
     </div>
   );
 }
