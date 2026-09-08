@@ -45,6 +45,32 @@ test('exhibit detail presents the media surface before the long description', ()
   assert.match(branch, /<a href="\/portfolio\/exhibits">Back to exhibits<\/a>/u);
 });
 
+test('collection and exhibit stage surfaces keep the slideshow, keyboard navigation, and chooser', () => {
+  const stage = source.slice(source.indexOf('function CollectionStage'), source.indexOf('function ExhibitCollectionStage'));
+  assert.match(stage, /aria-label=\{`\$\{title\} stage controls`\}/u);
+  assert.match(stage, /'ArrowLeft'/u);
+  assert.match(stage, /role="tablist" aria-label=\{`\$\{title\} item chooser`\}/u);
+  const exhibit = source.slice(source.indexOf('function ExhibitMedia'), source.indexOf('function CollectionItems'));
+  assert.match(exhibit, /aria-label="Show previous artwork slide"/u);
+  assert.match(exhibit, /role="tablist" aria-label="Artwork slide chooser"/u);
+  assert.match(exhibit, /requestFullscreen/u);
+});
+
+test('exhibit iframe media renders only HTTPS sources in a sandbox with a safe fallback', () => {
+  assert.match(source, /const url = new URL\(source\.startsWith\('\/\/'\) \? `https:\$\{source\}` : source, window\.location\.origin\);/u);
+  assert.match(source, /return url\.protocol === 'https:' \? url\.href : null;/u);
+  assert.match(source, /sandbox="allow-scripts allow-same-origin allow-forms allow-popups"/u);
+  assert.match(source, /<span className="media-placeholder">Embedded artwork is unavailable\.<\/span>/u);
+});
+
+test('dedicated embed and immersive collection and exhibit routes are isolated with return navigation', () => {
+  assert.ok(source.includes('requestedPath.match(/^\\/(?:embed|immersive)\\/collections\\/([a-z0-9-]+)$/)'));
+  assert.ok(source.includes('requestedPath.match(/^\\/(?:embed|immersive)\\/exhibits\\/([a-z0-9-]+)$/)'));
+  assert.match(source, /const isolatedRoute = isRuntimePieceRoute \|\| isRuntimeCollectionRoute \|\| isRuntimeExhibitRoute/u);
+  assert.match(source, /<RuntimeCollectionView collection=\{state\.selectedCollection\} pieces=\{state\.pieces\} isolated \/>/u);
+  assert.match(source, /kind === 'collection' \? `\/embed\/collections\/\$\{encodeURIComponent\(String\(slugOrId\)\)\}`/u);
+});
+
 test('collection details present the stage surface before the description with return navigation', () => {
   const platform = detailBranch('collectionRoute ? collection ? <article className="collection-detail">');
   assert.ok(platform.indexOf('CollectionStage') < platform.indexOf('{collection.description ||'), 'collection stage must precede the description');
