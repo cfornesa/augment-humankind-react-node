@@ -103,6 +103,23 @@ to #65; recommendation given (this substantially closes the evidence gap;
 remaining uncovered routes weren't touched by this session's fixes, so carry
 no regression risk) but the closure decision remains the owner's.
 
+**Owner confirmed closure. #65 is CLOSED.**
+
+## Backlog status: zero open issues (2026-09-08)
+
+Every issue discovered or touched this session — #56, #57, #65, #66, #69,
+#70, #71, #72, #73, #74, #75, #76, #82 — is now closed. `gh issue list
+--state open` returns zero results.
+
+The one standing action item, unchanged from the production-readiness gate
+above: **no commit since `60243e4` is confirmed republished.** `7315493`
+(#57), `c12f57f` (#82), and `34f0bc2` (#72/#73/#74/#75/#76) are on `main` and
+locally/browser-verified (plus, for #72/#73/#74, verified again against the
+real production PHP reference) but not yet confirmed live. This is the only
+remaining gap in this project's backlog. Once republished, prioritize a live
+check of #74 (confirmed current production impact — every existing p5 piece
+fails to render on the unpatched build) and the #75/#76 isolated-route leaks.
+
 ## Authenticated authoring-loop task distillation — 2026-09-08 (CLOSED 2026-09-08)
 
 The complete authenticated artwork authoring loop (row 8 of the prior
