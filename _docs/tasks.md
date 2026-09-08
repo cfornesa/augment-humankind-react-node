@@ -72,9 +72,36 @@ Open backlog after this session: **#65 only.**
 
 Next action: owner republishes `main`; then a live-URL check (prioritize #74,
 the one with confirmed current production impact, plus the #75/#76 isolated-
-route leaks) closes the publication gap. #65 needs either an owner decision
-that targeted verification is sufficient, or a dedicated screenshot-capture
-pass across every named route before it can close.
+route leaks) closes the publication gap.
+
+## #65 real-PHP-reference comparison — 2026-09-08
+
+At the owner's direction, ran the actual legacy PHP application
+(`~/Code/augment-humankind`) locally against its real, live production
+content (read-only: no forms submitted, no admin actions, no writes; the
+local server was stopped immediately after) and directly compared it to the
+React rewrite's already-fixed behavior — closing the "not screenshot-verified
+against PHP" gap from the previous entry.
+
+Confirmed matching against real production content, not just static source:
+- **#72's section order** — `/portfolio` on the real PHP site: Exhibit
+  collections → Exhibits → Platform collections → Art pieces, exact match.
+- **#73's return-nav ordering** — `/portfolio/exhibit/the-emerging` on the
+  real PHP site places `← Return to exhibits` before the `<h1>` in the DOM,
+  exact match (confirmed via accessibility tree).
+- **#74's stage-before-metadata ordering** — `/pieces/123` ("Beating HeART",
+  the exact reference piece this issue's own text names) on the real PHP
+  site: title/description → runtime stage+controls → current-version context
+  → Versions history, exact match.
+- Responsive: no horizontal overflow at 375px on the exhibit detail page,
+  matching the React app.
+
+Not covered this pass: platform-collection/art-media-category routes,
+isolated immersive/embed routes compared side-by-side with PHP, and no
+saved screenshot image artifacts (compared live in-session instead). Posted
+to #65; recommendation given (this substantially closes the evidence gap;
+remaining uncovered routes weren't touched by this session's fixes, so carry
+no regression risk) but the closure decision remains the owner's.
 
 ## Authenticated authoring-loop task distillation — 2026-09-08 (CLOSED 2026-09-08)
 
