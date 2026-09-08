@@ -406,6 +406,18 @@ describe('form-field repository operations', () => {
     expect(fields?.fields[0]?.options).toEqual(legacyOptions);
   });
 
+  it('normalizes already-parsed jsonb option arrays delivered by PostgreSQL', async () => {
+    const database: QueryableDatabase = {
+      async query(sql: string) {
+        if (sql.includes('FROM form_fields')) return [[{ id: 4, field_key: 'inquiry_type', label: 'Inquiry type', field_type: 'select', help_text: null, placeholder: null, options_json: legacyOptions, is_required: 1, sort_order: 0 }], []];
+        if (sql.includes('FROM forms')) return [[{ id: 1, form_key: 'contact', title: 'Contact Form', description: null, form_type: 'email', submit_label: 'Send', success_message: null }], []];
+        throw new Error(`unexpected query: ${sql}`);
+      },
+    } as unknown as QueryableDatabase;
+    const form = await new PublicReadRepository(database).form(1);
+    expect(form?.form.fields[0]?.options).toEqual(legacyOptions);
+  });
+
   it('deterministically rejects malformed, blank, duplicate, and over-limit option entries', async () => {
     const mixed = [
       { value: 'collaboration', label: 'Collaboration' },

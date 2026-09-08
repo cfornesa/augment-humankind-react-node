@@ -476,16 +476,20 @@ function nullableString(row: Record<string, unknown>, key: string): string | nul
 }
 
 // Stored `options_json` accepts both legacy string arrays (value = label) and
-// the legacy object shape with distinct `value`/`label` properties. Reads
-// return normalized ordered pairs; malformed, blank, duplicate, and over-limit
-// entries are deterministically rejected rather than surfaced.
+// the legacy object shape with distinct `value`/`label` properties. MySQL
+// delivers the value as a JSON string while PostgreSQL `jsonb` delivers an
+// already-parsed array; both are normalized here. Reads return normalized
+// ordered pairs; malformed, blank, duplicate, and over-limit entries are
+// deterministically rejected rather than surfaced.
 function parseOptions(value: unknown): FormOption[] {
-  if (typeof value !== 'string' || value.trim() === '') return [];
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(value);
-  } catch {
-    return [];
+  let parsed: unknown = value;
+  if (typeof value === 'string') {
+    if (value.trim() === '') return [];
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return [];
+    }
   }
   if (!Array.isArray(parsed)) return [];
   const options: FormOption[] = [];
