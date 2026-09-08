@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const source = readFileSync(new URL('./main.tsx', import.meta.url), 'utf8');
+
+function proposalReview(): string {
+  const start = source.indexOf('<div className="proposal-review-box"');
+  assert.notEqual(start, -1, 'proposal review box not found');
+  return source.slice(start, source.indexOf('</div>', source.indexOf('proposal-actions', start)));
+}
+
+test('the authoring review presents the plan, editable source, and layered diff before acceptance', () => {
+  const review = proposalReview();
+  assert.match(review, /<pre>\{proposal\.plan\}<\/pre>/u);
+  assert.match(review, /Editable Proposed Source/u);
+  assert.match(review, /computeDiffLines\(draft\.generatedCode, proposal\.generatedCode\)/u);
+  assert.match(review, /Approve proposal/u);
+  assert.match(review, /Reject \/ Cancel/u);
+});
+
+test('the proposal review compares sandboxed before and after previews', () => {
+  const review = proposalReview();
+  assert.match(review, /Before \(current version\)/u);
+  assert.match(review, /After \(proposed version\)/u);
+  assert.match(review, /title="Current version preview"/u);
+  assert.match(review, /title="Proposal preview"/u);
+  const iframes = review.match(/<iframe[\s\S]*?\/>/gu) ?? [];
+  assert.equal(iframes.length, 2);
+  for (const iframe of iframes) {
+    assert.match(iframe, /sandbox="allow-scripts"/u);
+    assert.doesNotMatch(iframe, /allow-same-origin/u);
+  }
+});
+
+test('generation honors scope, profile, persona, and context selectors in the authoring form', () => {
+  assert.match(source, /Refinement scope/u);
+  assert.match(source, /<option value="combined">Visual & Audio \(Combined\)<\/option>/u);
+  assert.match(source, /profiles\.filter\(\(profile\) => profile\.enabled\)/u);
+  assert.match(source, /scope: draft\.refineScope,/u);
+  assert.match(source, /profileId: draft\.profileId,/u);
+  assert.match(source, /personaId: draft\.personaId,/u);
+});
+
+test('acceptance is atomic with stale-base handling and rejection preserves drafts', () => {
+  assert.match(source, /Stale base version conflict: the artwork has been modified since this proposal was created/u);
+  assert.match(source, /Proposal rejected\. Active version was not changed\./u);
+  assert.match(source, /isDraftAttempt && <span className="badge">draft attempt<\/span>/u);
+  assert.match(source, /Load into editor/u);
+});

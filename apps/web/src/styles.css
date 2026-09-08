@@ -200,6 +200,11 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .proposal-review-box { border: 2px solid #b1682c; padding: 1.25rem; border-radius: 0.25rem; background: #fdfbf7; margin: 1.5rem 0; display: grid; gap: 1rem; }
 .proposal-plan { background: #f4f1ea; padding: 0.75rem 1rem; border-radius: 0.25rem; border-left: 3px solid #b1682c; }
 .proposal-plan pre { white-space: pre-wrap; margin: 0.5rem 0 0; font-family: inherit; }
+.proposal-preview-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 60rem) { .proposal-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.proposal-preview { margin: 0.5rem 0 0; }
+.proposal-preview figcaption { color: var(--color-muted); font-family: system-ui, sans-serif; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.25rem; }
+.proposal-preview iframe { height: 20rem; min-height: 16rem; width: 100%; }
 .diff-viewer { background: #1f2328; color: #e6edf3; padding: 0.75rem 1rem; border-radius: 0.25rem; font-family: monospace; font-size: 0.85rem; max-height: 18rem; overflow-y: auto; white-space: pre; }
 .diff-line-add { color: #3fb950; background: rgba(46, 160, 67, 0.15); display: block; }
 .diff-line-del { color: #f85149; background: rgba(248, 81, 73, 0.15); display: block; }

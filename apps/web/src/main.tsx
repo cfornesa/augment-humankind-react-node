@@ -2222,26 +2222,54 @@ function AdminPieceForm({
           </div>
           <div>
             <strong>Sandboxed Preview</strong>
-            <iframe
-              title="Proposal preview"
-              sandbox="allow-scripts"
-              className="runtime-piece-frame"
-              srcDoc={pieceRenderDocument({
-                id: piece?.id || 0,
-                title: draft.title || 'Proposal Preview',
-                versionNumber: draft.currentVersionNumber + 1,
-                engine: draft.engine,
-                htmlCode: proposal.htmlCode,
-                cssCode: proposal.cssCode,
-                generatedCode: proposal.generatedCode,
-                media: confirmedMedia.map((f) => ({
-                  id: f.id,
-                  filename: f.filename || `media-${f.id}`,
-                  mimeType: f.mimeType,
-                  url: `/media/${f.id}`,
-                })),
-              })}
-            />
+            <div className="proposal-preview-grid">
+              <figure className="proposal-preview">
+                <figcaption>Before (current version)</figcaption>
+                <iframe
+                  title="Current version preview"
+                  sandbox="allow-scripts"
+                  className="runtime-piece-frame"
+                  srcDoc={pieceRenderDocument({
+                    id: piece?.id || 0,
+                    title: draft.title || 'Current version preview',
+                    versionNumber: draft.currentVersionNumber,
+                    engine: draft.engine,
+                    htmlCode: draft.htmlCode,
+                    cssCode: draft.cssCode,
+                    generatedCode: draft.generatedCode,
+                    media: confirmedMedia.map((f) => ({
+                      id: f.id,
+                      filename: f.filename || `media-${f.id}`,
+                      mimeType: f.mimeType,
+                      url: `/media/${f.id}`,
+                    })),
+                  })}
+                />
+              </figure>
+              <figure className="proposal-preview">
+                <figcaption>After (proposed version)</figcaption>
+                <iframe
+                  title="Proposal preview"
+                  sandbox="allow-scripts"
+                  className="runtime-piece-frame"
+                  srcDoc={pieceRenderDocument({
+                    id: piece?.id || 0,
+                    title: draft.title || 'Proposal Preview',
+                    versionNumber: draft.currentVersionNumber + 1,
+                    engine: draft.engine,
+                    htmlCode: proposal.htmlCode,
+                    cssCode: proposal.cssCode,
+                    generatedCode: proposal.generatedCode,
+                    media: confirmedMedia.map((f) => ({
+                      id: f.id,
+                      filename: f.filename || `media-${f.id}`,
+                      mimeType: f.mimeType,
+                      url: `/media/${f.id}`,
+                    })),
+                  })}
+                />
+              </figure>
+            </div>
           </div>
           <div className="proposal-actions">
             <button className="button" type="button" onClick={() => void acceptProposal()}>
