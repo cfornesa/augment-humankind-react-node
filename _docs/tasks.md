@@ -49,6 +49,33 @@ All 5 of 5 are ready for closure. Three.js/SVG/custom engines and a real
 production-URL check remain uncovered (p5-only, local-only verification) —
 noted as a standing gap, not a new one.
 
+## Production-readiness gate and reconciliation — 2026-09-08 (batch CLOSED)
+
+Ran `production-readiness` (Claude Sonnet 5, substituting for the
+rostered-but-unmodified Opus-5 requirement per the owner's `991fad4`
+amendment to `HANDOFF-CONTRACT.md`, flagged not silent). Finding: local/
+approved-browser evidence is solid for the whole batch, but **no commit
+since `60243e4` (the last `Published your App` marker, right after `01e35b2`)
+is confirmed republished** — `7315493` (#57), `c12f57f` (#82), and `34f0bc2`
+(#72/#73/#74/#75/#76) all postdate the last confirmed publish. Production
+readiness: **NO-GO** on that one gap; local/code readiness: **GO**.
+
+Reconciled everything not blocked by the publish gap:
+
+| Issue | Terminal status | Basis |
+|---|---|---|
+| #72, #73, #75, #76, #74, #82, #77, #66 | **CLOSED** | Each reached `## QA: PASS` this session (see tables above); closing comments posted noting production republish is still unconfirmed. |
+| #69, #70, #71 | **CLOSED** | Tracking issues; all children closed, per each issue's own stated evidence rule. |
+| #65 | **left OPEN**, not closed | Its own program-acceptance bar is broader than what was verified — "reconciled with PHP desktop/mobile screenshots" (this session used DOM-order/accessibility-tree comparison against the actual legacy PHP source, not systematic screenshot capture, due to a Browser-pane display limitation mid-session) and "No public route... left unverified" (verification was targeted per child issue, not an exhaustive site-wide audit). Per the production-readiness gate's own rule against making a broad parent silently absorb child work, this was left for the owner's judgment rather than closed. Status comment posted on the issue explaining exactly why. |
+
+Open backlog after this session: **#65 only.**
+
+Next action: owner republishes `main`; then a live-URL check (prioritize #74,
+the one with confirmed current production impact, plus the #75/#76 isolated-
+route leaks) closes the publication gap. #65 needs either an owner decision
+that targeted verification is sufficient, or a dedicated screenshot-capture
+pass across every named route before it can close.
+
 ## Authenticated authoring-loop task distillation — 2026-09-08 (CLOSED 2026-09-08)
 
 The complete authenticated artwork authoring loop (row 8 of the prior
