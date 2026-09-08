@@ -1,5 +1,37 @@
 # DECISIONS.md
 
+## 2026-09-07 — Native-port workflow skills replace the temporary stage wrappers
+
+- The workflow shape from `ai-dev-tools-zoomcamp-1` is now canonical here,
+  adapted to this repository rather than copied with its Django-era paths.
+  `_docs/process.md`, `_docs/tasks.md`, `_docs/task-template.md`, and the three
+  `_docs/team/` role guides remain authoritative.
+- The temporary `stage-*` skills and top-level `handoff-contract` skill are
+  replaced by `issue-scoping`, `implementation-mechanical`,
+  `implementation-complex`, `second-opinion-review`, `qa-self-review`, and the
+  shared `.agents/skills/_shared/HANDOFF-CONTRACT.md`. The established
+  `task-distillation`, `backlog-session`, `production-readiness`, and
+  `session-completion` skills retain their invocation paths and use the sibling
+  repository's fuller workflow structure with local adaptations.
+- `.agents/memory/MEMORY.md` is the sole authoritative durable-memory index.
+  The stale `.claude/memory/MEMORY.md` copy was removed, no root-level
+  `MEMORY.md` existed, and active orchestrator/process/skill references now use
+  the authoritative path explicitly.
+- `issue-scoping` accepts brief context directly and runs a focused
+  `task-distillation` pass when no groomed item exists. `DISPATCH.md` replaces
+  the large `per-service-kickoff-prompts.md` and acts only as the routing index;
+  users invoke the named skill with the relevant service/model and their brief
+  context.
+- Claude Sonnet 5 at Medium effort, Codex GPT-5.6 Luna at Medium reasoning,
+  Antigravity Gemini 3.8 Flash, and Antigravity's Sonnet implementation are
+  co-equal rostered owners for backlog definition and loop orchestration.
+  Antigravity effort is not inferred. Issue scoping remains rostered to Codex
+  GPT-5.6 Sol at Medium.
+- Alternatives considered before approval: consolidate every role into four
+  large orchestration skills, or retain deprecated `stage-*` forwarding
+  aliases. The owner selected the native port with canonical skill names and
+  no compatibility wrappers.
+
 ## 2026-09-07 — Backlog skills split into per-stage skills for the multi-service roster
 
 - The four backlog skills assumed one agent ran every loop stage. With the

@@ -1,7 +1,6 @@
 ---
 name: memory-files
-description: Rules for reading, writing, and maintaining MEMORY.md, DECISIONS.md, CONSTRAINTS.md, and DESIGN.md across sessions.
-trigger: End of session; proposing MEMORY.md or DECISIONS.md updates.
+description: Rules for reading, writing, and maintaining .agents/memory/MEMORY.md, DECISIONS.md, CONSTRAINTS.md, and DESIGN.md across sessions.
 ---
 
 # Memory Files
@@ -11,23 +10,23 @@ trigger: End of session; proposing MEMORY.md or DECISIONS.md updates.
 | File | Written by | Read every session |
 |---|---|---|
 | AGENTS.md | Human only | Yes |
-| MEMORY.md | Agent (on confirmation) | Yes |
+| .agents/memory/MEMORY.md | Agent (on confirmation) | Yes |
 | DECISIONS.md | Agent | Yes |
 | CONSTRAINTS.md | Agent (on statement) | Yes |
 | DESIGN.md | Human + agent | Only when design work occurs |
 
 ## Creating Files
 
-- **Interactive mode** — ask before creating MEMORY.md or DESIGN.md for
+- **Interactive mode** — ask before creating .agents/memory/MEMORY.md or DESIGN.md for
   the first time.
 - **Auto Build mode** — create DECISIONS.md at session start without
-  asking; note it in build output. Ask before creating MEMORY.md even
+  asking; note it in build output. Ask before creating .agents/memory/MEMORY.md even
   in auto mode.
 - **CONSTRAINTS.md** — create at the project root the first time a
   constraint is stated in any session. Always required; not conditional
   on whether AGENTS.md is read-only.
 
-## MEMORY.md Rules
+## .agents/memory/MEMORY.md Rules
 
 - Write only confirmed, repeated, or clearly stable lessons.
 - Keep under 150 lines. When near the limit, ask the person to review;
@@ -60,9 +59,9 @@ something that could lift a constraint, confirm before acting:
 
 Before the final response of any session:
 
-1. Propose 1–3 MEMORY.md entries in the standard format above.
+1. Propose 1–3 .agents/memory/MEMORY.md entries in the standard format above.
 2. Propose any queued DESIGN.md Observed Taste entries.
-3. Ask: "Should I write these to MEMORY.md and DESIGN.md?"
+3. Ask: "Should I write these to .agents/memory/MEMORY.md and DESIGN.md?"
 4. Do not write either without confirmation.
 
 If the session ends without this step, log both as unresolved checkpoints
@@ -76,5 +75,5 @@ in DECISIONS.md.
 - Present any change as a clearly marked diff; wait for approval before
   applying.
 - After any approved change, log what changed in DECISIONS.md and
-  summarize in MEMORY.md.
+  summarize in .agents/memory/MEMORY.md.
 - This file is owned by the person, not the session.

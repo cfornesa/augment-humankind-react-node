@@ -24,7 +24,7 @@ them, in a coordination repo or the root of the primary repo, as `GRAPH.md` or
 
 - **If no coordination file exists anywhere:** create `GRAPH.md` at the root of
   whichever repo is the primary/coordinating one, plus this `GRAPH-AGENTS.md`
-  alongside it. Each node repo keeps its own `MEMORY.md`/`DECISIONS.md`.
+  alongside it. Each node repo keeps its own `.agents/memory/MEMORY.md`/`DECISIONS.md`.
 - **Per-node markdown state:** each node repo is evaluated independently using
   `LOOP-AGENTS.md` Section 0's four cases (A: none, B: unrelated-only, C:
   single existing `AGENTS.md`, D: rich pre-existing documentation network).
@@ -173,7 +173,7 @@ Role: Live prototyping node
 
 - `GRAPH.md` — the node/edge manifest itself, kept current, including each
   node's markdown_case.
-- Each node keeps its own `MEMORY.md`/`DECISIONS.md`/`CONSTRAINTS.md` (or, for
+- Each node keeps its own `.agents/memory/MEMORY.md`/`DECISIONS.md`/`CONSTRAINTS.md` (or, for
   Case D nodes, whatever equivalent files that node's existing documentation
   network already uses) per `LOOP-AGENTS.md`.
 - At graph-level session end, propose entries for a root-level `GRAPH-MEMORY.md`

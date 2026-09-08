@@ -5,65 +5,127 @@ description: Process every remaining open backlog issue for one project sequenti
 
 # Backlog session
 
+**Repository authority:** orchestrate the lifecycle defined in `_docs/process.md` and the role boundaries in `_docs/team/pm.md`, `_docs/team/software-engineer.md`, and `_docs/team/qa-engineer.md`. Preserve `_docs/tasks.md` and its linked task records as this repository's working backlog.
+
+**Rostered owners:** Claude Sonnet 5 at Medium effort, Codex GPT-5.6 Luna at
+Medium reasoning, Antigravity Gemini 3.8 Flash, and Antigravity's Sonnet
+implementation are approved first-class loop orchestrators. Record the actual
+owner in the ledger; selecting any of them is not a substitution. Do not infer
+an Antigravity effort level.
+
 Use this skill when the user asks to work through a project backlog and its GitHub issues. A session is a complete run for one project: discover every remaining open backlog issue, process issues one at a time in dependency order, and leave every issue with a terminal status. Never claim the project batch is complete when a required gate was skipped.
 
-Invoking this skill is authorization to process the entire discovered backlog
-for the project sequentially. Do not ask for separate approval before moving
-from one issue to the next; advance automatically after the current issue's
-full lifecycle reaches a terminal status. Pause only for a genuine blocker,
-missing authority required for the requested operation, or new user direction.
+## Transaction ledger (mandatory)
 
-## Non-negotiable issue unit
+Maintain one explicit current-issue record with exactly one state:
 
-The selected GitHub issue is the unit of implementation. Do not implement a
-gap, feature, route, or “next best” improvement merely because exploration
-found it. Every code change must be mapped to the currently selected issue's
-acceptance criterion before editing. If it is not covered, stop, classify it,
-and link it to an existing issue or create a criterion-ready follow-up through
-the discovery gate; do not absorb it into the current issue.
+`GROOMED → ENGINEERING → QA → RECONCILIATION → CLOSED`
 
-Do not select the next issue until the current issue has completed the full
-PM -> engineer -> QA -> reconciliation loop and has a terminal status. A
-passing focused test or an implementation comment is not a terminal status.
-The issue must have criterion-level QA evidence, reconciled task/backlog
-state, and the required GitHub state before advancing.
+or
+
+`GROOMED → ENGINEERING/QA → BLOCKED|DEPENDENCY-BLOCKED|HANDED-OFF`.
+
+The record must contain the issue number, commit, focused checks, full checks,
+QA result, evidence boundary, GitHub comment, final status, and, for every
+stage, the stage owner actually used (`service / model / effort`) plus a
+`substituted: yes|no` flag when the orchestrator ran a stage rostered to another
+service. See "Multi-service stage routing" below. The
+orchestrator may select the next issue only after the current record reaches
+`CLOSED` or a documented terminal blocked/handoff state. A code commit, green
+focused test, QA PASS, or deployment publication is never itself a terminal
+state.
+
+New work discovered during engineering or QA is handled before advancing:
+classify it as in-scope (fix and retest this issue) or out-of-scope (reuse or
+create/link a criterion-ready issue, record the dependency, and keep the
+current issue's own finite criteria separate). Do not absorb an unrelated gap
+into the current issue and do not create a cosmetic duplicate solely to make
+the issue count larger.
+
+Production-readiness is a post-child assessment. It may classify missing
+evidence or create/link follow-up issues, but it never reopens or re-engineers
+a closed child. Any later failure, including a failure of the broader parity
+goal, becomes a new criterion-ready issue linked to the closed child.
+
+An issue's completion is scoped completion, not parent-feature completion.
+When implementation reveals route, deployment, artifact, or readiness work
+that is not part of the current contract, the PM must shift it to a linked
+criterion-ready issue before reconciliation. The current issue may then close
+as `completed` once all of its narrowed criteria pass, provided the closure
+matrix separately lists the shifted work and its next issue. Do not reopen the
+completed issue merely because that linked work is unfinished.
 
 ## Multi-service stage routing
 
-Each pass below is a loop stage owned by a rostered service
-(`LOOP-AGENTS.md` Section 2). This skill is the orchestration layer: it selects
-and scopes the issue, dispatches each stage to its owner, and closes the issue
-only after the owning stages return evidence. Load
-[handoff-contract](../handoff-contract/SKILL.md) before the first dispatch.
+This skill is the loop **orchestrator**. It owns the transaction ledger, the
+manifest, dependency order, reconciliation, and the completion gate. It does
+not own the stage bodies: each stage is a separate document, listed with its
+rostered owner in `.agents/skills/_shared/HANDOFF-CONTRACT.md`. Read that file
+once per session — the stage map, the advisory-routing rule, the provenance
+record format, the per-stage handoff artifacts, and the untrusted-external-
+input rules all live there and are not restated in this skill.
 
-| Pass | Stage skill | Rostered owner |
-| --- | --- | --- |
-| PM — groom | [stage-issue-scoping](../stage-issue-scoping/SKILL.md) | Codex (via ChatGPT Plus) |
-| Engineer — mechanical | [stage-implementation-mechanical](../stage-implementation-mechanical/SKILL.md) | Opencode Go |
-| Engineer — complex logic | [stage-implementation-complex](../stage-implementation-complex/SKILL.md) | Ollama Cloud |
-| Review — second opinion (optional) | [stage-second-opinion](../stage-second-opinion/SKILL.md) | Mistral Vibe |
-| QA — verify | [stage-qa](../stage-qa/SKILL.md) | Claude Pro (Sonnet 5, Medium) |
-| Readiness — per-issue merge verdict | [stage-readiness-gate](../stage-readiness-gate/SKILL.md) | Claude Pro (Opus 5, Low) |
+The orchestrator's own obligations at each handoff:
 
-A stage never runs another stage's job, and a stage's own claims are never its
-evidence. Every diff this session did not write is untrusted by default: QA
-re-derives it against the acceptance criteria from scratch rather than relying on
-the producing service's self-review. A missing provenance record blocks the
-issue; it does not get waived because the diff looks fine.
+- select the stage document by the issue's routing hint, and name the rostered
+  owner before the stage runs;
+- record `stage / rostered owner / actual owner (service, model, effort) /
+  substituted: yes|no` in the ledger as each stage completes, never
+  retroactively at the end of the batch;
+- validate the incoming artifact against the receiving stage's expectations,
+  and return an incomplete artifact to its stage rather than repairing it;
+- when a stage handed to an external service comes back with scope beyond the
+  issue, apply the in-scope/out-of-scope rule above before any verification.
 
-If a rostered service is unavailable, the orchestrating session may stand in for
-that stage. It must label the pass explicitly, record
-`Service: <orchestrator, standing in for X>` in the provenance record, keep the
-stages sequential rather than collapsed, and note the reduced independence in the
-QA evidence. Never imply the rostered service ran, and never silently substitute
-a different service or model (Rule 6).
+Two rules from the contract are repeated here because the ledger enforces
+them: a diff cannot satisfy its own independent second-opinion stage, and
+the production-readiness gate never routes to another service or a lesser
+Claude model (Opus 5 is mandatory; its effort level is the owner's to set).
+
+## Prerequisite phase gate
+
+Do not begin an engineering pass from a raw backlog. The task-distillation
+phase must first leave a reconciled manifest, duplicate report, dependency
+order, blocker triage, and criterion-ready closure contract for every
+actionable issue. If any item still needs decomposition or its acceptance
+criteria require a parent-wide judgment, stop and return to distillation.
 
 ## Scope and invariants
 
+Completion means closure: code, tests, or QA finishing in isolation is not
+task completion. The final step is reconciliation of evidence, checklist,
+backlog, and GitHub state; only then may a passing issue be marked `completed`
+and closed. Blocked or handed-off work remains open with its terminal status,
+owner, blocker class, and next action.
+
 - Work in exactly one project per session. If the project is unclear, ask before changing files.
-- At session start, discover and reconcile every open GitHub issue associated with that project against its `tasks.md`. Do not silently omit, duplicate, or invent an issue.
+- At session start, discover and reconcile every open GitHub issue associated with that project against its `_docs/tasks.md`. Do not silently omit, duplicate, or invent an issue.
 - Process issues sequentially, never in parallel. A blocker on one issue does not stop independent issues; dependency-blocked issues receive a documented handoff and are not implemented prematurely.
+- A blocked issue is not a session or goal stop. After recording its blocker class, owner/context, exact next action, and GitHub status, skip only issues that depend on it and select the next independent closure-ready issue. Halt the goal only when no independent actionable work remains or every remaining issue requires the same unavailable external state.
+- If the blocker is a dependency or environment problem unrelated to the user's
+  judgment or decision, run and record a fresh task-distillation
+  reconciliation at the end of that issue before selecting the next issue.
+  Recheck duplicates, dependency order, closure criteria, blocker ownership,
+  and follow-up issue coverage.
+- Batch only the PM/distillation work. Engineering and testing are a strict
+  per-issue transaction: finish implementation, focused tests, required full
+  checks, browser QA, evidence reconciliation, and the GitHub status decision
+  for issue N before starting engineering or testing issue N+1. Never build a
+  queue of implementations and postpone their tests or closures.
 - Build an issue manifest before implementation. Every manifest item must end as `completed`, `blocked`, `dependency-blocked`, or `handed-off`.
+
+Closure integrity after owner review:
+
+- Treat a current owner-visible failure after closure as a new task signal.
+  Preserve the closed issue and distill a linked criterion-ready issue; never
+  reopen the completed issue.
+- Never close on DOM roles, accessible names, non-zero geometry, source
+  matches, or shared-component tests alone when the issue includes visual or
+  route-level criteria. Require inspected rendered evidence and the named
+  interaction boundary.
+- If a closed issue has unchecked criteria or contradictory closure comments,
+  preserve it as historical record and create a new corrective task with
+  explicit criteria. Never reopen or rewrite the closed issue.
 - Inspect `git status --short --branch` before editing. Classify pre-existing changes as unrelated, user-owned relevant work, or session work. Preserve unrelated and user-owned changes; do not commit them without clear authorization.
 - Do not add dependencies without the user's approval.
 - Use the authenticated GitHub connector for issue, comment, and PR operations. Do not use a local `gh` token as a substitute.
@@ -74,29 +136,48 @@ a different service or model (Rule 6).
   are reserved for Replit deployment verification when the acceptance
   criteria explicitly require deployed behavior or a human visual judgment.
 - Treat a blocker as a triage decision, not an automatic new issue: classify it as an implementation defect, verification boundary, workflow/infrastructure defect, dependency blocker, or non-actionable limitation. Any distinct actionable repository/workflow defect must be linked to an existing issue or created immediately when issue creation is authorized.
+- Enforce closure-sized work: a parent/epic is not an implementation unit. Split
+  distinct routes, editor modes, embeds, immersive query variants, and
+  downloaded artifacts into separate issues before implementation. Process one
+  such issue at a time and reconcile its GitHub state immediately after QA;
+  never defer several issue closures until the end of a long batch.
+- Enforce closure-ready contracts, not just small titles: every active issue
+  must name one entry point and fixture, enumerate finite observable pass/fail
+  outcomes, specify exact commands/evidence, and state what is explicitly not
+  applicable. Rewrite or split criteria containing “all permitted,” “where
+  applicable,” or parent-wide visual judgments before implementation.
+- Separate implementation status from release/parity status. A local
+  capability issue may close only when its own contract is explicitly local;
+  it must never be described as live or production parity. Any issue whose
+  contract names a deployed URL, a user-supplied live example, or a published
+  revision must verify that exact URL against the exact revision under test.
+  Localhost, disposable Compose, source-string, or shared-component evidence
+  cannot close that deployed criterion.
 
 ## Batch manifest
 
 Record this manifest in the working notes and final handoff:
 
-| Issue | URL | Backlog entry | Dependencies | Scope | Status | Blocker class / follow-up issue | Owner / next action |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+| Issue | URL | Backlog entry | Dependencies | Scope | Status | Stage owners (scoping / impl / review / QA / gate) | Substituted? | Blocker class / follow-up issue | Owner / next action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
-Order by explicit dependencies, then project backlog order, then priority. If GitHub and `tasks.md` disagree, reconcile the records before implementation. Existing issues must be updated or reused; create a new issue only for genuinely new work authorized by the user.
+Record each stage owner as `service / model` using the routing table above,
+or `<actual orchestrator> (substituted for <rostered owner>)` when the
+orchestrator ran it instead.
+
+Order by explicit dependencies, then project backlog order, then priority. If GitHub and `_docs/tasks.md` disagree, reconcile the records before implementation. Existing issues must be updated or reused; create a new issue only for genuinely new work authorized by the user.
 
 ## Per-issue loop
 
-Run these passes for every manifest issue, labeling artifacts with the issue number. If delegation is unavailable, perform the passes yourself in sequence and say so; never imply another agent ran.
+Run these passes for every manifest issue, labeling artifacts with the issue number. If delegation is unavailable, perform the passes yourself in sequence and say so; never imply another agent ran. Record the stage owner for each pass in the ledger as it runs, not retroactively at the end of the batch.
 
 ### PM pass — groom
 
-Dispatch to [stage-issue-scoping](../stage-issue-scoping/SKILL.md)
-(Codex) using the outbound package in the handoff contract, and verify the
-returned issue definition against the criteria below before accepting it. The
-returned scope must include the implementation routing decision — mechanical or
-complex logic — and its reason.
-
-Read the issue, relevant `tasks.md`, `_docs/process.md`, `_docs/team/pm.md`, and any required project guidance. Confirm or update:
+Scoping itself is stage 1 ([issue-scoping](../issue-scoping/SKILL.md), Codex);
+this pass grooms the issue it produced and validates that its contract is
+complete enough to hand to an implementation stage. Read the issue, relevant
+`_docs/tasks.md`, `_docs/process.md`, `_docs/team/pm.md`, and any required project
+guidance. Confirm or update:
 
 - goal and checkable acceptance criteria;
 - constraints, dependencies, files in scope, and out-of-scope follow-ups;
@@ -106,76 +187,75 @@ Read the issue, relevant `tasks.md`, `_docs/process.md`, `_docs/team/pm.md`, and
 - automated verification commands and fixtures, including the local runner
   or CI job that owns execution; identify any Replit-only manual acceptance
   separately and do not make it a local development prerequisite;
-- backlog entry and GitHub issue URL.
+- backlog entry and GitHub issue URL;
+- the routing hint (stage 2a mechanical vs. 2b complex logic) and whether
+  stage 3 second-opinion review is wanted for this issue.
 
-If the issue is not implementable because a dependency is unresolved, record `dependency-blocked`, its exact prerequisite, and its next action. Continue to the next independent issue.
+If the issue is not implementable because a dependency is unresolved, record `dependency-blocked`, its exact prerequisite, and its next action. Continue to the next independent issue. If the issue spans multiple independently observable surfaces, stop grooming it as a unit and create/reuse one criterion-ready child per surface before engineering.
 
 If grooming discovers distinct actionable work outside the current issue, reuse an existing issue or create a criterion-ready follow-up immediately through the authenticated connector when authorized. Link it from the current issue and manifest. If creation is not authorized, mark the current work `handed-off` with `issue-creation-pending-authorization`, an owner, and the exact issue definition needed; do not silently absorb or omit the work.
 
 ### Engineer pass — implement
 
-Dispatch to the stage the PM pass routed to:
-[stage-implementation-mechanical](../stage-implementation-mechanical/SKILL.md)
-(Opencode Go) for boilerplate, or
-[stage-implementation-complex](../stage-implementation-complex/SKILL.md)
-(Ollama Cloud) for auth, data-layer, and schema/business-logic translation. If
-the mechanical stage escalates, re-route to the complex stage rather than
-pressing on; escalation is the correct outcome, not a failure.
+Delegated to stage 2. Select by the issue's routing hint: the
+[implementation-mechanical](../implementation-mechanical/SKILL.md) skill
+(Opencode Go) or [implementation-complex](../implementation-complex/SKILL.md)
+(Ollama Cloud). When the orchestrator substitutes, invoke that same skill and flag the
+substitution.
 
-When the diff returns, verify the inbound package is complete — provenance
-record, criterion-by-criterion statement, stop points, out-of-scope
-observations — before advancing. An incomplete return is requested again, not
-absorbed.
+The orchestrator's responsibilities around this pass:
 
-For a complex-logic diff, run
-[stage-second-opinion](../stage-second-opinion/SKILL.md) (Mistral Vibe) before
-QA whenever it is available, and record its absence with a reason when it is
-not. Its findings go to QA to act on; the review stage does not fix them.
-
-Read `_docs/team/software-engineer.md`. Before writing tests, read `_docs/testing-guidelines.md`; for UI work, also read `_docs/design-system.md` when those files exist. Implement only the current issue, add focused regression coverage, and run its documented checks through the repository's automated runner or CI-equivalent environment. If a required local check is manual or cannot be repeated, automate it in the repository or classify the missing automation as a workflow/infrastructure defect before advancing; never ask the user to perform it. Commit coherent issue-scoped changes before advancing. Do not close the issue.
-
-If implementation is blocked, do not modify unrelated code. Record the attempted command or tool, exact failure, impact, and next action, then mark the issue `blocked` or `handed-off` and continue with independent issues.
-
-When engineering discovers a new defect, decide whether it belongs to the current acceptance criteria. Fix and test it within the current issue when it does. Otherwise create or reuse a follow-up issue before advancing, link the dependency, and mark the current issue `handed-off` or `dependency-blocked` as appropriate. A code change does not complete an issue until its required verification is rerun.
+- Read `_docs/team/software-engineer.md`; before tests, `docs/testing-strategy.md`,
+  and for UI work `DESIGN.md`, where those files exist.
+- Require an issue-scoped commit before advancing. Do not start another
+  issue's engineering while this issue lacks its own implementation commit and
+  test result. Do not close the issue here.
+- If implementation is blocked, do not modify unrelated code. Record the
+  attempted command or tool, exact failure, impact, and next action; mark the
+  issue `blocked` or `handed-off` and continue with independent issues.
+- When a stage-2a service stops because the work exceeded its rostered
+  complexity, record a routing handoff to the complex-logic owner — that is a
+  routing event, not a blocker, and the issue stays current.
+- When engineering discovers a new defect, decide whether it belongs to the
+  current acceptance criteria. Fix and retest it within this issue if so;
+  otherwise create or reuse a follow-up issue before advancing, link the
+  dependency, and mark the current issue `handed-off` or `dependency-blocked`.
+  A code change does not complete an issue until its verification is rerun.
+- Optional stage 3 runs here, before QA:
+  [second-opinion-review](../second-opinion-review/SKILL.md). Record it as run
+  (with the service and model) or `not run`. It cannot be satisfied by the
+  model that wrote the diff.
 
 ### QA pass — verify
 
-Run [stage-qa](../stage-qa/SKILL.md) (Claude Pro, Sonnet 5 at Medium) as its own
-pass. Treat every diff this session did not write as untrusted: re-read it
-against the acceptance criteria from scratch and independently re-derive the
-checks rather than trusting reported output. Populate `Verified by` in the
-provenance record.
+Delegated to the [qa-self-review](../qa-self-review/SKILL.md) skill (stage 4,
+Claude Sonnet 5 at Medium effort), which owns intake of untrusted external
+diffs, verification, and the `## QA: PASS`/`## QA: FAIL` comment.
 
-After QA passes, run
-[stage-readiness-gate](../stage-readiness-gate/SKILL.md) (Claude Pro, Opus 5 at
-Low) as a separate pass, in a separate reply, for the per-issue merge verdict.
-Switch both model and effort level between the two; never combine them, and
-never downgrade the readiness gate to a cheap tier.
+The orchestrator's responsibilities around this pass:
 
-Read `_docs/team/qa-engineer.md` and the issue acceptance criteria again. Do not modify code during QA. Exercise every criterion against the running result using automated tests, browser automation, fixtures, and the exact commands/environment specified by the issue where possible. The agent owns local execution: provision disposable services, resolve ports, start/stop servers, install or reuse test browsers, and retain logs/traces through repository scripts or CI. Run focused tests and the full relevant suite, plus required builds/checks. Separate local automated, CI, and Replit deployment evidence; use manual verification only for Replit deployment acceptance that automation cannot faithfully establish.
-
-Post a GitHub comment for the issue beginning with `## QA: PASS` or `## QA: FAIL`, including a criterion matrix, commands, results, environment, and exact next action. A focused test never substitutes for the full relevant suite. A failed issue does not prevent QA of later independent issues.
-
-For every failed or unavailable check, classify the cause. First exhaust the automated runner's supported setup and cleanup paths; do not classify a check as unavailable merely because the user has not started a service or run a command. If the automated command fails because the required service, Compose stack, browser harness, fixture, or CI setup is absent or broken, treat that as a workflow/infrastructure defect when reproducible or required by the command: create or reuse a follow-up issue and link it from the parent. If the agent cannot execute the check because of a genuine host or platform boundary, record the exact automated attempt and retain a verification boundary; do not transfer the check to the user unless it is explicitly Replit deployment verification. Never report “focused tests pass” as sufficient when the full acceptance command failed.
+- QA is part of the same issue transaction as engineering and must run before
+  the next issue begins. Never build a queue of implementations and postpone
+  their verification.
+- On `FAIL`, keep the issue current, return it to its implementation stage,
+  and re-enter QA. Do not advance to a later issue's engineering to work
+  around it.
+- Carry the verdict's provenance block and intake outcome into the ledger.
+- The QA skill does not set terminal status or close issues; that is the issue
+  handoff below.
 
 ### Issue handoff
 
-Set the manifest status and reconcile the backlog entry, issue comment, commits, memory links, and next action. An issue is `completed` only when every acceptance criterion and required check passes. Otherwise use `blocked`, `dependency-blocked`, or `handed-off` with evidence.
-
-When QA posts `## QA: PASS` and reconciliation confirms every criterion, the
-orchestrator must close the actual GitHub issue immediately, then verify that
-GitHub reports it closed and update the linked `_docs/tasks.md` entry to
-`complete`. Never advance to another issue or report an issue as completed
-while its GitHub issue is still open. If closure fails, keep the issue open,
-record the exact command/error, and classify the workflow blocker.
+Set the manifest status and reconcile the backlog entry, issue comment, commits, memory links, and next action immediately after that issue's QA pass. An issue is `completed` only when every acceptance criterion and required check passes. Otherwise use `blocked`, `dependency-blocked`, or `handed-off` with evidence. If the criteria are complete, close the GitHub issue in the same reconciliation step; do not leave a verified closure-sized issue open merely because its parent batch is unfinished.
 
 Before assigning a terminal status, verify that every blocker has a class, owner/context, exact next action, and an existing/new follow-up issue or an explicit non-actionable/verification-boundary rationale. `handed-off` requires a linked owner issue unless issue creation is pending authorization.
 
-The orchestrator must record the active issue number in the working plan and
-reconfirm it before each implementation edit and each QA command. If
-delegation is unavailable, the main session may perform PM, engineer, and QA
-sequentially, but it must label those passes explicitly and must not collapse
-them into a single gap-driven pass.
+For parity work, the final status must state both dimensions when they differ:
+`implemented locally` versus `deployed and verified`. Do not inherit a child
+capability's local closure as evidence for a route, artifact, or parent release
+gate. If a live URL contradicts the checkout, preserve any already-closed
+issue and create a new deployed-scope task with the published asset/revision
+evidence.
 
 ## Batch completion pass
 
@@ -189,15 +269,13 @@ Include per issue and as a batch rollup:
 
 | Gate | Required evidence |
 | --- | --- |
+| Routing | Rostered owner and actual owner (`service / model / effort`) per stage, every substitution flagged, and the readiness-gate model/effort named explicitly |
 | Scope | Project, complete issue manifest, ordering, worktree classification |
-| Stage routing | Owning service and exact model per stage, with any deviation from the `LOOP-AGENTS.md` roster and its reason |
-| Provenance | A populated provenance record per crossed stage boundary, with `Verified by` filled in by QA |
-| PM | Grooming result, issue URL, acceptance matrix, plan, implementation routing decision |
-| Engineer | Changed files, focused tests, commits, dependency decisions, producing service and model |
-| Second opinion | Mistral Vibe findings and their resolution, or a recorded reason for its absence on a complex-logic diff |
+| PM | Grooming result, issue URL, acceptance matrix, plan |
+| Engineer | Changed files, focused tests, commits, dependency decisions, originating service/model for any externally produced diff |
+| Second opinion | Whether an independent-family review ran, by which service/model, and how its findings were dispositioned (or an explicit “not run”) |
 | Automation | Repository runner/CI ownership of local and browser verification, disposable-service setup, cleanup, and retained failure artifacts |
 | QA | Exact automated focused/full commands, runner/CI environment, results, criterion verdicts, GitHub comment; any Replit-only manual evidence is explicitly labeled |
-| Readiness (per issue) | GO/NO-GO verdict with the failed check named on NO-GO |
 | Memory | Updated or explicitly unchanged topics, linked to issues |
 | Session completion | Batch reconciliation result and remaining-item audit |
 | Handoff | Every issue's status, blocker, owner/context, and exact next action |
@@ -215,14 +293,12 @@ The project batch may be reported complete only when:
 - all local and CI verification is executable by the agent or CI without a
   user-operated terminal/browser session; any remaining manual step is
   explicitly limited to Replit deployment acceptance;
-- QA results are recorded on every processed issue, with independent verification
-  of every externally produced diff rather than adopted self-review;
-- every crossed stage boundary has a complete provenance record, and every stage
-  ran under its rostered service and model or has a recorded deviation;
-- the per-issue readiness gate returned GO under a frontier-tier model for every
-  issue reported as completed;
+- QA results are recorded on every processed issue;
 - changes are committed without unrelated files;
 - backlog, GitHub, and memory links are reconciled;
+- every stage of every processed issue has a recorded owner, with each
+  substitution flagged and the readiness gate run on the rostered model tier
+  (Opus 5) at the owner's budgeted effort;
 - session completion has run; and
 - the issue/PR state reflects the actual batch result.
 - every newly discovered actionable item is linked to an existing/new issue or explicitly recorded as pending authorization with an owner and next action.

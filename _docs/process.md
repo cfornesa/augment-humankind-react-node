@@ -129,6 +129,6 @@ or review:
 | --- | --- | --- |
 | Pending implementation or verification work | `_docs/tasks.md` and `_docs/task-template.md` | Goal, acceptance criteria, status, evidence, and next action |
 | Task-specific execution plan | `.local/tasks/<slug>.md` | Steps and constraints for the current task |
-| Durable unresolved constraint or blocker | `.agents/memory/<topic>.md` plus `MEMORY.md` | Rule, why it matters, and how to apply it |
+| Durable unresolved constraint or blocker | `.agents/memory/<topic>.md` plus `.agents/memory/MEMORY.md` | Rule, why it matters, and how to apply it |
 | Agent-wide entry point | `AGENTS.md` | How agents discover and use the loop |
 | Replit-specific operating reminder | `replit.md` | Short pointer to the canonical loop and environment boundaries |

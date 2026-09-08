@@ -21,7 +21,7 @@ Before doing anything else, check the repo root and `.github/`, `.claude/`,
 
 - **Case A — No markdown at all (fresh repo):** install this file as
   `LOOP-AGENTS.md` at repo root verbatim, alongside `AGENTS.md`, and create empty stub files for
-  `MEMORY.md`, `DECISIONS.md`, and `CONSTRAINTS.md` (headers only — filled in
+  `.agents/memory/MEMORY.md`, `DECISIONS.md`, and `CONSTRAINTS.md` (headers only — filled in
   during Phase 1 and at session end).
 - **Case B — Some markdown, none of it agent-governance related** (e.g., just
   a `README.md`, `CONTRIBUTING.md`, or `CHANGELOG.md`): leave those files
@@ -50,7 +50,7 @@ Before doing anything else, check the repo root and `.github/`, `.claude/`,
      document's intent must survive even if its form is reorganized.
   5. Only after confirmation, apply the agreed restructuring.
 - **Case E — The file names already match this scheme, at scale** (e.g., an
-  existing `AGENTS.md`/`MEMORY.md`/`DECISIONS.md`/`CONSTRAINTS.md`/`DESIGN.md`
+  existing `AGENTS.md`/`.agents/memory/MEMORY.md`/`DECISIONS.md`/`CONSTRAINTS.md`/`DESIGN.md`
   family that's already Creatrweb-lineage, but mature — large
   files, an active/archive split like a `docs/decisions-archive.md`, or
   repo-specific extension files with no scheme equivalent, e.g. `ALGORITHMS.md`,
@@ -61,7 +61,7 @@ Before doing anything else, check the repo root and `.github/`, `.claude/`,
      against `AGENTS.md` Sections 1–2 only to confirm the Six Rules and
      Brainstorm Mode already present are equivalent, and flag drift instead of
      silently overwriting.
-  2. **Detect and follow existing archival conventions.** If `MEMORY.md` or
+  2. **Detect and follow existing archival conventions.** If `.agents/memory/MEMORY.md` or
      `DECISIONS.md` already has a companion archive file, follow that repo's
      existing split (e.g., prune the active file into the archive at whatever
      cadence the repo already uses) rather than imposing Section 6's simple
@@ -78,7 +78,7 @@ Before doing anything else, check the repo root and `.github/`, `.claude/`,
      Rule 1 question — which one is source of truth?).
   4. State explicitly which extension files you found and how each was
      registered.
-- **If `DECISIONS.md` / `MEMORY.md` already exist and are simple (not Case
+- **If `DECISIONS.md` / `.agents/memory/MEMORY.md` already exist and are simple (not Case
   E-scale):** append, never truncate.
 
 State explicitly at the start of the session which case applies and what you
@@ -104,7 +104,7 @@ filed), this section is cross-referenced to it rather than duplicating it.
    checks for regressions in adjacent code, and runs the test suite.
 4. **Production-readiness gate** — a frontier-tier model evaluates: does this
    pass QA, does it touch anything in the Irreversible Decisions table, is
-   documentation (`MEMORY.md`/`DECISIONS.md`, or the mapped equivalent)
+   documentation (`.agents/memory/MEMORY.md`/`DECISIONS.md`)
    updated, is it safe to merge? This step never gets downgraded to a
    cheap-tier model regardless of how simple the issue looked.
 
@@ -113,6 +113,14 @@ filed), this section is cross-referenced to it rather than duplicating it.
 > replaced (never duplicated) via the Documentation Overhaul Prompt (`DOC-OVERHAUL-SINGLE-SERVICE.md`).
 
 ```
+Function: Backlog definition — discover, deduplicate, groom, order
+  Service or Model: Claude Sonnet 5 at Medium; Codex GPT-5.6 Luna at Medium;
+                    Antigravity Gemini 3.8 Flash; or Antigravity Sonnet
+
+Function: Loop orchestration — ledger, manifest, reconciliation
+  Service or Model: Claude Sonnet 5 at Medium; Codex GPT-5.6 Luna at Medium;
+                    Antigravity Gemini 3.8 Flash; or Antigravity Sonnet
+
 Stage: Issue scoping / spec drafting
   Service or Model: Codex (via ChatGPT Plus)
 
@@ -131,6 +139,13 @@ Stage: QA self-review
 Stage: Production-readiness gate
   Service or Model: Claude Pro
 ```
+
+`DISPATCH.md` is the concise routing index for these functions and stages.
+The canonical mechanics live in `.agents/skills/_shared/HANDOFF-CONTRACT.md`.
+Claude Sonnet 5, Codex GPT-5.6 Luna, Antigravity Gemini 3.8 Flash, and
+Antigravity's Sonnet implementation are co-equal rostered owners for backlog
+definition and loop orchestration. Selecting any of them is not a substitution.
+Antigravity effort remains unspecified unless the owner supplies it.
 
 ## 3. Irreversible Decisions Table
 | Action | Required before proceeding |

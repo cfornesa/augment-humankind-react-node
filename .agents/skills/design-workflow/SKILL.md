@@ -230,7 +230,7 @@ chose the same kind of option twice or more, rejected
 the same kind of option twice or more, or expressed a strong
 reaction they connected to a longer-standing preference.
 Propose the entry at the end of the session, using the
-MEMORY.md proposal moment: "I'd also add this to Observed
+.agents/memory/MEMORY.md proposal moment: "I'd also add this to Observed
 Taste in DESIGN.md — [entry]. Should I write it?"
 
 **Never update DESIGN.md without confirmation in interactive mode.**

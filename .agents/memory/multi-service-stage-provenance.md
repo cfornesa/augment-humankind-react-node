@@ -28,8 +28,10 @@ The readiness gate protects the model *tier*, not the effort level: it runs on a
 frontier model regardless of how small the change looked, at whatever effort
 suits the merge's size.
 
-**How to apply:** load `.agents/skills/handoff-contract/SKILL.md` before any
-stage boundary is crossed. Where the orchestrating session stands in for an
+**How to apply:** read `.agents/skills/_shared/HANDOFF-CONTRACT.md` before any
+stage boundary is crossed. Invoke `issue-scoping`, `implementation-mechanical`,
+`implementation-complex`, `second-opinion-review`, `qa-self-review`, and
+`production-readiness` by their canonical names. Where the orchestrating session stands in for an
 unavailable rostered service, label the pass as a stand-in, record
 `Service: <orchestrator, standing in for X>`, keep the stages sequential rather
 than collapsed, and state the reduced independence in the QA evidence — never

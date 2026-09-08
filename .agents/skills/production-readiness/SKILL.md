@@ -5,26 +5,66 @@ description: Assess one project's complete backlog batch for local deployment, C
 
 # Production readiness
 
-Evaluate the whole selected project and its issue manifest, not only the latest commit or issue. This is an evidence assessment, not permission to broaden implementation scope.
+Evaluate the whole selected project and its issue manifest, not only the latest commit or issue. This is the production-readiness gate for this repository and an evidence assessment, not permission to broaden implementation scope. Use `docs/production-readiness-report.md`, `docs/replit-deployment-contract.md`, and the current `_docs/tasks.md` manifest where relevant; do not import Django-era paths or commands from the sibling repository.
 
-## Relationship to the per-issue gate
+## No-loop handoff rule
 
-This skill is the batch-level assessment across a whole project backlog. The
-per-issue merge verdict is
-[stage-readiness-gate](../stage-readiness-gate/SKILL.md) (Claude Pro, `Claude
-Opus 5` at Low effort), which this skill invokes or verifies per issue and never
-substitutes for. Neither may be downgraded to a cheap-tier model, regardless of
-how simple the batch looked (Rule 6).
+Run production-readiness only after the per-issue backlog-session
+transactions have been reconciled. Treat it as a read-only assessment of
+release evidence, not a second engineering pass. For each finding, choose one
+of these outcomes exactly once: `PASS`, `OPEN FOLLOW-UP`, `BLOCKED`, or
+`NON-ACTIONABLE`. Link an `OPEN FOLLOW-UP` to an existing/new criterion-ready
+issue and record its owner and next action; do not quietly send it back to an
+already closed child.
 
-Before assessing, load [handoff-contract](../handoff-contract/SKILL.md) and audit
-stage provenance across the batch: every crossed stage boundary carries a
-populated provenance record, every stage ran under its rostered service and model
-from `LOOP-AGENTS.md` Section 2 or has a recorded deviation with a reason, and
-every externally produced diff was independently re-derived by QA rather than
-accepted on self-report. An unrecorded service or model substitution is a
-readiness blocker, not a documentation gap. Where one session both implemented
-and verified an issue, state that reduced independence in the readiness result
-rather than reporting it as equivalent to a cross-service verification.
+Reopening is forbidden by default. Only explicit owner authorization naming
+the specific closed child permits reopening it. Otherwise, if the readiness
+finding concerns another route, a new fixture, deployment identity, or a
+broader parent judgment, keep the child terminal and create/link a new
+criterion-ready follow-up. Never use production-readiness to make a broad
+parent absorb unresolved child work.
+
+Readiness must respect scope-shifted completion. A functionally complete
+shared capability remains closed when its route/deployment/artifact evidence
+is explicitly owned by linked follow-up issues. Report that follow-up as
+`OPEN FOLLOW-UP` rather than reopening the child. Only explicit owner
+authorization naming that child permits reopening it.
+
+## Stage ownership and effort floor
+
+This skill is stage 5, the production-readiness gate in
+`LOOP-AGENTS.md` Section 2. See `.agents/skills/_shared/HANDOFF-CONTRACT.md`
+for the stage map and provenance rules.
+
+It is never delegated to another service or to a lesser Claude model: Opus 5
+is mandatory for this gate regardless of how small the batch looks. Effort is
+budget-constrained to `Low` by owner decision, matching
+`DISPATCH.md`. If Opus 5 itself is
+unavailable, Rule 6 applies — stop and say so rather than running the gate on
+a cheaper model.
+
+At reduced effort the gate's rigor comes from working the dimensions and
+outputs below item by item. Where the effort level cannot support a confident
+judgment, record `BLOCKED` or `OPEN FOLLOW-UP` with the exact missing
+evidence; never resolve an ambiguous readiness question by assumption.
+
+Provenance is part of the evidence under review, and external evidence is
+untrusted by default per the shared contract. Before assessing any dimension,
+confirm the `backlog-session` ledger records a stage owner for every stage of
+every processed issue, with substitutions flagged. Missing provenance is a
+`workflow/infrastructure-defect` finding, not a pass — a diff whose author is
+unknown cannot be assessed for the independence its stage assumed. A
+second-opinion review credited to an independent family but actually produced
+by the implementing model is a failed gate, as is a stage-4 verdict that
+accepted a reported test result without re-running it.
+
+## Scope gate
+
+Run this skill only after task distillation has produced a complete,
+criterion-ready manifest. Production-readiness review may classify failed or
+missing evidence and create/link follow-up backlog records, but it must not
+implement fixes or rewrite tests to satisfy the readiness result. A readiness
+failure remains open until the named issue is engineered and QA-reconciled.
 
 ## Readiness dimensions
 
@@ -33,27 +73,23 @@ Assess separately:
 - local web-app deployment;
 - approved-browser and CI verification;
 - intended functionality against the project backlog;
-- Replit app publication, when that scenario is in scope;
-- production readiness, when explicitly requested or required by session completion;
-- multi-service stage integrity: roster conformance, provenance completeness,
-  and independence of verification across the batch.
+- Replit publication, when that scenario is in scope;
+- production readiness, when explicitly requested or required by session completion.
 
 ## Procedure
 
-1. Load the complete issue manifest and reconcile it with `tasks.md`, GitHub, memory, open PRs, commits, and the current worktree.
+1. Load the complete issue manifest and reconcile it with `_docs/tasks.md`, GitHub, memory, open PRs, commits, and the current worktree.
 2. Apply the project discovery gate and identify missing backlog entries, duplicate issues, stale statuses, unresolved dependencies, and unverified acceptance criteria.
 3. Run the documented readiness checks appropriate to the project and record exact commands, environment, results, and limitations.
-   For this rewrite, the local deployment/readiness gate must include the
-   three root npm verification commands `npm run typecheck`, `npm run test`,
-   and `npm run build`. Each command must execute successfully from a clean,
-   dependency-installed checkout; a focused test or a user-operated terminal
-   session does not substitute for any of these requirements. The local
-   development smoke command `npm run dev` remains required when assessing
-   local web-app deployment, but is not counted among these three verification
-   commands.
 4. Classify each finding as completed, blocker, dependency-blocker, verification boundary, follow-up, or non-actionable context.
 5. Link each finding to the relevant issue and memory topic. Before creating a new issue or topic, check for an existing record.
 6. Reconcile all surfaces before exit: backlog, GitHub issue state/comments, PR state, commits, memory, and readiness report.
+
+For a parity/release assessment, never count a locally closed capability as
+deployed evidence. Compare the exact published asset/revision and every
+user-supplied target URL with the checkout under review. A mismatch is an open
+verification boundary for the affected route/artifact and for the parent
+release gate, even when local unit, browser, and build checks pass.
 
 ## Output
 
@@ -65,9 +101,7 @@ Return:
 - every failed gate or verification boundary;
 - exact next action for each blocker;
 - confirmation that no issue is silently omitted or duplicated;
-- a stage-integrity report: per issue, the service and model that owned each
-  stage, any deviation from the roster, whether a second opinion ran on
-  complex-logic diffs, and whether QA independently re-derived each externally
-  produced diff.
+- the routing audit: actual stage owner per stage, every substitution, and
+  confirmation that this gate itself ran on the rostered model tier.
 
 Do not call the project production-ready while any required issue or acceptance criterion is incomplete, unverified, or blocked. If tools or environments are unavailable, record the attempted command/tool, exact failure, impact, and next action rather than treating missing evidence as a pass.

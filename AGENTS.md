@@ -564,7 +564,7 @@ At session start, before any build work:
 
 1. Read `DECISIONS.md`. Surface any open REVIEW REQUIRED items. Wait for
    sign-off.
-2. Read `MEMORY.md`. Surface any PENDING CONFIRMATION entries. Wait for
+2. Read `.agents/memory/MEMORY.md`. Surface any PENDING CONFIRMATION entries. Wait for
    confirmation or rejection.
 3. Only then proceed.
 
@@ -592,30 +592,42 @@ Base skill set, shared by every adaptation:
 | `design-workflow` | `DESIGN.md` is empty, or a gallery needs Derived Identity or Observed Taste |
 | `socratic-depth` | Rule 1 fires; a question must be asked before a significant change |
 | `testing` | Before releasing any spec route or merging any branch |
-| `memory-files` | End of session; proposing `MEMORY.md` or `DECISIONS.md` updates |
+| `memory-files` | End of session; proposing `.agents/memory/MEMORY.md` or `DECISIONS.md` updates |
 
-Multi-service loop stages (`LOOP-AGENTS.md` Section 2 roster). Each is scoped to
-exactly one stage and never runs another stage's job:
+Loop skills adapted from `ai-dev-tools-zoomcamp-1` for this repository
+(`LOOP-AGENTS.md` Section 2 roster):
 
 | Skill | Load when |
 |---|---|
-| `handoff-contract` | Any stage boundary is crossed in the multi-service roster; loaded by every stage skill |
-| `stage-issue-scoping` | Loop stage 1 — an issue needs scoping or grooming before implementation |
-| `stage-implementation-mechanical` | Loop stage 2 — scoped issue routed as mechanical/boilerplate |
-| `stage-implementation-complex` | Loop stage 2 — scoped issue routed as auth, data layer, or schema/business-logic translation |
-| `stage-second-opinion` | Optional, before QA; required for complex-logic diffs when Mistral Vibe is available |
-| `stage-qa` | Loop stage 3 — a diff needs independent verification against acceptance criteria |
-| `stage-readiness-gate` | Loop stage 4 — per-issue go/no-go on merging, frontier-tier only |
+| `issue-scoping` | Stage 1 — turn brief context or one groomed item into one criterion-ready issue under `_docs/team/pm.md` |
+| `implementation-mechanical` | Stage 2a — implement mechanical/boilerplate work under `_docs/team/software-engineer.md` |
+| `implementation-complex` | Stage 2b — implement auth, data-layer, migration, schema, or translated business logic under `_docs/team/software-engineer.md` |
+| `second-opinion-review` | Stage 3 — independent review by a different model family, using the engineering handoff conventions |
+| `qa-self-review` | Stage 4 — independently verify one issue under `_docs/team/qa-engineer.md` |
 
 Backlog orchestration skills, which dispatch into the stage skills above:
 
 | Skill | Load when |
 |---|---|
 | `backlog-session` | Working through a project backlog and its GitHub issues end to end |
-| `task-distillation` | Discovering, deduplicating, and grooming actionable backlog work before a session |
-| `production-readiness` | Assessing a whole backlog batch for local deployment, CI/browser verification, and production readiness |
-| `session-completion` | Reconciling a completed backlog run, its memory, evidence, readiness, and handoff |
+| `task-distillation` | Turning brief context, review, failure, or readiness findings into a reconciled backlog under `_docs/team/pm.md` |
+| `production-readiness` | Stage 5 and batch readiness — frontier-tier evidence gate after QA and reconciliation |
+| `session-completion` | Stage 6 — batch reconciliation, rollup, and handoff |
 | `post-publishing` | The user confirms a republish or redeploy and verification must follow |
+
+Every loop stage is invokable by its skill name on the rostered service/model
+with brief user context. If a service lacks native skill invocation, direct it
+to the matching `.agents/skills/<name>/SKILL.md`; a separate oversized kickoff
+prompt is not required.
+`.agents/skills/_shared/HANDOFF-CONTRACT.md` owns the stage map, routing,
+provenance, handoff artifacts, and untrusted-input rules. `DISPATCH.md` is the
+concise routing index: skill, service, model, effort, function, and handoff.
+
+Backlog definition (`task-distillation`) and loop orchestration
+(`backlog-session`) may run on Claude Sonnet 5 at Medium effort, Codex GPT-5.6
+Luna at Medium reasoning, Antigravity Gemini 3.8 Flash, or Antigravity's Sonnet
+implementation. All are rostered owners for those functions; selecting one is
+not a substitution. Do not invent an effort level for either Antigravity route.
 
 Skills live at `.claude/skills/<name>/SKILL.md` with an identical mirror at
 `.agents/skills/<name>/SKILL.md`. Adaptations add skills on top of this set;
@@ -636,7 +648,7 @@ which survives; do not merge them silently or assume the shipped one wins.
 
 ## 10. Memory & Decision Files
 At the end of every session, propose (don't silently write) 1–3 entries for
-`MEMORY.md`, `DECISIONS.md`, and `CONSTRAINTS.md` — or, for Case E repos,
+`.agents/memory/MEMORY.md`, `DECISIONS.md`, and `CONSTRAINTS.md` — or, for Case E repos,
 follow the existing active/archive convention already in place rather than
 appending to the top-level file indefinitely.
 
@@ -645,12 +657,12 @@ appending to the top-level file indefinitely.
 | File | Written by | Read every session |
 |---|---|---|
 | `AGENTS.md` | Human only | Yes |
-| `MEMORY.md` | Agent (on confirmation) | Yes |
+| `.agents/memory/MEMORY.md` | Agent (on confirmation) | Yes |
 | `DECISIONS.md` | Agent | Yes |
 | `CONSTRAINTS.md` | Agent (on statement) | Yes |
 | `DESIGN.md` | Human + agent | Only when design work occurs |
 
-At the end of an interactive session, propose 1–3 `MEMORY.md` entries plus any
+At the end of an interactive session, propose 1–3 `.agents/memory/MEMORY.md` entries plus any
 `DESIGN.md` Observed Taste entries. Ask before writing either. If the proposal
 step is skipped, log it as an unresolved checkpoint in `DECISIONS.md`.
 
@@ -660,7 +672,7 @@ lives in `LOOP-AGENTS.md` Section 4 (or `GRAPH-AGENTS.md` Section 7), not here.
 ## 11. AGENTS.md Safeguard
 Never edit this file without explicit human instruction. Any change is
 proposed as a clearly marked diff, waits for approval, and is then logged in
-`DECISIONS.md` and summarized in `MEMORY.md`. A non-empty `AGENTS.md` is the
+`DECISIONS.md` and summarized in `.agents/memory/MEMORY.md`. A non-empty `AGENTS.md` is the
 standing instruction set — "populate", "update", or "fill in" applied to a
 non-empty `AGENTS.md` means propose an append, never a replacement.
 
@@ -687,4 +699,3 @@ For multi-service work, run `GRAPH-AGENTS.md` Section 8's graph-level eval in
 addition to this one, not instead of it.
 
 ## 13. Project Specific Rules
-

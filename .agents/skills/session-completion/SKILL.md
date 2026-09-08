@@ -10,22 +10,13 @@ This is a batch-level pass. It runs after backlog-session has processed every is
 ## Completion procedure
 
 1. Load the complete issue manifest and verify that every discovered issue has a terminal status: `completed`, `blocked`, `dependency-blocked`, or `handed-off`.
-2. Reconcile each issue against its GitHub state, `tasks.md` entry, commits, QA comment, memory links, blockers, decisions, lessons, constraints, and next action.
+2. Reconcile each issue against its GitHub state, `_docs/tasks.md` entry, commits, QA comment, memory links, blockers, decisions, lessons, constraints, and next action.
 3. Invoke [task-distillation](../task-distillation/SKILL.md) if new work, changed context, duplicate risk, or unresolved follow-up has appeared. Reuse existing issues and memory topics where applicable.
 4. Invoke [production-readiness](../production-readiness/SKILL.md) only when all required issues are complete or when the user explicitly requests a readiness assessment. If required items remain blocked, record readiness as blocked and do not imply production readiness.
-5. Audit multi-service stage integrity across the batch, per
-   [handoff-contract](../handoff-contract/SKILL.md): every crossed stage boundary
-   has a populated provenance record; every stage ran under its rostered service
-   and model (`LOOP-AGENTS.md` Section 2) or records a deviation and its reason;
-   `stage-second-opinion` ran on every complex-logic diff or its absence is
-   justified; QA independently re-derived every externally produced diff rather
-   than adopting its self-review; and the per-issue readiness gate ran under a
-   frontier-tier model. Record any issue where the orchestrating session stood in
-   for a rostered stage, and note the reduced independence rather than reporting
-   it as cross-service verification.
-6. Run or verify the final project-wide relevant checks. Separate local, approved-browser, CI, and production evidence; do not substitute one for another.
-7. Produce the batch rollup: discovered, completed, blocked, dependency-blocked, handed-off, and missing-terminal-status counts. Missing-terminal-status must be zero.
-8. Confirm the exact next action for every non-completed issue and identify the verification boundary that prevents completion.
+5. Run or verify the final project-wide relevant checks. Separate local, approved-browser, CI, and production evidence; do not substitute one for another.
+6. Produce the batch rollup: discovered, completed, blocked, dependency-blocked, handed-off, and missing-terminal-status counts. Missing-terminal-status must be zero.
+7. Confirm the exact next action for every non-completed issue and identify the verification boundary that prevents completion.
+8. Run a routing audit against `.agents/skills/_shared/HANDOFF-CONTRACT.md`: for every processed issue, confirm the ledger records the actual stage owner (`service / model / effort`) for all five stages — scoping, implementation, optional second-opinion review, QA, and the readiness gate — with every substitution for a rostered service flagged, and confirm no second-opinion stage was credited to the model that wrote the diff. Report stages whose owner was not recorded as an unresolved reconciliation gap; do not backfill provenance by inference. Confirm the readiness gate ran on Opus 5 — the one stage that never routes to another service or a lesser model, at the owner's budgeted effort.
 9. Run a follow-up audit: for every failed criterion, blocked command, or newly discovered defect, confirm its blocker class and that it is either covered by the current issue, linked to an existing/new issue, or explicitly classified as a non-actionable verification boundary. Record any issue-creation authorization gap and owner; no actionable work may remain only in the final narrative.
 
 ## PR and notification rule
@@ -43,7 +34,5 @@ Return a self-contained completion report containing:
 - readiness result, when run;
 - PR/issue state;
 - exact next action for every remaining item.
-- a stage-integrity and provenance audit, naming per issue the service and model
-  that owned each stage, every roster deviation, every orchestrator stand-in, and
-  every case where verification independence was reduced;
-- blocker triage and follow-up issue audit, including created, reused, pending-authorization, and non-actionable outcomes.
+- blocker triage and follow-up issue audit, including created, reused, pending-authorization, and non-actionable outcomes;
+- the routing audit: per-issue stage owners, flagged substitutions, unrecorded-provenance gaps, and the model/effort the readiness gate actually ran on.

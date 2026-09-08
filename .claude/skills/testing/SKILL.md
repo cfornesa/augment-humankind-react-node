@@ -1,7 +1,6 @@
 ---
 name: testing
 description: Test scope, trigger conditions, external integration tests, and pre-merge checklist for IndieWeb spec routes.
-trigger: Before releasing any spec route or merging any branch.
 ---
 
 # Testing
@@ -43,4 +42,4 @@ Run these against the corresponding spec routes before any release:
 - [ ] No new vendor dependency without `docs/dependencies.md` entry
 - [ ] No active constraint in CONSTRAINTS.md violated
 - [ ] DECISIONS.md updated with any autobuild-mode choices this session
-- [ ] Corrections and confirmed preferences recorded in MEMORY.md
+- [ ] Corrections and confirmed preferences recorded in `.agents/memory/MEMORY.md`
