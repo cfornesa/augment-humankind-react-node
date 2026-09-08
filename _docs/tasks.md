@@ -1,5 +1,33 @@
 # Augment Humankind Rewrite Task Map
 
+## Full open-backlog QA sweep — 2026-09-08
+
+Ran `qa-self-review` against every open issue in the repository in one
+session, using a shared disposable local PostgreSQL database and real browser
+verification (not just source review) for every leaf issue. This is QA
+evidence only — see "Next action" per issue below for what remains before any
+of the FAILs can close. Not a reconciliation of terminal status.
+
+| Issue | Verdict | Key finding |
+|---|---|---|
+| [#82](https://github.com/cfornesa/augment-humankind-react-node/issues/82) | `PASS` | Migration splitter fix (`c12f57f`) verified: exact repro succeeds, idempotent replay, 4 adversarial comment/quote cases traced correct, full `npm run check` green. |
+| [#74](https://github.com/cfornesa/augment-humankind-react-node/issues/74) | **FAIL** | Severe, currently-live defect: `runPieceCode()` runs piece JS via `new Function()`, so standard global-mode `function setup(){}`/`function draw(){}` p5 code never attaches to `window`; `bootP5()` only handles instance mode (`window.sketch`), so **no p5 piece using the standard authoring convention can ever render** — confirmed live and confirmed byte-identical between this checkout and the deployed `piece-runtime.js`. |
+| [#72](https://github.com/cfornesa/augment-humankind-react-node/issues/72) | **FAIL** | Section order and excerpt-bounding both correctly match `legacy/public/app/views/portfolio/gallery.php`. Missing-thumbnail case has no placeholder (PHP always renders `.collection-thumb-placeholder`; React renders nothing), breaking the "stable thumbnail geometry" criterion. |
+| [#73](https://github.com/cfornesa/augment-humankind-react-node/issues/73) | **FAIL** | Return-navigation link renders *after* the `<h1>` title on both exhibit and collection detail routes — inverted from `legacy/.../exhibit.php`'s explicit `work-back` (before) → `work-title` (after) order and from this issue's own stated criterion. Media-before-text ordering is otherwise correct. |
+| [#75](https://github.com/cfornesa/augment-humankind-react-node/issues/75) | **FAIL** | `/immersive/pieces/:id` and `/embed/pieces/:id` both leak a "Site content"/"Published pages" catch-all block alongside the runtime. Root cause: the catch-all's route-exclusion guard in `apps/web/src/main.tsx` omits the runtime/isolated-route flags. |
+| [#76](https://github.com/cfornesa/augment-humankind-react-node/issues/76) | **FAIL** | Two defects: (a) `/immersive/collections/:slug` is broken outright for native/exhibit collections — queries `/api/collections/:slug` (platform collections only) instead of `/api/exhibit-collections/:slug`, confirmed via a live `404`; (b) `/immersive/exhibits/:slug` shares #75's "Site content" leak. |
+| [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | `PASS` (partial) | Single visitor theme icon (no pills) and footer structure both verified correct against PHP. Full color/token-level and "artwork-card link tokens" comparison not done this pass — narrower certification than full visual parity. |
+| [#77](https://github.com/cfornesa/augment-humankind-react-node/issues/77) | `PASS` | Rightmost account menu, session-aware photo fallback, Profile/Account settings/Sign out actions, and correct anonymous-state fallback (`Sign in to your account`) all verified live. Was merged with no prior QA comment (reconciliation gap from earlier grooming) — this closes that gap. |
+| [#65](https://github.com/cfornesa/augment-humankind-react-node/issues/65), [#69](https://github.com/cfornesa/augment-humankind-react-node/issues/69), [#70](https://github.com/cfornesa/augment-humankind-react-node/issues/70), [#71](https://github.com/cfornesa/augment-humankind-react-node/issues/71) | N/A | Pure tracking issues, no acceptance criteria of their own; noted on each that they close only after their children terminal-close. |
+
+Five real, reproducible, source-traced defects (#72, #73, #74, #75, #76) are
+now returned to implementation, each with an exact root cause and file/line
+pointer in its own QA comment — not vague findings. #74 in particular affects
+every existing p5-engine piece in the live database and should be treated as
+the highest priority of this batch. #66 and #77 are ready for closure; #82
+was already reconciled separately (see below). No issue in the open backlog
+was skipped or left unQA'd.
+
 ## Authenticated authoring-loop task distillation — 2026-09-08 (CLOSED 2026-09-08)
 
 The complete authenticated artwork authoring loop (row 8 of the prior
