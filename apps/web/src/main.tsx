@@ -1966,14 +1966,39 @@ function AdminPieceForm({
         setMessage('Error accepting proposal.');
       }
     } else {
-      setDraft((cur) => ({
-        ...cur,
-        htmlCode: proposal.htmlCode,
-        cssCode: proposal.cssCode,
-        generatedCode: proposal.generatedCode,
-      }));
-      setProposal(null);
-      setMessage('Proposal code applied to new artwork. Save artwork to persist.');
+      // No piece exists yet: approval must atomically create the artwork
+      // rather than merely staging code for a separate, unprotected save.
+      try {
+        const response = await fetch('/api/admin/pieces/create', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            title: draft.title,
+            prompt: proposal.prompt || draft.prompt || agentInstruction || null,
+            engine: draft.engine,
+            status: draft.status,
+            description: draft.description || null,
+            thumbnailUrl: draft.thumbnailUrl || null,
+            sortOrder: draft.sortOrder,
+            commentsEnabled: draft.commentsEnabled,
+            htmlCode: proposal.htmlCode,
+            cssCode: proposal.cssCode,
+            generatedCode: proposal.generatedCode,
+            mediaRefs: draft.mediaIds.map((mediaFileId, sortOrder) => ({ mediaFileId, intentText: null, sortOrder })),
+          }),
+        });
+        if (!response.ok) {
+          const body = (await response.json()) as { error?: string };
+          setMessage(`Could not create artwork from the approved proposal (${body.error || response.status}).`);
+          return;
+        }
+        setProposal(null);
+        setMessage('Proposal approved and artwork created atomically. Select it from the Artwork list to continue editing.');
+        onSaved();
+      } catch {
+        setMessage('Error creating artwork from the approved proposal.');
+      }
     }
   }
 
@@ -2472,20 +2497,28 @@ function AdminPiecesView() {
     void load();
   }, [load]);
 
-  useEffect(() => {
-    setLoadedVersionId(null);
+  const loadVersions = useCallback(async () => {
     if (!selectedId || !csrfToken) {
       setVersions([]);
       return;
     }
-    void fetch(`/api/admin/pieces/${selectedId}/versions`, {
-      headers: { accept: 'application/json', 'x-csrf-token': csrfToken },
-      credentials: 'same-origin',
-    })
-      .then(async (response) => (response.ok ? (response.json() as Promise<{ versions: AdminPieceVersion[] }>) : Promise.reject(new Error('version_history_unavailable'))))
-      .then((body) => setVersions(body.versions))
-      .catch(() => setVersions([]));
+    try {
+      const response = await fetch(`/api/admin/pieces/${selectedId}/versions`, {
+        headers: { accept: 'application/json', 'x-csrf-token': csrfToken },
+        credentials: 'same-origin',
+      });
+      if (!response.ok) throw new Error('version_history_unavailable');
+      const body = (await response.json()) as { versions: AdminPieceVersion[] };
+      setVersions(body.versions);
+    } catch {
+      setVersions([]);
+    }
   }, [selectedId, csrfToken]);
+
+  useEffect(() => {
+    setLoadedVersionId(null);
+    void loadVersions();
+  }, [loadVersions]);
 
   async function remove(id: number) {
     if (!csrfToken || !window.confirm('Move this artwork to trash?')) return;
@@ -2500,6 +2533,28 @@ function AdminPiecesView() {
       return;
     }
     await load();
+  }
+
+  async function restoreVersion(pieceId: number, versionId: number) {
+    if (!csrfToken || !window.confirm('Restore this version as the current version?')) return;
+    const response = await fetch(`/api/admin/pieces/${pieceId}/versions/${versionId}/set-current`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+      credentials: 'same-origin',
+      body: '{}',
+    });
+    if (response.status === 409) {
+      const body = (await response.json()) as { error?: string };
+      setMessage(body.error === 'draft_attempt' ? 'A draft attempt cannot be restored directly; load it into the editor and save instead.' : 'This version is already current.');
+      return;
+    }
+    if (!response.ok) {
+      setMessage('This version could not be restored.');
+      return;
+    }
+    setMessage('Version restored as current.');
+    setLoadedVersionId(null);
+    await Promise.all([load(), loadVersions()]);
   }
 
   if (message) {
@@ -2566,13 +2621,24 @@ function AdminPiecesView() {
                           {version.isDraftAttempt && <span className="badge">draft attempt</span>}
                           {version.notes && <p>{version.notes}</p>}
                         </div>
-                        <button
-                          className="text-button"
-                          type="button"
-                          onClick={() => setLoadedVersionId(version.id)}
-                        >
-                          Load into editor
-                        </button>
+                        <span style={{ display: 'flex', gap: '0.5rem' }}>
+                          <button
+                            className="text-button"
+                            type="button"
+                            onClick={() => setLoadedVersionId(version.id)}
+                          >
+                            Load into editor
+                          </button>
+                          {!version.isDraftAttempt && (
+                            <button
+                              className="text-button"
+                              type="button"
+                              onClick={() => void restoreVersion(selected.id, version.id)}
+                            >
+                              Restore this version
+                            </button>
+                          )}
+                        </span>
                       </li>
                     ))}
                   </ul>

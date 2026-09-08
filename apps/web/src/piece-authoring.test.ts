@@ -62,3 +62,30 @@ test('acceptance records the prompt actually used to generate the proposal, not 
   assert.match(source, /structuredSpec: \{[\s\S]*?\},\s*\n\s*prompt: agentInstruction,\s*\n\s*\}\);/u);
   assert.match(source, /prompt: proposal\.prompt \|\| draft\.prompt \|\| agentInstruction \|\| 'Agentic edit',/u);
 });
+
+function acceptProposalBody(): string {
+  const start = source.indexOf('async function acceptProposal()');
+  assert.notEqual(start, -1, 'acceptProposal not found');
+  return source.slice(start, source.indexOf('\n  async function rejectProposal', start));
+}
+
+test('approving a proposal for a not-yet-created piece atomically creates the artwork instead of only staging local state', () => {
+  const accept = acceptProposalBody();
+  const elseBranch = accept.slice(accept.indexOf('} else {'));
+  assert.match(elseBranch, /fetch\('\/api\/admin\/pieces\/create',/u, 'approval for a new piece must persist it, not merely fill in form state');
+  assert.match(elseBranch, /htmlCode: proposal\.htmlCode,/u);
+  assert.match(elseBranch, /cssCode: proposal\.cssCode,/u);
+  assert.match(elseBranch, /generatedCode: proposal\.generatedCode,/u);
+  assert.match(elseBranch, /onSaved\(\);/u);
+  assert.doesNotMatch(elseBranch, /Save artwork to persist/u, 'approval must not require a second unprotected manual save to persist');
+});
+
+test('version history exposes an explicit restore action wired to the atomic set-current route', () => {
+  assert.match(source, /async function restoreVersion\(pieceId: number, versionId: number\)/u);
+  assert.match(source, /fetch\(`\/api\/admin\/pieces\/\$\{pieceId\}\/versions\/\$\{versionId\}\/set-current`,/u);
+  const confirmIndex = source.indexOf('Restore this version');
+  const buttonLabelIndex = source.indexOf('Restore this version', confirmIndex + 1);
+  assert.notEqual(buttonLabelIndex, -1, 'restore button label not found in the version history list');
+  const restoreButton = source.slice(buttonLabelIndex - 400, buttonLabelIndex + 40);
+  assert.match(restoreButton, /!version\.isDraftAttempt/u, 'restore action should not be offered for private draft attempts');
+});
