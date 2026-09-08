@@ -86,6 +86,64 @@ function ThemeControl({ value, onChange }: { value: ThemePreference; onChange: (
   return <button className="theme-toggle" id="theme-toggle" type="button" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle}><svg className="theme-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><title>{isDark ? 'Light mode' : 'Dark mode'}</title>{isDark ? <path d="M12 3v2m0 14v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M3 12h2m14 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" /> : <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />}</svg></button>;
 }
 
+type AccountSession = { authenticated: boolean; user: { id: string; name: string | null; username: string | null; role: string } | null };
+
+// Public header account surface. Session state comes from the anonymous-safe
+// session endpoint; the profile photo is fetched only for authenticated
+// visitors through the existing profile-settings boundary and rendered only
+// when it resolves to a safe same-origin image.
+function AccountControl() {
+  const [session, setSession] = useState<AccountSession | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void getJson<AccountSession>('/api/auth/session').then((body) => {
+      if (cancelled) return;
+      setSession(body);
+      if (body.authenticated) {
+        void getJson<{ profile: { image: string | null } }>('/api/auth/profile-settings').then((profile) => { if (!cancelled) setPhotoUrl(safeImageUrl(profile.profile?.image || null)); }).catch(() => { /* icon fallback remains */ });
+      }
+    }).catch(() => { /* anonymous header affordance remains */ });
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent) => { if (!containerRef.current?.contains(event.target as Node)) setOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', escape); };
+  }, [open]);
+  async function signOut() {
+    try {
+      const csrfToken = await getAdminCsrf();
+      const response = await fetch('/api/auth/logout', { method: 'POST', headers: { 'x-csrf-token': csrfToken }, credentials: 'same-origin', body: '{}' });
+      if (response.ok) { window.location.href = '/'; return; }
+    } catch { /* keep the menu open with a truthful state */ }
+    setOpen(false);
+  }
+  const account = session?.user || null;
+  const displayName = account?.name || account?.username || 'your account';
+  return <div className="account-control" ref={containerRef}>
+    {session === null ? null : session.authenticated && account ? (
+      <>
+        <button className="account-toggle" type="button" aria-expanded={open} aria-haspopup="menu" aria-label={`Account menu for ${displayName}`} onClick={() => setOpen((current) => !current)}>
+          {photoUrl ? <img className="account-photo" src={photoUrl} alt="" /> : <PieceToolbarIcon name="user" />}
+        </button>
+        {open && <div className="account-menu" role="menu" aria-label="Account actions">
+          <a role="menuitem" href={account.username ? `/user/${encodeURIComponent(account.username)}` : '/user/settings'}>Profile</a>
+          <a role="menuitem" href="/user/settings">Account settings</a>
+          <button role="menuitem" type="button" onClick={() => void signOut()}>Sign out</button>
+        </div>}
+      </>
+    ) : (
+      <a className="account-toggle" href="/login" aria-label="Sign in to your account">Sign in</a>
+    )}
+  </div>;
+}
+
 function themeRuntimeDocument(runtime: { css: string; js: string; html: string }, theme: string): string {
   const css = runtime.css.replace(/<\/style/giu, '<\\/style');
   const js = runtime.js.replace(/<\/script/giu, '<\\/script');
@@ -173,7 +231,7 @@ function RuntimePieceView({ render, immersive = false, isolatedRoute = false, co
   return <RuntimePieceFrame key={`${render.id}-${render.versionNumber}`} render={render} immersive={immersive} isolatedRoute={isolatedRoute} context={context} soundAvailable={soundAvailable} />;
 }
 
-function PieceToolbarIcon({ name }: { name: 'screenshot' | 'download' | 'fullscreen' | 'sound-off' | 'sound-on' | 'chevron-down' | 'hand' | 'camera' | 'microphone' | 'motion' | 'exit' }) {
+function PieceToolbarIcon({ name }: { name: 'screenshot' | 'download' | 'fullscreen' | 'sound-off' | 'sound-on' | 'chevron-down' | 'hand' | 'camera' | 'microphone' | 'motion' | 'exit' | 'user' }) {
   const common = { viewBox: '0 0 24 24', width: 19, height: 19, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
   if (name === 'screenshot') return <svg {...common} fill="currentColor" stroke="none"><path d="M9 4.5 7.8 6H5.5A2.5 2.5 0 0 0 3 8.5v9A2.5 2.5 0 0 0 5.5 20h13a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 18.5 6h-2.3L15 4.5H9Zm3 4a4.75 4.75 0 1 1 0 9.5 4.75 4.75 0 1 1 0-9.5Zm0 1.75a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" /></svg>;
   if (name === 'download') return <svg {...common}><path d="M12 3v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>;
@@ -185,6 +243,7 @@ function PieceToolbarIcon({ name }: { name: 'screenshot' | 'download' | 'fullscr
   if (name === 'microphone') return <svg {...common}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>;
   if (name === 'motion') return <svg {...common}><circle cx="12" cy="12" r="8" /><path d="m12 7.5 2.4 5.2-2.4 3.8-2.4-3.8z" /></svg>;
   if (name === 'exit') return <svg {...common} strokeWidth={2}><path d="M19 12H5" /><path d="m11 6-6 6 6 6" /></svg>;
+  if (name === 'user') return <svg {...common}><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>;
   return <svg {...common} width={12} height={12} strokeWidth={2.4}><path d="m6 9 6 6 6-6" /></svg>;
 }
 
@@ -3329,6 +3388,7 @@ function App() {
           ))}
           {!hasBlogNavigation && <a href="/blog">Blog</a>}
         </nav>
+        <AccountControl />
         <ThemeControl value={visitorThemeMode} onChange={updateVisitorTheme} />
       </header>}
       <main id="main-content">

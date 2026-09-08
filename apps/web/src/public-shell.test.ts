@@ -25,3 +25,15 @@ test('public gallery card links use the PHP artwork-card treatment instead of br
   assert.match(styles, /\.page-list \.page-card a \{ color: inherit; font-weight: 400; text-decoration: none; \}/u);
   assert.match(styles, /\.page-list \.page-card a:hover, \.page-list \.page-card a:focus-visible \{ text-decoration: underline;/u);
 });
+
+test('the public header exposes Account as the rightmost control with session-aware actions', () => {
+  assert.match(source, /<AccountControl \/>\s*\n?\s*<ThemeControl value=\{visitorThemeMode\}/u);
+  assert.match(source, /getJson<AccountSession>\('\/api\/auth\/session'\)/u);
+  assert.match(source, /getJson<\{ profile: \{ image: string \| null \} \}>\('\/api\/auth\/profile-settings'\)/u);
+  assert.match(source, /fetch\('\/api\/auth\/logout', \{ method: 'POST', headers: \{ 'x-csrf-token': csrfToken \}/u);
+  assert.match(source, /aria-label=\{`Account menu for \$\{displayName\}`\}/u);
+  assert.match(source, /aria-label="Sign in to your account"/u);
+  assert.match(source, /photoUrl \? <img className="account-photo" src=\{photoUrl\} alt="" \/> : <PieceToolbarIcon name="user" \/>/u);
+  assert.match(source, /setPhotoUrl\(safeImageUrl\(profile\.profile\?\.image \|\| null\)\)/u);
+  assert.match(styles, /\.account-menu \{[^}]*position: absolute; right: 0;/u);
+});
