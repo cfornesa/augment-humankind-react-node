@@ -6,7 +6,17 @@ import { test } from 'node:test';
 const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
 test('root dev command loads the repository env file before spawning services', () => {
-  assert.equal(packageJson.scripts.dev, 'node --env-file=.env scripts/dev.mjs');
+  assert.equal(packageJson.scripts.dev, 'node --env-file-if-exists=.env scripts/dev.mjs');
+});
+
+test('root dev command tolerates a missing env file so CI smoke checks can start', () => {
+  const result = spawnSync(process.execPath, [
+    '--env-file-if-exists=/tmp/augment-humankind-env-file-that-does-not-exist',
+    '--eval',
+    'process.stdout.write("started")',
+  ], { encoding: 'utf8' });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'started');
 });
 
 test('Node env-file preserves explicit process values and does not print env contents', () => {

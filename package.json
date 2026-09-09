@@ -6,7 +6,7 @@
     "apps/api"
   ],
   "scripts": {
-    "dev": "node --env-file=.env scripts/dev.mjs",
+    "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
     "start": "node scripts/start.mjs",
     "dev:verify": "node scripts/verify-dev.mjs",
     "replit:verify": "npm run build && node scripts/verify-replit.mjs",
