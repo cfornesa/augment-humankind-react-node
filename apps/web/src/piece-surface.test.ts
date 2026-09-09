@@ -23,12 +23,59 @@ test('piece runtime does not add a duplicate visible heading', () => {
   assert.match(styles, /\.piece-detail-heading \{ font-size:/);
 });
 
-test('piece detail keeps only non-duplicative outer actions and places versions below context', () => {
+test('piece detail renders one below-stage Embed action and places Versions after current-version context', () => {
+  const pieceRouteStart = source.indexOf('if (pieceRoute)');
+  const pieceDetailBranch = source.slice(pieceRouteStart, source.indexOf('return (', pieceRouteStart));
   const surfaceActions = source.slice(source.indexOf('function SurfaceActions'), source.indexOf('function ProgressiveGrid'));
-  assert.match(surfaceActions, /kind !== 'piece' && <a className="button secondary-button" href=\{path\}/);
-  assert.match(surfaceActions, /kind !== 'piece' && <button className="button secondary-button" type="button" onClick=\{\(\) => void share\(\)\}/);
-  assert.match(surfaceActions, /<PublicPieceVersions pieceId=\{Number\(slugOrId\)\} currentVersionNumber=\{null\} \/>/);
-  assert.match(styles, /\.piece-detail > \.surface-actions > \.piece-versions \{ order: 6\.5; \}/);
+  const pieceEmbedBranch = surfaceActions.slice(surfaceActions.indexOf("if (kind === 'piece')"), surfaceActions.indexOf('return <><div className="surface-actions"'));
+  assert.match(pieceDetailBranch, /<RuntimePieceView render=\{render\}/);
+  assert.match(pieceDetailBranch, /<SurfaceActions title=\{piece\.title \|\| 'Art piece'\} kind="piece" slugOrId=\{piece\.id\} \/>/);
+  assert.match(pieceDetailBranch, /<PublicPieceVersions pieceId=\{piece\.id\} currentVersionNumber=\{piece\.currentVersion\?\.versionNumber \|\| null\} \/>/);
+  assert.match(pieceEmbedBranch, /aria-label="Embed"/);
+  assert.doesNotMatch(pieceEmbedBranch, /Copy embed/);
+  assert.match(styles, /\.piece-detail > \.runtime-piece \{ order: 3; \}/);
+  assert.match(styles, /\.piece-detail > \.surface-actions \{ order: 4; \}/);
+  assert.match(styles, /\.piece-detail > \.piece-versions \{ order: 7; \}/);
+});
+
+test('ordinary piece detail exposes exactly one accessible Embed copy control', () => {
+  const pieceRouteStart = source.indexOf('if (pieceRoute)');
+  const pieceDetailBranch = source.slice(pieceRouteStart, source.indexOf('return (', pieceRouteStart));
+  const surfaceActions = source.slice(source.indexOf('function SurfaceActions'), source.indexOf('function ProgressiveGrid'));
+  const pieceEmbedBranch = surfaceActions.slice(surfaceActions.indexOf("if (kind === 'piece')"), surfaceActions.indexOf('return <><div className="surface-actions"'));
+  const surfaceActionsCalls = [...pieceDetailBranch.matchAll(/<SurfaceActions[^>]*kind="piece"/g)];
+  assert.strictEqual(surfaceActionsCalls.length, 1, 'Expected exactly one SurfaceActions call for piece in the detail branch');
+  assert.match(pieceEmbedBranch, /aria-label="Embed"/);
+  assert.doesNotMatch(pieceEmbedBranch, /Copy embed/);
+  assert.doesNotMatch(pieceDetailBranch, /Copy embed/);
+});
+
+test('ordinary piece detail renders stage, embed, context, then Versions last', () => {
+  const pieceRouteStart = source.indexOf('if (pieceRoute)');
+  const pieceDetailBranch = source.slice(pieceRouteStart, source.indexOf('return (', pieceRouteStart));
+  const stageIndex = pieceDetailBranch.indexOf('<RuntimePieceView render={render}');
+  const embedIndex = pieceDetailBranch.indexOf('<SurfaceActions title={piece.title || \'Art piece\'} kind="piece"');
+  const contextIndex = pieceDetailBranch.indexOf('<section className="piece-context"');
+  const versionsIndex = pieceDetailBranch.indexOf('<PublicPieceVersions pieceId={piece.id}');
+  assert(stageIndex > -1 && embedIndex > stageIndex, 'Stage must render before Embed');
+  assert(embedIndex > -1 && contextIndex > embedIndex, 'Embed must render before current-version context');
+  assert(contextIndex > -1 && versionsIndex > contextIndex, 'Current-version context must render before Versions');
+});
+
+test('Embed snippet targets the PHP-compatible iframe URL with safe title and permissions', () => {
+  const surfaceActions = source.slice(source.indexOf('function SurfaceActions'), source.indexOf('function ProgressiveGrid'));
+  assert.match(surfaceActions, /const embedPath = kind === 'piece' \? `\/embed\/pieces\/\$\{slugOrId\}`/);
+  assert.match(surfaceActions, /escapeHtmlAttribute\(title\)/);
+  assert.match(surfaceActions, /title="\$\{safeTitle\}"/);
+  assert.match(surfaceActions, /loading="lazy"/);
+  assert.match(surfaceActions, /allow="fullscreen; camera; microphone"/);
+  assert.doesNotMatch(surfaceActions, /title="\$\{title\}"/);
+});
+
+test('ordinary piece detail does not render an outer Download complete piece control', () => {
+  const pieceRouteStart = source.indexOf('if (pieceRoute)');
+  const pieceDetailBranch = source.slice(pieceRouteStart, source.indexOf('return (', pieceRouteStart));
+  assert.doesNotMatch(pieceDetailBranch, /Download complete piece/);
 });
 
 test('global-mode p5 declarations reach the runtime global scope and boot in p5 global mode', () => {
@@ -40,7 +87,7 @@ test('global-mode p5 declarations reach the runtime global scope and boot in p5 
 
 test('isolated piece routes are stage-only without site chrome or a details footer', () => {  const frame = source.slice(source.indexOf('function RuntimePieceFrame'), source.indexOf('function RuntimeCollectionView'));
   assert.doesNotMatch(frame, /runtime-piece-footer/u);
-  assert.match(frame, /\{!isolatedRoute && <a className="button" href=\{`\/pieces\/\$\{render\.id\}`\}>View piece details<\/a>\}/u);
+  assert.match(frame, /\{isolatedRoute && <a className="button" href=\{`\/pieces\/\$\{render\.id\}`\}>View piece details<\/a>\}/u);
   assert.doesNotMatch(frame, /Optional device access|Optional immersive controls/u);
   assert.match(source, /immersive=\{requestedPath\.startsWith\('\/immersive\/'\)\} isolatedRoute/u);
 });
@@ -51,6 +98,6 @@ test('immersive routes keep compact in-stage camera, microphone, motion, and exi
   assert.match(controlsSource, /aria-label=\{device === 'microphone' \? 'Stop microphone access' : 'Enable microphone'\}/u);
   assert.match(controlsSource, /aria-label="Enable device orientation" title="Enable device orientation"/u);
   assert.match(controlsSource, /aria-label="Exit immersive view" title="Exit immersive view"/u);
-  assert.match(source, /returnToParam\.startsWith\('\/'\) && !returnToParam\.startsWith\('\/\/'\) \? returnToParam : `\/pieces\/\$\{render\.id\}`/u);
+  assert.match(source, new RegExp("returnToParam\\.startsWith\\('/'\\) && !returnToParam\\.startsWith\\('//'\\) \\? returnToParam : `/pieces/\\$\\{render\\.id\\}`"));
   assert.doesNotMatch(source, /function ImmersiveDeviceControls|function ImmersiveInteractionControls/u);
 });

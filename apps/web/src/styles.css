@@ -46,16 +46,17 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .piece-download-menu a { align-items: center; color: var(--color-foreground); display: flex; gap: .5rem; padding: .45rem .55rem; text-decoration: none; }
 .piece-download-menu a:hover, .piece-download-menu a:focus-visible { background: var(--color-secondary); }
 .piece-detail { display: flex; flex-direction: column; }
-.piece-detail > .page-kind { order: 2; }
+.piece-detail > .page-kind { order: 1; }
+.piece-detail > p:not(.page-kind):not(.section-content) { order: 2; }
 .piece-detail > .runtime-piece { order: 3; }
 .piece-detail > .surface-actions { order: 4; }
-.piece-detail > .surface-actions { display: contents; }
-.piece-detail > .surface-actions > .surface-actions { order: 4; }
-.piece-detail > .surface-actions > .embed-code-panel { order: 4.5; }
-.piece-detail > .surface-actions > .piece-versions { order: 6.5; }
 .piece-detail > .piece-context { order: 5; }
 .piece-detail > .section-content { order: 6; }
-.piece-detail > .button, .piece-detail > .comments { order: 7; }
+.piece-detail > .piece-versions { order: 7; }
+.piece-detail > .comments { order: 8; }
+.piece-embed-actions { align-items: center; margin: 1rem 0; }
+.piece-embed-button { align-items: center; display: inline-flex; gap: .5rem; }
+.piece-embed-button svg { flex-shrink: 0; height: 14px; width: 14px; }
 .piece-detail-heading { font-size: clamp(2.75rem, 7vw, 5.5rem) !important; line-height: 1; }
 .runtime-piece { min-height: 100vh; background: #111; color: #fff; padding: 0; }
 .runtime-piece-frame { display: block; width: 100%; height: calc(100vh - 3rem); min-height: 24rem; border: 0; background: #000; }
