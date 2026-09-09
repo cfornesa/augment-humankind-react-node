@@ -32,8 +32,21 @@ test('the public header exposes Account as the rightmost control with session-aw
   assert.match(source, /getJson<\{ profile: \{ image: string \| null \} \}>\('\/api\/auth\/profile-settings'\)/u);
   assert.match(source, /fetch\('\/api\/auth\/logout', \{ method: 'POST', headers: \{ 'x-csrf-token': csrfToken \}/u);
   assert.match(source, /aria-label=\{`Account menu for \$\{displayName\}`\}/u);
-  assert.match(source, /aria-label="Sign in to your account"/u);
+  assert.match(source, /aria-label="Open sign-in menu"/u);
   assert.match(source, /photoUrl \? <img className="account-photo" src=\{photoUrl\} alt="" \/> : <PieceToolbarIcon name="user" \/>/u);
   assert.match(source, /setPhotoUrl\(safeImageUrl\(profile\.profile\?\.image \|\| null\)\)/u);
   assert.match(styles, /\.account-menu \{[^}]*position: absolute; right: 0;/u);
+});
+
+test('anonymous account menu is the PHP-style icon trigger with a single sign-in choice', () => {
+  assert.doesNotMatch(source, /<a className="account-toggle"[^>]*href="\/login"[^>]*>Sign in<\/a>/u);
+  assert.match(source, /<button className="account-toggle"[^>]*aria-label="Open sign-in menu"/u);
+  assert.match(source, /<div className="account-menu" role="menu" aria-label="Sign-in choices">/u);
+  assert.match(source, /<a role="menuitem" href="\/login">Sign in<\/a>/u);
+});
+
+test('account affordance keeps visible keyboard focus and stays rightmost at desktop widths', () => {
+  assert.match(styles, /\.account-control \{[^}]*flex-shrink: 0;/u);
+  assert.match(styles, /\.site-header \{[^}]*flex-wrap: nowrap;/u);
+  assert.match(styles, /\.account-toggle:focus-visible \{[^}]*outline:/u);
 });

@@ -139,7 +139,14 @@ function AccountControl() {
         </div>}
       </>
     ) : (
-      <a className="account-toggle" href="/login" aria-label="Sign in to your account">Sign in</a>
+      <>
+        <button className="account-toggle" type="button" aria-expanded={open} aria-haspopup="menu" aria-label="Open sign-in menu" onClick={() => setOpen((current) => !current)}>
+          <PieceToolbarIcon name="user" />
+        </button>
+        {open && <div className="account-menu" role="menu" aria-label="Sign-in choices">
+          <a role="menuitem" href="/login">Sign in</a>
+        </div>}
+      </>
     )}
   </div>;
 }
@@ -3671,14 +3678,14 @@ function App() {
             <a className="button" href="/">Return home</a>
           </section>
         )}
-        {!state.loading && !state.error && !isNotFound && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminSiteSettingsRoute && !isAdminNavigationRoute && !isAdminUserProfilesRoute && !isAdminAiSettingsRoute && !isAdminPlatformConnectionsRoute && !isAdminCommentsRoute && !isAdminPagesRoute && !isAdminPostsRoute && !isAdminMediaRoute && !isAdminFormsRoute && !isAdminPiecesRoute && !isAdminCategoriesRoute && !isAdminTrashRoute && !isAdminFeedSourcesRoute && !isAdminFeedImportsRoute && !isAdminExhibitsRoute && !isAdminExhibitCollectionsRoute && !isAdminPlatformCollectionsRoute && (
-          <section className="content-panel" aria-labelledby="pages-heading">
-            <div className="section-heading"><p className="eyebrow">Published pages</p><h2 id="pages-heading">Site content</h2></div>
-            {currentPage ? <article className="page-detail"><p className="page-kind">{currentPage.navLabel || currentPage.systemKey || 'Page'}</p><h2>{currentPage.title}</h2>{currentPage.description && <p>{currentPage.description}</p>}{currentPage.sections.length === 0 ? <p className="empty-state">This page has no published sections yet.</p> : <ManagedPageSections sections={currentPage.sections} />}<a href="/">Back to all pages</a></article> : state.pages.length === 0 ? <p className="empty-state">No published pages are available yet.</p> : (
-              <div className="page-list">
-                {state.pages.map((page) => <article className="page-card" key={page.id}><p className="page-kind">{page.navLabel || page.systemKey || 'Page'}</p><h3><a href={page.url}>{page.title}</a></h3>{page.description && <p>{page.description}</p>}</article>)}
-              </div>
-            )}
+        {!state.loading && !state.error && currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminRoute && (
+          <section className="content-panel page-content-panel" aria-labelledby="page-content-title">
+            <article className="page-detail">
+              <p className="page-kind">{currentPage.navLabel || currentPage.systemKey || 'Page'}</p>
+              <h2 id="page-content-title">{currentPage.title}</h2>
+              {currentPage.description && <p>{currentPage.description}</p>}
+              {currentPage.sections.length === 0 ? <p className="empty-state">This page has no published sections yet.</p> : <ManagedPageSections sections={currentPage.sections} />}
+            </article>
           </section>
         )}
       </main>

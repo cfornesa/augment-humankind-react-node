@@ -91,13 +91,19 @@ test('dedicated embed and immersive collection and exhibit routes are isolated w
   assert.match(source, /kind === 'collection' \? `\/embed\/collections\/\$\{encodeURIComponent\(String\(slugOrId\)\)\}`/u);
 });
 
-test('the Site content catch-all guard suppresses isolated runtime routes', () => {
-  const guard = source.slice(source.indexOf('{!state.loading && !state.error && !isNotFound && !isBlogRoute && !isPortfolioRoute && !isSearchRoute'), source.indexOf('<section className="content-panel" aria-labelledby="pages-heading">'));
-  assert.ok(guard.includes('!isRuntimePieceRoute'), 'piece runtime routes must be excluded from the Site content fallback');
-  assert.ok(guard.includes('!isRuntimeCollectionRoute'));
-  assert.ok(guard.includes('!isRuntimeExhibitRoute'));
-  assert.ok(guard.includes('!isImmersiveImageRoute'));
-  assert.ok(guard.includes('!runtimePostId'));
+test('the Site content catch-all guard and page listing are removed', () => {
+  assert.doesNotMatch(source, /Published pages/u);
+  assert.doesNotMatch(source, /Site content/u);
+  assert.doesNotMatch(source, /Back to all pages/u);
+  assert.doesNotMatch(source, /aria-labelledby="pages-heading"/u);
+  assert.doesNotMatch(source, /\{!state\.loading && !state\.error && !isNotFound && !isBlogRoute && !isPortfolioRoute && !isSearchRoute/u);
+});
+
+test('home and CMS page routes render the selected page content without generic chrome', () => {
+  assert.match(source, /currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminRoute/u);
+  assert.match(source, /<section className="content-panel page-content-panel" aria-labelledby="page-content-title">/u);
+  assert.match(source, /<h2 id="page-content-title">\{currentPage\.title\}<\/h2>/u);
+  assert.doesNotMatch(source, /<a href="\/">Back to all pages<\/a>/u);
 });
 
 test('isolated native collections resolve through the exhibit-collections endpoint and render their stage', () => {
