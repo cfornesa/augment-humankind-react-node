@@ -87,7 +87,7 @@ test('global-mode p5 declarations reach the runtime global scope and boot in p5 
 
 test('isolated piece routes are stage-only without site chrome or a details footer', () => {  const frame = source.slice(source.indexOf('function RuntimePieceFrame'), source.indexOf('function RuntimeCollectionView'));
   assert.doesNotMatch(frame, /runtime-piece-footer/u);
-  assert.match(frame, /\{isolatedRoute && <a className="button" href=\{`\/pieces\/\$\{render\.id\}`\}>View piece details<\/a>\}/u);
+  assert.match(frame, /\{!isolatedRoute && <a className="button" href=\{`\/pieces\/\$\{render\.id\}`\}>View piece details<\/a>\}/u);
   assert.doesNotMatch(frame, /Optional device access|Optional immersive controls/u);
   assert.match(source, /immersive=\{requestedPath\.startsWith\('\/immersive\/'\)\} isolatedRoute/u);
 });
