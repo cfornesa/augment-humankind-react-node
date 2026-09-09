@@ -22,8 +22,8 @@ test('exactly one lower-right visitor theme icon exists and no visitor System/Li
 });
 
 test('public gallery card links use the PHP artwork-card treatment instead of browser defaults', () => {
-  assert.match(styles, /\.page-list \.page-card a \{ color: inherit; font-weight: 400; text-decoration: none; \}/u);
-  assert.match(styles, /\.page-list \.page-card a:hover, \.page-list \.page-card a:focus-visible \{ text-decoration: underline;/u);
+  assert.match(styles, /\.page-list \.page-card a(?:,\s*\.page-list \.page-card a:visited)?\s*\{ color: inherit; font-weight: 400; text-decoration: none; \}/u);
+  assert.match(styles, /\.page-list \.page-card a:hover,\s*\.page-list \.page-card a:focus-visible\s*\{ text-decoration: underline;/u);
 });
 
 test('the public header exposes Account as the rightmost control with session-aware actions', () => {

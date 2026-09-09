@@ -14,10 +14,19 @@ test('public catalog grids use explicit full-width variants and preserve progres
   assert.match(styles, /\.catalog-grid,\s*\.portfolio-gallery-sections \.page-list,\s*\.exhibit-collection-items \{ grid-template-columns: minmax\(0, 1fr\); \}/u);
 });
 
-test('public catalog cards retain bounded descriptions and thumbnail fallbacks', () => {
-  assert.match(source, /function GalleryThumbnail\(/u);
-  assert.match(source, /excerptText\(item\.description\)/u);
-  assert.match(source, /Thumbnail unavailable/u);
+test('portfolio gallery cards use a neutral geometry-preserving thumbnail placeholder', () => {
+  assert.doesNotMatch(source, /Thumbnail unavailable/i);
+  assert.match(source, /<div className="content-thumbnail thumbnail-placeholder" aria-hidden="true" \/>/u);
+  const gallery = source.slice(source.indexOf('<div className="portfolio-gallery-sections">'), source.indexOf('</section>', source.indexOf('gallery-pieces-heading')));
+  assert.equal((gallery.match(/<GalleryThumbnail /gu) || []).length, 4);
+  assert.doesNotMatch(gallery, /&& <img className="content-thumbnail"/u);
+});
+
+test('portfolio gallery title and browse-all links are styled with public tokens, not default anchors', () => {
+  assert.match(source, /className="gallery-section-link"/u);
+  assert.match(styles, /\.page-list \.page-card a(?:,\s*\.page-list \.page-card a:visited)?\s*\{ color: inherit;/u);
+  assert.match(styles, /\.gallery-section-link\s*\{[^}]*var\(--color-primary\)/u);
+  assert.match(styles, /\.gallery-section-link:hover,\s*\.gallery-section-link:focus-visible\s*\{[^}]*text-decoration/u);
 });
 
 test('catalog routes use truthful loading and archive filter controls', () => {

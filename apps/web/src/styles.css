@@ -117,8 +117,29 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .page-card h3 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
 /* Public gallery card links follow the PHP artwork-card treatment: inherited
    ivory foreground, normal weight, no default browser underline. */
-.page-list .page-card a { color: inherit; font-weight: 400; text-decoration: none; }
-.page-list .page-card a:hover, .page-list .page-card a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+.page-list .page-card a,
+.page-list .page-card a:visited { color: inherit; font-weight: 400; text-decoration: none; }
+.page-list .page-card a:hover,
+.page-list .page-card a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+
+.gallery-section-link {
+  color: var(--color-primary);
+  font-family: system-ui, sans-serif;
+  font-size: .9rem;
+  font-weight: 800;
+  letter-spacing: .03em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .18em;
+  white-space: nowrap;
+}
+.gallery-section-link:visited { color: var(--color-primary); }
+.gallery-section-link:hover,
+.gallery-section-link:focus-visible { color: var(--color-accent); text-decoration-thickness: 3px; }
+
+/* Portfolio gallery thumbnails match the PHP archive 4:3 ledge so every
+   section reserves the same geometry before the card text. */
+.portfolio-gallery-sections .page-card .content-thumbnail { aspect-ratio: 4 / 3; }
 .progressive-controls { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin: 1rem 0 2rem; }
 .progressive-controls .status { padding: 0; }
 .blog-panel { border-top: 1px solid #c9c4b8; }
@@ -270,7 +291,7 @@ body { background: var(--color-background); }
 .page-card, .content-card, .post-card, .piece-card, .collection-card, .exhibit-card { border: 3px solid var(--color-border); box-shadow: 6px 6px 0 var(--color-border); min-height: 0; padding: 1.25rem; }
 .page-card h3 { font-weight: 700; }
 .content-thumbnail { aspect-ratio: 16 / 10; background: var(--color-secondary); border: 0; border-radius: 0; max-height: none; object-fit: cover; width: 100%; }
-.thumbnail-placeholder { align-items: center; color: var(--color-muted-foreground); display: flex; font-family: system-ui, sans-serif; font-size: .78rem; letter-spacing: .08em; justify-content: center; text-transform: uppercase; }
+.thumbnail-placeholder { background: repeating-linear-gradient(45deg, var(--color-secondary) 0 12px, var(--color-background) 12px 24px); }
 .collection-items .page-card, .exhibit-card { display: flex; flex-direction: column; }
 .piece-versions { border-top: 3px solid var(--color-border); margin: 2rem 0; padding-top: 1rem; }
 .piece-versions h3 { margin-top: 0; }
