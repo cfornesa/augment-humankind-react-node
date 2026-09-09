@@ -8,14 +8,18 @@ Claude Sonnet 5 at Medium effort (`DISPATCH.md` Stage 5 permits either
 Opus 5/Low or Sonnet 5/Medium for this gate; Opus 5 was not selected for
 this pass).
 
-**Result: READY, pushed, and CI-green.** All three FP-21 issues QA-passed and
-closed; a fourth issue (#86, a pre-existing CI infrastructure defect found
-during this gate, unrelated to FP-21's content) was root-caused, fixed, and
-QA-passed the same day. With explicit user authorization, all five resulting
-commits were pushed to `origin/main` on 2026-09-09 and the triggered CI run
-passed both jobs — see CI evidence and the Go/no-go section below for the
-run link. Replit publish/production deployment was not part of this pass and
-remains a separate, later decision.
+**Result: READY, pushed, CI-green, and published.** All three FP-21 issues
+QA-passed and closed; a fourth issue (#86, a pre-existing CI infrastructure
+defect found during this gate, unrelated to FP-21's content) was root-caused,
+fixed, and QA-passed the same day. With explicit user authorization, all five
+resulting commits were pushed to `origin/main` on 2026-09-09 and the
+triggered CI run passed both jobs. The user then confirmed a manual Replit
+republish; `PUBLISHED_APP_URL=https://augmenthumankind.com npm run
+smoke:published` passed all six required probes, and read-only Chrome
+inspection of the live published origin confirmed all three FP-21 fixes are
+actually live (see Published-revision evidence below). This batch's full
+lifecycle — implementation, QA, CI, push, and published verification — is
+complete.
 
 ### FP-21 batch evidence (local, this session)
 
@@ -61,9 +65,34 @@ remains a separate, later decision.
   green in CI (see above). `git status -sb` now reports `main` up to date
   with `origin/main`.
 - Published Replit deployment, production database, and Hostinger remain
-  unchanged by this batch and were not accessed — a push to `origin/main` is
-  not itself a Replit publish/sync; that remains a separate, later step if
-  and when requested.
+  unchanged by this batch and were not accessed by this session — a push to
+  `origin/main` is not itself a Replit publish/sync; that step was performed
+  by the user directly in Replit and confirmed to this session afterward.
+
+### Published-revision evidence — 2026-09-09
+
+- The user confirmed a manual Replit republish. Per the `post-publishing`
+  skill's credential-free workflow, ran
+  `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published`:
+  `{"ok":true}`, all six required probes (`/`, `/health`,
+  `/health/database`, `/api/site`, `/api/navigation`, `/api/pages`) HTTP
+  200, no failure classifications.
+- A passing smoke does not by itself prove the FP-21 route/content changes
+  are live, so this session additionally read-only-inspected the published
+  origin with the Browser pane (navigation and DOM reads only — no writes,
+  no interaction beyond viewing, no credentials used):
+  - `/` — single `<button aria-label="Open sign-in menu">` icon-trigger
+    account control in the rightmost header position; no "Published
+    pages"/"Site content" generic block present in the page text.
+  - `/portfolio` — 11 thumbnails across all four sections, uniform
+    384×288 geometry, no "unavailable" text anywhere; all four
+    `.gallery-section-link` "Browse all…" links present.
+  - `/pieces/123` (the exact route named in the original bug report) —
+    rendered order title → stage → `Embed` → current-version context →
+    Versions; exactly one `aria-label="Embed"` button in the DOM, zero
+    `Copy embed` controls, zero `Download complete piece` controls.
+- All three FP-21 fixes are confirmed live on the published revision, not
+  just locally and in CI.
 
 ### Remaining backlog
 
@@ -83,8 +112,11 @@ remains a separate, later decision.
 outstanding acceptance criterion, blocker, or unresolved QA finding.
 **CI: GO.** #86 fixed, pushed, and confirmed green end-to-end.
 **Publication (push to `origin/main`): DONE**, with user authorization, and
-now CI-verified. **Replit publish/production deployment** was not part of
-this pass and remains a separate, later decision if the user requests it.
+CI-verified. **Published revision: DONE.** The user republished on Replit
+and this session independently confirmed, via credential-free smoke and
+read-only browser inspection, that the published origin is healthy and that
+all three FP-21 fixes are actually live. This batch's full lifecycle is
+complete end to end.
 
 ## Historical assessment — 2026-09-06
 

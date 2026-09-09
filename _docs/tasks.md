@@ -1685,3 +1685,19 @@ not caused by the FP-21 batch.
   the previously-failing `Run release verification smoke` step), PostgreSQL
   Persistence Verification green in 41s. This is also the first CI run to
   cover the FP-21 batch's own commits, which had no CI evidence until now.
+- **Published-revision confirmation — 2026-09-09:** the user confirmed a
+  manual Replit republish. `PUBLISHED_APP_URL=https://augmenthumankind.com
+  npm run smoke:published` returned `{"ok":true}` with all six required
+  probes (`/`, `/health`, `/health/database`, `/api/site`,
+  `/api/navigation`, `/api/pages`) at HTTP 200 and no failure
+  classifications. Read-only Chrome inspection of the live published origin
+  (credential-free, no interaction beyond navigation/DOM read) confirmed all
+  three FP-21 fixes are live: `/` shows the single icon-trigger account
+  control (`<button aria-label="Open sign-in menu">`) and no generic
+  "Published pages"/"Site content" block; `/portfolio` shows all 11
+  thumbnails at a uniform 384×288 with no "unavailable" text and all four
+  token-styled Browse-all links; `/pieces/123` (the exact route named in the
+  original bug report) renders title → stage → one `Embed` control →
+  current-version context → Versions, with zero `Copy embed` and zero
+  `Download complete piece` controls in the DOM. Published-revision
+  verification is complete for this batch.
