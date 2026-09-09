@@ -13,6 +13,13 @@ If frontend and API origins differ, design CORS, SameSite cookies, CSRF,
 redirects, and TLS together. Do not make a cross-origin request the default
 workaround for an unverified deployment topology.
 
+There is no public registration route in the rewrite; account creation happens
+through OAuth or email magic-link sign-in (approved API compatibility baseline).
+When adapting the PHP header's anonymous account menu, its separate
+"Create account" choice collapses into the single sign-in surface (`/login`) —
+do not render a dead `/user/register` link or invent a registration route
+without an explicit owner decision (GitHub #83).
+
 OAuth and SMTP provider configurations degrade gracefully: omitting provider
 credentials (such as WordPress, Microsoft, Facebook, or SMTP) leaves those
 capabilities unconfigured without causing server startup failures. Incomplete

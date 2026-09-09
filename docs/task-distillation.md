@@ -1529,3 +1529,107 @@ pending-authorization items, and 0 unclassified gaps. The corrected order is
 #51 and #52 reconciled closed, then #54, followed by #53 as their implementation dependencies permit;
 #19 is not part of the rewrite backlog. Account-specific Replit
 deployment evidence remains a later release gate.
+
+## 2026-09-08 — PHP visual-parity corrective distillation
+
+**Actual distillation owner:** Codex GPT-5.6 Luna at Medium reasoning.
+
+### Read-only evidence inspected
+
+- Owner screenshots: the home route includes a rightmost wrapped `Sign in` and
+  rewrite-only `Published pages` / `Site content`; `/portfolio` displays a
+  large `THUMBNAIL UNAVAILABLE` block and browser-default blue/underlined
+  Browse-all link; an ordinary piece displays oversized `EMBED` and `Copy
+  embed` actions followed by Versions ahead of the version context.
+- Current production, anonymously, at `/pieces/123`: accessibility tree and
+  screenshot confirm `stage → EMBED → Copy embed → Versions → Current version
+  context → Download complete piece`.
+- PHP source, read-only: `legacy/public/app/views/partials/header.php` uses
+  the profile/menu affordance; `legacy/public/app/views/portfolio/gallery.php`
+  and `archive-cards.php` establish thumbnail-led gallery cards; and
+  `legacy/public/app/views/pieces/show.php` renders `stage → one Embed copy
+  action → Prompt/context → Versions`.
+- Current React source, read-only: `apps/web/src/main.tsx` emits the generic
+  fallback around lines 3674–3682; `GalleryThumbnail` and the portfolio card
+  branches cover the observed thumbnail behavior; `SurfaceActions` around
+  lines 617–626 emits both embed controls and mounts Versions before the
+  piece-context sibling.
+
+### Complete issue manifest
+
+| Order | Issue | Goal / single entry point | Classification | Depends on | Routing | Status / next action |
+|---:|---|---|---|---|---|---|
+| 1 | [#83](https://github.com/cfornesa/augment-humankind-react-node/issues/83) | Restore PHP-like home shell at anonymous `/`: one usable rightmost account affordance and no generic Site-content catch-all. | implementation-defect | none | Stage 2a mechanical: existing React composition/CSS and session-state consumption only. | DONE; implemented in `08166be`, QA PASS 2026-09-09, issue closed. |
+| 2 | [#84](https://github.com/cfornesa/augment-humankind-react-node/issues/84) | Restore thumbnail-led, token-styled card presentation on `/portfolio`. | implementation-defect | none | Stage 2a mechanical: existing React card rendering/CSS only. | DONE; implemented in `e500639`, QA PASS 2026-09-09, issue closed. |
+| 3 | [#85](https://github.com/cfornesa/augment-humankind-react-node/issues/85) | Restore ordinary `/pieces/:id` stage/action/context/version order and one functional Embed copy action. | implementation-defect | none | Stage 2a mechanical: React composition/button de-duplication/CSS using existing APIs. | DONE; implemented in `0f9c217`, QA-returned regression fixed in `6cac8c7`, QA PASS 2026-09-09, issue closed. |
+
+### Duplicate and historical-coverage report
+
+| Current corrective scope | Prior issue(s) checked | Decision |
+|---|---|---|
+| Home shell/account | closed [#77](https://github.com/cfornesa/augment-humankind-react-node/issues/77), [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | Not a reopen. #77 closed on its then-scoped authenticated/anonymous session behavior; the current owner report is a fresh visual/layout and generic-home-fallback failure. #83 preserves the historical closure. |
+| Portfolio thumbnails/links | closed [#72](https://github.com/cfornesa/augment-humankind-react-node/issues/72), [#66](https://github.com/cfornesa/augment-humankind-react-node/issues/66) | Not a reopen. #72 closed on earlier geometry preservation; the current generic placeholder presentation and link-token defect are separately observable `/portfolio` regressions. #84 preserves prior evidence. |
+| Ordinary piece actions/order | closed [#74](https://github.com/cfornesa/augment-humankind-react-node/issues/74), [#75](https://github.com/cfornesa/augment-humankind-react-node/issues/75) | Not a reopen. #74 closed on runtime bootstrap; #75 on isolated routes. The live ordinary route still contradicts PHP on action duplication and ordering, so #85 is new and scoped to `/pieces/:id`. |
+
+No open issue existed before this pass (`gh issue list --state open` returned
+none). Authenticated GitHub access created #83–#85 and the URLs were reconciled
+into `_docs/tasks.md`. No source or product-test file was changed during this
+distillation phase.
+
+### Dependencies, memory, and verification boundaries
+
+- The three issues are independent; dependency order is chosen by user impact:
+  #85 first because it preserves a core artwork-detail workflow, then #84,
+  then #83. This is the backlog selection order, not implementation work.
+- Linked durable context already exists: `legacy-product-contracts.md`,
+  `accessibility-and-browser-evidence.md`, `media-and-runtime-lifecycle.md`,
+  and `public-detail-loading-boundary.md`. No new memory topic is warranted:
+  the findings are bounded implementation work, not a newly durable platform
+  constraint.
+- The only unresolved verification boundary is the need for fixed rendered
+  PHP/React desktop and mobile screenshots and an approved fixture or safe
+  existing record for thumbnail-missing and multi-version piece states. This
+  is evidence still to collect, not an infrastructure defect. Each issue names
+  the exact route, viewport, interaction, and evidence required.
+
+### Blocker triage and follow-up report
+
+| Item | Class | Follow-up decision | Owner / next action |
+|---|---|---|---|
+| Closed issues cannot be edited as current work | non-actionable historical constraint | Created #83–#85 rather than reopening #66/#72/#74/#75/#77. | Orchestrator preserves closed history; PM works the new contract. |
+| Screenshot-level PHP comparison for the new fixes | verification-boundary | Covered inside each issue; no infrastructure issue because browser/PHP evidence is available. | QA captures 1440×900 and 375×812 renders after implementation. |
+| Thumbnail-missing state | verification-boundary | Covered by #84; no data/migration follow-up because the implementation can use a safe existing record or isolated fixture. | PM specifies the record/fixture before engineering. |
+
+### Closure record — 2026-09-09
+
+All three issues completed the full stage 2a → QA → reconciliation lifecycle
+and are closed:
+
+- **#83** — implemented `08166be`; QA PASS with 1440×900/375×812 rendered
+  evidence against a disposable local parity-snapshot database; two owner-
+  directed adaptations (hero retention, single Sign-in choice in place of
+  PHP's Log in/Create account pair) accepted and recorded in
+  `.agents/memory/user-directed-parity-adaptations.md`.
+- **#84** — implemented `e500639`; QA PASS with rendered/computed-style
+  evidence (uniform 384×288 thumbnail geometry across all four sections,
+  token-styled links in rest/hover/focus-visible/visited). One non-blocking
+  test-robustness note (an over-permissive `:visited` regex) left for backlog
+  awareness, not a code defect.
+- **#85** — implemented `0f9c217`; first QA pass returned `FAIL`: the diff
+  inverted an unrelated `isolatedRoute` guard, causing a "View piece details"
+  link to wrongly appear on the isolated `/embed/` and `/immersive/` routes'
+  runtime-failure fallback — out of scope for this issue and contrary to
+  `.agents/memory/user-directed-parity-adaptations.md`. The accompanying test
+  was retargeted to assert the regression as correct, caught by the QA
+  adversarial test audit. Fixed in `6cac8c7` (2-line revert of the guard and
+  its test); re-verified live on all three affected routes; QA PASS.
+  Two non-blocking discoveries remain open as separate, unimplemented backlog
+  items: the ordinary-route runtime-failure fallback copy ("Try the detail
+  page") self-references the page it's already on, and `PortfolioView`
+  retains a second, genuinely unreachable `pieceRoute` branch (dead code, no
+  behavior change).
+
+No new GitHub issue was required for either non-blocking discovery above at
+distillation time; they are recorded here and in `_docs/tasks.md` for a future
+PM grooming pass rather than filed immediately, since neither blocks
+production readiness or represents a durable platform constraint.

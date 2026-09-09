@@ -43,7 +43,13 @@ This is the authoritative durable-memory index for the React/Node rewrite.
 - [User-directed parity adaptations](user-directed-parity-adaptations.md) —
   preserve useful React gallery enhancements while enforcing the owner’s
   stage-first controls, bounded cards, theme semantics, artwork-only embed
-  composition, and inner-canvas runtime readiness.
+  composition, and inner-canvas runtime readiness. Portfolio cards reserve one
+  thumbnail geometry with a neutral text-free placeholder and token-styled
+  links (#84); the ordinary piece page has one Embed action and no Share or
+  outer download control per the PHP source contract (#85). The anonymous
+  account menu adapts PHP's create-account choice into the single sign-in
+  surface because the approved baseline has no public registration route (#83,
+  see authentication-and-api-boundaries.md).
 - [Express route registration order](express-route-registration-order.md) —
   a literal path registered after a `:param` sibling under the same prefix in
   `apps/api/src/app.ts` gets silently shadowed; an unexpected 4xx on such a

@@ -1620,3 +1620,68 @@ PM maintains scope and acceptance evidence. Engineers implement only approved
 tasks and document decisions. QA verifies migration, API, browser,
 accessibility, security, and failure-path evidence. The main session remains
 the orchestrator and must read the root guidance plus relevant memory topics.
+
+## Public PHP visual-parity corrective batch — 2026-09-08
+
+The owner supplied current production screenshots and requested a fresh
+read-only comparison with the PHP reference. This is new corrective work after
+the earlier parity issues closed; the closed records are retained as historical
+evidence and are not reopened.
+
+| Order | Issue | Route/surface | Status | Evidence and next action |
+|---:|---|---|---|---|
+| 1 | [#83](https://github.com/cfornesa/augment-humankind-react-node/issues/83) | Home-page shell (`/`) | DONE | Implemented in `08166be` (PHP-style icon trigger with a single Sign in choice; generic Site content/Published pages fallback removed). QA PASS recorded on the issue on 2026-09-09 with 1440×900/375×812 rendered evidence against a disposable local parity database. GitHub issue closed 2026-09-09. |
+| 2 | [#84](https://github.com/cfornesa/augment-humankind-react-node/issues/84) | Portfolio gallery (`/portfolio`) | DONE | Implemented in `e500639` (neutral geometry-preserving placeholder, token-styled title/Browse-all links, uniform 4:3 thumbnail geometry across all four sections). QA PASS recorded on the issue on 2026-09-09 with rendered/computed-style evidence; one non-blocking test-robustness note left for backlog awareness. GitHub issue closed 2026-09-09. |
+| 3 | [#85](https://github.com/cfornesa/augment-humankind-react-node/issues/85) | Ordinary piece detail (`/pieces/:id`) | DONE | Implemented in `0f9c217` (stage → one Embed → current-version context → Versions order; duplicate Copy embed and outer Download complete piece removed; escaped-title iframe snippet). Initial QA pass on 2026-09-09 returned a FAIL: `0f9c217` inverted an unrelated `isolatedRoute` guard, wrongly showing a "View piece details" link on the isolated `/embed/` and `/immersive/` runtime-failure fallback (out of scope for this issue, contrary to `user-directed-parity-adaptations.md`). Fixed in `6cac8c7` (2-line revert); re-verified live on all three routes and QA PASS recorded. GitHub issue closed 2026-09-09. |
+
+All three were `implementation-defect` items, routed to stage 2a mechanical
+after PM grooming, and are now closed. Existing memory topics
+`legacy-product-contracts.md`, `accessibility-and-browser-evidence.md`,
+`media-and-runtime-lifecycle.md`, and `public-detail-loading-boundary.md`
+carried the durable constraints, and `user-directed-parity-adaptations.md`
+records the shipped adaptations plus the #85 isolated-route regression lesson.
+See `docs/task-distillation.md` for the complete manifest, duplicate report,
+verification boundaries, and closure contracts.
+
+Two non-blocking discoveries surfaced during #85's QA remain as separate,
+unimplemented backlog items and are not covered by this closure: the
+runtime-failure fallback copy on the ordinary `/pieces/:id` route still reads
+"Try the detail page" while linking back to the same page the visitor is
+already on, and `PortfolioView` in `apps/web/src/main.tsx` retains a second,
+genuinely unreachable `pieceRoute` ternary branch (dead code, no behavior
+change) that could be removed in a future mechanical cleanup pass.
+
+## Discovery — CI infrastructure gap found during FP-21 readiness gate — 2026-09-09
+
+The stage-5 production-readiness pass for the FP-21 batch checked GitHub
+Actions history (not required by the FP-21 issues themselves) and found the
+`quality` job in `.github/workflows/ci.yml` has failed on every one of the
+last 5 pushes to `main` (through `c409b19`, before any FP-21 commit was
+pushed), always at the same `development-smoke` step inside `npm run
+release:verify`. Every other CI check (`typecheck`, `api-tests`,
+`web-tests`, `web-build`, `repository-safety`, `discovery-inventory`) passes
+in the same runs, and the equivalent local check (`npm run dev:verify`)
+passes locally. This is a pre-existing CI/workflow defect, unrelated to and
+not caused by the FP-21 batch.
+
+- **Status:** DONE. GitHub issue [#86](https://github.com/cfornesa/augment-humankind-react-node/issues/86) closed 2026-09-09.
+- **Root cause, confirmed (not hypothesis):** CI has no `.env` (gitignored,
+  never committed); the root `dev` script's strict `node --env-file=.env`
+  errors immediately (exit 9, `not found`) when the file is absent, so the
+  `dev` child died on startup in CI and `scripts/verify-dev.mjs` spent its
+  full 30s polling a server that never started — matching the observed
+  ~30.3s failures exactly. Reproduced independently in QA by moving this
+  session's real local `.env` aside and re-running `npm run dev:verify`.
+- **Fix:** `5933714` — switched the root `dev` script to
+  `node --env-file-if-exists=.env` (available since Node 20.19, matching the
+  `engines` floor and CI's pinned `node-version: 20`), and updated/extended
+  `scripts/dev-launcher.test.mjs`. QA PASS recorded on the issue; two files
+  touched, no `.env`/credential added, no other CI job/step changed.
+- **Push and CI confirmation:** all five local commits
+  (`08166be`, `e500639`, `0f9c217`, `6cac8c7`, `5933714`) pushed to
+  `origin/main` on 2026-09-09 with explicit user authorization. Resulting
+  run [`34323852456`](https://github.com/cfornesa/augment-humankind-react-node/actions/runs/34323852456)
+  passed both jobs: Quality and Smoke Verification green in 52s (including
+  the previously-failing `Run release verification smoke` step), PostgreSQL
+  Persistence Verification green in 41s. This is also the first CI run to
+  cover the FP-21 batch's own commits, which had no CI evidence until now.

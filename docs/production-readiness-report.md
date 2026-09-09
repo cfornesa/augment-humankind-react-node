@@ -1,6 +1,92 @@
 # Production-readiness report — 2026-09-01
 
-## Current assessment — 2026-09-06
+## Current assessment — 2026-09-09
+
+This supersedes the assessment below. Stage 5 gate for the FP-21
+public-PHP-visual-parity corrective batch (#83, #84, #85), run on
+Claude Sonnet 5 at Medium effort (`DISPATCH.md` Stage 5 permits either
+Opus 5/Low or Sonnet 5/Medium for this gate; Opus 5 was not selected for
+this pass).
+
+**Result: READY, pushed, and CI-green.** All three FP-21 issues QA-passed and
+closed; a fourth issue (#86, a pre-existing CI infrastructure defect found
+during this gate, unrelated to FP-21's content) was root-caused, fixed, and
+QA-passed the same day. With explicit user authorization, all five resulting
+commits were pushed to `origin/main` on 2026-09-09 and the triggered CI run
+passed both jobs — see CI evidence and the Go/no-go section below for the
+run link. Replit publish/production deployment was not part of this pass and
+remains a separate, later decision.
+
+### FP-21 batch evidence (local, this session)
+
+| Dimension | Evidence | Result |
+|---|---|---|
+| Local typecheck | `npm run typecheck` | PASS |
+| Local full test suite | `npm run check` → `npm run test` — 3 launcher + 247 API (8 skipped) + 71 web, all pass | PASS |
+| Local build | `npm run check` → `npm run build` | PASS |
+| Repository safety scan | `npm run safety:verify` — 912 files checked, 0 prohibited, 0 secret matches | PASS |
+| Discovery-inventory contract | `npm run discovery:verify` — observed matches expected on all 7 counters, 0 mismatches | PASS |
+| Local dev-server smoke | `npm run dev:verify` — `{"ok":true}`, API `/health` and Vite root both live | PASS |
+| Replit runtime contract | `npm run replit:verify` — `{"ok":true,"spa":true,"cors":"same-origin","health":"ok","secrets":"redacted"}`; `database":"unavailable"` is the expected local boundary (no production DB wired to this checkout) | PASS |
+| Approved-browser rendered evidence | Chrome-pane rendering of `/`, `/portfolio`, `/pieces/:id`, `/embed/pieces/:id`, `/immersive/pieces/:id` at 1440×900 and 375×812 against a disposable local parity-snapshot database, recorded in the `## QA: PASS` comments on #83/#84/#85 | PASS, with one recorded evidence boundary (clipboard read/write denied by this session's browser-automation sandbox; full-page screenshot unavailable once the runtime `srcDoc` iframe reaches a failed state — a previously documented tool limitation, not a product defect) |
+| GitHub issue closure | #83, #84, #85 all closed 2026-09-09 after `## QA: PASS` | PASS |
+| Stage provenance | Stage 2a: recorded substitution (Opencode Go unavailable; ran on `implementation-mechanical-frontend`). Stage 3 (second-opinion review): **not run**, recorded as such, not credited as covered by QA. Stage 4 (QA): Claude Sonnet 5, Medium effort, self-review — one round-trip returned a `FAIL` for #85 (isolated-route regression, test assertion retargeted to the regressed condition) before a re-verified `PASS`. | Recorded, no gaps |
+
+### CI evidence
+
+- GitHub Actions `quality` job had failed on the 5 pushes to `main` checked
+  at assessment time (`gh run list --limit 5`, through `c409b19`), always at
+  the `development-smoke` step inside `npm run release:verify`. Every other
+  step in that job, and the entire separate `postgres` job, passed. This
+  predated the FP-21 batch and was unrelated to its content.
+- Filed as [GitHub #86](https://github.com/cfornesa/augment-humankind-react-node/issues/86)
+  (workflow/infrastructure-defect). Root-caused, fixed (`5933714`: switched
+  the root `dev` script from strict `--env-file=.env` to
+  `--env-file-if-exists=.env`), and QA-passed the same day.
+- **Resolved 2026-09-09.** All five local commits
+  (`08166be`, `e500639`, `0f9c217`, `6cac8c7`, `5933714`) were pushed to
+  `origin/main` with explicit user authorization. The resulting run
+  [`34323852456`](https://github.com/cfornesa/augment-humankind-react-node/actions/runs/34323852456)
+  passed both jobs: Quality and Smoke Verification green in 52s (including
+  the previously-failing `Run release verification smoke` step) and
+  PostgreSQL Persistence Verification green in 41s. This is also the first
+  CI run to cover the FP-21 batch's own commits, closing the "CI has not run
+  on these commits" boundary noted below at assessment time.
+
+### Publication and deployment evidence
+
+- At assessment time, local `main` was 4 commits ahead of `origin/main` and
+  unpushed. **Since resolved:** with explicit user authorization, all 5
+  local commits were pushed to `origin/main` on 2026-09-09 and confirmed
+  green in CI (see above). `git status -sb` now reports `main` up to date
+  with `origin/main`.
+- Published Replit deployment, production database, and Hostinger remain
+  unchanged by this batch and were not accessed — a push to `origin/main` is
+  not itself a Replit publish/sync; that remains a separate, later step if
+  and when requested.
+
+### Remaining backlog
+
+- **Open GitHub issues: 0.** #83, #84, #85 closed 2026-09-09 after QA PASS;
+  #86 closed 2026-09-09 after its fix was confirmed green in CI.
+- **Two non-blocking, unfiled discoveries** remain recorded in `_docs/tasks.md`
+  and `docs/task-distillation.md` only (not yet promoted to GitHub issues,
+  since neither is a durable platform constraint or blocks readiness): the
+  ordinary `/pieces/:id` runtime-failure fallback copy self-references its
+  own page, and `PortfolioView` retains one genuinely unreachable dead code
+  branch.
+- No issue is silently omitted or duplicated.
+
+### Go/no-go
+
+**Local backlog work: GO.** FP-21 is complete, verified, and closed; no
+outstanding acceptance criterion, blocker, or unresolved QA finding.
+**CI: GO.** #86 fixed, pushed, and confirmed green end-to-end.
+**Publication (push to `origin/main`): DONE**, with user authorization, and
+now CI-verified. **Replit publish/production deployment** was not part of
+this pass and remains a separate, later decision if the user requests it.
+
+## Historical assessment — 2026-09-06
 
 This supersedes the historical assessment below. Result: **READY for the
 current approved backlog and Replit publication gate**. The local application,
