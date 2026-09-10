@@ -646,7 +646,7 @@ function SurfaceActions({ title, kind, slugOrId, embedPath: requestedEmbedPath }
   const embedPath = requestedEmbedPath === undefined ? `/embed/pieces/${slugOrId}` : requestedEmbedPath;
   const canonical = canonicalHref(window.location.origin, kind === 'piece' ? `/pieces/${slugOrId}` : kind === 'collection' ? `/collections/${slugOrId}` : `/portfolio/exhibit/${slugOrId}`) || window.location.href;
   const safeTitle = escapeHtmlAttribute(title) || 'Art piece';
-  const embedSrc = embedPath ? canonicalHref(window.location.origin, embedPath) || `${window.location.origin}${embedPath}` : null;
+  const embedSrc = embedPath ? new URL(embedPath, window.location.origin).href : null;
   const embed = embedSrc ? `<iframe src="${embedSrc}" width="100%" style="width:100%;aspect-ratio:16/9;display:block;" title="${safeTitle}" frameborder="0" loading="lazy" allow="fullscreen; camera; microphone" allowfullscreen sandbox="allow-scripts"></iframe>` : '';
   async function copyEmbed() { try { await copyText(embed); setMessage('Embed code copied.'); } catch { setMessage('Copy was blocked; select the embed code from the page source.'); } }
   useEffect(() => {

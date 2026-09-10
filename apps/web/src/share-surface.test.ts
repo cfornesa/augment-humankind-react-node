@@ -25,5 +25,6 @@ test('public art surfaces use one accessible Share overlay and route-bound Embed
   assert.match(surface, /requestedEmbedPath === undefined/u);
   assert.match(source, /embedPath=\{`\/immersive\/collections\/\$\{encodeURIComponent\(collection\.slug\)\}\?embed=1`\}/u);
   assert.match(source, /embedPath=\{null\}/u);
+  assert.match(surface, /new URL\(embedPath, window\.location\.origin\)\.href/u);
   assert.match(styles, /\.share-dialog::backdrop/u);
 });
