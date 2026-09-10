@@ -115,11 +115,20 @@ test('home and CMS page routes render the selected page content without generic 
   assert.doesNotMatch(source, /<a href="\/">Back to all pages<\/a>/u);
 });
 
-test('isolated native collections resolve through the exhibit-collections endpoint and render their stage', () => {
-  assert.match(source, /catch \(error\) \{\s*\n\s*if \(collectionMatch\) throw error;\s*\n\s*return \{ collection: null as PortfolioCollection \| null, nativeCollection: \(await getJson<\{ collection: NativeCollection \}>\(`\/api\/exhibit-collections\/\$\{slug\}`\)\)\.collection \};/u);
+test('isolated collection loading has a primary-only boundary, exact-404 native fallback, and bounded recovery', () => {
+  assert.match(source, /import \{ CollectionRequestError, loadRuntimeCollection \} from '\.\/runtime-collection-loading\.js';/u);
+  assert.match(source, /throw new CollectionRequestError\(errorCode \|\| `Request failed: \$\{response\.status\}`, response\.status\);/u);
+  assert.match(source, /runtimeCollectionSlug\) \{\s*\n\s*const runtimeCollection = await loadRuntimeCollection<PortfolioCollection, NativeCollection, ArtPiece>\(runtimeCollectionSlug, getJson\);/u);
+  assert.match(source, /function RuntimeCollectionUnavailable\(/u);
+  assert.match(source, /role="alert"><p>\{name\} is currently unavailable\.<\/p><button type="button" onClick=\{onRetry\}>Try again<\/button>/u);
+});
+
+test('isolated collection runtimes omit their details footers and preserve stage controls', () => {
   assert.match(source, /function RuntimeNativeCollectionView\(/u);
   assert.match(source, /<RuntimeNativeCollectionView collection=\{state\.selectedNativeCollection\} isolated \/>/u);
-  assert.match(source, /runtimeCollectionSlug && !state\.selectedCollection && <RuntimeNativeCollectionView/u);
+  assert.match(source, /\{!isolated && <p className="runtime-piece-footer"><a href=\{`\/collections\/\$\{collection\.slug\}`\}>View collection details<\/a><\/p>\}/u);
+  assert.match(source, /\{!isolated && <p className="runtime-piece-footer"><a href=\{`\/portfolio\/collection\/\$\{collection\.slug\}`\}>View collection details<\/a><\/p>\}/u);
+  assert.match(source, /runtimeCollectionSlug && !state\.runtimeCollectionUnavailable && !state\.selectedCollection && <RuntimeNativeCollectionView/u);
 });
 
 test('the /portfolio gallery cards reserve thumbnail geometry with placeholders', () => {

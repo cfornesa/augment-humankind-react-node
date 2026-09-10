@@ -9,6 +9,7 @@ import { resolveApiUrl, resolveSafeImageUrl } from './origin.js';
 import { computePageMetadata } from './public-metadata.js';
 import { computeDiffLines } from './artwork-utils.js';
 import { effectiveThemeMode, readStoredThemePreference, type ThemePreference, writeStoredThemePreference } from './theme.js';
+import { CollectionRequestError, loadRuntimeCollection } from './runtime-collection-loading.js';
 
 const configuredApiOrigin = (import.meta.env.VITE_API_ORIGIN || '').trim().replace(/\/$/u, '');
 const apiOriginUrl = (path: string): string => resolveApiUrl(path, configuredApiOrigin);
@@ -58,9 +59,9 @@ type Exhibit = { id: number; slug: string; title: string; artistName: string | n
 type SearchResult = { id: number; type: string; title: string; url: string | null; snippet: string; engine?: string; createdAt: string | null };
 type PublicComment = { id: number; author_name: string; content: string; created_at: string; can_manage: boolean };
 type PublicProfile = { user: { id: number; name: string; username: string; image: string | null; bio: string; website: string | null }; posts: Array<{ id: number; title: string; createdAt: string }>; pieces: Array<{ id: number; title: string; engine?: string | null; description?: string }>; comments: Array<{ id: number; content: string; createdAt: string; itemType: string; itemId: number }> };
-type ContentState = { site: SiteResponse | null; navigation: NavigationItem[]; pages: Page[]; posts: BlogPost[]; categories: BlogCategory[]; pieces: ArtPiece[]; collections: PortfolioCollection[]; nativeCollections: NativeCollection[]; exhibits: Exhibit[]; searchResults: SearchResult[]; comments: PublicComment[]; profile: PublicProfile | null; selectedPost: BlogPost | null; fullPostContent: string | null; selectedPiece: ArtPiece | null; selectedRender: ArtPieceRender | null; selectedCollection: PortfolioCollection | null; selectedNativeCollection: NativeCollection | null; selectedExhibit: Exhibit | null; loading: boolean; error: string | null };
+type ContentState = { site: SiteResponse | null; navigation: NavigationItem[]; pages: Page[]; posts: BlogPost[]; categories: BlogCategory[]; pieces: ArtPiece[]; collections: PortfolioCollection[]; nativeCollections: NativeCollection[]; exhibits: Exhibit[]; searchResults: SearchResult[]; comments: PublicComment[]; profile: PublicProfile | null; selectedPost: BlogPost | null; fullPostContent: string | null; selectedPiece: ArtPiece | null; selectedRender: ArtPieceRender | null; selectedCollection: PortfolioCollection | null; selectedNativeCollection: NativeCollection | null; selectedExhibit: Exhibit | null; runtimeCollectionUnavailable: string | null; loading: boolean; error: string | null };
 
-const initialState: ContentState = { site: null, navigation: [], pages: [], categories: [], posts: [], pieces: [], collections: [], nativeCollections: [], exhibits: [], searchResults: [], comments: [], profile: null, selectedPost: null, fullPostContent: null, selectedPiece: null, selectedRender: null, selectedCollection: null, selectedNativeCollection: null, selectedExhibit: null, loading: true, error: null };
+const initialState: ContentState = { site: null, navigation: [], pages: [], categories: [], posts: [], pieces: [], collections: [], nativeCollections: [], exhibits: [], searchResults: [], comments: [], profile: null, selectedPost: null, fullPostContent: null, selectedPiece: null, selectedRender: null, selectedCollection: null, selectedNativeCollection: null, selectedExhibit: null, runtimeCollectionUnavailable: null, loading: true, error: null };
 
 function publicCopyText(copy: Record<string, unknown> | undefined, keys: string[], fallback: string): string {
   let value: unknown = copy;
@@ -357,14 +358,18 @@ function RuntimePieceFrame({ render, immersive, isolatedRoute, context, soundAva
 
 function RuntimeCollectionView({ collection, pieces, isolated = false }: { collection: PortfolioCollection | null; pieces: ArtPiece[]; isolated?: boolean }) {
   if (!collection) return <section className="content-panel" aria-labelledby="runtime-collection-heading"><h1 id="runtime-collection-heading">Collection unavailable</h1><p className="empty-state">This collection is not available.</p></section>;
-  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-collection-heading"><h1 id="runtime-collection-heading" className="sr-only">{collection.name || 'Interactive collection'}</h1><section className="runtime-collection-content"><p>{collection.description}</p><CollectionStage items={collection.items || []} pieces={pieces} title={collection.name || 'Collection'} />{!isolated && <SurfaceActions title={collection.name || 'Collection'} kind="collection" slugOrId={collection.slug} />}<CollectionItems items={collection.items || []} pieces={pieces} /></section><p className="runtime-piece-footer"><a href={`/collections/${collection.slug}`}>View collection details</a></p></main>;
+  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-collection-heading"><h1 id="runtime-collection-heading" className="sr-only">{collection.name || 'Interactive collection'}</h1><section className="runtime-collection-content"><p>{collection.description}</p><CollectionStage items={collection.items || []} pieces={pieces} title={collection.name || 'Collection'} />{!isolated && <SurfaceActions title={collection.name || 'Collection'} kind="collection" slugOrId={collection.slug} />}<CollectionItems items={collection.items || []} pieces={pieces} /></section>{!isolated && <p className="runtime-piece-footer"><a href={`/collections/${collection.slug}`}>View collection details</a></p>}</main>;
 }
 
 // Isolated stage view for native/exhibit collections, which resolve through a
 // different repository than platform collections but share the runtime route.
 function RuntimeNativeCollectionView({ collection, isolated = false }: { collection: NativeCollection | null; isolated?: boolean }) {
   if (!collection) return <section className="content-panel" aria-labelledby="runtime-native-collection-heading"><h1 id="runtime-native-collection-heading">Collection unavailable</h1><p className="empty-state">This collection is not available.</p></section>;
-  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-native-collection-heading"><h1 id="runtime-native-collection-heading" className="sr-only">{collection.name || 'Exhibit collection'}</h1><section className="runtime-collection-content"><p>{collection.description}</p><ExhibitCollectionStage exhibits={collection.exhibits || []} title={collection.name || 'Exhibit collection'} />{!isolated && <SurfaceActions title={collection.name || 'Exhibit collection'} kind="collection" slugOrId={collection.slug} />}</section><p className="runtime-piece-footer"><a href={`/portfolio/collection/${collection.slug}`}>View collection details</a></p></main>;
+  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-native-collection-heading"><h1 id="runtime-native-collection-heading" className="sr-only">{collection.name || 'Exhibit collection'}</h1><section className="runtime-collection-content"><p>{collection.description}</p><ExhibitCollectionStage exhibits={collection.exhibits || []} title={collection.name || 'Exhibit collection'} />{!isolated && <SurfaceActions title={collection.name || 'Exhibit collection'} kind="collection" slugOrId={collection.slug} />}</section>{!isolated && <p className="runtime-piece-footer"><a href={`/portfolio/collection/${collection.slug}`}>View collection details</a></p>}</main>;
+}
+
+function RuntimeCollectionUnavailable({ name, onRetry }: { name: string; onRetry: () => void }) {
+  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-collection-unavailable-heading"><h1 id="runtime-collection-unavailable-heading">{name}</h1><section className="runtime-collection-content error" role="alert"><p>{name} is currently unavailable.</p><button type="button" onClick={onRetry}>Try again</button></section></main>;
 }
 
 function RuntimeExhibitView({ exhibit }: { exhibit: Exhibit | null }) {
@@ -407,7 +412,7 @@ async function getJson<T>(path: string): Promise<T> {
     } catch {
       // Preserve the bounded status fallback when the response is not JSON.
     }
-    throw new Error(errorCode || `Request failed: ${response.status}`);
+    throw new CollectionRequestError(errorCode || `Request failed: ${response.status}`, response.status);
   }
   return response.json() as Promise<T>;
 }
@@ -3332,6 +3337,11 @@ function App() {
       setState((current) => ({ ...current, loading: false, error: 'Published content could not be loaded.' }));
       return;
     }
+    if (runtimeCollectionSlug) {
+      const runtimeCollection = await loadRuntimeCollection<PortfolioCollection, NativeCollection, ArtPiece>(runtimeCollectionSlug, getJson);
+      setState({ ...initialState, selectedCollection: runtimeCollection.collection, selectedNativeCollection: runtimeCollection.nativeCollection, pieces: runtimeCollection.pieces, runtimeCollectionUnavailable: runtimeCollection.unavailableName, loading: false });
+      return;
+    }
     try {
       const blogParams = new URLSearchParams();
       blogParams.set('limit', '25');
@@ -3354,21 +3364,14 @@ function App() {
         (blogPostMatch || runtimePostId) ? getJson<{ content: string }>(`/api/posts/${blogPostMatch?.[1] || runtimePostId}/full`) : Promise.resolve(null),
         pieceMatch ? getJson<{ piece: ArtPiece }>(`/api/art-pieces/${pieceMatch[1]}`) : Promise.resolve(null),
         (pieceMatch || runtimePieceId) ? getOptionalJson<{ render: ArtPieceRender } | null>(`/api/art-pieces/${pieceMatch?.[1] || runtimePieceId}/render`, null) : Promise.resolve(null),
-        (collectionMatch || runtimeCollectionSlug) ? (async () => {
-          const slug = collectionMatch?.[1] || runtimeCollectionSlug;
-          try { return { collection: (await getJson<{ collection: PortfolioCollection }>(`/api/collections/${slug}`)).collection, nativeCollection: null as NativeCollection | null }; }
-          catch (error) {
-            if (collectionMatch) throw error;
-            return { collection: null as PortfolioCollection | null, nativeCollection: (await getJson<{ collection: NativeCollection }>(`/api/exhibit-collections/${slug}`)).collection };
-          }
-        })() : Promise.resolve({ collection: null as PortfolioCollection | null, nativeCollection: null as NativeCollection | null }),
+        collectionMatch ? getJson<{ collection: PortfolioCollection }>(`/api/collections/${collectionMatch[1]}`) : Promise.resolve(null),
         nativeCollectionSlug ? getJson<{ collection: NativeCollection }>(`/api/exhibit-collections/${nativeCollectionSlug}`) : Promise.resolve(null),
         (exhibitMatch || runtimeExhibitMatch) ? getJson<{ exhibit: Exhibit }>(`/api/exhibits/${exhibitMatch?.[1] || runtimeExhibitSlug}`) : Promise.resolve(null),
         isSearchRoute ? getJson<{ results: SearchResult[] }>(`/api/search?q=${encodeURIComponent(searchQuery)}&type=${encodeURIComponent(searchType)}&sort=${searchSort}`) : Promise.resolve({ results: [] as SearchResult[] }),
         blogPostMatch ? getOptionalJson<PublicComment[]>(`/api/posts/${blogPostMatch[1]}/comments`, []) : pieceMatch ? getOptionalJson<PublicComment[]>(`/api/pieces/${pieceMatch[1]}/comments`, []) : exhibitMatch ? getOptionalJson<PublicComment[]>(`/api/exhibits/${exhibitMatch[1]}/comments`, []) : nativeCollectionSlug ? getOptionalJson<PublicComment[]>(`/api/exhibit-collections/${nativeCollectionSlug}/comments`, []) : collectionMatch ? getOptionalJson<PublicComment[]>(`/api/collections/${collectionMatch[1]}/comments`, []) : Promise.resolve([] as PublicComment[]),
         isProfileRoute ? getJson<PublicProfile>(`/api/users/${encodeURIComponent(profileMatch![1])}`) : Promise.resolve(null),
       ]);
-      setState({ site, navigation: navigation.navigation, pages: pages.pages, posts: postsResponse.posts, categories: categories.categories, pieces: piecesResponse.pieces, collections: collectionsResponse.collections, nativeCollections: nativeCollectionsResponse.collections, exhibits: exhibitsResponse.exhibits, searchResults: searchResponse.results, comments: commentsResponse, profile: profileResponse, selectedPost: selectedPost?.post || null, fullPostContent: fullPost?.content || null, selectedPiece: selectedPiece?.piece || null, selectedRender: selectedRender?.render || null, selectedCollection: runtimeCollectionResult?.collection || null, selectedNativeCollection: selectedNativeCollection?.collection || runtimeCollectionResult?.nativeCollection || null, selectedExhibit: selectedExhibit?.exhibit || null, loading: false, error: null });
+      setState({ site, navigation: navigation.navigation, pages: pages.pages, posts: postsResponse.posts, categories: categories.categories, pieces: piecesResponse.pieces, collections: collectionsResponse.collections, nativeCollections: nativeCollectionsResponse.collections, exhibits: exhibitsResponse.exhibits, searchResults: searchResponse.results, comments: commentsResponse, profile: profileResponse, selectedPost: selectedPost?.post || null, fullPostContent: fullPost?.content || null, selectedPiece: selectedPiece?.piece || null, selectedRender: selectedRender?.render || null, selectedCollection: runtimeCollectionResult?.collection || null, selectedNativeCollection: selectedNativeCollection?.collection || null, selectedExhibit: selectedExhibit?.exhibit || null, runtimeCollectionUnavailable: null, loading: false, error: null });
     } catch {
       setState((current) => ({ ...current, loading: false, error: 'Published content could not be loaded.' }));
     }
@@ -3541,8 +3544,9 @@ function App() {
         {state.loading && <section className={isCatalogRoute ? 'catalog-loading' : undefined} aria-busy="true"><p className="status" role="status">{isCatalogRoute ? 'Loading portfolio items…' : 'Loading public content…'}</p>{isCatalogRoute && <div className="catalog-loading-grid" aria-hidden="true"><span /><span /><span /></div>}</section>}
         {state.error && <div className="error" role="alert"><p>{state.error}</p><button type="button" onClick={() => void loadContent()}>Try again</button></div>}
         {!state.loading && !state.error && isRuntimePieceRoute && <RuntimePieceView render={state.selectedRender} immersive={requestedPath.startsWith('/immersive/')} isolatedRoute />}
-        {!state.loading && !state.error && runtimeCollectionSlug && state.selectedCollection && <RuntimeCollectionView collection={state.selectedCollection} pieces={state.pieces} isolated />}
-        {!state.loading && !state.error && runtimeCollectionSlug && !state.selectedCollection && <RuntimeNativeCollectionView collection={state.selectedNativeCollection} isolated />}
+        {!state.loading && !state.error && runtimeCollectionSlug && state.runtimeCollectionUnavailable && <RuntimeCollectionUnavailable name={state.runtimeCollectionUnavailable} onRetry={() => void loadContent()} />}
+        {!state.loading && !state.error && runtimeCollectionSlug && !state.runtimeCollectionUnavailable && state.selectedCollection && <RuntimeCollectionView collection={state.selectedCollection} pieces={state.pieces} isolated />}
+        {!state.loading && !state.error && runtimeCollectionSlug && !state.runtimeCollectionUnavailable && !state.selectedCollection && <RuntimeNativeCollectionView collection={state.selectedNativeCollection} isolated />}
         {!state.loading && !state.error && isRuntimeExhibitRoute && <RuntimeExhibitView exhibit={state.selectedExhibit} />}
         {!state.loading && !state.error && isImmersiveImageRoute && <RuntimeImageView source={decodeImmersiveImageReference(immersiveImageMatch![1])} title={searchParams.get('title') || ''} alt={searchParams.get('alt') || ''} caption={searchParams.get('caption') || ''} description={searchParams.get('description') || ''} />}
         {!state.loading && !state.error && runtimePostId && <EmbedPostView post={state.selectedPost} content={state.fullPostContent} />}
