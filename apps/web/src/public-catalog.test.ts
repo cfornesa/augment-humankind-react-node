@@ -97,7 +97,8 @@ test('dedicated embed and immersive collection and exhibit routes are isolated w
   assert.ok(source.includes('requestedPath.match(/^\\/(?:embed|immersive)\\/exhibits\\/([a-z0-9-]+)$/)'));
   assert.match(source, /const isolatedRoute = isRuntimePieceRoute \|\| isRuntimeCollectionRoute \|\| isRuntimeExhibitRoute/u);
   assert.match(source, /<RuntimeCollectionView collection=\{state\.selectedCollection\} pieces=\{state\.pieces\} isolated \/>/u);
-  assert.match(source, /kind === 'collection' \? `\/embed\/collections\/\$\{encodeURIComponent\(String\(slugOrId\)\)\}`/u);
+  assert.match(source, /embedPath=\{`\/immersive\/collections\/\$\{encodeURIComponent\(collection\.slug\)\}\?embed=1`\}/u);
+  assert.match(source, /embedPath=\{null\}/u);
 });
 
 test('the Site content catch-all guard and page listing are removed', () => {

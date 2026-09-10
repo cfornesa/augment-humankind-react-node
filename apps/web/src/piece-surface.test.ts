@@ -27,12 +27,11 @@ test('piece detail renders one below-stage Embed action and places Versions afte
   const pieceRouteStart = source.indexOf('if (pieceRoute)');
   const pieceDetailBranch = source.slice(pieceRouteStart, source.indexOf('return (', pieceRouteStart));
   const surfaceActions = source.slice(source.indexOf('function SurfaceActions'), source.indexOf('function ProgressiveGrid'));
-  const pieceEmbedBranch = surfaceActions.slice(surfaceActions.indexOf("if (kind === 'piece')"), surfaceActions.indexOf('return <><div className="surface-actions"'));
   assert.match(pieceDetailBranch, /<RuntimePieceView render=\{render\}/);
   assert.match(pieceDetailBranch, /<SurfaceActions title=\{piece\.title \|\| 'Art piece'\} kind="piece" slugOrId=\{piece\.id\} \/>/);
   assert.match(pieceDetailBranch, /<PublicPieceVersions pieceId=\{piece\.id\} currentVersionNumber=\{piece\.currentVersion\?\.versionNumber \|\| null\} \/>/);
-  assert.match(pieceEmbedBranch, /aria-label="Embed"/);
-  assert.doesNotMatch(pieceEmbedBranch, /Copy embed/);
+  assert.match(surfaceActions, /aria-label=\{embedPath \? 'Embed' : 'Embed unavailable'\}/);
+  assert.doesNotMatch(surfaceActions, /Copy embed<\/button>/);
   assert.match(styles, /\.piece-detail > \.runtime-piece \{ order: 3; \}/);
   assert.match(styles, /\.piece-detail > \.surface-actions \{ order: 4; \}/);
   assert.match(styles, /\.piece-detail > \.piece-versions \{ order: 7; \}/);
@@ -42,11 +41,10 @@ test('ordinary piece detail exposes exactly one accessible Embed copy control', 
   const pieceRouteStart = source.indexOf('if (pieceRoute)');
   const pieceDetailBranch = source.slice(pieceRouteStart, source.indexOf('return (', pieceRouteStart));
   const surfaceActions = source.slice(source.indexOf('function SurfaceActions'), source.indexOf('function ProgressiveGrid'));
-  const pieceEmbedBranch = surfaceActions.slice(surfaceActions.indexOf("if (kind === 'piece')"), surfaceActions.indexOf('return <><div className="surface-actions"'));
   const surfaceActionsCalls = [...pieceDetailBranch.matchAll(/<SurfaceActions[^>]*kind="piece"/g)];
   assert.strictEqual(surfaceActionsCalls.length, 1, 'Expected exactly one SurfaceActions call for piece in the detail branch');
-  assert.match(pieceEmbedBranch, /aria-label="Embed"/);
-  assert.doesNotMatch(pieceEmbedBranch, /Copy embed/);
+  assert.match(surfaceActions, /aria-label=\{embedPath \? 'Embed' : 'Embed unavailable'\}/);
+  assert.doesNotMatch(surfaceActions, /Copy embed<\/button>/);
   assert.doesNotMatch(pieceDetailBranch, /Copy embed/);
 });
 
@@ -64,7 +62,7 @@ test('ordinary piece detail renders stage, embed, context, then Versions last', 
 
 test('Embed snippet targets the PHP-compatible iframe URL with safe title and permissions', () => {
   const surfaceActions = source.slice(source.indexOf('function SurfaceActions'), source.indexOf('function ProgressiveGrid'));
-  assert.match(surfaceActions, /const embedPath = kind === 'piece' \? `\/embed\/pieces\/\$\{slugOrId\}`/);
+  assert.match(surfaceActions, /requestedEmbedPath === undefined \? `\/embed\/pieces\/\$\{slugOrId\}`/);
   assert.match(surfaceActions, /escapeHtmlAttribute\(title\)/);
   assert.match(surfaceActions, /title="\$\{safeTitle\}"/);
   assert.match(surfaceActions, /loading="lazy"/);

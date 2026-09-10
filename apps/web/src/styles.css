@@ -90,6 +90,14 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .embed-code-panel h3 { margin: 0; }
 .embed-code-panel label { font-family: system-ui, sans-serif; font-size: .85rem; font-weight: 700; }
 .embed-code-panel textarea { background: var(--color-background); border: 2px solid var(--color-border); color: var(--color-foreground); font: .8rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 6rem; padding: .65rem; resize: vertical; width: 100%; }
+.share-dialog { background: transparent; border: 0; color: var(--color-foreground); max-width: min(38rem, calc(100vw - 2rem)); padding: 0; width: 100%; }
+.share-dialog::backdrop { background: rgb(0 0 0 / .68); }
+.share-dialog-card { background: var(--color-panel); border: 3px solid var(--color-border); box-shadow: 6px 6px 0 var(--color-border); display: grid; gap: .85rem; max-height: min(90vh, 42rem); overflow: auto; padding: 1.25rem; position: relative; }
+.share-dialog-card h2 { margin: 0; padding-right: 2.5rem; }
+.share-dialog-close { align-items: center; background: transparent; border: 0; color: var(--color-foreground); cursor: pointer; display: grid; font-size: 1.5rem; height: 2rem; justify-items: center; line-height: 1; padding: 0; position: absolute; right: .75rem; top: .75rem; width: 2rem; }
+.share-canonical { overflow-wrap: anywhere; }
+.share-canonical a { color: var(--color-accent); }
+.share-options { display: flex; flex-wrap: wrap; gap: .6rem; }
 .exhibit-carousel { border: 1px solid var(--color-border); margin: 2rem 0; padding: 1rem; }
 .exhibit-carousel:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
 .exhibit-carousel-title { color: var(--color-muted); font-family: system-ui, sans-serif; font-size: .85rem; font-weight: 700; min-height: 1.4rem; }
