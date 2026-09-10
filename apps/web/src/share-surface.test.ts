@@ -15,6 +15,8 @@ test('public art surfaces use one accessible Share overlay and route-bound Embed
   assert.match(surface, /\['Facebook'/u);
   assert.match(surface, /Copy link/u);
   assert.match(surface, /event\.key === 'Escape'/u);
+  assert.match(surface, /const onCancel = \(event: Event\)/u);
+  assert.match(surface, /dialog\.addEventListener\('cancel', onCancel\)/u);
   assert.match(surface, /event\.target === event\.currentTarget/u);
   assert.match(surface, /focusable\(\)/u);
   assert.doesNotMatch(surface, /Share was cancelled/u);

@@ -657,6 +657,7 @@ function SurfaceActions({ title, kind, slugOrId, embedPath: requestedEmbedPath }
     const focusable = () => [...dialog.querySelectorAll<HTMLElement>('button, a, textarea, [tabindex]:not([tabindex="-1"])')].filter((element) => !element.hasAttribute('disabled'));
     const first = () => focusable()[0];
     const close = () => { if (dialog.open) dialog.close(); setShareOpen(false); window.setTimeout(() => shareTriggerRef.current?.focus(), 0); };
+    const onCancel = (event: Event) => { event.preventDefault(); close(); };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.preventDefault(); close(); return; }
       if (event.key !== 'Tab') return;
@@ -666,10 +667,10 @@ function SurfaceActions({ title, kind, slugOrId, embedPath: requestedEmbedPath }
       if (event.shiftKey && current === elements[0]) { event.preventDefault(); elements[elements.length - 1].focus(); }
       else if (!event.shiftKey && current === elements[elements.length - 1]) { event.preventDefault(); elements[0].focus(); }
     };
-    dialog.addEventListener('cancel', onKeyDown as EventListener);
+    dialog.addEventListener('cancel', onCancel);
     dialog.addEventListener('keydown', onKeyDown);
     const timer = window.setTimeout(() => first()?.focus(), 0);
-    return () => { window.clearTimeout(timer); dialog.removeEventListener('cancel', onKeyDown as EventListener); dialog.removeEventListener('keydown', onKeyDown); };
+    return () => { window.clearTimeout(timer); dialog.removeEventListener('cancel', onCancel); dialog.removeEventListener('keydown', onKeyDown); };
   }, [shareOpen]);
   function closeShare() { shareDialogRef.current?.close(); setShareOpen(false); window.setTimeout(() => shareTriggerRef.current?.focus(), 0); }
   async function copyLink() { try { await copyText(canonical); setMessage('Link copied.'); } catch { setMessage('Copy failed.'); } }
