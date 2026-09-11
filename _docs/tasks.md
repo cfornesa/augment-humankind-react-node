@@ -1947,3 +1947,15 @@ capability gap predating #88 (which only wired the Embed button to this
 pre-existing route from #76), not a regression #88 introduced. No duplicate
 existed in GitHub or this file; filed as a new `PROPOSED` issue pending PM
 grooming — implementation is explicitly out of scope for this filing.
+
+**Second discovery-gate finding — filed as
+[#92](https://github.com/cfornesa/augment-humankind-react-node/issues/92):**
+the user separately flagged that authored rich-content links render as
+browser-default blue/underline instead of matching surrounding text color.
+Confirmed live on `/portfolio/exhibit/the-emerging`'s "Experience full
+interactivity here" link, and root-caused against
+`legacy/public/assets/styles.css:282-284`'s global `a { color: currentColor;
+}` rule, which has no equivalent anywhere in `apps/web/src/styles.css`. Not a
+duplicate of #84 (portfolio-card links only) or #89's QA (verified
+target/rel safety, not color). Filed as a new `PROPOSED` issue; no fix
+applied in this pass per the discovery-gate's implementation boundary.

@@ -1787,3 +1787,21 @@ the wrong endpoint for native collections); it did not scope the wall-mounted
 pre-existing route — the flat-carousel behavior predates it. #90 (closed)
 addressed optional-request failure isolation on the same route, a distinct
 concern from what the happy path renders.
+
+## Post-publish discovery — [#92](https://github.com/cfornesa/augment-humankind-react-node/issues/92) — 2026-09-10
+
+**Distillation provenance:** user-flagged during the same post-publish
+verification pass; root-caused by the current orchestrator (Claude Sonnet 5)
+against the PHP source.
+
+| Order | Issue | Single entry point / goal | Class | Depends on | Routing | Status / exact next action |
+|---:|---|---|---|---|---|---|
+| — | [#92](https://github.com/cfornesa/augment-humankind-react-node/issues/92) | Authored rich-content links (e.g. `/portfolio/exhibit/the-emerging`'s "here" link) should inherit surrounding text color with underline as the link signal, matching `legacy/public/assets/styles.css:282-284`'s `a { color: currentColor; }`. | visual-parity-gap | none | Stage 2a mechanical (CSS-only). | PROPOSED; needs PM confirmation of scope (global `a` rule vs. `.rich-content a` only) and an accessibility check on rest/hover/focus-visible/visited states before implementation. |
+
+### Duplicate check
+
+Not covered by #84 (portfolio-card link tokens — a narrower, already-closed
+surface) or #89 (rich-content link QA verified same-origin rendering and
+cross-origin `target`/`rel` safety, not color). No existing base `a` color
+rule exists anywhere in `apps/web/src/styles.css` to have regressed — this is
+a pre-existing gap, not new breakage from #87/#88/#89.
