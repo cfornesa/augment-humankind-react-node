@@ -108,6 +108,10 @@ test('immersive exhibit thumbnails fall back to an approved poster media field',
   assert.match(source, /safeImageUrl\(`\/media\/\$\{poster\}`\)/u);
 });
 
+test('non-embed immersive collections retain the public shell while embed stays isolated', () => {
+  assert.match(source, /isRuntimeCollectionRoute && \(requestedPath\.startsWith\('\/embed\/'\) \|\| searchParams\.get\('embed'\) === '1'\)/u);
+});
+
 test('exhibit iframe media renders only HTTPS sources in a sandbox with a safe fallback', () => {
   assert.match(source, /const url = new URL\(source\.startsWith\('\/\/'\) \? `https:\$\{source\}` : source, window\.location\.origin\);/u);
   assert.match(source, /return url\.protocol === 'https:' \? url\.href : null;/u);
@@ -118,7 +122,7 @@ test('exhibit iframe media renders only HTTPS sources in a sandbox with a safe f
 test('dedicated embed and immersive collection and exhibit routes are isolated with return navigation', () => {
   assert.ok(source.includes('requestedPath.match(/^\\/(?:embed|immersive)\\/collections\\/([a-z0-9-]+)$/)'));
   assert.ok(source.includes('requestedPath.match(/^\\/(?:embed|immersive)\\/exhibits\\/([a-z0-9-]+)$/)'));
-  assert.match(source, /const isolatedRoute = isRuntimePieceRoute \|\| isRuntimeCollectionRoute \|\| isRuntimeExhibitRoute/u);
+  assert.match(source, /const isolatedRoute = isRuntimePieceRoute[\s\S]*isRuntimeCollectionRoute && \(requestedPath\.startsWith\('\/embed\/'\) \|\| searchParams\.get\('embed'\) === '1'\)[\s\S]*\|\| isRuntimeExhibitRoute/u);
   assert.match(source, /<RuntimeCollectionView collection=\{state\.selectedCollection\} pieces=\{state\.pieces\} isolated \/>/u);
   assert.match(source, /embedPath=\{`\/immersive\/collections\/\$\{encodeURIComponent\(collection\.slug\)\}\?embed=1`\}/u);
   assert.match(source, /embedPath=\{null\}/u);
