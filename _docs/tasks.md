@@ -1823,7 +1823,7 @@ https://github.com/cfornesa/augment-humankind-react-node/issues/88.
 
 ### Backlog-session transaction result — #88
 
-Status: **QA PASS / ready for closure**. PM
+Status: **QA PASS / closed**. PM
 grooming completed and the issue-scoped implementation is committed in
 `184b9c5`, with Escape-close and embed-query follow-ups in `441e3a3` and
 `d41229a`. Focused web tests (26) and `npm run check` pass. Disposable
@@ -1837,7 +1837,7 @@ extension messaging; no application-origin functional failure was observed.
 
 ### Backlog-session transaction results — #87 and #89
 
-- **#87:** `QA PASS / ready for closure`. Owner approved the minimum bounded
+- **#87:** `QA PASS / closed`. Owner approved the minimum bounded
   list projection: first active child thumbnail type/value only. API and UI
   changes are covered by API tests, the full gate, and exact 1440×900 and
   375×812 Chrome checks showing `Before AI` with `/media/144` and its semantic
@@ -1851,3 +1851,15 @@ extension messaging; no application-origin functional failure was observed.
 
 No follow-up issue was created because the approved decisions were within the
 existing issue contracts.
+
+### Session-completion reconciliation — 2026-09-11
+
+The final authenticated GitHub query returned zero open issues. #87, #88, and
+#89 are all closed with completed state reasons; the worktree is clean and the
+final `npm run check` gate passed. The backlog and memory records are
+reconciled, with no new actionable follow-up issue discovered.
+
+Batch completion remains **INCOMPLETE** only because the mandatory stage-5
+production-readiness gate could not run: Claude Opus 5 is unavailable and the
+workflow forbids substituting another model. This is a readiness-assessment
+boundary, not an open child issue or a reason to reopen the completed issues.

@@ -1709,8 +1709,8 @@ named decision gates are resolved and their issue contracts are updated.
 
 | Issue | State | Commit | Focused checks | Full checks | QA | Evidence boundary | GitHub status / next action |
 |---|---|---|---|---|---|---|---|
-| #88 | GROOMED → ENGINEERING → QA → RECONCILIATION → **PASS** | `184b9c5`, `441e3a3`, `d41229a` | Focused web tests pass | `npm run check` passes | Active Chrome verified Share/Embed matrix at exact 1440×900 and 375×812 | Four routes; Copy link, Escape, Embed targets, native-collection unavailable state; no app-origin functional failure | READY TO CLOSE; post `## QA: PASS`, close, and verify remote state |
-| #87 | GROOMED → PM APPROVED → ENGINEERING → QA → RECONCILIATION → **PASS** | working-tree implementation; commit pending | API projection test and web suite pass | `npm run check` passes | Exact desktop/mobile Chrome checks show `Before AI` child thumbnail and semantic title/link | `/api/exhibit-collections` projects first active child thumbnail `/media/144`; no production write | READY TO CLOSE; post `## QA: PASS`, close, and verify remote state |
+| #88 | GROOMED → ENGINEERING → QA → RECONCILIATION → **CLOSED** | `184b9c5`, `441e3a3`, `d41229a` | Focused web tests pass | `npm run check` passes | Active Chrome verified Share/Embed matrix at exact 1440×900 and 375×812 | Four routes; Copy link, Escape, Embed targets, native-collection unavailable state; no app-origin functional failure | CLOSED; remote completed state verified |
+| #87 | GROOMED → PM APPROVED → ENGINEERING → QA → RECONCILIATION → **CLOSED** | `d574580` | API projection test and web suite pass | `npm run check` passes | Exact desktop/mobile Chrome checks show `Before AI` child thumbnail and semantic title/link | `/api/exhibit-collections` projects first active child thumbnail `/media/144`; no production write | CLOSED; remote completed state verified |
 | #89 | GROOMED → PM APPROVED → ENGINEERING → QA → RECONCILIATION → **PASS** | `d574580`, `8cf5e1d` | Rich-content sanitizer/detail tests pass | `npm run check` passes (80 web tests) | Isolated disposable fixture rendered authored headings and links at exact 1440×900 and 375×812; external link had safe target/rel | Fixture was removed and disposable database restored; no shared/production write made | CLOSED; remote state verified completed |
 
 ### Stage provenance ledger
@@ -1729,3 +1729,18 @@ named decision gates are resolved and their issue contracts are updated.
 
 No new actionable follow-up issue was discovered. Existing memory topics remain
 unchanged because no new durable constraint was established.
+
+### Session-completion reconciliation — 2026-09-11
+
+The final authenticated GitHub query reports zero open issues in this
+repository. The manifest contains three processed issues (#87, #88, #89), all
+with terminal `CLOSED` status, QA comments, committed changes, reconciled task
+entries, and verified remote completed state. No new actionable follow-up was
+discovered; no issue creation or authorization gap remains.
+
+The backlog-session completion gate remains **INCOMPLETE** at the batch level:
+the mandatory stage-5 production-readiness assessment was not run because the
+rostered Claude Opus 5 service is unavailable, and the contract forbids
+substituting another model. Local checks and approved-browser evidence are
+complete; production/deployment readiness is therefore unassessed, not
+claimed.
