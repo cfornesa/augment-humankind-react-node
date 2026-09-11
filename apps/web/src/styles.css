@@ -329,6 +329,7 @@ body { background: var(--color-background); }
 .collection-items .page-card .content-thumbnail, .exhibit-card .content-thumbnail { margin: -1.25rem -1.25rem 1rem; width: calc(100% + 2.5rem); }
 .surface-actions .button, .button, button { border-width: 2px; font-weight: 700; }
 .site-footer { border-top-width: 3px; }
+.portfolio-panel #portfolio-heading, .portfolio-panel #comments-heading { color: var(--color-foreground); }
 .theme-toggle { border-width: 3px; box-shadow: 3px 3px 0 var(--color-border); }
 .portfolio-gallery-sections .page-card > p:not(.page-kind), .collection-items .page-card > p:not(.page-kind), .exhibit-collection-items .page-card > p:not(.page-kind) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 @media (min-width: 52rem) { .page-list.collection-items, .page-list.exhibit-list, .page-list.collection-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -364,6 +365,8 @@ body { background: var(--color-background); }
 [data-layout-theme="celestial"] h2,
 [data-layout-theme="celestial"] h3,
 [data-layout-theme="celestial"] .brand { font-family: 'Pinyon Script', 'Lora', Georgia, serif; font-weight: 400; letter-spacing: .02em; }
+[data-layout-theme="celestial"] .portfolio-panel #portfolio-heading,
+[data-layout-theme="celestial"] .portfolio-panel #comments-heading { color: #f0e5c4; }
 [data-layout-theme="celestial"] .site-header { background: rgba(3, 13, 23, .76); border-color: #2d769a; }
 [data-layout-theme="celestial"] .site-header nav a { background: #102a3b; border-color: #2d769a; box-shadow: 4px 4px 0 #1b4b67; color: #f0e5c4; }
 [data-layout-theme="celestial"] .site-header nav a:hover,

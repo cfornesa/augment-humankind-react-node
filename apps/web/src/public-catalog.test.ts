@@ -92,6 +92,12 @@ test('exhibit detail stage fills the available viewport without automatic fullsc
   assert.match(source, /requestFullscreen\?\.\(\)/u);
 });
 
+test('exhibit headings use explicit theme foreground tokens', () => {
+  assert.match(styles, /\.portfolio-panel #portfolio-heading, \.portfolio-panel #comments-heading \{ color: var\(--color-foreground\); \}/u);
+  assert.ok(styles.includes('[data-layout-theme="celestial"] .portfolio-panel #comments-heading'));
+  assert.ok(styles.includes('color: #f0e5c4;'));
+});
+
 test('exhibit iframe media renders only HTTPS sources in a sandbox with a safe fallback', () => {
   assert.match(source, /const url = new URL\(source\.startsWith\('\/\/'\) \? `https:\$\{source\}` : source, window\.location\.origin\);/u);
   assert.match(source, /return url\.protocol === 'https:' \? url\.href : null;/u);
