@@ -1979,7 +1979,7 @@ product source or product tests were changed during scoping.
 | Issue | State | Commit | QA / next action |
 |---|---|---|---|
 | [#92](https://github.com/cfornesa/augment-humankind-react-node/issues/92) | CLOSED / completed | `bf88f55` | `## QA: PASS`; CSS and focused/full checks passed. No remaining action. |
-| [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | OPEN / blocked by verification-boundary | `ca19db2` | `## QA: FAIL`; per-item sandboxed runtime mounting and responsive budget are implemented, but fixed-viewport browser evidence is blocked because configured database `augment_humankind` does not exist on local PostgreSQL (`localhost:5432`). Recreate/reconnect an isolated disposable fixture and rerun QA across platform/native/exhibit routes. |
+| [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | OPEN / QA PASS pending GitHub reconciliation | `8130385` | Local fixed-viewport browser QA passes against a disposable PostgreSQL target: platform/native/exhibit wall surfaces load, 1440x900 uses three live slots, 390x844 uses one, and both widths have no horizontal overflow. GitHub closure/comment reconciliation remains pending external-publication approval. |
 
 Production-readiness is blocked because #91 lacks fixed-viewport evidence and the
 required stage-5 rostered Claude Sonnet 5/Opus 5 gate is unavailable in this
