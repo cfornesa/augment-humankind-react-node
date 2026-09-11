@@ -1842,13 +1842,12 @@ extension messaging; no application-origin functional failure was observed.
   changes are covered by API tests, the full gate, and exact 1440×900 and
   375×812 Chrome checks showing `Before AI` with `/media/144` and its semantic
   title/link.
-- **#89:** `QA BLOCKED / open`. Owner approved safe `http:`/`https:` authored
+- **#89:** `QA PASS / closed`. Owner approved safe `http:`/`https:` authored
   links, same-origin local rendering, and cross-origin links forced to `_blank`
   with `noreferrer noopener`; unsafe protocols and external media remain
-  blocked. The live `The Emerging` detail rendered authored rich paragraphs and
-  an allowed link, but current published fixtures contain no authored heading
-  tags, so the issue's required fixed-viewport heading evidence cannot be
-  produced without an isolated sanitized fixture.
+  blocked. An isolated disposable fixture supplied authored headings and links
+  for the published post, `The Emerging`, and `Before AI` surfaces at exact
+  1440×900 and 375×812; the fixture was removed and the database restored.
 
 No follow-up issue was created because the approved decisions were within the
 existing issue contracts.
