@@ -92,6 +92,13 @@ test('local Three.js runtime helpers resolve the bundled module inside sandboxed
   assert.doesNotMatch(gltfLoader, /from 'three';/u);
 });
 
+test('the published Three.js helper graph includes BufferGeometryUtils', () => {
+  const helper = readFileSync(new URL('../public/piece-runtime/utils/BufferGeometryUtils.js', import.meta.url), 'utf8');
+  assert.match(gltfLoader, /\.\/utils\/BufferGeometryUtils\.js/u);
+  assert.match(helper, /export function toTrianglesDrawMode/u);
+  assert.match(helper, /\.\.\/three\.module\.js/u);
+});
+
 test('aggregate immersive collection routes receive the runtime CSP boundary', () => {
   const apiSource = readFileSync(new URL('../../api/src/app.ts', import.meta.url), 'utf8');
   assert.match(apiSource, /const PIECE_RUNTIME_ROUTE[\s\S]*collections/u);
