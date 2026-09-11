@@ -1979,8 +1979,8 @@ product source or product tests were changed during scoping.
 | Issue | State | Commit | QA / next action |
 |---|---|---|---|
 | [#92](https://github.com/cfornesa/augment-humankind-react-node/issues/92) | CLOSED / completed | `bf88f55` | `## QA: PASS`; CSS and focused/full checks passed. No remaining action. |
-| [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | OPEN / blocked by implementation-defect + verification-boundary | `499586e` | `## QA: FAIL`; implement actual per-item sandboxed runtime mounting and responsive budget across platform/native/exhibit isolated routes, then restore a disposable/local CMS fixture and rerun fixed-viewport browser QA. |
+| [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | OPEN / blocked by verification-boundary | `ca19db2` | `## QA: FAIL`; per-item sandboxed runtime mounting and responsive budget are implemented, but fixed-viewport browser evidence is blocked by unreachable local PostgreSQL (`localhost:5432/augment_humankind`). Reconnect the disposable fixture and rerun QA across platform/native/exhibit routes. |
 
-Production-readiness is blocked because #91 is not terminal-complete and the
+Production-readiness is blocked because #91 lacks fixed-viewport evidence and the
 required stage-5 rostered Claude Sonnet 5/Opus 5 gate is unavailable in this
 session. Session completion must report the batch INCOMPLETE.
