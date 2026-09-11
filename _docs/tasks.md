@@ -1863,3 +1863,8 @@ Batch completion remains **INCOMPLETE** only because the mandatory stage-5
 production-readiness gate could not run: Claude Opus 5 is unavailable and the
 workflow forbids substituting another model. This is a readiness-assessment
 boundary, not an open child issue or a reason to reopen the completed issues.
+
+The first post-session `npm run check` attempt had one transient 401 in the
+feature-flag health test. The named test, the full API suite, and a subsequent
+end-to-end `npm run check` all passed; this was classified as a
+non-actionable test-run flake with no new issue created.

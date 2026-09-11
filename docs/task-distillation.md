@@ -1744,3 +1744,9 @@ rostered Claude Opus 5 service is unavailable, and the contract forbids
 substituting another model. Local checks and approved-browser evidence are
 complete; production/deployment readiness is therefore unassessed, not
 claimed.
+
+The first post-session `npm run check` attempt encountered one transient
+401 in the feature-flag health test. The named test passed in isolation, the
+full API suite passed on rerun, and a subsequent full `npm run check` passed
+end to end. It is recorded as a non-actionable test-run flake; no new issue
+was created.
