@@ -3498,7 +3498,7 @@ function App() {
   const hasBlogNavigation = state.navigation.some((item) => item.url === '/blog');
   const isAdminRoute = isAdminCommentsRoute || isAdminSiteSettingsRoute || isAdminPublicCopyRoute || isAdminNavigationRoute || isAdminUserProfilesRoute || isAdminAiSettingsRoute || isAdminFeaturesRoute || isAdminPlatformConnectionsRoute || isAdminPagesRoute || isAdminPostsRoute || isAdminMediaRoute || isAdminFormsRoute || isAdminPiecesRoute || isAdminCategoriesRoute || isAdminTrashRoute || isAdminFeedSourcesRoute || isAdminFeedImportsRoute || isAdminExhibitsRoute || isAdminExhibitCollectionsRoute || isAdminPlatformCollectionsRoute || isUserSettingsRoute;
   const isolatedRoute = isRuntimePieceRoute || isRuntimeCollectionRoute || isRuntimeExhibitRoute || isImmersiveImageRoute || Boolean(runtimePostId);
-  const showGlobalHero = !isPortfolioRoute && !isolatedRoute;
+  const showGlobalHero = requestedPath === '/' || isAdminRoute;
 
   useEffect(() => {
     const routeTitle = blogPostMatch && state.selectedPost?.title

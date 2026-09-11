@@ -293,6 +293,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-accent); 
 .page-card, .content-card, .post-card, .piece-card, .collection-card, .exhibit-card { background: var(--color-panel); border-color: var(--color-border); color: var(--color-foreground); }
 .admin-form input, .admin-form textarea, .admin-form select, .managed-form input, .managed-form textarea, .managed-form select, .comment-form textarea { background: var(--color-input); border-color: var(--color-border); color: var(--color-foreground); }
 .comments-panel li, .proposal-plan, .agentic-panel, .clarification-banner, .badge { background: var(--color-secondary); color: var(--color-secondary-foreground); }
+.comment-form { width: 100%; }
+.comment-form textarea { display: block; min-height: 8rem; width: 100%; }
+.comment-form .button { width: 100%; }
 .status, .empty-state, .muted, .search-sort-label, .admin-form small, .managed-form small, .comments-panel time { color: var(--color-muted-foreground); }
 .error { border-left-color: var(--color-destructive); background: color-mix(in srgb, var(--color-destructive) 12%, var(--color-background)); }
 .danger-button { background: var(--color-destructive); border-color: var(--color-destructive); color: var(--color-destructive-foreground); }
@@ -349,6 +352,11 @@ body { background: var(--color-background); }
 .catalog-grid .content-thumbnail,
 .portfolio-gallery-sections .page-card .content-thumbnail,
 .exhibit-collection-items .page-card .content-thumbnail { max-width: min(24rem, 100%); }
+@media (max-width: 44rem) {
+  .portfolio-gallery-sections .page-card { display: grid; gap: .35rem .75rem; grid-template-columns: minmax(7rem, 34%) minmax(0, 1fr); }
+  .portfolio-gallery-sections .page-card .content-thumbnail { grid-row: span 3; margin: 0; width: 100%; }
+  .portfolio-gallery-sections .page-card > p, .portfolio-gallery-sections .page-card > h4 { margin: 0; }
+}
 @media (max-width: 44rem) {
   .portfolio-gallery-sections .page-list,
   .exhibit-collection-items { grid-template-columns: minmax(0, 1fr); }
