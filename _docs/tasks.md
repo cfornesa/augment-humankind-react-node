@@ -1959,3 +1959,28 @@ interactivity here" link, and root-caused against
 duplicate of #84 (portfolio-card links only) or #89's QA (verified
 target/rel safety, not color). Filed as a new `PROPOSED` issue; no fix
 applied in this pass per the discovery-gate's implementation boundary.
+
+### Groomed closure contracts — 2026-09-10
+
+The two currently open issues were reconciled against GitHub, the current
+worktree, and the legacy source. No duplicate issue or durable memory topic
+was found. Issue #92 is first; #91 follows independently after #92 closes.
+
+| Issue | Entry point / fixture | Acceptance boundary | Routing / status |
+|---|---|---|---|
+| [#92](https://github.com/cfornesa/augment-humankind-react-node/issues/92) | `/portfolio/exhibit/the-emerging` with its seeded authored rich-content link | `.rich-content a` uses `currentColor` in rest/visited/hover, retains underline, has visible focus, and leaves intentional nav/button/card/runtime link tokens unchanged. Focused web regression plus `npm run check`, browser evidence at 1440x900 and 390x844. | Stage 2a mechanical; GROOMED. |
+| [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | `/immersive/collections/painful-growth-mistral-vibe?embed=1`, one native collection fixture, one exhibit fixture | Isolated routes render ordered wall surfaces with deterministic three-live desktop/one-live narrow budgets, still previews, keyboard/pointer selection, bounded fallbacks, stable geometry, and no shell/footer/detail link. Sound, tilt, downloads, external CDN/module loading, and wholesale PHP toolbar parity are out of scope. Focused web tests plus browser evidence at 1440x900 and 390x844, then `npm run check`. | Stage 2b complex; GROOMED. No new dependency/API/schema/URL change. |
+
+Distillation gate passed. The current clean `main` worktree is preserved; no
+product source or product tests were changed during scoping.
+
+### Backlog-session reconciliation — 2026-09-10
+
+| Issue | State | Commit | QA / next action |
+|---|---|---|---|
+| [#92](https://github.com/cfornesa/augment-humankind-react-node/issues/92) | CLOSED / completed | `bf88f55` | `## QA: PASS`; CSS and focused/full checks passed. No remaining action. |
+| [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | OPEN / blocked by implementation-defect + verification-boundary | `499586e` | `## QA: FAIL`; implement actual per-item sandboxed runtime mounting and responsive budget across platform/native/exhibit isolated routes, then restore a disposable/local CMS fixture and rerun fixed-viewport browser QA. |
+
+Production-readiness is blocked because #91 is not terminal-complete and the
+required stage-5 rostered Claude Sonnet 5/Opus 5 gate is unavailable in this
+session. Session completion must report the batch INCOMPLETE.

@@ -189,7 +189,7 @@ application's read-only MySQL migration source.
 - CI: no `.github/workflows/ci.yml` exists in this checkout, so CI evidence is
   unavailable and must not be inferred from local checks.
 - Published Replit deployment: not connected to this workspace; health,
-  production-vs-preview Secrets isolation, logs, restart/redeploy, and rollback
+production-vs-preview Secrets isolation, logs, restart/redeploy, and rollback
   remain unverified.
 - Production database/cutover: not attempted and not authorized.
 - Hostinger: not accessed, modified, or required for this readiness result.
@@ -205,3 +205,21 @@ application's read-only MySQL migration source.
 
 No issue is silently omitted or duplicated. Former #19 is closed as
 `not_planned` and retained only as an alternative historical Hostinger option.
+
+## Current open-issue gate — 2026-09-10
+
+### Result: BLOCKED / INCOMPLETE
+
+This batch contains #92 (closed, QA PASS) and #91 (open, QA FAIL). Local
+typecheck, tests, builds, safety, and discovery checks pass, but #91's
+route-level live-runtime criteria are not satisfied. Browser verification of
+the named local fixture reached a visible retry state because the local API
+returned `service_unavailable`; no unpublished local commit was treated as
+production evidence.
+
+The mandatory stage-5 roster is Claude Sonnet 5 or Claude Opus 5. Neither was
+available in this session, so this gate is recorded as not run rather than
+silently substituted. Exact next action: complete #91's per-item sandboxed
+runtime mounting and responsive budget for platform/native/exhibit isolated
+routes, reconnect a disposable fixture, rerun fixed 1440x900 and 390x844
+browser QA, then run this gate on the rostered Claude model.

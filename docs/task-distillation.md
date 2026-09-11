@@ -1805,3 +1805,33 @@ surface) or #89 (rich-content link QA verified same-origin rendering and
 cross-origin `target`/`rel` safety, not color). No existing base `a` color
 rule exists anywhere in `apps/web/src/styles.css` to have regressed — this is
 a pre-existing gap, not new breakage from #87/#88/#89.
+
+## Groomed closure contracts — 2026-09-10
+
+The two currently open issues were reconciled against GitHub, `_docs/tasks.md`,
+the current worktree, and the legacy source. No duplicate issue or durable
+memory topic was found.
+
+| Order | Issue | Entry point / fixture | Finite acceptance boundary | Routing / status |
+|---:|---|---|---|---|
+| 1 | [#92](https://github.com/cfornesa/augment-humankind-react-node/issues/92) | `/portfolio/exhibit/the-emerging`; seeded authored rich-content link | `.rich-content a` uses currentColor in rest/visited/hover, keeps underline, exposes a visible focus-visible ring, and existing nav/button/card link tokens remain unchanged. Focused web test, then `npm run check`. | Stage 2a mechanical; first. Local browser/CI evidence, no production claim. |
+| 2 | [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | `/immersive/collections/painful-growth-mistral-vibe?embed=1`, one native collection fixture, and one exhibit fixture | Isolated routes render an ordered wall layout with stable labels; desktop exposes three nearest live runtime slots and narrow viewport one; Arrow keys/click change selection without leaving the route; missing runtime/media has a visible fallback; no shell/footer/detail link. Sound, tilt, downloads, external CDN/module loading, and wholesale PHP toolbar parity are out of scope. Focused web tests plus fixed 1440x900/390x844 browser evidence, then `npm run check`. | Stage 2b complex; second. No new dependency authorized. |
+
+### Distillation gate
+
+Issue #92 is independent and first. Issue #91 is complete enough to hand to
+engineering and is intentionally bounded to existing runtime primitives. No
+new vendor/dependency, public API, URL, or schema change is part of either
+contract. Worktree was clean at discovery (`main` tracking `origin/main`).
+
+## Backlog-session ledger — 2026-09-10
+
+| Issue | State | Stage provenance | Commit / checks | QA / evidence boundary | Next action |
+|---|---|---|---|---|---|
+| #92 | CLOSED / completed | scoping Codex GPT-5.6 Sol / Medium (substituted: yes); implementation Opencode Go unavailable → Codex GPT-5.6 / substituted: yes; second opinion not run; QA Claude Sonnet 5 unavailable → Codex GPT-5.6 / substituted: yes | `bf88f55`; `npm run check` passed | `## QA: PASS`; local automation passed, production not claimed | none |
+| #91 | OPEN / blocked | scoping Codex GPT-5.6 Sol / Medium (substituted: yes); implementation Ollama Cloud qwen3-coder:cloud unavailable → Codex GPT-5.6 / substituted: yes; second opinion not run; QA Claude Sonnet 5 unavailable → Codex GPT-5.6 / substituted: yes | `499586e`; web 82/82 and `npm run check` passed | `## QA: FAIL`; local API fixture returned `service_unavailable`; true live-runtime and all-route criteria failed | Stage 2b implement per-item sandboxed runtime mounting and responsive budget for platform/native/exhibit routes; reconnect disposable fixture; rerun 1440x900/390x844 browser QA |
+
+The batch has one completed issue and one open issue. No follow-up issue was
+created: #91's failure is in-scope implementation work, not a distinct new
+defect. Stage 5 production-readiness was not run because the mandatory Claude
+Sonnet 5/Opus 5 roster was unavailable; no model substitution is credited.
