@@ -75,11 +75,11 @@ test('collection details present the stage surface before the description', () =
 });
 
 test('collection and exhibit stage surfaces keep bounded keyboard navigation', () => {
-  const stage = source.slice(source.indexOf('function CollectionStage'), source.indexOf('function ExhibitCollectionStage'));
+  const stage = source.slice(source.indexOf('function RuntimeWallGallery'), source.indexOf('function CollectionStage'));
   assert.match(stage, /aria-label=\{`\$\{title\} gallery controls`\}/u);
   assert.match(stage, /'ArrowLeft'/u);
-  assert.match(stage, /data-live-budget="responsive"/u);
-  assert.match(stage, /data-wall-slot=\{index < 3 \? 'live' : 'still'\}/u);
+  assert.match(stage, /data-live-budget=\{liveBudget\}/u);
+  assert.match(stage, /data-wall-slot=\{liveIds\.includes/u);
   const exhibit = source.slice(source.indexOf('function ExhibitMedia'), source.indexOf('function CollectionItems'));
   assert.match(exhibit, /aria-label="Show previous artwork slide"/u);
   assert.match(exhibit, /role="tablist" aria-label="Artwork slide chooser"/u);
@@ -134,9 +134,10 @@ test('isolated collection runtimes omit their details footers and preserve stage
 });
 
 test('platform immersive collections expose a bounded wall gallery with safe fallbacks', () => {
-  assert.match(source, /className="collection-wall" aria-label=\{`\$\{title\} wall gallery`\}/u);
-  assert.match(source, /data-live-budget="responsive"/u);
-  assert.match(source, /data-wall-slot=\{index < 3 \? 'live' : 'still'\}/u);
+  const wall = source.slice(source.indexOf('function RuntimeWallGallery'), source.indexOf('function RuntimePieceView'));
+  assert.match(wall, /className="collection-wall" aria-label=\{`\$\{title\} wall gallery`\}/u);
+  assert.match(wall, /data-live-budget=\{liveBudget\}/u);
+  assert.match(wall, /data-wall-slot=\{liveIds\.includes/u);
   assert.match(source, /event\.target instanceof HTMLInputElement/u);
 });
 

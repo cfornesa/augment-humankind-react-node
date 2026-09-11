@@ -79,8 +79,11 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .collection-wall:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
 .collection-wall-toolbar { align-items: center; display: flex; gap: .75rem; justify-content: center; margin-bottom: 1rem; }
 .collection-wall-grid { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); perspective: 900px; }
-.collection-wall-card { align-items: center; background: #222; border: 2px solid #555; color: #fff; display: flex; flex-direction: column; gap: .5rem; min-height: 12rem; padding: .5rem; text-align: left; }
+.collection-wall-card { align-items: center; background: #222; border: 2px solid #555; color: #fff; display: flex; flex-direction: column; gap: .5rem; min-height: 12rem; padding: .5rem; position: relative; text-align: left; }
 .collection-wall-card img { aspect-ratio: 4 / 3; display: block; object-fit: cover; width: 100%; }
+.collection-wall-runtime { aspect-ratio: 4 / 3; background: #000; border: 0; display: block; pointer-events: none; width: 100%; }
+.collection-wall-select { background: transparent; border: 0; inset: 0; position: absolute; z-index: 1; }
+.collection-wall-label { pointer-events: none; position: relative; z-index: 2; }
 .collection-wall-card.is-active { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); transform: translateZ(18px); }
 @media (max-width: 44rem) { .collection-wall-grid { grid-template-columns: 1fr; } .collection-wall-card[data-wall-slot="still"] { display: none; } }
 .runtime-image { box-sizing: border-box; padding: 2rem 1rem; }

@@ -234,6 +234,47 @@ async function prepareRuntimeRender(render: ArtPieceRender): Promise<{ render: A
   return { render: { ...render, media }, failedAssets };
 }
 
+type WallGalleryItem = { key: string; label: string; alt: string; source: string | null; renderId?: number };
+
+function RuntimeWallGallery({ title, items }: { title: string; items: WallGalleryItem[] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [liveBudget, setLiveBudget] = useState(3);
+  const [renders, setRenders] = useState<Record<number, ArtPieceRender>>({});
+  const [failedRenders, setFailedRenders] = useState<Record<number, boolean>>({});
+  const ordered = items;
+  const active = Math.min(activeIndex, Math.max(ordered.length - 1, 0));
+  const liveIds = ordered
+    .map((item, index) => ({ item, index, distance: Math.abs(index - active) }))
+    .filter(({ item }) => item.renderId)
+    .sort((left, right) => left.distance - right.distance)
+    .slice(0, liveBudget)
+    .map(({ item }) => item.renderId!);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 44rem)');
+    const update = () => setLiveBudget(media.matches ? 1 : 3);
+    update(); media.addEventListener?.('change', update);
+    return () => media.removeEventListener?.('change', update);
+  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    for (const id of liveIds) {
+      if (renders[id] || failedRenders[id]) continue;
+      void getOptionalJson<{ render: ArtPieceRender } | null>(`/api/art-pieces/${id}/render`, null).then((body) => {
+        if (cancelled) return;
+        if (!body?.render) { setFailedRenders((current) => ({ ...current, [id]: true })); return; }
+        void prepareRuntimeRender(body.render).then((prepared) => { if (!cancelled) setRenders((current) => ({ ...current, [id]: prepared.render })); }).catch(() => { if (!cancelled) setFailedRenders((current) => ({ ...current, [id]: true })); });
+      }).catch(() => { if (!cancelled) setFailedRenders((current) => ({ ...current, [id]: true })); });
+    }
+    return () => { cancelled = true; };
+  }, [liveBudget, active, liveIds.join(',')]);
+  if (ordered.length === 0) return <section className="collection-wall" aria-label={`${title} wall gallery`}><div className="media-placeholder">This gallery has no staged items.</div></section>;
+  const move = (offset: number) => setActiveIndex((current) => Math.min(ordered.length - 1, Math.max(0, current + offset)));
+  return <section className="collection-wall" aria-label={`${title} wall gallery`} tabIndex={0} onKeyDown={(event) => { if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return; if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); move(1); } }}>
+    <div className="collection-wall-toolbar" role="toolbar" aria-label={`${title} gallery controls`}><button className="button secondary-button" type="button" aria-label="Show previous collection item" disabled={active === 0} onClick={() => move(-1)}>←</button><span aria-live="polite">{active + 1} / {ordered.length}</span><button className="button secondary-button" type="button" aria-label="Show next collection item" disabled={active === ordered.length - 1} onClick={() => move(1)}>→</button></div>
+    <div className="collection-wall-grid" role="list" data-live-budget={liveBudget}>{ordered.map((item, index) => { const render = item.renderId ? renders[item.renderId] : null; const failed = item.renderId ? failedRenders[item.renderId] : false; return <article key={item.key} role="listitem" className={`collection-wall-card${index === active ? ' is-active' : ''}`} data-wall-slot={liveIds.includes(item.renderId || -1) ? 'live' : 'still'}>{render ? <iframe className="collection-wall-runtime" title={`${item.label} interactive artwork`} sandbox="allow-scripts" allow="fullscreen; autoplay" srcDoc={pieceRenderDocument(render)} /> : item.source ? <img src={item.source} alt={item.alt} /> : <span className="media-placeholder">{failed ? 'Interactive artwork unavailable.' : 'Preview unavailable.'}</span>}<button className="collection-wall-select" type="button" aria-label={`Show ${item.label}`} aria-pressed={index === active} onClick={() => setActiveIndex(index)}><span className="sr-only">{item.label}</span></button><span className="collection-wall-label">{item.label}</span></article>; })}</div>
+  </section>;
+}
+
 function RuntimePieceView({ render, immersive = false, isolatedRoute = false, context = {}, soundAvailable = false }: { render: ArtPieceRender | null; immersive?: boolean; isolatedRoute?: boolean; context?: Record<string, unknown>; soundAvailable?: boolean }) {
   if (!render) return <section className="content-panel" aria-labelledby="runtime-piece-heading"><h2 id="runtime-piece-heading">Piece unavailable</h2><p className="empty-state">This interactive piece is not available.</p></section>;
   return <RuntimePieceFrame key={`${render.id}-${render.versionNumber}`} render={render} immersive={immersive} isolatedRoute={isolatedRoute} context={context} soundAvailable={soundAvailable} />;
@@ -372,9 +413,10 @@ function RuntimeCollectionUnavailable({ name, onRetry }: { name: string; onRetry
   return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-collection-unavailable-heading"><h1 id="runtime-collection-unavailable-heading">{name}</h1><section className="runtime-collection-content error" role="alert"><p>{name} is currently unavailable.</p><button type="button" onClick={onRetry}>Try again</button></section></main>;
 }
 
-function RuntimeExhibitView({ exhibit }: { exhibit: Exhibit | null }) {
+function RuntimeExhibitView({ exhibit, isolated = false }: { exhibit: Exhibit | null; isolated?: boolean }) {
   if (!exhibit) return <section className="content-panel" aria-labelledby="runtime-exhibit-heading"><h1 id="runtime-exhibit-heading">Exhibit unavailable</h1><p className="empty-state">This exhibit is not available.</p></section>;
-  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-exhibit-heading"><h1 id="runtime-exhibit-heading">{exhibit.title || 'Exhibit'}</h1><RichContent html={exhibit.descriptionHtml} fallback={exhibit.description ? excerptText(exhibit.description) : null} /><ExhibitMedia items={exhibit.items || []} /><p className="runtime-piece-footer"><a href={`/portfolio/exhibit/${exhibit.slug}`}>View exhibit details</a></p></main>;
+  const items = (exhibit.items || []).sort((left, right) => left.sortOrder - right.sortOrder).map((item) => ({ key: String(item.id), label: item.title || `${item.mediaKind} media`, alt: item.altText || item.title || `${item.mediaKind} media`, source: item.mediaFileId ? `/media/${item.mediaFileId}` : null }));
+  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-exhibit-heading"><h1 id="runtime-exhibit-heading" className={isolated ? 'sr-only' : undefined}>{exhibit.title || 'Exhibit'}</h1>{!isolated && <RichContent html={exhibit.descriptionHtml} fallback={exhibit.description ? excerptText(exhibit.description) : null} />}<RuntimeWallGallery title={exhibit.title || 'Exhibit'} items={items} />{!isolated && <p className="runtime-piece-footer"><a href={`/portfolio/exhibit/${exhibit.slug}`}>View exhibit details</a></p>}</main>;
 }
 
 function decodeImmersiveImageReference(encoded: string): string | null {
@@ -753,29 +795,12 @@ function CollectionItems({ items, pieces }: { items: CollectionItem[]; pieces: A
 }
 
 function CollectionStage({ items, pieces, title }: { items: CollectionItem[]; pieces: ArtPiece[]; title: string }) {
-  const [activeIndex, setActiveIndex] = useState(0);
   const ordered = [...items].sort((left, right) => left.sortOrder - right.sortOrder);
-  if (ordered.length === 0) return <section className="collection-wall" aria-label={`${title} wall gallery`}><div className="media-placeholder">This collection has no staged items.</div></section>;
-  const active = Math.min(activeIndex, ordered.length - 1);
-  const move = (offset: number) => setActiveIndex((current) => Math.min(ordered.length - 1, Math.max(0, current + offset)));
-  return <section className="collection-wall" aria-label={`${title} wall gallery`} tabIndex={0} onKeyDown={(event) => { if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return; if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); move(1); } }}>
-    <div className="collection-wall-toolbar" role="toolbar" aria-label={`${title} gallery controls`}><button className="button secondary-button" type="button" aria-label="Show previous collection item" disabled={active === 0} onClick={() => move(-1)}>←</button><span aria-live="polite">{active + 1} / {ordered.length}</span><button className="button secondary-button" type="button" aria-label="Show next collection item" disabled={active === ordered.length - 1} onClick={() => move(1)}>→</button></div>
-    <div className="collection-wall-grid" role="list" data-live-budget="responsive">{ordered.map((candidate, index) => { const candidatePiece = candidate.itemType === 'art_piece' ? pieces.find((entry) => entry.id === candidate.itemId) : null; const source = candidatePiece ? safeImageUrl(candidatePiece.thumbnailUrl) : apiOriginUrl(`/api/media-assets/${candidate.itemId}`); const label = candidatePiece?.title || `${candidate.itemType} ${candidate.itemId}`; return <button key={`${candidate.itemType}-${candidate.itemId}`} type="button" role="listitem" className={`collection-wall-card${index === active ? ' is-active' : ''}`} aria-label={`Show ${label}`} aria-pressed={index === active} data-wall-slot={index < 3 ? 'live' : 'still'} onClick={() => setActiveIndex(index)}>{source ? <img src={source} alt={candidatePiece?.thumbnailAltText || label} /> : <span className="media-placeholder">Preview unavailable</span>}<span>{label}</span></button>; })}</div>
-  </section>;
+  return <RuntimeWallGallery title={title} items={ordered.map((candidate) => { const piece = candidate.itemType === 'art_piece' ? pieces.find((entry) => entry.id === candidate.itemId) : null; return { key: `${candidate.itemType}-${candidate.itemId}`, label: piece?.title || `${candidate.itemType} ${candidate.itemId}`, alt: piece?.thumbnailAltText || piece?.title || `${candidate.itemType} ${candidate.itemId}`, source: piece ? safeImageUrl(piece.thumbnailUrl) : apiOriginUrl(`/api/media-assets/${candidate.itemId}`), renderId: piece?.id }; })} />;
 }
 
 function ExhibitCollectionStage({ exhibits, title }: { exhibits: NonNullable<NativeCollection['exhibits']>; title: string }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  if (exhibits.length === 0) return <section className="collection-stage" aria-label={`${title} stage`}><div className="media-placeholder">This collection has no staged exhibits.</div></section>;
-  const active = Math.min(activeIndex, exhibits.length - 1);
-  const exhibit = exhibits[active];
-  const source = exhibitThumbnailUrl(exhibit);
-  const move = (offset: number) => setActiveIndex((current) => Math.min(exhibits.length - 1, Math.max(0, current + offset)));
-  return <section className="collection-stage" aria-label={`${title} stage`} tabIndex={0} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); move(1); } }}>
-    <div className="collection-stage-toolbar" role="toolbar" aria-label={`${title} stage controls`}><button className="button secondary-button" type="button" aria-label="Show previous exhibit" disabled={active === 0} onClick={() => move(-1)}>←</button><span className="collection-stage-counter" aria-live="polite">{active + 1} / {exhibits.length}</span><button className="button secondary-button" type="button" aria-label="Show next exhibit" disabled={active === exhibits.length - 1} onClick={() => move(1)}>→</button></div>
-    <figure className="collection-stage-artwork">{source ? <img src={source} alt={exhibit.title || 'Exhibit'} /> : <div className="media-placeholder">Preview unavailable</div>}<figcaption><a href={`/portfolio/exhibit/${exhibit.slug}`}>{exhibit.title || 'Untitled exhibit'}</a></figcaption></figure>
-    <div className="collection-stage-thumbnails" role="tablist" aria-label={`${title} exhibit chooser`}>{exhibits.map((candidate, index) => <button key={candidate.id} type="button" role="tab" aria-selected={index === active} aria-label={`Show ${candidate.title || `exhibit ${index + 1}`}`} className={index === active ? 'is-active' : ''} onClick={() => setActiveIndex(index)}><GalleryThumbnail url={exhibitThumbnailUrl(candidate)} alt="" /></button>)}</div>
-  </section>;
+  return <RuntimeWallGallery title={title} items={exhibits.map((exhibit) => ({ key: String(exhibit.id), label: exhibit.title || 'Untitled exhibit', alt: exhibit.title || 'Exhibit', source: exhibitThumbnailUrl(exhibit) }))} />;
 }
 
 function PublicPieceVersions({ pieceId, currentVersionNumber }: { pieceId: number; currentVersionNumber: number | null }) {
@@ -3588,7 +3613,7 @@ function App() {
         {!state.loading && !state.error && runtimeCollectionSlug && state.runtimeCollectionUnavailable && <RuntimeCollectionUnavailable name={state.runtimeCollectionUnavailable} onRetry={() => void loadContent()} />}
         {!state.loading && !state.error && runtimeCollectionSlug && !state.runtimeCollectionUnavailable && state.selectedCollection && <RuntimeCollectionView collection={state.selectedCollection} pieces={state.pieces} isolated />}
         {!state.loading && !state.error && runtimeCollectionSlug && !state.runtimeCollectionUnavailable && !state.selectedCollection && <RuntimeNativeCollectionView collection={state.selectedNativeCollection} isolated />}
-        {!state.loading && !state.error && isRuntimeExhibitRoute && <RuntimeExhibitView exhibit={state.selectedExhibit} />}
+        {!state.loading && !state.error && isRuntimeExhibitRoute && <RuntimeExhibitView exhibit={state.selectedExhibit} isolated />}
         {!state.loading && !state.error && isImmersiveImageRoute && <RuntimeImageView source={decodeImmersiveImageReference(immersiveImageMatch![1])} title={searchParams.get('title') || ''} alt={searchParams.get('alt') || ''} caption={searchParams.get('caption') || ''} description={searchParams.get('description') || ''} />}
         {!state.loading && !state.error && runtimePostId && <EmbedPostView post={state.selectedPost} content={state.fullPostContent} />}
         {!state.loading && !state.error && isSearchRoute && (
