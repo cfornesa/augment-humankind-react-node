@@ -17,6 +17,11 @@ test('the repeated hero is restricted to home and admin routes', () => {
   assert.match(source, /const showGlobalHero = requestedPath === '\/' \|\| isAdminRoute/u);
 });
 
+test('public headings and links use local readable theme tokens', () => {
+  assert.match(styles, /h1, h2, h3 \{ font-family: 'Pinyon Script'/u);
+  assert.match(styles, /a \{ color: var\(--color-primary\); \}/u);
+});
+
 test('exactly one lower-right visitor theme icon exists and no visitor System/Light/Dark pills are rendered', () => {
   assert.match(styles, /\.theme-toggle \{[^}]*position: fixed; right: 1\.5rem; bottom: 1\.5rem;/u);
   assert.match(source, /<ThemeControl value=\{visitorThemeMode\} onChange=\{updateVisitorTheme\} \/>/u);
