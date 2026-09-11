@@ -79,7 +79,7 @@ export type MailSender = (message: MailMessage) => Promise<void>;
 export type ContactMailMessage = { to: string; subject: string; text: string };
 export type ContactMailSender = (message: ContactMailMessage) => Promise<void>;
 const OAUTH_STATE_COOKIE = 'augment_oauth_state';
-const PIECE_RUNTIME_ROUTE = /^(?:\/pieces\/\d+|\/(?:immersive|embed)\/pieces\/\d+)$/;
+const PIECE_RUNTIME_ROUTE = /^(?:\/pieces\/\d+|\/(?:immersive|embed)\/(?:pieces\/\d+|collections\/[a-z0-9-]+))$/;
 const EXHIBIT_MEDIA_ROUTE = /^(?:\/portfolio\/exhibit\/[a-z0-9-]+|\/(?:immersive|embed)\/exhibits\/[a-z0-9-]+)$/;
 // A sandboxed srcdoc inherits the embedding document's CSP. The isolated
 // artwork runtime legitimately needs inline bootstrap and eval for legacy
