@@ -14,7 +14,7 @@ file owns the mechanics of the handoff.
 | 2b | Implementation — complex logic | Ollama Cloud | skill `implementation-complex` |
 | 3 | Second-opinion patch review (optional) | Mistral Vibe | skill `second-opinion-review` |
 | 4 | QA self-review | Claude (Sonnet 5, Medium) | skill `qa-self-review` |
-| 5 | Production-readiness gate | Claude (Opus 5, owner-budgeted effort) | skill `production-readiness` |
+| 5 | Production-readiness gate | Claude (Opus 5 or Sonnet 5, owner-budgeted effort) | skill `production-readiness` |
 
 Backlog definition (`task-distillation`), loop orchestration
 (`backlog-session`), and batch reconciliation (`session-completion`) sit

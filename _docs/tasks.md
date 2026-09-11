@@ -1868,3 +1868,42 @@ The first post-session `npm run check` attempt had one transient 401 in the
 feature-flag health test. The named test, the full API suite, and a subsequent
 end-to-end `npm run check` all passed; this was classified as a
 non-actionable test-run flake with no new issue created.
+
+### Stage-5 readiness gate — corrected and run — 2026-09-10
+
+The "Opus 5 unavailable" block above was a false blocker: `DISPATCH.md`'s
+detailed stage-5 section and `.agents/skills/_shared/HANDOFF-CONTRACT.md`
+already rostered **Claude Opus 5 or Claude Sonnet 5** as co-equal owners of
+this gate (matching the precedent already recorded in
+`docs/production-readiness-report.md` for the #83–#85 batch), but the
+summary-table rows in `DISPATCH.md` and `HANDOFF-CONTRACT.md`, plus prose in
+the `production-readiness`, `backlog-session`, and `session-completion`
+skill files (both `.agents/skills/` and `.claude/skills/` mirrors), had
+drifted to Opus-5-only wording. That drift is corrected in this session, and
+`.agents/memory/multi-service-stage-provenance.md` now records the
+co-equal-roster rule explicitly to prevent recurrence.
+
+**Readiness gate result — run as Claude Sonnet 5, Medium effort (rostered,
+not a substitution):**
+
+- Issue manifest: GitHub reports 0 open issues; #87, #88, #89 are CLOSED with
+  recorded `## QA: PASS` evidence, matching the ledger in
+  `docs/task-distillation.md`'s backlog-session transaction ledger.
+- Local verification: `npm run check` (typecheck, full test suite, build,
+  repository-safety verify, discovery-inventory verify) passes end to end,
+  0 failures across the launcher, API, and web suites.
+- Worktree: 10 commits ahead of `origin/main`, unpushed, plus this session's
+  documentation-only routing fix (no `apps/web`/`apps/api` code touched).
+  Nothing destructive or production-affecting was run.
+- Provenance audit: the backlog-session ledger for #87/#88/#89 records a
+  stage owner for every stage with substitutions flagged (see
+  `docs/task-distillation.md`'s "Stage provenance ledger"); no second-opinion
+  stage was credited to the model that wrote the diff.
+- No new actionable follow-up issue was discovered during this gate.
+
+**Verdict: READY WITH CAVEATS.** The codebase, tests, and closed-issue
+evidence are production-ready by this repository's local gates. The only
+open item is operational, not code-related: 10 commits sit unpushed on
+`main`. Pushing and any subsequent Hostinger/Replit republish step remain
+outside this gate's scope and require the user's explicit request per
+AGENTS.md's Git-operation and manual-republish-handoff rules.

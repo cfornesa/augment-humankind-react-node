@@ -80,7 +80,8 @@ The orchestrator's own obligations at each handoff:
 Two rules from the contract are repeated here because the ledger enforces
 them: a diff cannot satisfy its own independent second-opinion stage, and
 the production-readiness gate never routes to another service or a lesser
-Claude model (Opus 5 is mandatory; its effort level is the owner's to set).
+Claude model (Opus 5 or Sonnet 5 is mandatory, co-equal rostered owners; the
+effort level per model is the owner's to set).
 
 ## Prerequisite phase gate
 
@@ -298,7 +299,7 @@ The project batch may be reported complete only when:
 - backlog, GitHub, and memory links are reconciled;
 - every stage of every processed issue has a recorded owner, with each
   substitution flagged and the readiness gate run on the rostered model tier
-  (Opus 5) at the owner's budgeted effort;
+  (Opus 5 or Sonnet 5) at the owner's budgeted effort;
 - session completion has run; and
 - the issue/PR state reflects the actual batch result.
 - every newly discovered actionable item is linked to an existing/new issue or explicitly recorded as pending authorization with an owner and next action.

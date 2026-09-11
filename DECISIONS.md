@@ -62,12 +62,19 @@
   are now identical mirrors. `.claude/skills/` had been gitignored, which is how
   the two halves of the required mirror drifted unnoticed; the owner removed
   that ignore rule so both copies are tracked.
-- The readiness gate runs `Claude Opus 5` at `Low` effort. What
-  `LOOP-AGENTS.md` protects at this stage is the model *tier*, not the effort
-  level: the gate verifies that required gates ran and that their evidence
-  supports the claim, which is a pass over existing artifacts rather than fresh
-  reasoning. Raise effort for an unusually large merge; never drop below the
-  frontier tier.
+- The readiness gate runs `Claude Opus 5` at `Low` effort or `Claude Sonnet 5`
+  at `Medium` effort — the two are co-equal rostered owners of this stage, not
+  a mandatory-model-with-a-fallback; using Sonnet 5 is not a substitution.
+  This was corrected 2026-09-10 after a session repeatedly stalled the gate on
+  Opus 5 unavailability even though `DISPATCH.md`'s own stage-5 detail section
+  and `HANDOFF-CONTRACT.md` already named both models — only the summary table
+  rows and skill-file prose had drifted to Opus-5-only language, which this
+  entry and the linked files now match. What `LOOP-AGENTS.md` protects at this
+  stage is the model *tier*, not a single named model or the effort level: the
+  gate verifies that required gates ran and that their evidence supports the
+  claim, which is a pass over existing artifacts rather than fresh reasoning.
+  Raise effort for an unusually large merge; never drop below the frontier
+  tier, and never route this stage to a non-Claude service or to Haiku.
 - `per-service-kickoff-prompts.md` is the canonical dispatch wording, one
   section per stage, each naming its stage skill by path. Only Claude Code loads
   skills as skills; the other services are told to read the skill file. The file

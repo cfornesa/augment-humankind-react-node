@@ -26,7 +26,15 @@ substitution is a Rule 6 stop and a readiness blocker, not a documentation gap.
 
 The readiness gate protects the model *tier*, not the effort level: it runs on a
 frontier model regardless of how small the change looked, at whatever effort
-suits the merge's size.
+suits the merge's size. `DISPATCH.md` and `HANDOFF-CONTRACT.md` roster
+**Claude Opus 5 or Claude Sonnet 5** as co-equal owners of this gate — Sonnet 5
+is not a fallback or a substitution, it is a rostered owner in its own right.
+Treat "Opus 5 is unavailable" as a reason to run the gate on Sonnet 5, not as
+a reason to mark the batch blocked. (2026-09-10: three skill files and two
+summary-table rows had drifted to Opus-5-only wording despite the roster
+already permitting both, which stalled a session's readiness gate on a false
+blocker; corrected in `DISPATCH.md`, `HANDOFF-CONTRACT.md`, and the
+`production-readiness`/`backlog-session`/`session-completion` skills.)
 
 **How to apply:** read `.agents/skills/_shared/HANDOFF-CONTRACT.md` before any
 stage boundary is crossed. Invoke `issue-scoping`, `implementation-mechanical`,

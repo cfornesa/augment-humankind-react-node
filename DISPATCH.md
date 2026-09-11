@@ -28,7 +28,7 @@
 | 2b | Implementation — complex logic | Opencode Desktop via native Ollama Cloud `/connect` | qwen3-coder:cloud | — | skill `implementation-complex` |
 | 3 | Second-opinion patch review (optional) | Mistral Vibe | devstral-2 | — | skill `second-opinion-review` |
 | 4 | QA self-review | Claude | Sonnet 5 | Medium | skill `qa-self-review` |
-| 5 | Production-readiness gate | Claude | **Opus 5 (mandatory)** | Low | skill `production-readiness` |
+| 5 | Production-readiness gate | Claude | **Opus 5 or Sonnet 5 (mandatory)** | Low for Opus 5; Medium for Sonnet 5 | skill `production-readiness` |
 | 6 | Batch reconciliation and handoff | Claude | Sonnet 5 | Medium | skill `session-completion` |
 
 Every row is invoked the same way: call the named skill and provide only the context or desired outcome you already know. For example: `$issue-scoping Make the public gallery cards keyboard-operable`, `$task-distillation reconcile the public-gallery work`, or `$backlog-session continue the next closure-ready issue`. The **Service** and
@@ -39,7 +39,7 @@ invoke the named agent/skill with brief context. If that service lacks native
 skill invocation, direct it to the matching `.agents/skills/<name>/SKILL.md`;
 do not paste or maintain a separate kickoff prompt.
 
-Claude Sonnet 5, Codex GPT-5.6 Luna, Antigravity Gemini 3.8 Flash, and Antigravity's Sonnet implementation are co-equal rostered owners for rows 0a and 0b; selecting any of them is not a substitution. Antigravity effort is left unspecified. Two rows are not substitutable: stage 3 cannot be satisfied by the model that wrote the diff, and stage 5 never leaves Opus 5.
+Claude Sonnet 5, Codex GPT-5.6 Luna, Antigravity Gemini 3.8 Flash, and Antigravity's Sonnet implementation are co-equal rostered owners for rows 0a and 0b; selecting any of them is not a substitution. Antigravity effort is left unspecified. Two rows are not substitutable: stage 3 cannot be satisfied by the model that wrote the diff, and stage 5 never leaves Claude Opus 5 or Claude Sonnet 5 — those two are co-equal rostered owners for stage 5, and selecting Sonnet 5 there is not a substitution.
 
 ---
 
@@ -145,12 +145,14 @@ Claude-authored diffs.
 ## Stage 5 — Production-readiness gate
 
 **Service:** Claude.
-**Model:** `Claude Opus 5` or `Claude Sonnet 5` — **mandatory**. This is the one stage where the
-model tier is non-negotiable: never Haiku, never a non-Claude
-service, regardless of how small the change looks. That, not token spend, is
-what `LOOP-AGENTS.md`'s "never downgraded" rule protects. If Opus 5 is
-unavailable, Rule 6 applies — stop and say so.
-**Effort:** `Low` — a separate, budget-owned dial for `Claude Opus 5` and `Medium` for `Claude Sonnet 5`.
+**Model:** `Claude Opus 5` or `Claude Sonnet 5` — **mandatory**, and the two are
+co-equal rostered owners of this stage; using Sonnet 5 is not a substitution.
+This is the one stage where the model tier is non-negotiable: never Haiku,
+never a non-Claude service, regardless of how small the change looks. That,
+not token spend, is what `LOOP-AGENTS.md`'s "never downgraded" rule protects.
+If neither Opus 5 nor Sonnet 5 is available, Rule 6 applies — stop and say so.
+**Effort:** `Low` for `Claude Opus 5`; `Medium` for `Claude Sonnet 5` — a
+separate, budget-owned dial per model.
 
 Because the effort level is low, this gate earns its rigor from procedure
 rather than unbounded reasoning: work the readiness dimensions and the

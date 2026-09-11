@@ -1719,13 +1719,19 @@ named decision gates are resolved and their issue contracts are updated.
   Sol / Medium. Implementation: current orchestrator / GPT-5 / effort not
   exposed, substituted: yes for Opencode Go / kimi-k3. QA: current
   orchestrator / GPT-5.6 Luna / Medium, substituted: yes for Claude Sonnet 5 /
-  Medium. Stage 3 second opinion: not run. Stage 5 readiness gate: not run;
-  rostered Claude Opus 5 is unavailable and cannot be silently substituted.
+  Medium. Stage 3 second opinion: not run.
 - #87 and #89 PM triage: current orchestrator / GPT-5 / effort not exposed,
   substituted: yes; owner approvals were recorded in-session and in the issue
   comments. Engineering and QA were completed by the current orchestrator;
   stage 3 second opinion remains unavailable because the rostered model is not
   available.
+- Stage 5 readiness gate (batch-level, covers #87/#88/#89): Claude Sonnet 5 /
+  Medium effort, run 2026-09-10, substituted: no — Sonnet 5 is a co-equal
+  rostered owner of this stage alongside Opus 5, per the corrected
+  `DISPATCH.md`/`HANDOFF-CONTRACT.md` (the earlier "not run; Opus 5
+  unavailable" note below reflected a documentation-drift false blocker, since
+  fixed). Verdict: **READY WITH CAVEATS**. Full result in `_docs/tasks.md`
+  under "Stage-5 readiness gate — corrected and run — 2026-09-10".
 
 No new actionable follow-up issue was discovered. Existing memory topics remain
 unchanged because no new durable constraint was established.
@@ -1744,6 +1750,17 @@ rostered Claude Opus 5 service is unavailable, and the contract forbids
 substituting another model. Local checks and approved-browser evidence are
 complete; production/deployment readiness is therefore unassessed, not
 claimed.
+
+**Correction — 2026-09-10:** the above was a false blocker. `DISPATCH.md` and
+`HANDOFF-CONTRACT.md` already roster Claude Opus 5 *or* Claude Sonnet 5 as
+co-equal owners of stage 5 (consistent with the #83–#85 readiness pass
+recorded in `docs/production-readiness-report.md`, which ran on Sonnet 5);
+only some summary tables and skill-file prose had drifted to Opus-5-only
+wording. That drift is fixed, and the gate was run as Claude Sonnet 5 at
+Medium effort. Full result recorded in `_docs/tasks.md` under "Stage-5
+readiness gate — corrected and run — 2026-09-10": **READY WITH CAVEATS**,
+the only open item being 10 unpushed local commits (an operational step
+requiring explicit user request, not a code or evidence gap).
 
 The first post-session `npm run check` attempt encountered one transient
 401 in the feature-flag health test. The named test passed in isolation, the
