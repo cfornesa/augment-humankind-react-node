@@ -103,6 +103,11 @@ test('public comment fields and portfolio cards have responsive boundaries', () 
   assert.match(styles, /\.portfolio-gallery-sections \.page-card \{ display: grid/u);
 });
 
+test('immersive exhibit thumbnails fall back to an approved poster media field', () => {
+  assert.match(source, /exhibit\.items\?\.find\(\(item\) => item\.posterMediaFileId\)/u);
+  assert.match(source, /safeImageUrl\(`\/media\/\$\{poster\}`\)/u);
+});
+
 test('exhibit iframe media renders only HTTPS sources in a sandbox with a safe fallback', () => {
   assert.match(source, /const url = new URL\(source\.startsWith\('\/\/'\) \? `https:\$\{source\}` : source, window\.location\.origin\);/u);
   assert.match(source, /return url\.protocol === 'https:' \? url\.href : null;/u);

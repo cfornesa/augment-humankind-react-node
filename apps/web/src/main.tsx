@@ -473,7 +473,10 @@ function safeImageUrl(value: string | null): string | null {
 }
 
 function exhibitThumbnailUrl(exhibit: Exhibit): string | null {
-  return exhibit.thumbnailValue ? safeImageUrl(exhibit.thumbnailValue) : null;
+  const stored = exhibit.thumbnailValue ? safeImageUrl(exhibit.thumbnailValue) : null;
+  if (stored) return stored;
+  const poster = exhibit.items?.find((item) => item.posterMediaFileId)?.posterMediaFileId;
+  return poster ? safeImageUrl(`/media/${poster}`) : null;
 }
 
 function nativeCollectionThumbnailUrl(collection: NativeCollection): string | null {
