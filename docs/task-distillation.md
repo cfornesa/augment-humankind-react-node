@@ -1871,7 +1871,17 @@ Duplicate/already-covered report: #93 is a new aggregate-route CSP defect,
 not closed #91's wall composition or closed #74's ordinary piece-runtime
 transaction. #94 is a new published Three.js asset-graph defect; #74's final
 record explicitly did not independently verify Three.js, and #91 owns the
-aggregate wall rather than the individual runtime. The Emerging's visible
-`Preview unavailable.` fallback was classified non-actionable for now because
-the published exhibit has no local media item but does expose its external
-authored interactivity link.
+aggregate wall rather than the individual runtime. The new comment batch was
+checked against closed #76, #87, #89, and #91; those issues remain immutable.
+
+### Current comment-batch follow-ups
+
+| Order | Issue / entry point | Evidence and finite scope | Routing / dependency |
+|---|---|---|---|
+| 1 | [#97](https://github.com/cfornesa/augment-humankind-react-node/issues/97) — `/immersive/exhibits/the-emerging` | Selected card shows `Preview unavailable.`. Require a safe, non-empty thumbnail/preview when usable public media exists, plus an accessible truthful fallback for missing media; verify 1440x900 and 390x844. | Stage 2b if media projection is needed, otherwise 2a; independent. |
+| 2 | [#95](https://github.com/cfornesa/augment-humankind-react-node/issues/95) — `/portfolio/exhibit/the-emerging` | Fullscreen is click-only and the stage is not viewport-filling on initial load. Require a viewport-filling stage by default while retaining user-gesture browser fullscreen; verify responsive geometry and return behavior. | Stage 2a; independent of #97. |
+| 3 | [#96](https://github.com/cfornesa/augment-humankind-react-node/issues/96) — `/portfolio/exhibit/the-emerging` | `h2#portfolio-heading` and `h3#comments-heading` compute as `rgb(37, 29, 48)` over a dark themed background and blend visually. Require WCAG 2.2 AA contrast and focused responsive/accessibility evidence. | Stage 2a; independent of #95/#97. |
+
+These are discovery-only definitions. No production data, legacy source,
+product source, or product tests were changed. Broader open follow-ups #93 and
+#94 retain their prior queue position.

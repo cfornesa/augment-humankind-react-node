@@ -2002,11 +2002,19 @@ Duplicate audit: #93 is not a duplicate of closed #91 (aggregate wall
 composition) or closed #74 (ordinary piece runtime); #94 is not a duplicate of
 closed #74 because its Three.js coverage was explicitly unverified there, and
 not a duplicate of #91 because it is the individual runtime asset graph.
-The Emerging's truthful `Preview unavailable.` state was observed but is not a
-new issue: its published detail surface has no local media item and already
-exposes the authored external interactivity link; no defect was established.
-Next queue item: #93, followed by independent #94 after #93 reaches a
-terminal backlog-session result.
+The new comment batch was separately checked against #76, #87, #89, and #91.
+Those closed issues remain immutable; the current published evidence is
+captured as three new follow-ups:
+
+| [#97](https://github.com/cfornesa/augment-humankind-react-node/issues/97) | OPEN / PROPOSED | `/immersive/exhibits/the-emerging` | `implementation-defect`: the selected “The Emerging” card renders `Preview unavailable.` despite the exhibit detail exposing a public authored interactivity link. Restore a safe thumbnail/preview when usable media exists, with a truthful accessible fallback otherwise. Stage 2b if media projection is required, otherwise 2a. |
+| [#95](https://github.com/cfornesa/augment-humankind-react-node/issues/95) | OPEN / PROPOSED | `/portfolio/exhibit/the-emerging` | `implementation-defect`: the exhibit stage requires the Fullscreen button instead of presenting as a viewport-filling stage by default. The issue explicitly excludes automatic browser fullscreen permission requests. Stage 2a unless the existing media contract changes. |
+| [#96](https://github.com/cfornesa/augment-humankind-react-node/issues/96) | OPEN / PROPOSED | `/portfolio/exhibit/the-emerging` | `accessibility-defect`: `h2#portfolio-heading` and `h3#comments-heading` compute as dark purple on the dark theme and blend into the background. Restore WCAG 2.2 AA contrast without changing authored content or unrelated tokens. Stage 2a. |
+
+The next newly discovered issue is #97, followed by #95 and #96 as independent
+detail-surface work. Existing #93 and #94 remain ahead in the broader queue;
+these three new issues must each pass PM → engineer → QA → reconciliation
+before closure. No product source or product tests were changed during this
+distillation pass.
 
 ### Session-completion report — 2026-09-10
 
