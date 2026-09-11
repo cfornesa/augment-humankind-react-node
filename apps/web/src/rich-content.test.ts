@@ -20,3 +20,8 @@ test('public exhibit and native collection details sanitize authored rich fields
   assert.match(mainSource, /html=\{exhibit\.placardNotesHtml\}/u);
   assert.match(mainSource, /sanitizeRichHtml\(html\)/u);
 });
+
+test('published post detail sanitizes the full authored content response', () => {
+  assert.match(mainSource, /getJson<\{ content: string \}>\(`\/api\/posts\/\$\{blogPostMatch/u);
+  assert.match(mainSource, /state\.fullPostContent \? <div className="rich-content" dangerouslySetInnerHTML=\{\{ __html: sanitizeRichHtml\(state\.fullPostContent\) \}\}/u);
+});
