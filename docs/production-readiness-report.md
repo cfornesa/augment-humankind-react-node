@@ -214,12 +214,13 @@ This batch contains #92 (closed, QA PASS) and #91 (open, QA FAIL). Local
 typecheck, tests, builds, safety, and discovery checks pass, but #91's
 route-level live-runtime criteria are not satisfied. Browser verification of
 the named local fixture reached a visible retry state because the local API
-returned `service_unavailable`; no unpublished local commit was treated as
+returned `service_unavailable`; the configured PostgreSQL database
+`augment_humankind` does not exist. No unpublished local commit was treated as
 production evidence.
 
 The mandatory stage-5 roster is Claude Sonnet 5 or Claude Opus 5. Neither was
 available in this session, so this gate is recorded as not run rather than
-silently substituted. Exact next action: complete #91's per-item sandboxed
-runtime mounting and responsive budget for platform/native/exhibit isolated
-routes, reconnect a disposable fixture, rerun fixed 1440x900 and 390x844
-browser QA, then run this gate on the rostered Claude model.
+silently substituted. Exact next action: reconnect or provision an isolated
+disposable fixture, rerun fixed 1440x900 and 390x844 browser QA across the
+platform/native/exhibit routes, then run this gate on the rostered Claude
+model.
