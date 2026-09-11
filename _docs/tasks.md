@@ -1986,6 +1986,28 @@ to the broader codebase verification boundaries recorded in the readiness
 report; session completion records those as hand-offs rather than reopening
 the completed issues.
 
+### Post-publish discovery — 2026-09-11
+
+The user confirmed republish of `https://augmenthumankind.com`. Credential-free
+published smoke passed all required probes. Browser inspection found two new,
+distinct production follow-ups; both were created as criterion-ready GitHub
+issues and are intentionally not implemented in this distillation pass:
+
+| Issue | State | Entry point | Classification / next action |
+|---|---|---|---|
+| [#93](https://github.com/cfornesa/augment-humankind-react-node/issues/93) | OPEN / PROPOSED | `/immersive/collections/painful-growth-mistral-vibe?embed=1` | `implementation-defect`: published P5 runtime is blocked by aggregate-route CSP `unsafe-eval`; implement route-scoped policy/bootstrap fix, then run fixed desktop/mobile browser QA. Stage 2b complex/security. |
+| [#94](https://github.com/cfornesa/augment-humankind-react-node/issues/94) | OPEN / PROPOSED | `/immersive/pieces/50?embed=1` | `implementation-defect`: deployed Three.js module graph fails because `OrbitControls.js` references an absent bundled helper path; complete the local asset graph, then run fixed desktop/mobile browser QA. Stage 2b complex/runtime infrastructure. |
+
+Duplicate audit: #93 is not a duplicate of closed #91 (aggregate wall
+composition) or closed #74 (ordinary piece runtime); #94 is not a duplicate of
+closed #74 because its Three.js coverage was explicitly unverified there, and
+not a duplicate of #91 because it is the individual runtime asset graph.
+The Emerging's truthful `Preview unavailable.` state was observed but is not a
+new issue: its published detail surface has no local media item and already
+exposes the authored external interactivity link; no defect was established.
+Next queue item: #93, followed by independent #94 after #93 reaches a
+terminal backlog-session result.
+
 ### Session-completion report — 2026-09-10
 
 Project: `cfornesa/augment-humankind-react-node`. Manifest: the current

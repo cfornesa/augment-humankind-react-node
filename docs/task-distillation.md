@@ -1853,3 +1853,25 @@ issues, but the newest commits are not deployed evidence. Routing provenance
 records all five stages for both issues, with unavailable roster substitutions
 flagged, no second-opinion credit, and the readiness pass explicitly run under
 the user's GPT-5.6 Luna exception rather than the unavailable Claude roster.
+
+### Post-publish discovery manifest — 2026-09-11
+
+Published smoke against `https://augmenthumankind.com` passed `/`, `/health`,
+`/health/database`, `/api/site`, `/api/navigation`, and `/api/pages` with the
+expected successful shapes. Browser inspection then identified two actionable
+production defects. User authorization covered issue creation for this
+distillation pass; no product code was changed.
+
+| Issue | Goal / entry point | Evidence | Routing / next action |
+|---|---|---|---|
+| [#93](https://github.com/cfornesa/augment-humankind-react-node/issues/93) | Restore published runtime bootstrap for the platform immersive collection wall at `/immersive/collections/painful-growth-mistral-vibe?embed=1`. | P5 frame reports an `unsafe-eval` CSP violation while wall controls, labels, and still previews remain present. | `implementation-defect`, Stage 2b complex/security. Fix route-scoped CSP/bootstrap behavior; verify 1440x900 and 390x844 with console/network evidence. |
+| [#94](https://github.com/cfornesa/augment-humankind-react-node/issues/94) | Restore the bundled Three.js helper graph at `/immersive/pieces/50?embed=1`. | Runtime reports failure importing `OrbitControls.js`; its `./utils/BufferGeometryUtils.js` dependency is absent from the served asset set. | `implementation-defect`, Stage 2b complex/runtime infrastructure. Add/serve the existing local helper graph without a new vendor; verify ordinary and immersive Three.js routes at both viewports. |
+
+Duplicate/already-covered report: #93 is a new aggregate-route CSP defect,
+not closed #91's wall composition or closed #74's ordinary piece-runtime
+transaction. #94 is a new published Three.js asset-graph defect; #74's final
+record explicitly did not independently verify Three.js, and #91 owns the
+aggregate wall rather than the individual runtime. The Emerging's visible
+`Preview unavailable.` fallback was classified non-actionable for now because
+the published exhibit has no local media item but does expose its external
+authored interactivity link.
