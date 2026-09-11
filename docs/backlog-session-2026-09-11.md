@@ -36,7 +36,8 @@ and `docs/task-distillation.md` contain the reconciled manifest.
 
 All 13 issues received PM, engineering, QA, and reconciliation treatment in
 sequence. No issue is silently omitted. Nine issues have local implementation
-commits; four remain dependency-blocked or deferred. No issue is closed because
+commits; three remain dependency-blocked or deferred (#100, #102, and #105).
+No issue is closed because
 the acceptance criteria name published routes or require browser evidence that
 cannot be truthfully claimed from this unrepublished checkout. The common
 commit `46f6d73` covers #98, #101, and #103; this is explicitly recorded rather

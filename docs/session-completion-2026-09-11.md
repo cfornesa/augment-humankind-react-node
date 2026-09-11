@@ -11,7 +11,7 @@ engineering, QA, and reconciliation. The complete ledger is
 
 - Discovered and processed: 13 issues (#93–#105).
 - Locally implemented: 9 issues.
-- Dependency-blocked/deferred: 4 issues (#100, #102, #105 plus the runtime-dependent published gate).
+- Dependency-blocked/deferred: 3 issues (#100, #102, #105); the other nine are implemented but await the published/browser gate.
 - Closed: 0, correctly; published acceptance evidence is still missing.
 - GitHub QA comments: posted for all 13 issues.
 - Second-opinion review: not run; unavailable and not credited.
