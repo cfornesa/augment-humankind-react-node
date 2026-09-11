@@ -2038,3 +2038,14 @@ optional second-opinion, QA, and readiness provenance. Roster substitutions
 are explicitly flagged; no second-opinion pass was credited. Readiness ran
 under the user's explicit GPT-5.6 Luna exception, not the unavailable Claude
 Sonnet 5/Opus 5 roster.
+
+### Owner confirmation — 2026-09-11
+
+The owner’s home-page browser comment confirms #101’s contract: the large
+`LOCAL-FIRST REWRITE` / `Augment Humankind` / `See More` hero is retained on
+`/` and must not appear on non-home routes. No new issue was created.
+
+The owner also confirmed that complete-collection download/export is deferred
+until the required Three.js immersive gallery is rectified. This dependency is
+recorded on #105 and does not create a separate download issue; closed #32
+remains historical export parity.

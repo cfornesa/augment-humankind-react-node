@@ -1885,3 +1885,12 @@ checked against closed #76, #87, #89, and #91; those issues remain immutable.
 These are discovery-only definitions. No production data, legacy source,
 product source, or product tests were changed. Broader open follow-ups #93 and
 #94 retain their prior queue position.
+
+### Additional owner confirmation — 2026-09-11
+
+The home-page browser comment confirms #101: the large hero belongs only on
+`/` and must not distract from non-home content. No new issue was created.
+
+The complete-collection download/export concern is a dependency decision, not
+a new issue: it remains deferred behind #105 and prerequisites #93/#94, with
+closed #32 retained as historical export parity.
