@@ -607,17 +607,20 @@ function publicCollectionItem(row: CollectionItemRow) {
   };
 }
 
-function publicExhibitCollection(row: Record<string, unknown>, exhibits: ExhibitRow[] = [], exhibitCountOverride?: number) {
+function publicExhibitCollection(row: Record<string, unknown>, exhibits: ExhibitRow[] = [], exhibitCountOverride?: number, includeRichContent = false) {
   return {
     id: Number(row.id), slug: String(row.slug ?? ''), name: String(row.name ?? ''),
     description: plainTextContent(row.description), thumbnailType: nullableString(row, 'thumbnail_type'),
     thumbnailValue: nullableString(row, 'thumbnail_value'), sortOrder: Number(row.sort_order ?? 0),
     commentsEnabled: Boolean(row.comments_enabled), exhibitCount: exhibitCountOverride ?? exhibits.length,
-    exhibits: exhibits.map((exhibit) => publicExhibit(exhibit)),
+    firstActiveExhibitThumbnailType: nullableString(row, 'first_active_exhibit_thumbnail_type'),
+    firstActiveExhibitThumbnailValue: nullableString(row, 'first_active_exhibit_thumbnail_value'),
+    ...(includeRichContent ? { descriptionHtml: nullableString(row, 'description') } : {}),
+    exhibits: exhibits.map((exhibit) => publicExhibit(exhibit, [], includeRichContent)),
   };
 }
 
-function publicExhibit(row: ExhibitRow, items: ExhibitMediaRow[] = []) {
+function publicExhibit(row: ExhibitRow, items: ExhibitMediaRow[] = [], includeRichContent = false) {
   return {
     id: Number(row.id),
     slug: String(row.slug ?? ''),
@@ -633,6 +636,7 @@ function publicExhibit(row: ExhibitRow, items: ExhibitMediaRow[] = []) {
     status: String(row.status ?? 'active'),
     commentsEnabled: Boolean(row.comments_enabled),
     sortOrder: Number(row.sort_order ?? 0),
+    ...(includeRichContent ? { descriptionHtml: nullableString(row as Record<string, unknown>, 'description'), placardNotesHtml: nullableString(row as Record<string, unknown>, 'placard_notes') } : {}),
     items: items.map((item) => ({
       id: Number(item.id),
       mediaKind: String(item.media_kind ?? ''),
@@ -4514,7 +4518,7 @@ export class PublicReadRepository implements AuthRepository {
     `, [slug]);
     const exhibit = (Array.isArray(rows) ? rows[0] : undefined) as ExhibitRow | undefined;
     if (!exhibit) return null;
-    return publicExhibit(exhibit, await this.loadExhibitItems(Number(exhibit.id)));
+    return publicExhibit(exhibit, await this.loadExhibitItems(Number(exhibit.id)), true);
   }
 
   async exhibitItems(slug: string) {
@@ -4646,7 +4650,7 @@ export class PublicReadRepository implements AuthRepository {
 
   async exhibitCollections(limit = 25, offset = 0) {
     const boundedLimit = Math.min(Math.max(Math.trunc(limit), 1), 100); const boundedOffset = Math.max(Math.trunc(offset), 0);
-    const [rows] = await this.database.query(`SELECT c.id, c.slug, c.name, c.description, c.thumbnail_type, c.thumbnail_value, c.sort_order, c.comments_enabled, COUNT(e.id) AS exhibit_count FROM collections c LEFT JOIN collection_exhibits ce ON ce.collection_id = c.id LEFT JOIN exhibits e ON e.id = ce.exhibit_id AND e.deleted_at IS NULL AND e.status = 'active' WHERE c.deleted_at IS NULL AND c.status = 'active' GROUP BY c.id ORDER BY c.sort_order ASC, c.id ASC LIMIT ? OFFSET ?`, [boundedLimit, boundedOffset]);
+    const [rows] = await this.database.query(`SELECT c.id, c.slug, c.name, c.description, c.thumbnail_type, c.thumbnail_value, c.sort_order, c.comments_enabled, COUNT(e.id) AS exhibit_count, (SELECT e2.thumbnail_type FROM collection_exhibits ce2 JOIN exhibits e2 ON e2.id = ce2.exhibit_id WHERE ce2.collection_id = c.id AND e2.deleted_at IS NULL AND e2.status = 'active' ORDER BY ce2.sort_order ASC, e2.sort_order ASC, e2.id ASC LIMIT 1) AS first_active_exhibit_thumbnail_type, (SELECT e2.thumbnail_value FROM collection_exhibits ce2 JOIN exhibits e2 ON e2.id = ce2.exhibit_id WHERE ce2.collection_id = c.id AND e2.deleted_at IS NULL AND e2.status = 'active' ORDER BY ce2.sort_order ASC, e2.sort_order ASC, e2.id ASC LIMIT 1) AS first_active_exhibit_thumbnail_value FROM collections c LEFT JOIN collection_exhibits ce ON ce.collection_id = c.id LEFT JOIN exhibits e ON e.id = ce.exhibit_id AND e.deleted_at IS NULL AND e.status = 'active' WHERE c.deleted_at IS NULL AND c.status = 'active' GROUP BY c.id ORDER BY c.sort_order ASC, c.id ASC LIMIT ? OFFSET ?`, [boundedLimit, boundedOffset]);
     const collections = (Array.isArray(rows) ? rows : []) as Record<string, unknown>[];
     return { collections: collections.map((row) => publicExhibitCollection(row, [], Number(row.exhibit_count ?? 0))), pagination: { limit: boundedLimit, offset: boundedOffset, returned: collections.length } };
   }
@@ -4656,7 +4660,7 @@ export class PublicReadRepository implements AuthRepository {
     const collection = (Array.isArray(rows) ? rows[0] : undefined) as Record<string, unknown> | undefined;
     if (!collection) return null;
     const [exhibitRows] = await this.database.query(`SELECT e.id, e.slug, e.title, e.artist_name, e.year, e.medium, e.dimensions, e.description, e.placard_notes, e.thumbnail_type, e.thumbnail_value, e.status, e.comments_enabled FROM collection_exhibits ce JOIN exhibits e ON e.id = ce.exhibit_id AND e.deleted_at IS NULL AND e.status = 'active' WHERE ce.collection_id = ? ORDER BY ce.sort_order ASC, e.sort_order ASC, e.id ASC`, [Number(collection.id)]);
-    return publicExhibitCollection(collection, (Array.isArray(exhibitRows) ? exhibitRows : []) as ExhibitRow[]);
+    return publicExhibitCollection(collection, (Array.isArray(exhibitRows) ? exhibitRows : []) as ExhibitRow[], undefined, true);
   }
 
   async adminPlatformCollections(limit = 100) {

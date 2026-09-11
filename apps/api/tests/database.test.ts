@@ -932,4 +932,15 @@ describe('native collection public reads', () => {
     } } as unknown as QueryableDatabase;
     await expect(new PublicReadRepository(database).exhibitCollections()).resolves.toMatchObject({ collections: [{ slug: 'empty', exhibitCount: 0 }] });
   });
+
+  it('projects the first active child thumbnail without expanding the collection list', async () => {
+    const database: QueryableDatabase = { async query(sql: string) {
+      if (sql.includes('FROM collections c')) {
+        expect(sql).toContain('first_active_exhibit_thumbnail_value');
+        return [[{ id: 3, slug: 'before-ai', name: 'Before AI', description: null, thumbnail_type: null, thumbnail_value: null, sort_order: 0, comments_enabled: 0, exhibit_count: 1, first_active_exhibit_thumbnail_type: 'upload', first_active_exhibit_thumbnail_value: '/media/144' }], []];
+      }
+      throw new Error(`unexpected query: ${sql}`);
+    } } as unknown as QueryableDatabase;
+    await expect(new PublicReadRepository(database).exhibitCollections()).resolves.toMatchObject({ collections: [{ slug: 'before-ai', firstActiveExhibitThumbnailValue: '/media/144' }] });
+  });
 });

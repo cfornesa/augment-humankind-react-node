@@ -1633,3 +1633,99 @@ No new GitHub issue was required for either non-blocking discovery above at
 distillation time; they are recorded here and in `_docs/tasks.md` for a future
 PM grooming pass rather than filed immediately, since neither blocks
 production readiness or represents a durable platform constraint.
+
+## Public art corrective manifest — 2026-09-10
+
+**Distillation provenance:** backlog definition run by Codex GPT-5 in this
+session; this is an explicit routing substitution from the named external
+roster, not attributed to an unavailable service. No implementation, review,
+or QA stage ran during this pass.
+
+### Complete issue manifest
+
+| Order | Issue | Single entry point / goal | Class | Depends on | Routing | Status / exact next action |
+|---:|---|---|---|---|---|---|
+| 1 | [#90](https://github.com/cfornesa/augment-humankind-react-node/issues/90) | `/immersive/collections/painful-growth-mistral-vibe`: preserve successful platform collection rendering when optional/shared reads fail; retain native 404 fallback. | implementation-defect | none | Stage 2b complex: async primary/optional error-boundary separation. | PROPOSED; PM grooms request matrix, then engineer uses focused mocked-request tests and desktop/mobile browser evidence. |
+| 2 | [#88](https://github.com/cfornesa/augment-humankind-react-node/issues/88) | Public art Share overlay and exactly one Embed entry point on piece, platform/native collection, and exhibit routes. | implementation-defect | none | Stage 2a mechanical: shared React composition/CSS/browser APIs. | PROPOSED; PM cites PHP post overlay and fixes route matrix before engineer handoff. |
+| 3 | [#87](https://github.com/cfornesa/augment-humankind-react-node/issues/87) | `/portfolio`: correct visible title/link hierarchy and `Before AI` safe child-exhibit thumbnail fallback. | implementation-defect | approved bounded public-data projection | Stage 2b complex: data/API projection plus UI consumption. | PROPOSED; PM decides smallest public payload and documents API implication before engineering. |
+| 4 | [#89](https://github.com/cfornesa/augment-humankind-react-node/issues/89) | Detail surfaces preserve safe formatted headings and authored links. | implementation-defect | approved external-link policy if current contract expands | Stage 2a mechanical after decision: sanitizer/rendering/tests. | PROPOSED; PM identifies PHP source/fixtures and escalates policy decision if external links must be retained. |
+
+### Duplicate and already-covered-work report
+
+| New report | Historical issue checked | Disposition |
+|---|---|---|
+| `Before AI` lacks a real card image; card headings/links look wrong | closed #84 | New #87. #84 proved placeholder geometry/tokens, not this list-data fallback or current rendered owner rejection. |
+| `Copy embed`, cancelled Share text, and missing share overlay | closed #85 | New #88. #85’s no-Share decision is superseded by the owner; preserve it as closed history. |
+| Unformatted public links/headings | closed #84/#85 | New #89. Neither scoped safe rich-content rendering across public detail surfaces. |
+| Painful-growth immersive generic error | closed #76 | New #90. #76 fixed native endpoint fallback; it did not test optional-request isolation. |
+
+### Blocker triage and verification boundaries
+
+| Item | Classification | Follow-up decision | Owner/context/next action |
+|---|---|---|---|
+| Owner screenshot’s immersive error is not currently reproducible | verification boundary plus implementation-defect | #90 created because the source retains a reproducible fail-all boundary. | PM defines a mocked optional-request failure; QA uses 1440×900 and 375×812 rendered evidence. |
+| `Before AI` has null thumbnail fields | implementation-defect, not a data write request | #87 created. | PM decides the minimal safe list projection; no production mutation. |
+| External authored links are currently stripped by same-origin sanitizer | decision boundary | #89 created. | Owner must approve any external-link policy expansion before implementation. |
+| Browser-native Web Share cancellation | implementation-defect | #88 created. | Overlay is the required deterministic user path; native cancellation must be silent. |
+
+Existing durable memory already covers the reusable constraints:
+`public-detail-loading-boundary.md`, `user-directed-parity-adaptations.md`,
+`accessibility-and-browser-evidence.md`, and `parity-completeness-boundary.md`.
+No new memory topic is warranted: these are bounded current defects rather
+than a new durable platform lesson.
+
+## Backlog-session open-issue reconciliation — 2026-09-10
+
+The authenticated GitHub connector reports exactly three open issues for this
+repository: #87, #88, and #89. #90, listed in the preceding corrective
+manifest, is already closed remotely with state reason `completed`; it remains
+historical evidence and is excluded from this session's implementation queue.
+
+### Ordered manifest
+
+| Order | Issue | Dependencies | Routing | Terminal plan |
+|---:|---|---|---|---|
+| 1 | [#88](https://github.com/cfornesa/augment-humankind-react-node/issues/88) | none | Stage 2a mechanical | Process through PM, implementation, independent QA, reconciliation, and close or classify the exact blocker. |
+| 2 | [#87](https://github.com/cfornesa/augment-humankind-react-node/issues/87) | Owner approval and `docs/api.md` update for a bounded public list payload, if required | Stage 2b complex | Dependency-blocked until the public-contract decision is explicit; keep open with owner and next action. |
+| 3 | [#89](https://github.com/cfornesa/augment-humankind-react-node/issues/89) | Approved external-link sanitization/rel policy if the contract expands | Stage 2a mechanical after policy decision | Dependency-blocked until the security/public-behavior decision is explicit; keep open with owner and next action. |
+
+### Duplicate and blocker disposition
+
+- #88 is not a duplicate of closed #85 because the owner-directed Share
+  overlay contract supersedes the earlier ordinary-piece Share omission while
+  preserving #85 as immutable history.
+- #87 is not a duplicate of closed #84; the new work is a live child-thumbnail
+  data projection plus current card-heading evidence.
+- #89 is not covered by #84 or #85; it owns formatted detail content and safe
+  authored-link behavior across distinct public surfaces.
+- No new issue or memory topic is warranted by this reconciliation. The
+  existing memory topics named in the corrective manifest cover the relevant
+  accessibility, security, public-detail, and parity boundaries.
+
+The next issue is #88. No engineering stage starts for #87 or #89 until the
+named decision gates are resolved and their issue contracts are updated.
+
+## Backlog-session transaction ledger — 2026-09-10
+
+| Issue | State | Commit | Focused checks | Full checks | QA | Evidence boundary | GitHub status / next action |
+|---|---|---|---|---|---|---|---|
+| #88 | GROOMED → ENGINEERING → QA → RECONCILIATION → **PASS** | `184b9c5`, `441e3a3`, `d41229a` | Focused web tests pass | `npm run check` passes | Active Chrome verified Share/Embed matrix at exact 1440×900 and 375×812 | Four routes; Copy link, Escape, Embed targets, native-collection unavailable state; no app-origin functional failure | READY TO CLOSE; post `## QA: PASS`, close, and verify remote state |
+| #87 | GROOMED → PM APPROVED → ENGINEERING → QA → RECONCILIATION → **PASS** | working-tree implementation; commit pending | API projection test and web suite pass | `npm run check` passes | Exact desktop/mobile Chrome checks show `Before AI` child thumbnail and semantic title/link | `/api/exhibit-collections` projects first active child thumbnail `/media/144`; no production write | READY TO CLOSE; post `## QA: PASS`, close, and verify remote state |
+| #89 | GROOMED → PM APPROVED → ENGINEERING → QA → RECONCILIATION → **PASS** | working-tree implementation; commit pending | Rich-content sanitizer/detail tests pass | `npm run check` passes | Live `The Emerging` detail renders authored rich paragraphs and an allowed link | Safe external-link policy documented; unsafe protocols/media remain rejected; headings covered by sanitizer tests | READY TO CLOSE; post `## QA: PASS`, close, and verify remote state |
+
+### Stage provenance ledger
+
+- #88 PM: Codex / GPT-5.6 Luna / Medium, substituted: yes for Codex GPT-5.6
+  Sol / Medium. Implementation: current orchestrator / GPT-5 / effort not
+  exposed, substituted: yes for Opencode Go / kimi-k3. QA: current
+  orchestrator / GPT-5.6 Luna / Medium, substituted: yes for Claude Sonnet 5 /
+  Medium. Stage 3 second opinion: not run. Stage 5 readiness gate: not run;
+  rostered Claude Opus 5 is unavailable and cannot be silently substituted.
+- #87 and #89 PM triage: current orchestrator / GPT-5 / effort not exposed,
+  substituted: yes; owner approvals were recorded in-session and in the issue
+  comments. Engineering and QA were completed by the current orchestrator;
+  stage 3 second opinion remains unavailable because the rostered model is not
+  available.
+
+No new actionable follow-up issue was discovered. Existing memory topics remain
+unchanged because no new durable constraint was established.

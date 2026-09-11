@@ -1701,3 +1701,153 @@ not caused by the FP-21 batch.
   current-version context → Versions, with zero `Copy embed` and zero
   `Download complete piece` controls in the DOM. Published-revision
   verification is complete for this batch.
+
+## Public art corrective distillation — 2026-09-10
+
+Owner-supplied production screenshots and a fresh read-only PHP/reference
+comparison produced four new, closure-sized issues. Closed #84, #85, and #76
+remain immutable historical evidence; none is reopened. This is a
+distillation-only record: no application source, product tests, PHP reference,
+or production data was modified.
+
+| Order | Issue | Route/workflow | Class | Dependency / routing | Status and next action |
+|---:|---|---|---|---|---|
+| 1 | [#87](https://github.com/cfornesa/augment-humankind-react-node/issues/87) | `/portfolio`: visible semantic card headings and the `Before AI` child-exhibit thumbnail fallback. | implementation-defect | Requires a bounded public-data projection decision; stage 2b complex. | PROPOSED. PM must decide/document the minimum public list payload before engineering. |
+| 2 | [#88](https://github.com/cfornesa/augment-humankind-react-node/issues/88) | Shared public art controls: accessible share overlay plus one Embed action across piece, platform/native collection, and exhibit routes. | implementation-defect | Independent; stage 2a mechanical after PHP post-overlay contract is cited. | PROPOSED. PM grooms the route/action matrix and focus/clipboard behavior. |
+| 3 | [#89](https://github.com/cfornesa/augment-humankind-react-node/issues/89) | Public post/exhibit/collection detail rich-text headings and links. | implementation-defect | Independent, but external-link policy is a required security decision; stage 2a mechanical after approval. | PROPOSED. PM identifies fixtures and asks the external-link-policy question if needed. |
+| 4 | [#90](https://github.com/cfornesa/augment-humankind-react-node/issues/90) | `/immersive/collections/:slug`: primary collection load independent from shared/optional requests and truthful recovery. | implementation-defect | Independent; stage 2b complex due async error-boundary behavior. | PROPOSED. PM grooms the request/fallback matrix before engineering. |
+
+### Evidence, duplicates, and blockers
+
+- **#87:** live `before-ai` data has no collection thumbnail, while its sole
+  active exhibit has `/media/144`; the portfolio list omits the child data
+  needed by the existing fallback helper. This is not a duplicate of closed
+  #84’s placeholder geometry/token work. No production data write is
+  authorized or needed for the proposed safe projection.
+- **#88:** React currently renders `Copy embed` on collection/exhibit
+  surfaces and converts native-share cancellation into `Share was cancelled.`;
+  pieces currently omit Share due #85’s prior contract. Owner direction now
+  supersedes that contract, so #85 remains closed and #88 owns the correction.
+  No external sharing vendor is proposed.
+- **#89:** public detail descriptions are often rendered as plain `<p>` text
+  despite the existing sanitizer, and that sanitizer drops external links.
+  The exact PHP authored-link policy is a security/public-behavior decision;
+  this is a decision-boundary, not an implementation blocker for unrelated
+  #87/#88/#90 work.
+- **#90:** the reported painful-growth immersive error was not reproduced in
+  a fresh production browser read: the route rendered all four items and the
+  platform API returned 200. The report remains actionable because the broad
+  `Promise.all`/generic catch can still hide a valid primary collection after
+  any unrelated shared request failure. Closed #76 covered endpoint fallback,
+  not this failure boundary.
+
+**Selected next issue:** #90, after PM grooming. It has the highest
+user-facing failure severity, a fixed production record, a finite mocked
+request matrix, and no pending policy or production-data decision.
+
+## Backlog-session reconciliation — 2026-09-10
+
+Authenticated GitHub reconciliation for this backlog session reports #87, #88,
+and #89 as the complete open issue set. Issue #90 is already remotely closed
+with state reason `completed`; the stale proposal above is retained as
+historical distillation evidence and is not reopened or processed again.
+
+The closure-ready order is #88 first, followed by #87 and #89. The owner has
+approved the bounded public list projection for #87 and the safe authored-link
+policy for #89; both decisions are documented below and in their GitHub issue
+comments.
+
+## Issue #88 PM grooming — 2026-09-10
+
+**Status:** GROOMED; ready for stage 2a mechanical implementation.
+
+**PHP source-of-truth:** The legacy post action markup is in
+`legacy/public/app/views/blog/_post-card.php:83-94` and
+`legacy/public/app/views/blog/show.php:81-92`: one `Embed` action and one
+`Share` action carry the canonical post title/path. The exact share overlay is
+created in `legacy/public/assets/js/main.js:1168-1214`: a `<dialog>` with
+X/Twitter, Bluesky, LinkedIn, Facebook, Copy link, and Close; button and
+backdrop close handlers; canonical title/URL binding; and `showModal()`. Its
+visual contract is `legacy/public/assets/styles.css:2178-2199`. The rewrite
+must adapt this contract for art content and must not copy the PHP's
+unannounced clipboard failure or focus limitations.
+
+**Fixed route/action matrix:**
+
+| Fixture and entry route | Canonical title/URL | Share | Embed action and exact target |
+|---|---|---|---|
+| Beating HeART, `/pieces/123` | API title; `/pieces/123` | X, Bluesky, LinkedIn, Facebook, Copy link | Yes; one disclosure/overlay; `/embed/pieces/123` |
+| Painful Growth, `/collections/painful-growth-mistral-vibe` | API title; `/collections/painful-growth-mistral-vibe` | Same five options | Yes; one disclosure/overlay; `/immersive/collections/painful-growth-mistral-vibe?embed=1` |
+| Before AI, `/portfolio/collection/before-ai` | API title; `/portfolio/collection/before-ai` | Same five options | **Unavailable** unless a verified native-collection isolated route exists; do not emit `/embed/collections/...` or another dead URL |
+| The Emerging, `/portfolio/exhibit/the-emerging` | API title; `/portfolio/exhibit/the-emerging` | Same five options | Yes; one disclosure/overlay; `/immersive/exhibits/the-emerging` |
+
+For every row, Share opens an in-app accessible overlay at 1440×900 and
+375×812. It shows the exact canonical title and URL, the five named options,
+Close, and an accessible live status for copy success/failure. Escape,
+backdrop, and Close dismiss it; focus moves into the overlay, is trapped while
+open, and returns to the Share trigger. A rejected/cancelled native
+`navigator.share()` promise, if that optional path is offered, must not render
+`Share was cancelled.` The overlay works when native Web Share is absent.
+
+For every supported Embed row, exactly one visible `Embed` entry point opens
+the code disclosure/overlay, where route-resolved iframe code is visible and
+has a copy fallback. There is no standalone `Copy embed`, `Copy embed code`,
+or duplicate Embed control. Native collection has a truthful unavailable state
+rather than an invented route. In-stage immersive/VR controls remain separate.
+
+**Verification contract:** Add focused web coverage and run
+`node --import tsx/esm --test apps/web/src/share-surface.test.ts apps/web/src/piece-surface.test.ts apps/web/src/public-catalog.test.ts`,
+then the full gate `npm run check`. QA runs the dev server and records Chrome
+evidence at exactly 1440×900 and 375×812 for all four fixtures: open Share;
+verify title, canonical URL, five options, and focus; activate Copy link and
+inspect the live status; close with Close, Escape, and backdrop; open Embed
+where supported; copy/select the exact route; and assert no forbidden label.
+The native-collection row must show unavailable and no dead embed URL. Record
+screenshots plus console and clipboard/native-share fallback behavior. This
+repository has no browser-automation harness, so the Chrome-pane run is the
+current QA evidence boundary, not a user-operated prerequisite.
+
+**Out of scope:** new social-network/vendor integrations, analytics,
+server-side share services, schema/API changes, new public routes, native
+collection route creation, blog-post action changes, runtime/immersive loading
+resilience (#90), and authored-rich-text/link policy (#89). `legacy/` remains
+read-only. No dependency is added.
+
+**Routing and handoff:** Stage 2a mechanical (shared React composition,
+existing browser APIs, CSS, and focused interaction tests). Stop and return to
+PM if implementation needs a new public route/API, dependency, or native-
+collection data projection. No blocker remains. Owner: stage-2a engineer.
+Next action: implement this matrix, run the focused command, and hand the
+issue-scoped diff to QA. GitHub issue:
+https://github.com/cfornesa/augment-humankind-react-node/issues/88.
+
+### Backlog-session transaction result — #88
+
+Status: **QA PASS / ready for closure**. PM
+grooming completed and the issue-scoped implementation is committed in
+`184b9c5`, with Escape-close and embed-query follow-ups in `441e3a3` and
+`d41229a`. Focused web tests (26) and `npm run check` pass. Disposable
+PostgreSQL-backed browser checks verified the four route behaviors, including
+the corrected platform-collection query target and truthful native-collection
+unavailability. Active Chrome evidence was captured at exactly 1440×900 and
+375×812 for all four routes, including Share, Copy link, Escape-close,
+supported Embed targets, and truthful native-collection Embed unavailability.
+Known browser-console noise was limited to a Three.js deprecation and
+extension messaging; no application-origin functional failure was observed.
+
+### Backlog-session transaction results — #87 and #89
+
+- **#87:** `QA PASS / ready for closure`. Owner approved the minimum bounded
+  list projection: first active child thumbnail type/value only. API and UI
+  changes are covered by API tests, the full gate, and exact 1440×900 and
+  375×812 Chrome checks showing `Before AI` with `/media/144` and its semantic
+  title/link.
+- **#89:** `QA PASS / ready for closure`. Owner approved safe `http:`/`https:`
+  authored links, same-origin local rendering, and cross-origin links forced
+  to `_blank` with `noreferrer noopener`; unsafe protocols and external media
+  remain blocked. The live `The Emerging` detail rendered authored rich
+  paragraphs and an allowed link; sanitizer and detail-surface tests cover
+  heading/link preservation and unsafe-resource rejection.
+
+No follow-up issue was created because the approved decisions were within the
+existing issue contracts.

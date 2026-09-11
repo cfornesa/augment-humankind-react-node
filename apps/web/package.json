@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --import tsx/esm --test src/immersive-device.test.ts src/origin.test.ts src/artwork-editor.test.ts src/artwork-utils.test.ts src/search-params.test.ts src/theme.test.ts src/piece-surface.test.ts src/public-catalog.test.ts src/public-metadata.test.ts src/public-forms.test.ts src/public-shell.test.ts src/piece-authoring.test.ts src/runtime-collection-loading.test.ts",
+    "test": "node --import tsx/esm --test src/immersive-device.test.ts src/origin.test.ts src/artwork-editor.test.ts src/artwork-utils.test.ts src/search-params.test.ts src/theme.test.ts src/piece-surface.test.ts src/public-catalog.test.ts src/public-metadata.test.ts src/public-forms.test.ts src/public-shell.test.ts src/piece-authoring.test.ts src/runtime-collection-loading.test.ts src/rich-content.test.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },

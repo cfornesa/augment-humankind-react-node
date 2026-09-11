@@ -23,12 +23,14 @@ Durable examples from the public art surfaces:
 - Piece detail and embed surfaces should be stage-first. Controls that belong
   to the artwork belong inside the stage or as compact overlays. Avoid
   redundant outer worded controls.
-- The ordinary piece page has one Embed action that copies a valid iframe
+- The ordinary piece page has one Embed action that reveals a valid iframe
   snippet and no redundant detail/download links that point to the current page
-  or duplicate stage controls. Earlier guidance allowed a functional Share
-  action with a copy fallback; GitHub #85 resolved this against the PHP source
-  contract, which renders no ordinary-piece Share control, so Share is omitted
-  there. Only isolated/embed surfaces keep their own action sets.
+  or duplicate stage controls. The owner later superseded #85's ordinary-piece
+  Share omission with #88's adapted PHP-style in-app Share overlay: supported
+  public art surfaces use the deterministic overlay and copy fallback, while
+  native collections show Embed unavailable until a verified isolated route
+  exists. #85 remains immutable historical evidence for its earlier scoped
+  contract; #88 owns the newer cross-surface control correction.
 - Embedded and immersive piece routes are artwork-only surfaces; they must not
   render site-content cards, footer chrome, or a redundant “View piece details”
   link unless the owner explicitly requests a transparent in-stage overlay.

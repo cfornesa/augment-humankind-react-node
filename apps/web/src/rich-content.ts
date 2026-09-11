@@ -5,11 +5,13 @@ const allowedTags = new Set([
 ]);
 const allowedAttributes = new Set(['alt', 'href', 'src', 'target', 'title']);
 
-function sameOriginResource(value: string): string | null {
+function safeResource(value: string, allowExternal: boolean): { value: string; external: boolean } | null {
   try {
     const url = new URL(value, window.location.origin);
-    if (url.origin !== window.location.origin || !['http:', 'https:'].includes(url.protocol)) return null;
-    return `${url.pathname}${url.search}${url.hash}`;
+    if (!['http:', 'https:'].includes(url.protocol)) return null;
+    const external = url.origin !== window.location.origin;
+    if (external && !allowExternal) return null;
+    return { value: external ? url.href : `${url.pathname}${url.search}${url.hash}`, external };
   } catch {
     return null;
   }
@@ -25,9 +27,13 @@ function sanitizeNode(node: Node): Node | null {
     if (!allowedAttributes.has(attribute.name)) continue;
     const value = attribute.value.trim();
     if (attribute.name === 'href' || attribute.name === 'src') {
-      const safeValue = sameOriginResource(value);
+      const safeValue = safeResource(value, attribute.name === 'href');
       if (!safeValue) continue;
-      target.setAttribute(attribute.name, safeValue);
+      target.setAttribute(attribute.name, safeValue.value);
+      if (attribute.name === 'href' && safeValue.external) {
+        target.setAttribute('target', '_blank');
+        target.setAttribute('rel', 'noreferrer noopener');
+      }
     } else if (attribute.name === 'target') {
       if (value === '_blank') {
         target.setAttribute('target', '_blank');

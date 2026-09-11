@@ -16,8 +16,18 @@ This is an implementation detail and does not change public routes or payloads.
 
 - The native exhibit-collection projection reads active `collections` joined to
   active ordered `exhibits`; empty active collections remain visible with a zero
-  exhibit count. The migrated platform-collection projection remains backed by
+  exhibit count. The list response also exposes the bounded
+  `firstActiveExhibitThumbnailType` / `firstActiveExhibitThumbnailValue`
+  projection for the first active child, or null when no safe child thumbnail
+  exists. The migrated platform-collection projection remains backed by
   `platform_collections`.
+
+- Native collection and exhibit detail responses preserve their existing plain
+  `description`/`placardNotes` fields and additionally expose the authored
+  `descriptionHtml`/`placardNotesHtml` fields when stored formatting exists.
+  These fields are data, not trusted markup: the public client must sanitize
+  them before DOM insertion. Published post full-content responses retain the
+  existing raw content boundary for the same client sanitizer.
 
 - Site, navigation, pages, feeds, posts, categories, artwork, collections,
   exhibits, media, profile photos, and runtime compatibility endpoints are

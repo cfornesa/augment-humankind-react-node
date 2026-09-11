@@ -47,7 +47,7 @@ function detailBranch(marker: string): string {
 test('exhibit detail presents the media surface before the long description', () => {
   const branch = detailBranch('exhibitRoute ? exhibit ? <article className="exhibit-detail">');
   const mediaIndex = branch.indexOf('<ExhibitMedia items={exhibit.items || []} />');
-  const descriptionIndex = branch.indexOf('{exhibit.description && <p>{exhibit.description}</p>}');
+  const descriptionIndex = branch.indexOf('<RichContent html={exhibit.descriptionHtml}');
   assert.notEqual(mediaIndex, -1);
   assert.notEqual(descriptionIndex, -1);
   assert.ok(mediaIndex < descriptionIndex, 'exhibit artwork must precede the long description');

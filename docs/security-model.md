@@ -97,13 +97,15 @@ media-admin guard still controls administration, while the owner relation
 supports ownership-aware lifecycle and wrong-owner verification for new native
 uploads.
 
-The local rich-post view uses a dependency-free browser allowlist before
-inserting stored HTML into the DOM. It permits semantic text/media elements,
-keeps only `alt`, `title`, and same-origin `href`/`src` values, and adds
-`noreferrer noopener` to permitted new-tab links. Scripts, inline event/style
-attributes, unsafe protocols, and external resources are discarded. This is a
-local read-rendering boundary; it does not authorize arbitrary HTML in new
-write APIs or establish production security readiness by itself.
+The local rich-content views use a dependency-free browser allowlist before
+inserting stored HTML into the DOM. They permit semantic text/media elements,
+keep only `alt`, `title`, and `href`/`src` values, and allow authored `http:` or
+`https:` links. Same-origin links remain local; cross-origin links are forced
+to a new tab with `rel="noreferrer noopener"`. Embedded `src` resources remain
+same-origin only. Scripts, inline event/style attributes, unsafe protocols, and
+external resources are discarded. This is a local read-rendering boundary; it
+does not authorize arbitrary HTML in new write APIs or establish production
+security readiness by itself.
 
 Existing deterministic login, comment-write, and admin-write endpoints also
 use bounded in-process rate limits keyed by request address and operation
