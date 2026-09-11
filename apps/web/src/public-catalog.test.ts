@@ -74,11 +74,12 @@ test('collection details present the stage surface before the description', () =
   assert.doesNotMatch(native, /Back to exhibit collections/u);
 });
 
-test('collection and exhibit stage surfaces keep the slideshow, keyboard navigation, and chooser', () => {
+test('collection and exhibit stage surfaces keep bounded keyboard navigation', () => {
   const stage = source.slice(source.indexOf('function CollectionStage'), source.indexOf('function ExhibitCollectionStage'));
-  assert.match(stage, /aria-label=\{`\$\{title\} stage controls`\}/u);
+  assert.match(stage, /aria-label=\{`\$\{title\} gallery controls`\}/u);
   assert.match(stage, /'ArrowLeft'/u);
-  assert.match(stage, /role="tablist" aria-label=\{`\$\{title\} item chooser`\}/u);
+  assert.match(stage, /data-live-budget="responsive"/u);
+  assert.match(stage, /data-wall-slot=\{index < 3 \? 'live' : 'still'\}/u);
   const exhibit = source.slice(source.indexOf('function ExhibitMedia'), source.indexOf('function CollectionItems'));
   assert.match(exhibit, /aria-label="Show previous artwork slide"/u);
   assert.match(exhibit, /role="tablist" aria-label="Artwork slide chooser"/u);
@@ -130,6 +131,13 @@ test('isolated collection runtimes omit their details footers and preserve stage
   assert.match(source, /\{!isolated && <p className="runtime-piece-footer"><a href=\{`\/collections\/\$\{collection\.slug\}`\}>View collection details<\/a><\/p>\}/u);
   assert.match(source, /\{!isolated && <p className="runtime-piece-footer"><a href=\{`\/portfolio\/collection\/\$\{collection\.slug\}`\}>View collection details<\/a><\/p>\}/u);
   assert.match(source, /runtimeCollectionSlug && !state\.runtimeCollectionUnavailable && !state\.selectedCollection && <RuntimeNativeCollectionView/u);
+});
+
+test('platform immersive collections expose a bounded wall gallery with safe fallbacks', () => {
+  assert.match(source, /className="collection-wall" aria-label=\{`\$\{title\} wall gallery`\}/u);
+  assert.match(source, /data-live-budget="responsive"/u);
+  assert.match(source, /data-wall-slot=\{index < 3 \? 'live' : 'still'\}/u);
+  assert.match(source, /event\.target instanceof HTMLInputElement/u);
 });
 
 test('the /portfolio gallery cards reserve thumbnail geometry with placeholders', () => {
