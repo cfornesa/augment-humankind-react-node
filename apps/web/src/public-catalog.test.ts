@@ -86,6 +86,12 @@ test('collection and exhibit stage surfaces keep bounded keyboard navigation', (
   assert.match(exhibit, /requestFullscreen/u);
 });
 
+test('exhibit detail stage fills the available viewport without automatic fullscreen', () => {
+  assert.match(styles, /\.exhibit-carousel \{[^}]*min-height:/u);
+  assert.match(styles, /\.exhibit-detail \.exhibit-carousel-stage \{[^}]*min-height:/u);
+  assert.match(source, /requestFullscreen\?\.\(\)/u);
+});
+
 test('exhibit iframe media renders only HTTPS sources in a sandbox with a safe fallback', () => {
   assert.match(source, /const url = new URL\(source\.startsWith\('\/\/'\) \? `https:\$\{source\}` : source, window\.location\.origin\);/u);
   assert.match(source, /return url\.protocol === 'https:' \? url\.href : null;/u);
