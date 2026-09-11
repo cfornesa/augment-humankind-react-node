@@ -5,6 +5,8 @@ import test from 'node:test';
 const source = readFileSync(new URL('./main.tsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
 const runtime = readFileSync(new URL('../public/piece-runtime/piece-runtime.js', import.meta.url), 'utf8');
+const threeControls = readFileSync(new URL('../public/piece-runtime/OrbitControls.js', import.meta.url), 'utf8');
+const gltfLoader = readFileSync(new URL('../public/piece-runtime/GLTFLoader.js', import.meta.url), 'utf8');
 const controls = source.slice(source.indexOf('function PieceStageControls'), source.indexOf('function RuntimePieceFrame'));
 
 test('piece stage controls retain PHP icon affordances with accessible labels', () => {
@@ -81,6 +83,13 @@ test('global-mode p5 declarations reach the runtime global scope and boot in p5 
   assert.doesNotMatch(runtime, /new Function\(PIECE_CODE/u);
   assert.match(runtime, /typeof window\.sketch === 'function' \|\| typeof window\.setup === 'function' \|\| typeof window\.draw === 'function'/u);
   assert.match(runtime, /new window\.p5\(window\.sketch, parent\) : new window\.p5\(parent\)/u);
+});
+
+test('local Three.js runtime helpers resolve the bundled module inside sandboxed frames', () => {
+  assert.match(threeControls, /from '\.\/three\.module\.js';/u);
+  assert.match(gltfLoader, /from '\.\/three\.module\.js';/u);
+  assert.doesNotMatch(threeControls, /from 'three';/u);
+  assert.doesNotMatch(gltfLoader, /from 'three';/u);
 });
 
 test('isolated piece routes are stage-only without site chrome or a details footer', () => {  const frame = source.slice(source.indexOf('function RuntimePieceFrame'), source.indexOf('function RuntimeCollectionView'));
