@@ -1,5 +1,20 @@
 # Augment Humankind Rewrite Task Map
 
+## Current open GitHub backlog — 2026-09-11
+
+GitHub reconciliation supersedes the older zero-open snapshot below: issues
+[#93](https://github.com/cfornesa/augment-humankind-react-node/issues/93)
+through [#105](https://github.com/cfornesa/augment-humankind-react-node/issues/105)
+are open and are the active sequential batch. The criterion-ready manifest,
+dependency order, duplicate report, and provenance baseline are recorded in
+`docs/task-distillation.md`. Process them one at a time in this order:
+
+`93 → 94 → 95 → 96 → 97 → 98 → 99 → 100 → 101 → 102 → 103 → 104 → 105`.
+
+Each entry must reach `completed`, `blocked`, `dependency-blocked`, or
+`handed-off` with a commit, focused/full checks, QA verdict, evidence boundary,
+GitHub comment, owner, and exact next action before the next issue starts.
+
 ## Full open-backlog QA sweep — 2026-09-08
 
 Ran `qa-self-review` against every open issue in the repository in one

@@ -1,5 +1,53 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-07
 
+## Current open backlog reconciliation — 2026-09-11
+
+The authenticated GitHub connector reports thirteen open issues in this
+project: #93–#105. The older sections below describe a prior closed batch and
+remain historical evidence; they do not override the current open set.
+
+### Criterion-ready batch manifest and order
+
+| Order | Issue | Goal / entry point | Dependencies | Routing | Terminal plan |
+|---:|---|---|---|---|---|
+| 1 | [#93](https://github.com/cfornesa/augment-humankind-react-node/issues/93) | Aggregate immersive collection runtime bootstrap, published embed route | none | 2b complex/security | local + published browser QA, then close or keep open with blocker |
+| 2 | [#94](https://github.com/cfornesa/augment-humankind-react-node/issues/94) | Bundled Three.js helper module graph, published immersive piece | none | 2b complex/runtime | local asset-graph tests + published browser QA |
+| 3 | [#95](https://github.com/cfornesa/augment-humankind-react-node/issues/95) | Viewport-filling exhibit stage, `/portfolio/exhibit/the-emerging` | none | 2a mechanical frontend | responsive browser QA |
+| 4 | [#96](https://github.com/cfornesa/augment-humankind-react-node/issues/96) | Exhibit heading contrast, same route | none | 2a mechanical style | contrast/browser QA |
+| 5 | [#97](https://github.com/cfornesa/augment-humankind-react-node/issues/97) | Immersive exhibit thumbnail, `/immersive/exhibits/the-emerging` | none | 2b unless projection is unnecessary | fixture/browser QA |
+| 6 | [#98](https://github.com/cfornesa/augment-humankind-react-node/issues/98) | Full-width public comment form | none | 2a mechanical frontend | responsive browser QA |
+| 7 | [#99](https://github.com/cfornesa/augment-humankind-react-node/issues/99) | Sitewide theme typography and contrast | #96 token ownership | 2a mechanical style | representative-route browser QA |
+| 8 | [#100](https://github.com/cfornesa/augment-humankind-react-node/issues/100) | Hide contact form when delivery is unavailable | existing readiness signal | 2b complex/API boundary | ready/unavailable browser QA |
+| 9 | [#101](https://github.com/cfornesa/augment-humankind-react-node/issues/101) | Home-only public hero header | none | 2a mechanical shell | home/non-home browser QA |
+| 10 | [#102](https://github.com/cfornesa/augment-humankind-react-node/issues/102) | Public collection slideshow and thumbnails | #93/#94 where runtime is used | 2b complex runtime composition | fixture/browser QA |
+| 11 | [#103](https://github.com/cfornesa/augment-humankind-react-node/issues/103) | Mobile/desktop portfolio card composition | none | 2a mechanical frontend | responsive browser QA |
+| 12 | [#104](https://github.com/cfornesa/augment-humankind-react-node/issues/104) | Non-embed immersive public shell | none; #105 consumes shell boundary | 2a mechanical shell | responsive browser QA |
+| 13 | [#105](https://github.com/cfornesa/augment-humankind-react-node/issues/105) | Three.js immersive collection gallery | #93 and #94; #104 shell contract | 2b complex runtime/security | fixture/browser QA |
+
+No duplicate issue or already-covered closed issue was found. #93 and #94
+own separate runtime prerequisites; #102 and #105 remain separate normal and
+immersive collection surfaces; #104 owns only the non-embed shell. No new
+issue was created during distillation. Every issue has one entry point,
+finite criteria, named out-of-scope work, exact `npm run check` coverage, and
+a browser evidence boundary. Published-route criteria cannot be closed from
+local evidence alone.
+
+### Stage-owner/provenance baseline
+
+The stage services named by the repository contract are not callable in this
+environment. For each issue, the active Codex session will record:
+
+- scoping: `Codex / GPT-5 current session / medium / substituted: yes`;
+- implementation: `Codex / GPT-5 current session / medium / substituted: yes`;
+- second opinion: `not run` (no independent Mistral-family service exposed);
+- QA: `Codex / GPT-5 current session / medium / substituted: yes`;
+- readiness: `Codex / GPT-5 current session / medium / substituted: yes`.
+
+The last line is a readiness provenance gap under the skill contract because
+the required Sonnet 5/Opus 5 tier is not exposed; readiness will therefore be
+reported as blocked rather than called production-ready unless that tier
+becomes available.
+
 ## Production public-route distillation — 2026-09-07
 
 This read-only pass used visible Chrome against `https://augmenthumankind.com`

@@ -1,5 +1,35 @@
 # Production-readiness report — 2026-09-01
 
+## Current assessment — 2026-09-11 backlog-session batch
+
+**Result: NOT READY / BLOCKED.** The repository is locally healthy, but this
+batch cannot be declared production-ready. The nine implemented issues (#93–#99,
+#101, #103, #104) require published-route browser evidence, and #102/#105 are
+dependent on those runtime prerequisites. #100 requires an approved safe
+server-side delivery-readiness signal before implementation. The required
+Stage 5 Sonnet 5/Opus 5 executor was unavailable, so the readiness assessment
+was performed as a documented Codex substitution and is not credited as the
+rostered gate.
+
+### Evidence collected
+
+| Dimension | Evidence | Result |
+|---|---|---|
+| Repository-wide verification | `npm run check` — typecheck, launcher/API/web tests, build, safety, discovery | PASS |
+| Release verification | `npm run release:verify` — all seven local checks including development smoke | PASS |
+| Focused backlog regressions | Web focused suite after the final #104 change | PASS, 92 tests in the selected run |
+| Published-route browser QA | No republished revision available in this session | BLOCKED |
+| GitHub lifecycle | All 13 issues received QA/terminal comments and remain open | BLOCKED / dependency-blocked as recorded |
+| Stage 5 readiness roster | Sonnet 5/Opus 5 unavailable | BLOCKED; substitution recorded |
+
+### Go/no-go
+
+Local build and test gate: **GO**. Published revision, browser acceptance, and
+production readiness: **NO-GO**. Next handoff is to publish the current
+revision, execute the exact issue-specific desktop/mobile checks, resolve any
+findings, then rerun the rostered readiness gate. No push or republish was
+performed because neither was requested.
+
 ## Current assessment — 2026-09-09
 
 This supersedes the assessment below. Stage 5 gate for the FP-21
