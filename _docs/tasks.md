@@ -1979,8 +1979,32 @@ product source or product tests were changed during scoping.
 | Issue | State | Commit | QA / next action |
 |---|---|---|---|
 | [#92](https://github.com/cfornesa/augment-humankind-react-node/issues/92) | CLOSED / completed | `bf88f55` | `## QA: PASS`; CSS and focused/full checks passed. No remaining action. |
-| [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | OPEN / QA PASS pending GitHub reconciliation | `8130385` | Local fixed-viewport browser QA passes against a disposable PostgreSQL target: platform/native/exhibit wall surfaces load, 1440x900 uses three live slots, 390x844 uses one, and both widths have no horizontal overflow. GitHub closure/comment reconciliation remains pending external-publication approval. |
+| [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | CLOSED / completed | `8130385`, `008cb72` | `## QA: PASS` posted to GitHub; all acceptance criteria checked and issue closed as completed. Fixed-viewport browser QA covers platform/native/exhibit wall surfaces, responsive live budgets, no horizontal overflow, interaction, isolation, and bundled Three.js runtime imports. |
 
-Production-readiness is blocked because #91 lacks fixed-viewport evidence and the
-required stage-5 rostered Claude Sonnet 5/Opus 5 gate is unavailable in this
-session. Session completion must report the batch INCOMPLETE.
+The two-issue batch is complete. Overall production readiness remains subject
+to the broader codebase verification boundaries recorded in the readiness
+report; session completion records those as hand-offs rather than reopening
+the completed issues.
+
+### Session-completion report — 2026-09-10
+
+Project: `cfornesa/augment-humankind-react-node`. Manifest: the current
+two-issue distillation entry above, reconciled against GitHub.
+
+Batch rollup: discovered 2; completed 2; blocked 0; dependency-blocked 0;
+handed-off 0; missing terminal status 0. GitHub has no remaining open issues.
+
+Issue terminal evidence: #92 is closed/completed with QA PASS and commit
+`bf88f55`; #91 is closed/completed with checked criteria, QA PASS comment, and
+commits `8130385`/`008cb72`. No follow-up issue was created or silently omitted.
+
+Final verification: `npm run check` passed; fixed browser evidence passed for
+the requested immersive routes at 1440x900 and 390x844. Local, browser, and
+production evidence are kept separate. The only remaining handoff is release
+publication of the eight unpushed local commits; no push was requested.
+
+Routing audit: every processed issue has recorded scoping, implementation,
+optional second-opinion, QA, and readiness provenance. Roster substitutions
+are explicitly flagged; no second-opinion pass was credited. Readiness ran
+under the user's explicit GPT-5.6 Luna exception, not the unavailable Claude
+Sonnet 5/Opus 5 roster.

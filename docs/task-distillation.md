@@ -1829,9 +1829,27 @@ contract. Worktree was clean at discovery (`main` tracking `origin/main`).
 | Issue | State | Stage provenance | Commit / checks | QA / evidence boundary | Next action |
 |---|---|---|---|---|---|
 | #92 | CLOSED / completed | scoping Codex GPT-5.6 Sol / Medium (substituted: yes); implementation Opencode Go unavailable → Codex GPT-5.6 / substituted: yes; second opinion not run; QA Claude Sonnet 5 unavailable → Codex GPT-5.6 / substituted: yes | `bf88f55`; `npm run check` passed | `## QA: PASS`; local automation passed, production not claimed | none |
-| #91 | OPEN / QA PASS pending GitHub reconciliation | scoping Codex GPT-5.6 Sol / Medium (substituted: yes); implementation Ollama Cloud qwen3-coder:cloud unavailable → Codex GPT-5.6 / substituted: yes; second opinion not run; QA Claude Sonnet 5 unavailable → Codex GPT-5.6 / substituted: yes | `8130385`; web 83/83 and `npm run check` passed; fixed browser evidence captured | Local QA PASS: platform/native/exhibit wall surfaces load; 1440x900 uses three live slots; 390x844 uses one; no horizontal overflow; local Three.js runtime imports resolve. GitHub QA comment/closure remains pending external-publication approval | Publish the QA PASS without local database identifiers, close #91 as completed, then run mandatory stage-5 readiness on Claude Sonnet 5/Opus 5 |
+| #91 | CLOSED / completed | scoping Codex GPT-5.6 Sol / Medium (substituted: yes); implementation Ollama Cloud qwen3-coder:cloud unavailable → Codex GPT-5.6 / substituted: yes; second opinion not run; QA Claude Sonnet 5 unavailable → Codex GPT-5.6 / substituted: yes; readiness user-authorized GPT-5.6 Luna exception | `8130385`, `008cb72`; web 83/83 and `npm run check` passed; fixed browser evidence captured | `## QA: PASS` posted as comment 5629101635; all acceptance criteria checked; GitHub issue closed completed | none |
 
-The batch has one completed issue and one open issue. No follow-up issue was
-created: #91's failure is in-scope implementation work, not a distinct new
-defect. Stage 5 production-readiness was not run because the mandatory Claude
+The batch has two completed issues and no open GitHub issues. No follow-up issue
+was created. Stage 5 production-readiness is recorded below with the user's
+explicitly authorized GPT-5.6 Luna exception because the mandatory Claude
 Sonnet 5/Opus 5 roster was unavailable; no model substitution is credited.
+
+### Session-completion report — 2026-09-10
+
+Batch rollup: discovered 2; completed 2; blocked 0; dependency-blocked 0;
+handed-off 0; missing terminal status 0. GitHub confirms no open issues.
+#92 and #91 each have terminal GitHub status, issue-scoped commits, QA PASS
+evidence, and reconciled task-map entries. `npm run check` and the fixed
+1440x900/390x844 browser matrix pass for the requested batch. No follow-up
+issue was created or silently omitted. The current checkout remains eight
+commits ahead of `origin/main`; publication is the only release handoff and
+was not requested.
+
+Readiness result: PASS for the requested two-issue batch; OPEN FOLLOW-UP for
+publication of the unpushed revision. The broader codebase has no open GitHub
+issues, but the newest commits are not deployed evidence. Routing provenance
+records all five stages for both issues, with unavailable roster substitutions
+flagged, no second-opinion credit, and the readiness pass explicitly run under
+the user's GPT-5.6 Luna exception rather than the unavailable Claude roster.

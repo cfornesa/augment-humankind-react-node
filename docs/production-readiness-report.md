@@ -206,7 +206,7 @@ production-vs-preview Secrets isolation, logs, restart/redeploy, and rollback
 No issue is silently omitted or duplicated. Former #19 is closed as
 `not_planned` and retained only as an alternative historical Hostinger option.
 
-## Current open-issue gate — 2026-09-10
+## Superseded current open-issue gate — 2026-09-10
 
 ### Result: BLOCKED / INCOMPLETE
 
@@ -216,8 +216,55 @@ and fixed-viewport browser checks pass. The route-level evidence covers the
 platform, native, and exhibit wall surfaces at 1440x900 and 390x844; no
 unpublished local commit was treated as production evidence.
 
-The mandatory stage-5 roster is Claude Sonnet 5 or Claude Opus 5. Neither was
-available in this session, so this gate is recorded as not run rather than
-silently substituted. Exact next action: reconcile #91's QA PASS and closure
-on GitHub without publishing local database identifiers, then run this gate on
-the rostered Claude model.
+The mandatory stage-5 roster was unavailable at the time of this earlier
+entry. The entry is superseded by the current assessment below.
+
+## Current batch production-readiness assessment — 2026-09-10
+
+### Result: OPEN FOLLOW-UP (broader codebase); PASS (requested two-issue batch)
+
+The requested issue batch is complete: #92 and #91 are both closed as
+completed on GitHub, with QA PASS comments and checked acceptance criteria.
+Local and approved-browser evidence for the batch is complete, including fixed
+1440x900 and 390x844 immersive-route checks. No current GitHub issue is open or
+silently omitted.
+
+| Dimension | Result | Evidence / next action |
+|---|---|---|
+| Local web-app deployment | PASS | `npm run check` passes: typecheck, API tests, web tests, build, safety, and discovery verification. |
+| Approved-browser verification | PASS for #91/#92 | #91 evidence covers platform/native/exhibit surfaces, live budgets, selection, isolation, and runtime safety. |
+| Intended functionality | PASS for requested batch | #92 rich-content link tokens and #91 bounded immersive wall runtime are implemented and QA-reconciled. |
+| CI verification | OPEN FOLLOW-UP | No `.github/workflows/ci.yml` exists in this checkout; reconcile the CI gate under a separate criterion-ready issue. |
+| Full migrated PostgreSQL dataset | OPEN FOLLOW-UP | Existing hand-off #54/AH-15 owns isolated full-dataset parity, concurrency, rollback, media/content, and reconciliation verification. |
+| Published deployment | OPEN FOLLOW-UP | Existing hand-off #53/AH-16 owns published runtime, environment isolation, scheduler, logs, restart/redeploy, and rollback verification. |
+
+The readiness review ran in the current Codex session using the user's
+explicitly authorized GPT-5.6 Luna exception; the repository's normal
+mandatory roster remains Claude Sonnet 5 or Claude Opus 5 and was unavailable.
+This is recorded as a model-policy exception, not as a claim that the required
+Claude tier ran. The broader project is therefore not declared production-ready
+until the existing #54 and #53 hand-offs are verified.
+
+## Final batch assessment — 2026-09-10
+
+### Result: PASS for the requested issue batch; OPEN FOLLOW-UP for publication
+
+The complete requested batch is reconciled. GitHub confirms #91 and #92 are
+closed as completed, and the previously tracked #53, #54, and #55 release,
+data, and CI issues are also closed as completed. The current worktree passes
+the full local check and the requested immersive browser matrix. No open
+GitHub issue remains in the repository.
+
+The current checkout is eight commits ahead of `origin/main`, and no push or
+republish was requested. Therefore the local result is not treated as evidence
+that these newest commits are deployed. The exact next action for release is to
+push through the user's requested Git workflow and complete the existing
+credential-free published smoke/republish handoff against that revision.
+
+Routing audit: #91 was scoped by Codex GPT-5.6 Sol / Medium (substituted),
+implemented by the current Codex session in place of Ollama Cloud
+qwen3-coder:cloud (substituted), had no second-opinion pass, and was QA'd by
+the current Codex session in place of Claude Sonnet 5 (substituted). #92 has
+the same current-session substitutions for its unavailable rostered stages.
+The readiness pass itself ran in the current Codex session under the user's
+explicit GPT-5.6 Luna exception; it was not a Claude-tier run.
