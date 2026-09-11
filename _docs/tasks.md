@@ -1907,3 +1907,43 @@ open item is operational, not code-related: 10 commits sit unpushed on
 `main`. Pushing and any subsequent Hostinger/Replit republish step remain
 outside this gate's scope and require the user's explicit request per
 AGENTS.md's Git-operation and manual-republish-handoff rules.
+
+### Post-publish live verification and discovery-gate finding — 2026-09-10
+
+The user confirmed the pushed revision (`259d9d0`, 11 commits including the
+stage-5 routing-drift fix) was synced and republished. Ran the
+`post-publishing` workflow: `PUBLISHED_APP_URL=https://augmenthumankind.com
+npm run smoke:published` passed all six required probes (`/`, `/health`,
+`/health/database`, `/api/site`, `/api/navigation`, `/api/pages`, all HTTP
+200). Live Claude-in-Chrome verification at 1440×900 against the exact #87,
+#88, and #89 fixtures confirmed all three hold on the published site:
+
+- **#87**: `/portfolio` shows `Before AI` with a real child-exhibit thumbnail,
+  semantic heading, and link to `/portfolio/collection/before-ai`.
+- **#88**: `/pieces/123` Share overlay matches spec exactly (title, canonical
+  URL, five options, Copy-link live status, Escape-close with focus return
+  to trigger); Embed disclosure shows the exact route-resolved iframe snippet
+  with one Copy-embed-code fallback, no duplicate controls. Platform
+  collection (`/collections/painful-growth-mistral-vibe`) Share/Embed and
+  native-collection (`/portfolio/collection/before-ai`) truthful "Embed
+  unavailable" inert state both verified live.
+- **#89**: `/portfolio/exhibit/the-emerging` renders authored rich-content
+  headings/paragraphs correctly, with the safe external link intact.
+
+**Discovery-gate finding — filed as
+[#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91):**
+live verification of #88's Embed target for platform collections
+(`/immersive/collections/painful-growth-mistral-vibe?embed=1`) surfaced that
+the isolated route renders a flat 2D carousel/stage (title, prev/next arrows,
+one static thumbnail, tab-strip linking out to each item's own `/pieces/N`)
+rather than the full Three.js walk-through gallery
+(`legacy/algorithms/ImmersiveGallery.md`,
+`legacy/public/assets/js/immersive-gallery.js`,
+`legacy/public/app/views/immersive/collection.php`) the PHP source app
+provides for the same route shape. `/immersive/pieces/:id` (individual piece)
+was confirmed correct — it renders the live 3D/interactive canvas — so the
+gap is specific to the collection/exhibit aggregate view. This is a
+capability gap predating #88 (which only wired the Embed button to this
+pre-existing route from #76), not a regression #88 introduced. No duplicate
+existed in GitHub or this file; filed as a new `PROPOSED` issue pending PM
+grooming — implementation is explicitly out of scope for this filing.

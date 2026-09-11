@@ -1767,3 +1767,23 @@ The first post-session `npm run check` attempt encountered one transient
 full API suite passed on rerun, and a subsequent full `npm run check` passed
 end to end. It is recorded as a non-actionable test-run flake; no new issue
 was created.
+
+## Post-publish discovery — [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) — 2026-09-10
+
+**Distillation provenance:** discovered during post-publish live verification
+by the current orchestrator (Claude Sonnet 5) after the user confirmed
+republish of `259d9d0`; not a PM grooming pass.
+
+| Order | Issue | Single entry point / goal | Class | Depends on | Routing | Status / exact next action |
+|---:|---|---|---|---|---|---|
+| — | [#91](https://github.com/cfornesa/augment-humankind-react-node/issues/91) | `/immersive/collections/{slug}` (and exhibit equivalent): restore the Three.js walk-through gallery the PHP source provides, replacing the current flat 2D carousel/stage. | capability-gap | none | Likely stage 2b complex (render budget, camera, sandboxed-artwork mounting). | PROPOSED; needs PM grooming to produce a bounded, criterion-ready acceptance matrix comparing `legacy/algorithms/ImmersiveGallery.md`'s pipeline against the current `RuntimeCollectionView`/`CollectionStage` before any implementation starts. |
+
+### Duplicate check
+
+No existing GitHub issue or task-map entry covers this. #76 (closed) restored
+the collection/exhibit isolated-route's *data fetch* correctness (it queried
+the wrong endpoint for native collections); it did not scope the wall-mounted
+3D rendering itself. #88 (closed) only wired the Share/Embed UI to this
+pre-existing route — the flat-carousel behavior predates it. #90 (closed)
+addressed optional-request failure isolation on the same route, a distinct
+concern from what the happy path renders.
