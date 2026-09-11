@@ -1894,3 +1894,6 @@ The home-page browser comment confirms #101: the large hero belongs only on
 The complete-collection download/export concern is a dependency decision, not
 a new issue: it remains deferred behind #105 and prerequisites #93/#94, with
 closed #32 retained as historical export parity.
+
+The `/blog/categories` finding is covered by #99’s expanded representative
+route list and category-card contrast criteria. No duplicate issue was created.

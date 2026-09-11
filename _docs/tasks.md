@@ -2049,3 +2049,7 @@ The owner also confirmed that complete-collection download/export is deferred
 until the required Three.js immersive gallery is rectified. This dependency is
 recorded on #105 and does not create a separate download issue; closed #32
 remains historical export parity.
+
+The `/blog/categories` browser comment is covered by #99’s sitewide
+typography/contrast scope. Its representative route list and category-card
+evidence were updated; no duplicate issue was created.
