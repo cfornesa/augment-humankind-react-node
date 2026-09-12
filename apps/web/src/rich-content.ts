@@ -58,5 +58,27 @@ export function sanitizeRichHtml(value: string): string {
     const sanitized = sanitizeNode(child);
     if (sanitized) output.appendChild(sanitized);
   }
+  for (const anchor of Array.from(output.querySelectorAll('a'))) {
+    try {
+      const href = anchor.getAttribute('href');
+      if (href && new URL(href, window.location.origin).pathname === '/contact') anchor.remove();
+    } catch {
+      // The URL was already validated above; leave malformed values absent.
+    }
+  }
   return output.innerHTML;
+}
+
+export function sanitizePublicRichHtml(value: string): string {
+  const sanitized = sanitizeRichHtml(value);
+  const documentFragment = new DOMParser().parseFromString(sanitized, 'text/html');
+  for (const anchor of Array.from(documentFragment.querySelectorAll('a'))) {
+    try {
+      const href = anchor.getAttribute('href');
+      if (href && new URL(href, window.location.origin).pathname === '/contact') anchor.remove();
+    } catch {
+      // sanitizeRichHtml already removed unsafe URL schemes.
+    }
+  }
+  return documentFragment.body.innerHTML;
 }

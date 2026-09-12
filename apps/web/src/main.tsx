@@ -2,7 +2,7 @@ import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
-import { sanitizeRichHtml } from './rich-content.js';
+import { sanitizePublicRichHtml, sanitizeRichHtml } from './rich-content.js';
 import { excerptText as boundedText } from './artwork-utils.js';
 import { bindStreamLifecycle, deviceAvailability, permissionFailure } from './immersive-device.js';
 import { resolveApiUrl, resolveSafeImageUrl } from './origin.js';
@@ -544,7 +544,7 @@ function RuntimeImageView({ source, title, alt, caption, description }: { source
 function EmbedPostView({ post, content }: { post: BlogPost | null; content: string | null }) {
   if (!post) return <article className="post-embed" aria-labelledby="embed-post-heading"><h1 id="embed-post-heading">Post unavailable</h1><p className="empty-state">This post is not available.</p></article>;
   const body = content || post.content;
-  return <article className="post-embed" aria-labelledby="embed-post-heading"><p className="page-kind">{post.author.name}{post.createdAt ? ` · ${post.createdAt}` : ''}</p><h1 id="embed-post-heading">{post.title || 'Untitled post'}</h1>{post.contentFormat === 'html' || content ? <div className="rich-content" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(body) }} /> : <p className="section-content">{body}</p>}<footer><a href={`/blog/posts/${post.id}`}>View post</a></footer></article>;
+  return <article className="post-embed" aria-labelledby="embed-post-heading"><p className="page-kind">{post.author.name}{post.createdAt ? ` · ${post.createdAt}` : ''}</p><h1 id="embed-post-heading">{post.title || 'Untitled post'}</h1>{post.contentFormat === 'html' || content ? <div className="rich-content" dangerouslySetInnerHTML={{ __html: sanitizePublicRichHtml(body) }} /> : <p className="section-content">{body}</p>}<footer><a href={`/blog/posts/${post.id}`}>View post</a></footer></article>;
 }
 
 async function getJson<T>(path: string): Promise<T> {
@@ -593,7 +593,7 @@ function nativeCollectionThumbnailUrl(collection: NativeCollection): string | nu
 }
 
 function RichContent({ html, fallback, className = 'section-content' }: { html?: string | null; fallback?: string | null; className?: string }) {
-  return html ? <div className={`rich-content ${className}`} dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(html) }} /> : fallback ? <p className={className}>{fallback}</p> : null;
+  return html ? <div className={`rich-content ${className}`} dangerouslySetInnerHTML={{ __html: sanitizePublicRichHtml(html) }} /> : fallback ? <p className={className}>{fallback}</p> : null;
 }
 
 function GalleryThumbnail({ url, alt }: { url: string | null; alt: string }) {
@@ -617,6 +617,16 @@ function safeHref(value: string | null): string | null {
     const url = new URL(value, window.location.origin);
     if (!['http:', 'https:'].includes(url.protocol)) return null;
     return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : url.href;
+  } catch {
+    return null;
+  }
+}
+
+function publicHref(value: string | null): string | null {
+  const href = safeHref(value);
+  if (!href) return null;
+  try {
+    return new URL(href, window.location.origin).pathname === '/contact' ? null : href;
   } catch {
     return null;
   }
@@ -878,7 +888,7 @@ function mediaFrame(item: NonNullable<Exhibit['items']>[number]) {
     const source = safeExternalIframeSource(item.iframeHtml);
     return source ? <iframe className="exhibit-embed-frame" title={label} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" allow="fullscreen; autoplay; clipboard-read; clipboard-write" src={source} /> : <span className="media-placeholder">Embedded artwork is unavailable.</span>;
   }
-  if (item.mediaKind === 'content' && item.contentHtml) return <div className={item.contentWrapperClass || 'rich-content'} dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(item.contentHtml) }} />;
+  if (item.mediaKind === 'content' && item.contentHtml) return <div className={item.contentWrapperClass || 'rich-content'} dangerouslySetInnerHTML={{ __html: sanitizePublicRichHtml(item.contentHtml) }} />;
   if (mediaUrl) return <a href={mediaUrl}>{label}</a>;
   return <span>{label}</span>;
 }
@@ -937,36 +947,8 @@ function ProfileView({ profile }: { profile: PublicProfile | null }) {
   return <section className="content-panel profile-panel" aria-labelledby="profile-heading"><div className="section-heading">{imageUrl && <img className="profile-photo" src={imageUrl} alt="" /> }<p className="eyebrow">Public profile</p><h2 id="profile-heading">{profile.user.name}</h2><p>@{profile.user.username}</p></div>{profile.user.bio && <p className="section-content">{profile.user.bio}</p>}{profile.user.website && <p><a href={profile.user.website} rel="noreferrer">Website</a></p>}<div className="page-list"><section className="page-card"><h3>Posts</h3>{profile.posts.length === 0 ? <p className="empty-state">No published posts.</p> : <ul>{profile.posts.map((post) => <li key={post.id}><a href={`/blog/posts/${post.id}`}>{post.title || 'Untitled post'}</a></li>)}</ul>}</section><section className="page-card"><h3>Art pieces</h3>{profile.pieces.length === 0 ? <p className="empty-state">No public pieces.</p> : <ul>{profile.pieces.map((piece) => <li key={piece.id}><a href={`/pieces/${piece.id}`}>{piece.title || 'Untitled piece'}</a></li>)}</ul>}</section></div>{profile.comments.length > 0 && <section className="comments-panel" aria-labelledby="profile-comments-heading"><h3 id="profile-comments-heading">Recent comments</h3><ol>{profile.comments.map((comment) => <li key={comment.id}><p>{comment.content}</p><time dateTime={comment.createdAt}>{comment.createdAt}</time></li>)}</ol></section>}</section>;
 }
 
-type PublicForm = { id: number; title: string; description: string | null; formType: string; submitLabel: string; successMessage: string | null; deliveryAvailable: boolean; fields: Array<{ id: number; fieldKey: string; label: string; fieldType: string; helpText: string | null; placeholder: string | null; options: Array<{ value: string; label: string }>; isRequired: boolean }> };
-
-function FormSection({ formId }: { formId: number | null }) {
-  const [form, setForm] = useState<PublicForm | null>(null);
-  const [message, setMessage] = useState('Loading form…');
-  const [submitMessage, setSubmitMessage] = useState('');
-  useEffect(() => {
-    if (!formId) { setMessage('This form is not configured.'); return; }
-    void getJson<{ form: PublicForm }>(`/api/forms/${formId}`).then((body) => { setForm(body.form); setMessage(''); }).catch(() => setMessage('This form is currently unavailable.'));
-  }, [formId]);
-  if (message) return <p className={message === 'Loading form…' ? 'status' : 'error'} role={message === 'Loading form…' ? 'status' : 'alert'}>{message}</p>;
-  if (!form) return null;
-  if (!form.deliveryAvailable) return <p className="error" role="alert">This form is currently unavailable. Please try again later.</p>;
-  const activeForm = form;
-  const inputType = (fieldType: string) => fieldType === 'email' || fieldType === 'url' || fieldType === 'number' ? fieldType : 'text';
-  const hasDeadRequiredSelect = form.fields.some((field) => field.fieldType === 'select' && field.isRequired && field.options.length === 0);
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setSubmitMessage('Sending…');
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
-    const response = await fetch(`/api/forms/${activeForm.id}/submit`, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ values }) });
-    const body = await response.json() as { duplicate?: boolean; error?: string };
-    if (!response.ok) { setSubmitMessage(body.error === 'submission_unavailable' ? 'This form is temporarily unavailable.' : 'Please check the form and try again.'); return; }
-    setSubmitMessage(body.duplicate ? 'You are already subscribed.' : activeForm.successMessage || 'Thanks for signing up.');
-    event.currentTarget.reset();
-  }
-  return <form className="managed-form" onSubmit={(event) => void submit(event)}><h3>{form.title}</h3>{form.description && <p>{form.description}</p>}{form.fields.map((field) => field.fieldType === 'checkbox' ? <label className="checkbox-label" key={field.id}><input name={field.fieldKey} type="checkbox" value="on" required={field.isRequired} /> <span>{field.label}</span>{field.helpText && <small>{field.helpText}</small>}</label> : <label key={field.id}>{field.label}{field.fieldType === 'textarea' ? <textarea name={field.fieldKey} required={field.isRequired} placeholder={field.placeholder || undefined} /> : field.fieldType === 'select' ? (field.options.length === 0 ? <span className="empty-state" role="alert">This select field has no available options yet.</span> : <select name={field.fieldKey} required={field.isRequired} defaultValue=""><option value="" disabled>Select an option</option>{field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>) : <input name={field.fieldKey} type={inputType(field.fieldType)} required={field.isRequired} placeholder={field.placeholder || undefined} />}{field.helpText && <small>{field.helpText}</small>}</label>)}<button className="button" type="submit" disabled={hasDeadRequiredSelect}>{form.submitLabel}</button>{submitMessage && <p className={submitMessage === 'Sending…' ? 'status' : 'status'} role="status">{submitMessage}</p>}</form>;
-}
-
 function ManagedPageSections({ sections }: { sections: PageSection[] }) {
-  return <div className="section-list">{sections.map((section) => <section className={section.wrapperClass || 'managed-section'} key={section.id}>{section.heading && <h3>{section.heading}</h3>}{section.sectionKind === 'form' ? <FormSection formId={section.formId} /> : section.contentHtml ? <div className="section-content rich-content" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(section.contentHtml) }} /> : section.content && <p className="section-content">{section.content}</p>}</section>)}</div>;
+  return <div className="section-list">{sections.filter((section) => section.sectionKind !== 'form').map((section) => <section className={section.wrapperClass || 'managed-section'} key={section.id}>{section.heading && <h3>{section.heading}</h3>}{section.contentHtml ? <div className="section-content rich-content" dangerouslySetInnerHTML={{ __html: sanitizePublicRichHtml(section.contentHtml) }} /> : section.content && <p className="section-content">{section.content}</p>}</section>)}</div>;
 }
 
 type ModerationComment = { id: number; authorName: string; content: string; createdAt: string | null; postId: number | null; itemType: string | null; itemId: number | null; postTitle: string | null };
@@ -3602,9 +3584,11 @@ function App() {
       for (const token of allowedTokens) root.style.removeProperty(`--color-${token.replaceAll('_', '-')}`);
     };
   }, [state.site?.site.colors, visitorThemeMode]);
-  const currentPage = state.pages.find((page) => page.url === requestedPath || (pageAliasMatch ? page.slug === pageAliasMatch[1] : false) || (requestedPath === '/' && page.systemKey === 'home'));
-  const isNotFound = !state.loading && !state.error && requestedPath !== '/' && !currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminCommentsRoute && !isAdminSiteSettingsRoute && !isAdminPublicCopyRoute && !isAdminNavigationRoute && !isAdminUserProfilesRoute && !isAdminAiSettingsRoute && !isAdminFeaturesRoute && !isAdminPlatformConnectionsRoute && !isAdminPagesRoute && !isAdminPostsRoute && !isAdminMediaRoute && !isAdminFormsRoute && !isAdminPiecesRoute && !isAdminCategoriesRoute && !isAdminTrashRoute && !isAdminFeedSourcesRoute && !isAdminFeedImportsRoute && !isAdminExhibitsRoute && !isAdminExhibitCollectionsRoute && !isAdminPlatformCollectionsRoute;
-  const hasBlogNavigation = state.navigation.some((item) => item.url === '/blog');
+  const isContactRoute = requestedPath === '/contact';
+  const currentPage = isContactRoute ? undefined : state.pages.find((page) => page.url === requestedPath || (pageAliasMatch ? page.slug === pageAliasMatch[1] : false) || (requestedPath === '/' && page.systemKey === 'home'));
+  const isNotFound = isContactRoute || (!state.loading && !state.error && requestedPath !== '/' && !currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminCommentsRoute && !isAdminSiteSettingsRoute && !isAdminPublicCopyRoute && !isAdminNavigationRoute && !isAdminUserProfilesRoute && !isAdminAiSettingsRoute && !isAdminFeaturesRoute && !isAdminPlatformConnectionsRoute && !isAdminPagesRoute && !isAdminPostsRoute && !isAdminMediaRoute && !isAdminFormsRoute && !isAdminPiecesRoute && !isAdminCategoriesRoute && !isAdminTrashRoute && !isAdminFeedSourcesRoute && !isAdminFeedImportsRoute && !isAdminExhibitsRoute && !isAdminExhibitCollectionsRoute && !isAdminPlatformCollectionsRoute);
+  const publicNavigation = state.navigation.map((item) => ({ ...item, href: publicHref(item.url) })).filter((item) => item.href);
+  const hasBlogNavigation = publicNavigation.some((item) => item.href === '/blog');
   const isAdminRoute = isAdminCommentsRoute || isAdminSiteSettingsRoute || isAdminPublicCopyRoute || isAdminNavigationRoute || isAdminUserProfilesRoute || isAdminAiSettingsRoute || isAdminFeaturesRoute || isAdminPlatformConnectionsRoute || isAdminPagesRoute || isAdminPostsRoute || isAdminMediaRoute || isAdminFormsRoute || isAdminPiecesRoute || isAdminCategoriesRoute || isAdminTrashRoute || isAdminFeedSourcesRoute || isAdminFeedImportsRoute || isAdminExhibitsRoute || isAdminExhibitCollectionsRoute || isAdminPlatformCollectionsRoute || isUserSettingsRoute;
   const isolatedRoute = isRuntimePieceRoute
     || (isRuntimeCollectionRoute && (requestedPath.startsWith('/embed/') || searchParams.get('embed') === '1'))
@@ -3703,8 +3687,8 @@ function App() {
           <span>{title}</span>
         </a>
         <nav aria-label="Primary navigation">
-          {state.navigation.map((item) => (
-            safeHref(item.url) && <a key={item.id} href={safeHref(item.url)!} target={item.target || undefined} rel={item.target === '_blank' ? 'noreferrer noopener' : undefined}>{item.label}</a>
+          {publicNavigation.map((item) => (
+            <a key={item.id} href={item.href!} target={item.target || undefined} rel={item.target === '_blank' ? 'noreferrer noopener' : undefined}>{item.label}</a>
           ))}
           {!hasBlogNavigation && <a href="/blog">Blog</a>}
         </nav>
@@ -3716,7 +3700,7 @@ function App() {
           <p className="eyebrow">{publicCopyText(publicCopy?.publicArt, ['site_eyebrow'], publicCopyText(publicCopy?.portfolio, ['site_eyebrow'], 'Local-first rewrite'))}</p>
           <h1 id="page-title">{title}</h1>
           <p className="lede">{description}</p>
-          {state.site?.site.cta.label && safeHref(state.site.site.cta.href) && <a className="button" href={safeHref(state.site.site.cta.href)!}>{state.site.site.cta.label}</a>}
+          {state.site?.site.cta.label && publicHref(state.site.site.cta.href) && <a className="button" href={publicHref(state.site.site.cta.href)!}>{state.site.site.cta.label}</a>}
         </section>}
         {isAdminRoute && <AdminNavigation path={requestedPath} />}
         {state.loading && <section className={isCatalogRoute ? 'catalog-loading' : undefined} aria-busy="true"><p className="status" role="status">{isCatalogRoute ? 'Loading portfolio items…' : 'Loading public content…'}</p>{isCatalogRoute && <div className="catalog-loading-grid" aria-hidden="true"><span /><span /><span /></div>}</section>}
@@ -3875,7 +3859,7 @@ function App() {
             <a className="button" href="/">Return home</a>
           </section>
         )}
-        {!state.loading && !state.error && currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminRoute && (
+        {!state.loading && !state.error && currentPage && !isNotFound && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminRoute && (
           <section className="content-panel page-content-panel" aria-labelledby="page-content-title">
             <article className="page-detail">
               <p className="page-kind">{currentPage.navLabel || currentPage.systemKey || 'Page'}</p>
@@ -3887,8 +3871,8 @@ function App() {
         )}
       </main>
       {!isAdminRoute && !isolatedRoute && <ThemeRuntimeFrame runtime={state.site?.site.themeRuntime} theme={state.site?.site.theme} />}
-      {!isolatedRoute && <footer className="site-footer"><div className="site-footer-text">&copy; {new Date().getFullYear()} {title}{footerCredit ? `. ${footerCredit}` : ''}</div><nav aria-label="Footer navigation">{state.navigation.map((item) => (
-            safeHref(item.url) && <a key={item.id} href={safeHref(item.url)!} target={item.target || undefined} rel={item.target === '_blank' ? 'noreferrer noopener' : undefined}>{item.label}</a>
+      {!isolatedRoute && <footer className="site-footer"><div className="site-footer-text">&copy; {new Date().getFullYear()} {title}{footerCredit ? `. ${footerCredit}` : ''}</div><nav aria-label="Footer navigation">{publicNavigation.map((item) => (
+            <a key={item.id} href={item.href!} target={item.target || undefined} rel={item.target === '_blank' ? 'noreferrer noopener' : undefined}>{item.label}</a>
           ))}</nav></footer>}
     </div>
   );

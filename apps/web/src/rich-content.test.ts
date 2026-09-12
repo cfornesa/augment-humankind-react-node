@@ -19,7 +19,8 @@ test('public exhibit and native collection details sanitize authored rich fields
   assert.match(mainSource, /html=\{nativeCollection\.descriptionHtml\}/u);
   assert.match(mainSource, /html=\{exhibit\.descriptionHtml\}/u);
   assert.match(mainSource, /html=\{exhibit\.placardNotesHtml\}/u);
-  assert.match(mainSource, /sanitizeRichHtml\(html\)/u);
+  assert.match(mainSource, /sanitizePublicRichHtml\(html\)/u);
+  assert.match(source, /anchor\.remove\(\)/u);
 });
 
 test('published post detail sanitizes the full authored content response', () => {

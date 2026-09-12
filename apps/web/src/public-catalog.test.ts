@@ -152,7 +152,7 @@ test('the Site content catch-all guard and page listing are removed', () => {
 });
 
 test('home and CMS page routes render the selected page content without generic chrome', () => {
-  assert.match(source, /currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminRoute/u);
+  assert.match(source, /currentPage && !isNotFound && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminRoute/u);
   assert.match(source, /<section className="content-panel page-content-panel" aria-labelledby="page-content-title">/u);
   assert.match(source, /<h2 id="page-content-title">\{currentPage\.title\}<\/h2>/u);
   assert.doesNotMatch(source, /<a href="\/">Back to all pages<\/a>/u);

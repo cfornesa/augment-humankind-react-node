@@ -21,6 +21,17 @@ documented effort as project execution choices for every stage. Actual model
 and substitution provenance remains mandatory; the readiness report must label
 any Luna Stage 5 run as an owner-authorized exception.
 
+## Proposed corrective follow-up — 2026-09-12
+
+- [#106](https://github.com/cfornesa/augment-humankind-react-node/issues/106)
+  `[FP-39] Restore functional public day/night theme toggle` — `PROPOSED`.
+  Published QA found the enabled lower-right `#theme-toggle` hit point is
+  covered by the footer because the control is inside a lower stacking context.
+  Scope is limited to pointer/keyboard activation, sitewide light/dark
+  application, local persistence, and responsive/browser evidence. It is
+  linked to closed #66/#99 and is explicitly out of scope for #100. Next
+  action: PM groom, then stage-2a implementation and independent QA.
+
 ## Active four-issue transaction — 2026-09-12
 
 The republished remote state was fetched and merged locally as `733715f`.

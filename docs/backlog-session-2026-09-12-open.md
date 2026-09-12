@@ -14,10 +14,11 @@ run because no independent Mistral-family service is exposed in this session.
 | 3 | #96 | Exhibit heading contrast | none | CLOSED |
 | 4 | #98 | Public comment form width | none | CLOSED |
 | 5 | #99 | Public typography/contrast | #96 | CLOSED |
-| 6 | #100 | Contact and newsletter delivery-readiness gate | owner-approved public signal | ENGINEERING / WAITING-FOR-REPUBLISH |
+| 6 | #100 | Remove public contact/newsletter form surfaces | owner-approved public removal scope | ENGINEERING / WAITING-FOR-REPUBLISH |
 | 7 | #101 | Home-only public hero | none | CLOSED |
 | 8 | #103 | Responsive portfolio cards | none | CLOSED |
 | 9 | #104 | Non-embed immersive shell | #105 boundary | CLOSED |
+| 10 | #106 | Functional public day/night theme toggle | closed #66/#99; discovered during #100 published QA | PROPOSED |
 
 ## Issue #93 — transaction record
 
