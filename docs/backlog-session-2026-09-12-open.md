@@ -100,7 +100,9 @@ run because no independent Mistral-family service is exposed in this session.
 
 ### Reconciliation
 
-- GitHub QA comment and issue closure are pending the test/ledger commits.
+- GitHub QA comment: `5648517363`.
+- Commit: `f935393` (responsive exhibit stage contract coverage).
+- Terminal status: `CLOSED`, verified through GitHub after QA PASS.
 
 ## Readiness / completion
 
