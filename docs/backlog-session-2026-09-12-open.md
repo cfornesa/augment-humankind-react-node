@@ -13,7 +13,7 @@ run because no independent Mistral-family service is exposed in this session.
 | 2 | #95 | Exhibit viewport-filling stage | none | CLOSED |
 | 3 | #96 | Exhibit heading contrast | none | CLOSED |
 | 4 | #98 | Public comment form width | none | CLOSED |
-| 5 | #99 | Public typography/contrast | #96 | WAITING_FOR_MANUAL_REPUBLISH |
+| 5 | #99 | Public typography/contrast | #96 | CLOSED |
 | 6 | #100 | Contact delivery-readiness gate | existing readiness signal | GROOMED |
 | 7 | #101 | Home-only public hero | none | GROOMED |
 | 8 | #103 | Responsive portfolio cards | none | GROOMED |
@@ -243,3 +243,29 @@ all nine issue transactions have terminal statuses.
 - Status returned to `WAITING_FOR_MANUAL_REPUBLISH`; the next action is to
   sync and republish `12947a4`, then rerun the exact representative-route and
   theme-toggle browser matrix before posting QA PASS.
+
+### QA / QA — final published revision
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Claude Sonnet 5 Medium.
+- Credential-free published smoke passed for `/`, `/health`,
+  `/health/database`, `/api/site`, `/api/navigation`, and `/api/pages`.
+- Published browser matrix passed for `/blog`, `/blog/categories`,
+  `/blog/feeds`, `/contact`, `/portfolio`, and
+  `/portfolio/exhibit/the-emerging` at 1440x900 and 390x844. All routes had
+  no horizontal overflow; headings used Pinyon Script, body/card text used
+  Lora, and the corrected exhibit return link rendered in the compliant
+  foreground color.
+- Light-mode measured contrast: heading/foreground 14.23:1 and muted text
+  6.52:1 against the published light background. Dark-mode toggle verification
+  rendered readable body, heading, link, and footer colors with no overflow.
+- Accessibility tree exposed the named navigation, skip link, page headings,
+  comments heading, route actions, form controls, and footer landmarks. Browser
+  console capture contained no warnings or errors.
+- Full local `npm run check` passed after the final `12947a4` fix.
+
+### Reconciliation
+
+- GitHub QA comment: `5648659563`.
+- Implementation commits: `282f8d6`, `387c73b`, and `12947a4`.
+- Terminal status: `CLOSED`, verified through GitHub after QA PASS.
