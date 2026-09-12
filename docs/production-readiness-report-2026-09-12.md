@@ -1,0 +1,30 @@
+# Production readiness — 2026-09-12
+
+## Result: NO-GO / handoff required
+
+Local readiness is green, but the production gate is not complete. The
+current branch is ahead of `origin/main`; the non-empty implementation commits
+have not been pushed or republished, so no published browser evidence exists
+for the new revision.
+
+## Passed local gates
+
+- `npm run check`
+- `npm run release:verify`
+- Repository safety and discovery inventory verification
+- API and web focused tests for #94, #97, #102, and #105
+
+## Outstanding production gates
+
+1. Push the local commits to `main` and manually republish.
+2. Verify `/immersive/pieces/50?embed=1` loads the complete local Three.js
+   module graph from the opaque sandbox.
+3. Verify `/collections/painful-growth-mistral-vibe` and its embed route at
+   desktop and mobile fixed viewports; confirm all four ordered items and
+   intended renderer identity.
+4. Verify `/immersive/exhibits/the-emerging`; confirm #97's approved
+   structured media source or the truthful no-source fallback.
+
+The rostered production-readiness executor was unavailable in this
+environment. This report therefore records the local checks and the exact
+external gate rather than claiming production readiness by substitution.

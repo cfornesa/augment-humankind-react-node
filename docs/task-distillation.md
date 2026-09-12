@@ -1,5 +1,13 @@
 # Task distillation — current PHP-to-React parity reconciliation, 2026-09-07
 
+## Current four-issue transaction — 2026-09-12
+
+The remote `main` state was synchronized locally and merged as `733715f`.
+Issues #94, #97, #102, and #105 were rescoped against the PHP source and
+updated on GitHub. Local QA is green on commits `c53e6a7`, `c325c62`, and
+`3d708d3`; the batch is handed off for push/republish and published browser
+verification, not yet terminal-closed.
+
 ## Current open backlog reconciliation — 2026-09-11
 
 The authenticated GitHub connector reports thirteen open issues in this
@@ -1945,3 +1953,23 @@ closed #32 retained as historical export parity.
 
 The `/blog/categories` finding is covered by #99’s expanded representative
 route list and category-card contrast criteria. No duplicate issue was created.
+## Rescoped four-issue batch — 2026-09-12
+
+After syncing `main` with `origin/main`, the owner required the four remaining
+runtime/gallery issues to be scoped against the PHP source-of-truth. GitHub
+issue bodies were updated for #94, #97, #102, and #105 with one fixture per
+issue, finite criteria, exact commands, fixed viewport evidence, dependencies,
+and explicit out-of-scope boundaries.
+
+The key correction is that #94 is not merely a missing-file issue: the React
+runtime loads ES modules from an opaque `sandbox="allow-scripts"` frame, so the
+complete local graph and static-asset response policy must be compatible with
+opaque-origin module loading while retaining the sandbox. The PHP reference
+gallery (`mountExhibitWall`) creates a slot for every item and progressively
+activates runtimes; #105 now owns that immersive wall behavior, while #102 owns
+the normal collection-detail slideshow/stage. #97 now follows the PHP
+`previewImage()` precedence and forbids extracting external URLs from rich text.
+
+Dependency order: #94 → #102 → #105; #97 is independent but must be resolved
+before readiness. All four are groomed and ready for sequential backlog-session
+processing. No product source or test changes were made during scoping.

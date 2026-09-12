@@ -1,5 +1,24 @@
 # Augment Humankind Rewrite Task Map
 
+## Active four-issue transaction — 2026-09-12
+
+The republished remote state was fetched and merged locally as `733715f`.
+The current scoped transaction is #94 → #102 → #105, with #97 handled as an
+independent branch between the runtime prerequisites and collection work.
+Local implementation commits are `c53e6a7` (#94), `c325c62` (#97), and
+`3d708d3` (#102/#105 shared collection renderer composition). All four issues
+have updated criterion-ready GitHub bodies and a `## QA: PASS (local)` comment.
+
+The repository-wide `npm run check` and `npm run release:verify` gates pass.
+All four remain `handed-off` rather than closed because the commits are local,
+not pushed or republished, and the issue contracts require published fixed-
+viewport browser evidence. #97 additionally requires an approved structured
+thumbnail/image/poster source on the published fixture; absent that source,
+the truthful fallback remains the expected result.
+
+Exact next action: push the non-empty commits to `main`, manually republish,
+then run the published browser gate in issue order before closing any issue.
+
 ## Current open GitHub backlog — 2026-09-11
 
 GitHub reconciliation supersedes the older zero-open snapshot below: issues
@@ -2068,3 +2087,27 @@ remains historical export parity.
 The `/blog/categories` browser comment is covered by #99’s sitewide
 typography/contrast scope. Its representative route list and category-card
 evidence were updated; no duplicate issue was created.
+## Current active four-issue scope — 2026-09-12
+
+The owner directed a new sequential batch for #94, #97, #102, and #105 after
+remote synchronization. GitHub issue bodies were re-groomed against the PHP
+source-of-truth rather than the prior narrower descriptions.
+
+| Issue | Scope | Dependency order | Terminal target |
+|---|---|---|---|
+| [#94](https://github.com/cfornesa/augment-humankind-react-node/issues/94) | Opaque-sandbox-compatible local Three.js module graph and runtime response policy for individual and gallery mounts | First | Every supported Three.js piece renders; no CDN, `allow-same-origin`, or new vendor |
+| [#97](https://github.com/cfornesa/augment-humankind-react-node/issues/97) | PHP-compatible structured exhibit preview precedence and truthful fallback | Independent; before readiness | Explicit thumbnail → image source → video poster; no rich-text URL scraping |
+| [#102](https://github.com/cfornesa/augment-humankind-react-node/issues/102) | Public collection detail slideshow/stage for all four ordered Painful Growth items | After #94 for full supported-runtime acceptance | P5/C2/Three.js/SVG all represented, selectable, and rendered through intended paths |
+| [#105](https://github.com/cfornesa/augment-humankind-react-node/issues/105) | PHP-style immersive wall gallery for all four ordered items, including bounded progressive activation | After #94; coordinated with #102 | Every supported item receives intended runtime in non-embed and embed route pair |
+
+Authoritative PHP references: `legacy/public/app/views/collections/show.php`,
+`legacy/public/app/views/immersive/collection.php`,
+`legacy/public/assets/js/immersive-gallery.js::mountExhibitWall()`,
+`legacy/public/app/views/portfolio/exhibit.php`, and
+`legacy/public/app/models/Exhibit.php::{resolvedMediaItems,previewImage}`.
+
+Stage routing: #94, #97, #102, and #105 are stage 2b complex/runtime issues.
+The current orchestrator performs substituted implementation and QA passes
+only if the rostered external services are unavailable; the substitution must
+remain explicit in the backlog-session ledger. No implementation has started
+in this new batch.
