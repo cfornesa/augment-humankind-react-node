@@ -113,6 +113,14 @@ test('immersive exhibit thumbnails prefer the first approved image before video 
   assert.match(source, /item\.mediaKind === 'video' && item\.posterMediaFileId/u);
 });
 
+test('immersive exhibit stages pass the resolved structured preview into the wall', () => {
+  const exhibit = source.slice(source.indexOf('function RuntimeExhibitView'), source.indexOf('function decodeImmersiveImageReference'));
+  assert.match(exhibit, /const preview = exhibitThumbnailUrl\(exhibit\)/u);
+  assert.match(exhibit, /index === 0 \? preview : null/u);
+  assert.match(exhibit, /const stagedItems = items\.length > 0 \? items : preview \?/u);
+  assert.match(exhibit, /<RuntimeWallGallery title=\{exhibit\.title \|\| 'Exhibit'\} items=\{stagedItems\}/u);
+});
+
 test('non-embed immersive collections retain the public shell while embed stays isolated', () => {
   assert.match(source, /isRuntimeCollectionRoute && \(requestedPath\.startsWith\('\/embed\/'\) \|\| searchParams\.get\('embed'\) === '1'\)/u);
 });

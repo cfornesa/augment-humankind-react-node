@@ -516,8 +516,10 @@ function RuntimeCollectionUnavailable({ name, onRetry }: { name: string; onRetry
 
 function RuntimeExhibitView({ exhibit, isolated = false }: { exhibit: Exhibit | null; isolated?: boolean }) {
   if (!exhibit) return <section className="content-panel" aria-labelledby="runtime-exhibit-heading"><h1 id="runtime-exhibit-heading">Exhibit unavailable</h1><p className="empty-state">This exhibit is not available.</p></section>;
-  const items = (exhibit.items || []).sort((left, right) => left.sortOrder - right.sortOrder).map((item) => ({ key: String(item.id), label: item.title || `${item.mediaKind} media`, alt: item.altText || item.title || `${item.mediaKind} media`, source: item.mediaFileId ? `/media/${item.mediaFileId}` : null }));
-  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-exhibit-heading"><h1 id="runtime-exhibit-heading" className={isolated ? 'sr-only' : undefined}>{exhibit.title || 'Exhibit'}</h1>{!isolated && <RichContent html={exhibit.descriptionHtml} fallback={exhibit.description ? excerptText(exhibit.description) : null} />}<RuntimeWallGallery title={exhibit.title || 'Exhibit'} items={items} />{!isolated && <p className="runtime-piece-footer"><a href={`/portfolio/exhibit/${exhibit.slug}`}>View exhibit details</a></p>}</main>;
+  const preview = exhibitThumbnailUrl(exhibit);
+  const items = (exhibit.items || []).sort((left, right) => left.sortOrder - right.sortOrder).map((item, index) => ({ key: String(item.id), label: item.title || `${item.mediaKind} media`, alt: item.altText || item.title || `${item.mediaKind} media`, source: item.mediaFileId ? `/media/${item.mediaFileId}` : index === 0 ? preview : null }));
+  const stagedItems = items.length > 0 ? items : preview ? [{ key: `exhibit-preview-${exhibit.id}`, label: exhibit.title || 'Exhibit preview', alt: exhibit.title || 'Exhibit preview', source: preview }] : [];
+  return <main className="runtime-piece immersive-piece" aria-labelledby="runtime-exhibit-heading"><h1 id="runtime-exhibit-heading" className={isolated ? 'sr-only' : undefined}>{exhibit.title || 'Exhibit'}</h1>{!isolated && <RichContent html={exhibit.descriptionHtml} fallback={exhibit.description ? excerptText(exhibit.description) : null} />}<RuntimeWallGallery title={exhibit.title || 'Exhibit'} items={stagedItems} />{!isolated && <p className="runtime-piece-footer"><a href={`/portfolio/exhibit/${exhibit.slug}`}>View exhibit details</a></p>}</main>;
 }
 
 function decodeImmersiveImageReference(encoded: string): string | null {
