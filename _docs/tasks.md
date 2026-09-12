@@ -1,5 +1,20 @@
 # Augment Humankind Rewrite Task Map
 
+## Active open-issue backlog session — 2026-09-12
+
+Remote `main` and the local checkout are synchronized at `e0f4855`. The
+current open GitHub issues are processed sequentially in this order:
+
+`93 → 95 → 96 → 98 → 99 → 100 → 101 → 103 → 104`
+
+The criterion-ready manifest, duplicate report, dependency rationale, and
+provenance baseline are recorded in `docs/task-distillation.md`. Each issue
+must receive PM grooming, an issue-scoped engineering result, focused/full
+checks, QA, GitHub reconciliation, and one terminal status before the next
+issue begins. Current states: all nine `GROOMED`; #99 waits for #96's token
+ownership, #100 uses the existing delivery-readiness boundary, and #104 is
+processed after the runtime shell consumers it depends on.
+
 ## Active four-issue transaction — 2026-09-12
 
 The republished remote state was fetched and merged locally as `733715f`.
