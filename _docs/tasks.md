@@ -12,9 +12,9 @@ provenance baseline are recorded in `docs/task-distillation.md`. Each issue
 received PM grooming, an issue-scoped engineering result, focused/full checks,
 QA, GitHub reconciliation, and one terminal status before the next issue began.
 Current states: #93, #95, #96, #98, #99, #101, #103, and #104 are `CLOSED`;
-#100 is `DEPENDENCY-BLOCKED` and remains open pending approval of a safe public
-delivery-readiness signal. #102 and #105 remain closed from the preceding
-checkpoint.
+#100 is `ENGINEERING / WAITING-FOR-REPUBLISH` and remains open pending
+published QA of the approved delivery-readiness signal and newsletter
+suppression. #102 and #105 remain closed from the preceding checkpoint.
 
 The owner has approved GPT-5.6 Luna at Medium and Claude Sonnet 5 at their
 documented effort as project execution choices for every stage. Actual model

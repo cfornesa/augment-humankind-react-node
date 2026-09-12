@@ -2,9 +2,10 @@
 
 ## Current open backlog reconciliation — 2026-09-12
 
-Remote `main` is synchronized locally at `135659d`. The sequential batch is
-reconciled: eight issues are closed and #100 remains open as
-`DEPENDENCY-BLOCKED` pending a safe public delivery-readiness signal.
+Remote `main` is synchronized locally at `aab1f97`. The sequential batch is
+reconciled through implementation: #100 remains open in
+`ENGINEERING / WAITING-FOR-REPUBLISH` pending published QA; the other batch
+issues remain closed.
 
 | Order | Issue | Entry point / scope | Dependency | Routing | Status |
 |---:|---:|---|---|---|---|
@@ -13,7 +14,7 @@ reconciled: eight issues are closed and #100 remains open as
 | 3 | [#96](https://github.com/cfornesa/augment-humankind-react-node/issues/96) | The Emerging heading contrast | none | 2a mechanical style | CLOSED |
 | 4 | [#98](https://github.com/cfornesa/augment-humankind-react-node/issues/98) | Public exhibit comment form width | none | 2a mechanical frontend | CLOSED |
 | 5 | [#99](https://github.com/cfornesa/augment-humankind-react-node/issues/99) | Representative public typography/contrast system | #96 token ownership | 2a mechanical style | CLOSED |
-| 6 | [#100](https://github.com/cfornesa/augment-humankind-react-node/issues/100) | `/contact` delivery-readiness gate | existing readiness signal | 2b complex/API boundary | DEPENDENCY-BLOCKED |
+| 6 | [#100](https://github.com/cfornesa/augment-humankind-react-node/issues/100) | `/contact` and newsletter delivery-readiness gate | owner-approved public signal | 2b complex/API boundary | ENGINEERING / WAITING-FOR-REPUBLISH |
 | 7 | [#101](https://github.com/cfornesa/augment-humankind-react-node/issues/101) | Home-only public hero header | none | 2a mechanical shell | CLOSED |
 | 8 | [#103](https://github.com/cfornesa/augment-humankind-react-node/issues/103) | `/portfolio` responsive card composition | none | 2a mechanical frontend | CLOSED |
 | 9 | [#104](https://github.com/cfornesa/augment-humankind-react-node/issues/104) | Non-embed immersive collection public shell | #105 consumes boundary | 2a mechanical shell | CLOSED |

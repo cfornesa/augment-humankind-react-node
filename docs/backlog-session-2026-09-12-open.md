@@ -14,7 +14,7 @@ run because no independent Mistral-family service is exposed in this session.
 | 3 | #96 | Exhibit heading contrast | none | CLOSED |
 | 4 | #98 | Public comment form width | none | CLOSED |
 | 5 | #99 | Public typography/contrast | #96 | CLOSED |
-| 6 | #100 | Contact delivery-readiness gate | existing readiness signal | DEPENDENCY-BLOCKED |
+| 6 | #100 | Contact and newsletter delivery-readiness gate | owner-approved public signal | ENGINEERING / WAITING-FOR-REPUBLISH |
 | 7 | #101 | Home-only public hero | none | CLOSED |
 | 8 | #103 | Responsive portfolio cards | none | CLOSED |
 | 9 | #104 | Non-embed immersive shell | #105 boundary | CLOSED |
@@ -173,47 +173,44 @@ run because no independent Mistral-family service is exposed in this session.
 
 - Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
   rostered Codex stage 1.
-- Contract validated for `/contact`, ready/unavailable behavior, truthful
-  recipient handling, deterministic local configuration, and no real message
-  transmission.
+- Contract validated for `/contact`, unavailable newsletter suppression,
+  server-owned readiness, truthful recipient handling, deterministic local
+  configuration, and no real message or subscription transmission.
 
 ### Engineering / ENGINEERING
 
 - Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
   rostered Ollama Cloud `qwen3-coder:cloud` stage 2b.
-- Existing code has the relevant internal boundary: `contactMailSender` is
-  constructed only when SMTP config exists, and contact submission separately
-  checks `formDeliveryConfig(id)?.recipientEmail`. However, the public
-  `GET /api/forms/:id` response does not expose a safe delivery-readiness
-  signal, so the UI cannot hide the form before submission without guessing or
-  duplicating server logic.
-- No implementation commit was created; changing the response would be a
-  public API-contract change and requires explicit approval plus `docs/api.md`
-  reconciliation before engineering.
+- The owner approved the additive public `form.deliveryAvailable` signal and
+  expanded scope to suppress newsletter forms as well as unavailable contact
+  forms. The API computes the boolean from the existing server-owned contact
+  sender and recipient boundary without returning the recipient address;
+  newsletter forms always return `false`.
+- The web form section renders no fields or submit control when the signal is
+  false, replacing the surface with an accessible unavailable message.
+- Focused API/web tests and typecheck passed. Full `npm run check` passed:
+  251 API tests, 96 web tests, 8 expected skips, build, safety, and discovery
+  verification.
+- Implementation commit: `aab1f97`.
 
 ### Second opinion
 
 - `not run` — no independent Mistral-family service exposed.
 
-### QA / DEPENDENCY-BLOCKED
+### Manual republish handoff / WAITING-FOR-REPUBLISH
 
-- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
-  rostered Claude Sonnet 5 Medium.
-- Blocker class: `dependency-blocker / public-api-contract-approval`.
-- Evidence boundary: the existing server-side signal is internal to the API
-  application and cannot be observed by the current public form loader; a
-  client-side SMTP or recipient rule would violate the issue contract.
-- Exact next action: approve a safe public `deliveryAvailable` response field
-  (or an equivalent existing endpoint), document the contract in
-  `docs/api.md`, then rerun PM/engineering/QA for #100.
+- QA is intentionally paused until the owner manually republishes commit
+  `aab1f97`. Published QA must cover unavailable `/contact` and suppressed
+  newsletter form states at 1440x900 and 390x844 without sending a real
+  message or subscription.
+- Owner authorization has cleared the prior public-API approval blocker.
 
 ### Reconciliation
 
-- GitHub handoff comment: `5648668720`.
-- GitHub status remains `OPEN`, intentionally retained for the required
-  public API-contract decision.
-- Terminal status: `DEPENDENCY-BLOCKED`; next action is approval/documentation
-  of a safe readiness signal, not a client-side approximation.
+- GitHub issue remains `OPEN` pending post-republish QA.
+- Terminal status: `ENGINEERING / WAITING-FOR-REPUBLISH`; next action is the
+  owner's manual republish, followed by full QA, production-readiness, and
+  session-completion reconciliation.
 
 ## Issue #98 — transaction record
 
