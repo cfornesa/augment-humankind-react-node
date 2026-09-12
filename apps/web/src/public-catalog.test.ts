@@ -169,7 +169,17 @@ test('platform immersive collections expose a bounded wall gallery with safe fal
   assert.match(wall, /className="collection-wall" aria-label=\{`\$\{title\} wall gallery`\}/u);
   assert.match(wall, /data-live-budget=\{liveBudget\}/u);
   assert.match(wall, /data-wall-slot=\{liveIds\.includes/u);
+  assert.match(wall, /data-wall-engine=\{item\.engine \|\| 'media'\}/u);
   assert.match(source, /event\.target instanceof HTMLInputElement/u);
+});
+
+test('platform collection staging preserves ordered media and renderer identity', () => {
+  const stage = source.slice(source.indexOf('function CollectionStage'), source.indexOf('function ExhibitCollectionStage'));
+  assert.match(stage, /sort\(\(left, right\) => left\.sortOrder - right\.sortOrder\)/u);
+  assert.match(stage, /candidate\.itemType === 'art_piece'/u);
+  assert.match(stage, /source: piece \? safeImageUrl\(piece\.thumbnailUrl\) : apiOriginUrl\(`\/api\/media-assets\/\$\{candidate\.itemId\}`\)/u);
+  assert.match(stage, /engine: piece\?\.engine \|\| null/u);
+  assert.match(stage, /renderId: piece\?\.id/u);
 });
 
 test('the /portfolio gallery cards reserve thumbnail geometry with placeholders', () => {
