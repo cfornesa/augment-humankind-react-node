@@ -12,7 +12,7 @@ run because no independent Mistral-family service is exposed in this session.
 | 1 | #93 | Published aggregate immersive runtime bootstrap | none | CLOSED |
 | 2 | #95 | Exhibit viewport-filling stage | none | CLOSED |
 | 3 | #96 | Exhibit heading contrast | none | CLOSED |
-| 4 | #98 | Public comment form width | none | GROOMED |
+| 4 | #98 | Public comment form width | none | CLOSED |
 | 5 | #99 | Public typography/contrast | #96 | GROOMED |
 | 6 | #100 | Contact delivery-readiness gate | existing readiness signal | GROOMED |
 | 7 | #101 | Home-only public hero | none | GROOMED |
@@ -58,6 +58,48 @@ run because no independent Mistral-family service is exposed in this session.
 - GitHub QA comment: `5648495479`.
 - Commit: `7654cc6` (aggregate-route CSP regression coverage; shared runtime
   implementation `ddb241d`).
+- Terminal status: `CLOSED`, verified through GitHub after QA PASS.
+
+## Issue #98 — transaction record
+
+### PM / GROOMED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Codex stage 1.
+- Contract validated for the public exhibit comment form, fixed desktop/mobile
+  widths, focus/accessibility, state preservation, and no real submission.
+
+### Engineering / ENGINEERING
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Opencode Go stage 2a.
+- Existing shared CSS implementation `ddb241d` sets the comment form,
+  textarea, and submit button to full available width; the focused public
+  catalog regression test covers the form boundary.
+- Focused check: `npm run test --workspace @augment-humankind/web --
+  --test-name-pattern='public comment fields and portfolio cards have
+  responsive boundaries'` — 95 passed.
+
+### Second opinion
+
+- `not run` — no independent Mistral-family service exposed.
+
+### QA / QA
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Claude Sonnet 5 Medium.
+- Published measurements at 1440x900: form, textarea, and submit button each
+  672px wide with matching edges; document `scrollWidth=1265` matched body
+  width.
+- Published measurements at 390x844: all three controls each 327px wide with
+  matching edges; document `scrollWidth=375` matched body width. No public
+  comment was submitted.
+- Full `npm run check` passed in the same verified batch.
+
+### Reconciliation
+
+- GitHub QA comment: `5648531694`.
+- Implementation source commit: `ddb241d`.
 - Terminal status: `CLOSED`, verified through GitHub after QA PASS.
 
 ## Issue #96 — transaction record
