@@ -2,12 +2,9 @@
 
 ## Current open backlog reconciliation — 2026-09-12
 
-Remote `main` is synchronized locally at `620e8c1`. The sequential batch is
-reconciled through implementation: #100 remains open in
-`ENGINEERING / WAITING-FOR-REPUBLISH` pending published QA of the complete
-public form-removal scope; #106 is a proposed corrective follow-up for the
-published theme-toggle hit-testing defect; the other batch issues remain
-closed.
+Remote `main` is synchronized locally at `aa10f54`. #100 has passed published
+QA and is closed; #106 is the active mechanical frontend transaction and is
+waiting for republish after its focused implementation.
 
 | Order | Issue | Entry point / scope | Dependency | Routing | Status |
 |---:|---:|---|---|---|---|
@@ -16,11 +13,11 @@ closed.
 | 3 | [#96](https://github.com/cfornesa/augment-humankind-react-node/issues/96) | The Emerging heading contrast | none | 2a mechanical style | CLOSED |
 | 4 | [#98](https://github.com/cfornesa/augment-humankind-react-node/issues/98) | Public exhibit comment form width | none | 2a mechanical frontend | CLOSED |
 | 5 | [#99](https://github.com/cfornesa/augment-humankind-react-node/issues/99) | Representative public typography/contrast system | #96 token ownership | 2a mechanical style | CLOSED |
-| 6 | [#100](https://github.com/cfornesa/augment-humankind-react-node/issues/100) | Remove `/contact`, contact links/CTA, and newsletter public surfaces | owner-approved public removal scope | 2b complex/API boundary | ENGINEERING / WAITING-FOR-REPUBLISH |
+| 6 | [#100](https://github.com/cfornesa/augment-humankind-react-node/issues/100) | Remove `/contact`, contact links/CTA, and newsletter public surfaces | owner-approved public removal scope | 2b complex/API boundary | CLOSED |
 | 7 | [#101](https://github.com/cfornesa/augment-humankind-react-node/issues/101) | Home-only public hero header | none | 2a mechanical shell | CLOSED |
 | 8 | [#103](https://github.com/cfornesa/augment-humankind-react-node/issues/103) | `/portfolio` responsive card composition | none | 2a mechanical frontend | CLOSED |
 | 9 | [#104](https://github.com/cfornesa/augment-humankind-react-node/issues/104) | Non-embed immersive collection public shell | #105 consumes boundary | 2a mechanical shell | CLOSED |
-| 10 | [#106](https://github.com/cfornesa/augment-humankind-react-node/issues/106) | Functional lower-right day/night theme toggle | closed #66/#99; discovered during #100 published QA | 2a mechanical frontend | PROPOSED |
+| 10 | [#106](https://github.com/cfornesa/augment-humankind-react-node/issues/106) | Functional lower-right day/night theme toggle | closed #66/#99; discovered during #100 published QA | 2a mechanical frontend | ENGINEERING / WAITING-FOR-REPUBLISH |
 
 All nine issue bodies contain one entry point, finite criteria, exact local
 commands, named browser evidence, explicit out-of-scope work, and routing

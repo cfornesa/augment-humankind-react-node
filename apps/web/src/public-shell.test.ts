@@ -35,13 +35,18 @@ test('exactly one lower-right visitor theme icon exists and no visitor System/Li
   assert.match(source, /defaultThemeMode\?: 'system' \| 'light' \| 'dark'/u);
 });
 
+test('the visitor theme control is outside the header stacking context so its fixed hit target stays above mobile navigation and footer', () => {
+  assert.match(source, /<\/header>\}\s*\{!isolatedRoute && <ThemeControl value=\{visitorThemeMode\} onChange=\{updateVisitorTheme\} \/>\}\s*<main/u);
+});
+
 test('public gallery card links use the PHP artwork-card treatment instead of browser defaults', () => {
   assert.match(styles, /\.page-list \.page-card a(?:,\s*\.page-list \.page-card a:visited)?\s*\{ color: inherit; font-weight: 400; text-decoration: none; \}/u);
   assert.match(styles, /\.page-list \.page-card a:hover,\s*\.page-list \.page-card a:focus-visible\s*\{ text-decoration: underline;/u);
 });
 
 test('the public header exposes Account as the rightmost control with session-aware actions', () => {
-  assert.match(source, /<AccountControl \/>\s*\n?\s*<ThemeControl value=\{visitorThemeMode\}/u);
+  assert.match(source, /<AccountControl \/>/u);
+  assert.match(source, /<\/header>\}\s*\{!isolatedRoute && <ThemeControl value=\{visitorThemeMode\}/u);
   assert.match(source, /getJson<AccountSession>\('\/api\/auth\/session'\)/u);
   assert.match(source, /getJson<\{ profile: \{ image: string \| null \} \}>\('\/api\/auth\/profile-settings'\)/u);
   assert.match(source, /fetch\('\/api\/auth\/logout', \{ method: 'POST', headers: \{ 'x-csrf-token': csrfToken \}/u);

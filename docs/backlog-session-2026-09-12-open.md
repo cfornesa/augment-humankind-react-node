@@ -14,11 +14,11 @@ run because no independent Mistral-family service is exposed in this session.
 | 3 | #96 | Exhibit heading contrast | none | CLOSED |
 | 4 | #98 | Public comment form width | none | CLOSED |
 | 5 | #99 | Public typography/contrast | #96 | CLOSED |
-| 6 | #100 | Remove public contact/newsletter form surfaces | owner-approved public removal scope | ENGINEERING / WAITING-FOR-REPUBLISH |
+| 6 | #100 | Remove public contact/newsletter form surfaces | owner-approved public removal scope | CLOSED |
 | 7 | #101 | Home-only public hero | none | CLOSED |
 | 8 | #103 | Responsive portfolio cards | none | CLOSED |
 | 9 | #104 | Non-embed immersive shell | #105 boundary | CLOSED |
-| 10 | #106 | Functional public day/night theme toggle | closed #66/#99; discovered during #100 published QA | PROPOSED |
+| 10 | #106 | Functional public day/night theme toggle | closed #66/#99; discovered during #100 published QA | ENGINEERING / WAITING-FOR-REPUBLISH |
 
 ## Issue #93 — transaction record
 
@@ -478,3 +478,36 @@ and the mandatory Stage 5 executor is unavailable.
 - GitHub QA comment: `5648659563`.
 - Implementation commits: `282f8d6`, `387c73b`, and `12947a4`.
 - Terminal status: `CLOSED`, verified through GitHub after QA PASS.
+
+## Issue #106 — transaction record — 2026-09-12
+
+### PM / GROOMED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Codex stage 1.
+- #106 is a criterion-ready 2a mechanical frontend follow-up created after
+  published QA found the mobile `#theme-toggle` hit point covered by the
+  navigation layer. It preserves closed #66/#99 and remains separate from
+  closed #100.
+
+### Engineering / ENGINEERING
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Opencode Go `kimi-k3` frontend stage 2a.
+- Moved the fixed visitor theme control outside the header stacking context so
+  it remains above mobile navigation and the footer; added a focused source
+  regression assertion.
+- Focused web tests and full `npm run check` pass: 251 API tests, 94 web
+  tests, 8 expected skips, build, safety, and discovery verification.
+- Implementation commit: pending commit in this transaction.
+
+### Second opinion
+
+- `not run` — no independent Mistral-family service exposed.
+
+### Manual republish handoff / WAITING-FOR-REPUBLISH
+
+- QA is paused until the owner syncs and manually republishes the #106
+  implementation commit. Published QA must verify pointer and keyboard
+  activation, light/dark transition, local persistence, 390x844 and desktop
+  hit testing, no overflow, and no console errors.

@@ -24,7 +24,8 @@ any Luna Stage 5 run as an owner-authorized exception.
 ## Proposed corrective follow-up — 2026-09-12
 
 - [#106](https://github.com/cfornesa/augment-humankind-react-node/issues/106)
-  `[FP-39] Restore functional public day/night theme toggle` — `PROPOSED`.
+  `[FP-39] Restore functional public day/night theme toggle` —
+  `ENGINEERING / WAITING-FOR-REPUBLISH`.
   Published QA found the enabled lower-right `#theme-toggle` hit point is
   covered by the footer because the control is inside a lower stacking context.
   Scope is limited to pointer/keyboard activation, sitewide light/dark

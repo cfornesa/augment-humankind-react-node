@@ -3693,8 +3693,8 @@ function App() {
           {!hasBlogNavigation && <a href="/blog">Blog</a>}
         </nav>
         <AccountControl />
-        <ThemeControl value={visitorThemeMode} onChange={updateVisitorTheme} />
       </header>}
+      {!isolatedRoute && <ThemeControl value={visitorThemeMode} onChange={updateVisitorTheme} />}
       <main id="main-content">
         {showGlobalHero && <section className={`hero${isAdminRoute ? ' admin-hero' : ''}`} aria-labelledby="page-title">
           <p className="eyebrow">{publicCopyText(publicCopy?.publicArt, ['site_eyebrow'], publicCopyText(publicCopy?.portfolio, ['site_eyebrow'], 'Local-first rewrite'))}</p>

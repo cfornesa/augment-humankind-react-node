@@ -7,13 +7,12 @@ Sonnet 5 at documented effort are approved project execution choices for all
 stages. Any use of Luna for the readiness gate must remain visibly labeled as
 an owner-authorized exception to the repository's default Stage 5 provenance.
 
-**Result: BLOCKED / WAITING FOR REPUBLISH.** #100's complete public form-removal
-scope is implemented in `620e8c1` but remains open until the owner republishes
-that revision and published QA verifies the removed contact route, filtered
-links/CTA, authored-link sanitization, and absent newsletter/form controls.
-The published theme-toggle hit-testing defect is tracked separately in #106
-and must not be absorbed into #100. Full production-readiness and
-session-completion must be rerun after published verification.
+**Result: BLOCKED / WAITING FOR REPUBLISH.** #100 passed published QA and is
+closed. Its public form-removal evidence is complete on `aa10f54`. Published
+QA then confirmed the separate #106 theme-toggle defect at 390x844; #106 is
+implemented locally but awaits its own republish before it can close. Full
+production-readiness and session-completion must be rerun after #106's
+published verification.
 
 ### Evidence
 
@@ -23,14 +22,15 @@ session-completion must be rerun after published verification.
 | Release verification | `npm run release:verify`: all seven local checks passed | PASS |
 | Published credential-free smoke | `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published`: six probes returned 200 | PASS |
 | Published browser QA | #101 home/non-home, #103 portfolio card, #104 non-embed/embed route checks; AX trees and console captures recorded | PASS for observed desktop/live routes; mobile live viewport capture unavailable in this CUA tab |
-| CI | Prior run passed; implementation commit `620e8c1` awaits its CI run | PENDING |
-| Backlog | #93, #95, #96, #98, #99, #101, #103, #104, #102, and #105 closed; #100 implemented and open pending republish; #106 proposed | WAITING FOR REPUBLISH |
+| CI | Prior run passed; #106 implementation CI is pending | PENDING |
+| Backlog | #93, #95, #96, #98, #99, #100, #101, #102, #103, #104, and #105 closed; #106 implemented and open pending republish | WAITING FOR REPUBLISH |
 | Stage 5 ownership | Owner-authorized GPT-5.6 Luna Medium or Sonnet 5 permitted; actual gate not yet run | PENDING |
 
 ### Findings and exact next actions
 
-1. **#100 — publication/verification boundary:** sync and republish `620e8c1`, then
-   rerun focused/full QA, published browser checks, and GitHub reconciliation.
+1. **#106 — publication/verification boundary:** sync and republish its
+   implementation commit, then rerun the responsive theme-toggle matrix and
+   close or keep open based on the result.
 2. **Stage 5 — pending batch gate:** run production-readiness using the
    owner-approved GPT-5.6 Luna Medium or Sonnet 5 choice, with provenance
    labeled accurately.
