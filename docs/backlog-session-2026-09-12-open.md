@@ -13,7 +13,7 @@ run because no independent Mistral-family service is exposed in this session.
 | 2 | #95 | Exhibit viewport-filling stage | none | CLOSED |
 | 3 | #96 | Exhibit heading contrast | none | CLOSED |
 | 4 | #98 | Public comment form width | none | CLOSED |
-| 5 | #99 | Public typography/contrast | #96 | GROOMED |
+| 5 | #99 | Public typography/contrast | #96 | WAITING_FOR_MANUAL_REPUBLISH |
 | 6 | #100 | Contact delivery-readiness gate | existing readiness signal | GROOMED |
 | 7 | #101 | Home-only public hero | none | GROOMED |
 | 8 | #103 | Responsive portfolio cards | none | GROOMED |
@@ -191,3 +191,34 @@ run because no independent Mistral-family service is exposed in this session.
 
 Production-readiness and session-completion records will be appended only after
 all nine issue transactions have terminal statuses.
+
+## Issue #99 — transaction record (implementation handoff)
+
+### PM / GROOMED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Codex stage 1.
+- Dependency #96 is closed. The contract was validated for representative
+  public routes, fixed desktop/mobile viewports, sitewide typography, themed
+  backgrounds, WCAG AA contrast, and preservation of the visitor toggle.
+
+### Engineering / ENGINEERING
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Opencode Go stage 2a.
+- Published inspection found persisted light theme tokens combined with a
+  hard-coded celestial black background and dark card/heading colors. The fix
+  in `282f8d6` makes the celestial shell consume the existing background,
+  foreground, panel, border, primary, and secondary tokens instead of
+  conflicting hard-coded colors.
+- Focused checks passed: public shell and exhibit foreground-token tests;
+  web typecheck.
+- Full local `npm run check` passed: typecheck, API tests, web tests, build,
+  safety, and discovery verification.
+
+### Manual republish handoff
+
+- Commit `282f8d6` was pushed to `main`.
+- Status: `WAITING_FOR_MANUAL_REPUBLISH`; browser QA and GitHub closure are
+  intentionally paused until the person confirms this revision is synced and
+  republished.
