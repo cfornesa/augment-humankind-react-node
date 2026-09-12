@@ -14,7 +14,7 @@ run because no independent Mistral-family service is exposed in this session.
 | 3 | #96 | Exhibit heading contrast | none | CLOSED |
 | 4 | #98 | Public comment form width | none | CLOSED |
 | 5 | #99 | Public typography/contrast | #96 | CLOSED |
-| 6 | #100 | Contact delivery-readiness gate | existing readiness signal | GROOMED |
+| 6 | #100 | Contact delivery-readiness gate | existing readiness signal | DEPENDENCY-BLOCKED |
 | 7 | #101 | Home-only public hero | none | GROOMED |
 | 8 | #103 | Responsive portfolio cards | none | GROOMED |
 | 9 | #104 | Non-embed immersive shell | #105 boundary | GROOMED |
@@ -59,6 +59,54 @@ run because no independent Mistral-family service is exposed in this session.
 - Commit: `7654cc6` (aggregate-route CSP regression coverage; shared runtime
   implementation `ddb241d`).
 - Terminal status: `CLOSED`, verified through GitHub after QA PASS.
+
+## Issue #100 — transaction record
+
+### PM / GROOMED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Codex stage 1.
+- Contract validated for `/contact`, ready/unavailable behavior, truthful
+  recipient handling, deterministic local configuration, and no real message
+  transmission.
+
+### Engineering / ENGINEERING
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Ollama Cloud `qwen3-coder:cloud` stage 2b.
+- Existing code has the relevant internal boundary: `contactMailSender` is
+  constructed only when SMTP config exists, and contact submission separately
+  checks `formDeliveryConfig(id)?.recipientEmail`. However, the public
+  `GET /api/forms/:id` response does not expose a safe delivery-readiness
+  signal, so the UI cannot hide the form before submission without guessing or
+  duplicating server logic.
+- No implementation commit was created; changing the response would be a
+  public API-contract change and requires explicit approval plus `docs/api.md`
+  reconciliation before engineering.
+
+### Second opinion
+
+- `not run` — no independent Mistral-family service exposed.
+
+### QA / DEPENDENCY-BLOCKED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Claude Sonnet 5 Medium.
+- Blocker class: `dependency-blocker / public-api-contract-approval`.
+- Evidence boundary: the existing server-side signal is internal to the API
+  application and cannot be observed by the current public form loader; a
+  client-side SMTP or recipient rule would violate the issue contract.
+- Exact next action: approve a safe public `deliveryAvailable` response field
+  (or an equivalent existing endpoint), document the contract in
+  `docs/api.md`, then rerun PM/engineering/QA for #100.
+
+### Reconciliation
+
+- GitHub handoff comment: `5648668720`.
+- GitHub status remains `OPEN`, intentionally retained for the required
+  public API-contract decision.
+- Terminal status: `DEPENDENCY-BLOCKED`; next action is approval/documentation
+  of a safe readiness signal, not a client-side approximation.
 
 ## Issue #98 — transaction record
 
