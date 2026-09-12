@@ -9,7 +9,7 @@ run because no independent Mistral-family service is exposed in this session.
 
 | Order | Issue | Scope | Dependencies | Status |
 |---:|---:|---|---|---|
-| 1 | #93 | Published aggregate immersive runtime bootstrap | none | QA |
+| 1 | #93 | Published aggregate immersive runtime bootstrap | none | CLOSED |
 | 2 | #95 | Exhibit viewport-filling stage | none | GROOMED |
 | 3 | #96 | Exhibit heading contrast | none | GROOMED |
 | 4 | #98 | Public comment form width | none | GROOMED |
@@ -55,9 +55,10 @@ run because no independent Mistral-family service is exposed in this session.
 
 ### Reconciliation
 
-- GitHub QA comment: pending in this transaction.
-- Commit: pending after QA evidence is posted.
-- Terminal status: pending remote close verification.
+- GitHub QA comment: `5648495479`.
+- Commit: `7654cc6` (aggregate-route CSP regression coverage; shared runtime
+  implementation `ddb241d`).
+- Terminal status: `CLOSED`, verified through GitHub after QA PASS.
 
 ## Readiness / completion
 
