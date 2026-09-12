@@ -7,6 +7,11 @@ current branch is ahead of `origin/main`; the non-empty implementation commits
 have not been pushed or republished, so no published browser evidence exists
 for the new revision.
 
+Rechecked on 2026-09-12: `origin/main` remains `dde0def` while the local
+branch is ahead by ten commits. The published smoke probes pass, but the
+published `OrbitControls.js` response still lacks
+`Access-Control-Allow-Origin`, confirming that the #94 fix is not deployed.
+
 ## Passed local gates
 
 - `npm run check`

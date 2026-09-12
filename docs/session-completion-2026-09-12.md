@@ -13,6 +13,10 @@ The session cannot be marked complete because the required publish handoff is
 still outstanding. The user must push the non-empty local commits and manually
 republish before published browser QA can close #94, #97, #102, or #105.
 
+The recheck confirmed `origin/main` is still `dde0def` and production still
+serves the pre-fix runtime asset; the published smoke endpoint is healthy but
+does not represent this local revision.
+
 The production-readiness gate is therefore NO-GO, and no issue was silently
 closed. After republish, rerun the four published route checks, update each
 GitHub issue with the evidence, close only issues whose criteria pass, then
