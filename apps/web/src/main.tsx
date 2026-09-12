@@ -241,6 +241,8 @@ function RuntimeWallGallery({ title, items }: { title: string; items: WallGaller
   const [liveBudget, setLiveBudget] = useState(3);
   const [renders, setRenders] = useState<Record<number, ArtPieceRender>>({});
   const [failedRenders, setFailedRenders] = useState<Record<number, boolean>>({});
+  const [wallState, setWallState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ordered = items;
   const active = Math.min(activeIndex, Math.max(ordered.length - 1, 0));
   const liveIds = ordered
@@ -267,11 +269,109 @@ function RuntimeWallGallery({ title, items }: { title: string; items: WallGaller
     }
     return () => { cancelled = true; };
   }, [liveBudget, active, liveIds.join(',')]);
+  useEffect(() => {
+    if (ordered.length === 0) { setWallState('ready'); return; }
+    let disposed = false;
+    let dispose = () => {};
+    async function mountWall() {
+      try {
+        const runtimeOrigin = window.location.origin;
+        const THREE = await import(/* @vite-ignore */ new URL('/piece-runtime/three.module.js', runtimeOrigin).href);
+        const { OrbitControls } = await import(/* @vite-ignore */ new URL('/piece-runtime/OrbitControls.js', runtimeOrigin).href);
+        const canvas = canvasRef.current;
+        if (disposed || !canvas) return;
+        const host = canvas.parentElement;
+        if (!host) return;
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setClearColor('#f1ece2', 1);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.enablePan = true;
+        controls.minPolarAngle = 0.01;
+        controls.maxPolarAngle = Math.PI - 0.01;
+        scene.add(new THREE.AmbientLight(0xffffff, 1.38));
+        const keyLight = new THREE.DirectionalLight(0xfffcf6, 0.9);
+        keyLight.position.set(0.8, 4.8, 5.2);
+        scene.add(keyLight);
+        const fillLight = new THREE.DirectionalLight(0xf3ede2, 0.35);
+        fillLight.position.set(-3.1, 2.4, 1.8);
+        scene.add(fillLight);
+        const columns = Math.max(1, Math.min(4, ordered.length));
+        const rows = Math.max(1, Math.ceil(ordered.length / columns));
+        const slotWidth = 3.2;
+        const slotHeight = 2.4;
+        const artWidth = 2.2;
+        const artHeight = 1.65;
+        const centerY = Math.max(1.35, ((rows - 1) * slotHeight) / 2 + 1.55);
+        const wallWidth = Math.max(22, columns * slotWidth + 2);
+        const wallHeight = Math.max(11, rows * slotHeight + 5);
+        const backWall = new THREE.Mesh(new THREE.PlaneGeometry(wallWidth + 4, wallHeight), new THREE.MeshStandardMaterial({ color: '#f8f5ee', roughness: 1 }));
+        backWall.position.set(0, centerY, -1.35);
+        scene.add(backWall);
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(wallWidth + 8, 18), new THREE.MeshStandardMaterial({ color: '#d7d0c4', roughness: 0.98 }));
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.set(0, 0, 1.9);
+        scene.add(floor);
+        const textureLoader = new THREE.TextureLoader();
+        const meshes: Array<{ mesh: any; index: number }> = [];
+        const materials: any[] = [];
+        ordered.forEach((item, index) => {
+          const row = Math.floor(index / columns);
+          const col = index % columns;
+          const x = (col - (columns - 1) / 2) * slotWidth;
+          const y = centerY + ((rows - 1) / 2 - row) * slotHeight;
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(artWidth + 0.3, artHeight + 0.3, 0.05), new THREE.MeshStandardMaterial({ color: '#fcfaf6', roughness: 0.96 }));
+          panel.position.set(x, y, -1.16);
+          scene.add(panel);
+          const material = new THREE.MeshBasicMaterial({ color: '#e8e4de' });
+          materials.push(material);
+          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(artWidth, artHeight), material);
+          mesh.position.set(x, y, -1.08);
+          mesh.userData.index = index;
+          scene.add(mesh);
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(artWidth + 0.12, artHeight + 0.12, 0.03), new THREE.MeshStandardMaterial({ color: '#d8d1c7', roughness: 0.92 }));
+          frame.position.set(x, y, -1.12);
+          scene.add(frame);
+          meshes.push({ mesh, index });
+          if (item.source) textureLoader.load(item.source, (texture: any) => { if (!disposed) { texture.colorSpace = THREE.SRGBColorSpace; material.map = texture; material.color.set('#ffffff'); material.needsUpdate = true; } }, undefined, () => {});
+        });
+        const target = new THREE.Vector3(0, centerY - 0.16, -1.08);
+        camera.position.set(0, centerY + 0.2, -1.08 + Math.max(8, columns * 2.1));
+        camera.lookAt(target);
+        controls.target.copy(target);
+        controls.minDistance = 1.2;
+        controls.maxDistance = Math.max(20, columns * 8);
+        controls.update();
+        const resize = () => { const width = Math.max(host.clientWidth, 320); const height = Math.max(host.clientHeight, 320); camera.aspect = width / height; camera.updateProjectionMatrix(); renderer.setSize(width, height, false); };
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        const select = (event: PointerEvent) => { const rect = canvas.getBoundingClientRect(); pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1); raycaster.setFromCamera(pointer, camera); const hit = raycaster.intersectObjects(meshes.map((entry) => entry.mesh), false)[0]; if (hit?.object?.userData?.index !== undefined) setActiveIndex(Number(hit.object.userData.index)); };
+        let frame = 0;
+        const animate = () => { if (disposed) return; controls.update(); renderer.render(scene, camera); frame = requestAnimationFrame(animate); };
+        canvas.addEventListener('pointerup', select);
+        window.addEventListener('resize', resize);
+        resize();
+        animate();
+        if (!disposed) setWallState('ready');
+        dispose = () => { cancelAnimationFrame(frame); canvas.removeEventListener('pointerup', select); window.removeEventListener('resize', resize); controls.dispose(); meshes.forEach(({ mesh }) => { mesh.geometry.dispose(); }); materials.forEach((material) => { material.map?.dispose(); material.dispose(); }); renderer.dispose(); };
+      } catch { if (!disposed) setWallState('failed'); }
+    }
+    void mountWall();
+    return () => { disposed = true; dispose(); };
+  }, [ordered.map((item) => `${item.key}:${item.source || ''}`).join('|')]);
   if (ordered.length === 0) return <section className="collection-wall" aria-label={`${title} wall gallery`}><div className="media-placeholder">This gallery has no staged items.</div></section>;
   const move = (offset: number) => setActiveIndex((current) => Math.min(ordered.length - 1, Math.max(0, current + offset)));
+  const selected = ordered[active];
+  const selectedRender = selected?.renderId ? renders[selected.renderId] : null;
+  const selectedFailed = selected?.renderId ? failedRenders[selected.renderId] : false;
   return <section className="collection-wall" aria-label={`${title} wall gallery`} tabIndex={0} onKeyDown={(event) => { if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return; if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); move(1); } }}>
     <div className="collection-wall-toolbar" role="toolbar" aria-label={`${title} gallery controls`}><button className="button secondary-button" type="button" aria-label="Show previous collection item" disabled={active === 0} onClick={() => move(-1)}>←</button><span aria-live="polite">{active + 1} / {ordered.length}</span><button className="button secondary-button" type="button" aria-label="Show next collection item" disabled={active === ordered.length - 1} onClick={() => move(1)}>→</button></div>
-    <div className="collection-wall-grid" role="list" data-live-budget={liveBudget}>{ordered.map((item, index) => { const render = item.renderId ? renders[item.renderId] : null; const failed = item.renderId ? failedRenders[item.renderId] : false; return <article key={item.key} role="listitem" className={`collection-wall-card${index === active ? ' is-active' : ''}`} data-wall-slot={liveIds.includes(item.renderId || -1) ? 'live' : 'still'} data-wall-engine={item.engine || 'media'}>{render ? <iframe className="collection-wall-runtime" title={`${item.label} interactive artwork`} sandbox="allow-scripts" allow="fullscreen; autoplay" srcDoc={pieceRenderDocument(render)} /> : item.source ? <img src={item.source} alt={item.alt} /> : <span className="media-placeholder">{failed ? 'Interactive artwork unavailable.' : 'Preview unavailable.'}</span>}<button className="collection-wall-select" type="button" aria-label={`Show ${item.label}`} aria-pressed={index === active} onClick={() => setActiveIndex(index)}><span className="sr-only">{item.label}</span></button><span className="collection-wall-label">{item.label}</span></article>; })}</div>
+    <div className="collection-wall-scene" data-wall-state={wallState} data-live-budget={liveBudget}><canvas ref={canvasRef} aria-label={`${title} Three.js gallery wall`} /></div>
+    <section className="collection-wall-selected" aria-live="polite" aria-label={`Selected item: ${selected?.label || title}`}><p className="collection-wall-selected-title">{selected?.label}</p>{selectedRender ? <iframe className="collection-wall-runtime" title={`${selected.label} interactive artwork`} sandbox="allow-scripts" allow="fullscreen; autoplay" srcDoc={pieceRenderDocument(selectedRender)} /> : selected?.source ? <img src={selected.source} alt={selected.alt} /> : <span className="media-placeholder">{selectedFailed ? 'Interactive artwork unavailable.' : 'Preview unavailable.'}</span>}</section>
+    <ol className="collection-wall-items" aria-label={`${title} gallery items`}>{ordered.map((item, index) => <li key={item.key} data-wall-slot={liveIds.includes(item.renderId || -1) ? 'live' : 'still'} data-wall-engine={item.engine || 'media'}><button type="button" aria-label={`Show ${item.label}`} aria-pressed={index === active} onClick={() => setActiveIndex(index)}>{item.label}<span className="collection-wall-item-engine">{item.engine || 'image'}</span></button></li>)}</ol>
   </section>;
 }
 

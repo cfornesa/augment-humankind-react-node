@@ -167,6 +167,10 @@ test('isolated collection runtimes omit their details footers and preserve stage
 test('platform immersive collections expose a bounded wall gallery with safe fallbacks', () => {
   const wall = source.slice(source.indexOf('function RuntimeWallGallery'), source.indexOf('function RuntimePieceView'));
   assert.match(wall, /className="collection-wall" aria-label=\{`\$\{title\} wall gallery`\}/u);
+  assert.match(wall, /className="collection-wall-scene" data-wall-state=\{wallState\}/u);
+  assert.match(wall, /Three\.js gallery wall/u);
+  assert.match(wall, /className="collection-wall-selected"/u);
+  assert.match(wall, /className="collection-wall-items"/u);
   assert.match(wall, /data-live-budget=\{liveBudget\}/u);
   assert.match(wall, /data-wall-slot=\{liveIds\.includes/u);
   assert.match(wall, /data-wall-engine=\{item\.engine \|\| 'media'\}/u);
