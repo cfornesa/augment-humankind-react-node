@@ -475,7 +475,9 @@ function safeImageUrl(value: string | null): string | null {
 function exhibitThumbnailUrl(exhibit: Exhibit): string | null {
   const stored = exhibit.thumbnailValue ? safeImageUrl(exhibit.thumbnailValue) : null;
   if (stored) return stored;
-  const poster = exhibit.items?.find((item) => item.posterMediaFileId)?.posterMediaFileId;
+  const image = exhibit.items?.find((item) => item.mediaKind === 'image' && item.mediaFileId)?.mediaFileId;
+  if (image) return safeImageUrl(`/media/${image}`);
+  const poster = exhibit.items?.find((item) => item.mediaKind === 'video' && item.posterMediaFileId)?.posterMediaFileId;
   return poster ? safeImageUrl(`/media/${poster}`) : null;
 }
 

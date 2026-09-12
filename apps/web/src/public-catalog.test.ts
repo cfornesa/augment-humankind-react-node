@@ -104,8 +104,13 @@ test('public comment fields and portfolio cards have responsive boundaries', () 
 });
 
 test('immersive exhibit thumbnails fall back to an approved poster media field', () => {
-  assert.match(source, /exhibit\.items\?\.find\(\(item\) => item\.posterMediaFileId\)/u);
+  assert.match(source, /exhibit\.items\?\.find\(\(item\) => item\.mediaKind === 'video' && item\.posterMediaFileId\)/u);
   assert.match(source, /safeImageUrl\(`\/media\/\$\{poster\}`\)/u);
+});
+
+test('immersive exhibit thumbnails prefer the first approved image before video posters', () => {
+  assert.match(source, /item\.mediaKind === 'image' && item\.mediaFileId/u);
+  assert.match(source, /item\.mediaKind === 'video' && item\.posterMediaFileId/u);
 });
 
 test('non-embed immersive collections retain the public shell while embed stays isolated', () => {
