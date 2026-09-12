@@ -236,6 +236,10 @@ all nine issue transactions have terminal statuses.
   “Back to exhibits” as `#e8e2d4` on the light background.
 - Engineering corrected text surfaces to use `--color-muted-foreground` in
   commit `387c73b`; focused tests and full `npm run check` pass locally.
+- The subsequent published matrix measured the corrected muted text at 6.52:1
+  but also found the light accent link token at 4.23:1, below AA. Ordinary
+  celestial content links now use `--color-foreground` in `12947a4`; focused
+  tests and full `npm run check` pass locally again.
 - Status returned to `WAITING_FOR_MANUAL_REPUBLISH`; the next action is to
-  sync and republish `387c73b`, then rerun the exact representative-route and
+  sync and republish `12947a4`, then rerun the exact representative-route and
   theme-toggle browser matrix before posting QA PASS.
