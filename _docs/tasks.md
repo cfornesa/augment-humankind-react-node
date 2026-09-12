@@ -12,14 +12,11 @@ Three.js wall scene), `e555805` (#97 preview projection), and `ddb241d`
 have updated criterion-ready GitHub bodies and a `## QA: PASS (local)` comment.
 
 The repository-wide `npm run check` and `npm run release:verify` gates pass.
-Published f0a4eb8 verified the wall/module graph and exposed two follow-up
-production gaps: normal-route CSP evaluation for selected P5/C2 content and
-missing projection of the approved #97 `/media/144` preview. All four remain
-`handed-off` rather than closed until `e555805` and `ddb241d` are republished
-and rechecked.
+Published fad984f verified the wall/module graph, normal-route P5/C2/Three.js/
+SVG selection, isolated Three.js runtime, and approved #97 `/media/144`
+preview. All four issues are now closed after published QA.
 
-Exact next action: publish the non-empty follow-up commits, then run the
-published browser gate in issue order before closing any issue.
+Session completion and production-readiness reconciliation are complete.
 
 ## Current open GitHub backlog — 2026-09-11
 
