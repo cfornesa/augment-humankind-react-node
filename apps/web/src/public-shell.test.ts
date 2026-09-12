@@ -24,6 +24,7 @@ test('public headings and links use local readable theme tokens', () => {
   assert.match(styles, /\[data-layout-theme="celestial"\] \.page-card,[\s\S]*background: var\(--color-panel\); border-color: var\(--color-border\)/u);
   assert.match(styles, /\.section-links \{ color: var\(--color-muted-foreground\);/u);
   assert.match(styles, /\.site-footer \{ border-top: 1px solid var\(--color-border\); color: var\(--color-muted-foreground\);/u);
+  assert.match(styles, /\[data-layout-theme="celestial"\] main a:not\(\.button\) \{ color: var\(--color-foreground\); \}/u);
 });
 
 test('exactly one lower-right visitor theme icon exists and no visitor System/Light/Dark pills are rendered', () => {

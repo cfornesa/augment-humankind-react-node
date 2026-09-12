@@ -385,6 +385,7 @@ body { background: var(--color-background); }
 [data-layout-theme="celestial"] .site-header nav a { background: var(--color-secondary); border-color: var(--color-border); box-shadow: 4px 4px 0 var(--color-border); color: var(--color-secondary-foreground); }
 [data-layout-theme="celestial"] .site-header nav a:hover,
 [data-layout-theme="celestial"] .site-header nav a:focus-visible { background: var(--color-primary); color: var(--color-primary-foreground); }
+[data-layout-theme="celestial"] main a:not(.button) { color: var(--color-foreground); }
 [data-layout-theme="celestial"] .hero,
 [data-layout-theme="celestial"] .content-panel,
 [data-layout-theme="celestial"] .site-footer { background: transparent; }
