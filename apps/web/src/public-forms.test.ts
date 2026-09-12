@@ -22,3 +22,8 @@ test('form submission posts bounded values to the existing submit boundary', () 
   assert.match(source, /\/api\/forms\/\$\{activeForm\.id\}\/submit/u);
   assert.match(source, /JSON\.stringify\(\{ values \}\)/u);
 });
+
+test('public contact forms consume the server-owned delivery readiness signal', () => {
+  assert.match(source, /deliveryAvailable: boolean/u);
+  assert.match(source, /if \(!form\.deliveryAvailable\) return <p className="error" role="alert">This form is currently unavailable\. Please try again later\.<\/p>/u);
+});

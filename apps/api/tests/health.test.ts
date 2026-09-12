@@ -1781,6 +1781,39 @@ describe('API boundaries', () => {
     expect(missing.status).toBe(400);
   });
 
+  it('exposes only server-owned contact delivery readiness', async () => {
+    const repository = {
+      form: async () => ({ form: {
+        id: 4, formKey: 'contact', title: 'Contact', description: 'Send a note',
+        formType: 'email', submitLabel: 'Send', successMessage: 'Thanks',
+        fields: [],
+      } }),
+      formDeliveryConfig: async () => ({ recipientEmail: 'owner@example.test' }),
+    } as unknown as PublicReadRepository;
+    const ready = await request(createApp({ port: 3001, jsonBodyLimit: '1mb', database: 'configured' }, undefined, repository, undefined, undefined, async () => undefined)).get('/api/forms/4');
+    const unavailable = await request(createApp({ port: 3001, jsonBodyLimit: '1mb', database: 'configured' }, undefined, repository)).get('/api/forms/4');
+
+    expect(ready.status).toBe(200);
+    expect(ready.body.form.deliveryAvailable).toBe(true);
+    expect(unavailable.status).toBe(200);
+    expect(unavailable.body.form.deliveryAvailable).toBe(false);
+    expect(JSON.stringify(ready.body)).not.toContain('owner@example.test');
+  });
+
+  it('marks newsletter forms unavailable so public clients do not render them', async () => {
+    const repository = {
+      form: async () => ({ form: {
+        id: 5, formKey: 'newsletter', title: 'Newsletter', description: 'Subscribe',
+        formType: 'newsletter', submitLabel: 'Subscribe', successMessage: 'Thanks',
+        fields: [{ id: 1, fieldKey: 'email', label: 'Email', fieldType: 'email', helpText: null, placeholder: null, options: [], isRequired: true, sortOrder: 0 }],
+      } }),
+    } as unknown as PublicReadRepository;
+    const response = await request(createApp({ port: 3001, jsonBodyLimit: '1mb', database: 'configured' }, undefined, repository)).get('/api/forms/5');
+
+    expect(response.status).toBe(200);
+    expect(response.body.form.deliveryAvailable).toBe(false);
+  });
+
   it('accepts bounded newsletter submissions with duplicate-safe behavior', async () => {
     const repository = {
       form: async (id: number) => id === 4 ? {

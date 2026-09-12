@@ -937,7 +937,7 @@ function ProfileView({ profile }: { profile: PublicProfile | null }) {
   return <section className="content-panel profile-panel" aria-labelledby="profile-heading"><div className="section-heading">{imageUrl && <img className="profile-photo" src={imageUrl} alt="" /> }<p className="eyebrow">Public profile</p><h2 id="profile-heading">{profile.user.name}</h2><p>@{profile.user.username}</p></div>{profile.user.bio && <p className="section-content">{profile.user.bio}</p>}{profile.user.website && <p><a href={profile.user.website} rel="noreferrer">Website</a></p>}<div className="page-list"><section className="page-card"><h3>Posts</h3>{profile.posts.length === 0 ? <p className="empty-state">No published posts.</p> : <ul>{profile.posts.map((post) => <li key={post.id}><a href={`/blog/posts/${post.id}`}>{post.title || 'Untitled post'}</a></li>)}</ul>}</section><section className="page-card"><h3>Art pieces</h3>{profile.pieces.length === 0 ? <p className="empty-state">No public pieces.</p> : <ul>{profile.pieces.map((piece) => <li key={piece.id}><a href={`/pieces/${piece.id}`}>{piece.title || 'Untitled piece'}</a></li>)}</ul>}</section></div>{profile.comments.length > 0 && <section className="comments-panel" aria-labelledby="profile-comments-heading"><h3 id="profile-comments-heading">Recent comments</h3><ol>{profile.comments.map((comment) => <li key={comment.id}><p>{comment.content}</p><time dateTime={comment.createdAt}>{comment.createdAt}</time></li>)}</ol></section>}</section>;
 }
 
-type PublicForm = { id: number; title: string; description: string | null; formType: string; submitLabel: string; successMessage: string | null; fields: Array<{ id: number; fieldKey: string; label: string; fieldType: string; helpText: string | null; placeholder: string | null; options: Array<{ value: string; label: string }>; isRequired: boolean }> };
+type PublicForm = { id: number; title: string; description: string | null; formType: string; submitLabel: string; successMessage: string | null; deliveryAvailable: boolean; fields: Array<{ id: number; fieldKey: string; label: string; fieldType: string; helpText: string | null; placeholder: string | null; options: Array<{ value: string; label: string }>; isRequired: boolean }> };
 
 function FormSection({ formId }: { formId: number | null }) {
   const [form, setForm] = useState<PublicForm | null>(null);
@@ -949,6 +949,7 @@ function FormSection({ formId }: { formId: number | null }) {
   }, [formId]);
   if (message) return <p className={message === 'Loading form…' ? 'status' : 'error'} role={message === 'Loading form…' ? 'status' : 'alert'}>{message}</p>;
   if (!form) return null;
+  if (!form.deliveryAvailable) return <p className="error" role="alert">This form is currently unavailable. Please try again later.</p>;
   const activeForm = form;
   const inputType = (fieldType: string) => fieldType === 'email' || fieldType === 'url' || fieldType === 'number' ? fieldType : 'text';
   const hasDeadRequiredSelect = form.fields.some((field) => field.fieldType === 'select' && field.isRequired && field.options.length === 0);

@@ -24,12 +24,13 @@ hints. No duplicate or already-covered issue was found. The batch is ordered
 by dependencies and then backlog order. No new issue was created during this
 distillation pass.
 
-Stage provenance for this environment: scoping, implementation, and QA were
-performed by `Codex / current GPT-5 / medium reasoning / substituted: yes`
-because the rostered services were unavailable; second opinion was `not run`
-because no independent Mistral-family service was exposed. The mandatory
-production-readiness executor was unavailable, so that gate is recorded as
-blocked rather than credited to a substitution.
+Owner-approved routing policy for this project (2026-09-12) permits
+`GPT-5.6 Luna / Medium` and `Claude Sonnet 5 / documented effort` as project
+execution choices at every loop stage. The actual model and any
+user-authorized substitution must still be recorded at each handoff; no
+unavailable service may be credited with work it did not run. The repository's
+governance skill retains its mandatory Stage 5 provenance rule, so a readiness
+run by Luna must be labeled as an explicitly authorized project exception.
 
 ## Current four-issue transaction — 2026-09-12
 

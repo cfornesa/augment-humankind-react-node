@@ -325,8 +325,14 @@ deletion remain separate mutation routes.
 
 The public form boundary provides `GET /api/forms/{id}` for active reusable
 forms referenced by page sections. Responses include only display-safe form
-metadata and ordered fields; recipient addresses, encrypted reCAPTCHA values,
-and provider credentials are excluded. The protected admin form metadata
+metadata, ordered fields, and the server-computed boolean
+`form.deliveryAvailable`. For contact forms, that boolean is true only when
+the server has both the contact mail sender boundary and a configured
+recipient. Newsletter forms currently return `false` and must not be rendered
+by public clients; newsletter persistence remains an internal capability until
+an owner-approved public re-enable decision.
+Recipient addresses, encrypted reCAPTCHA values, and provider credentials are
+excluded. The protected admin form metadata
 boundary provides `GET /api/admin/forms`, `POST /api/admin/forms/create`, and
 `POST /api/admin/forms/{id}/edit` for bounded form identity, type, status,
 labels, and messages; encrypted/provider secrets remain excluded. Field CRUD

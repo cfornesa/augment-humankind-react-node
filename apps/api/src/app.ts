@@ -4383,7 +4383,17 @@ export function createApp(
     }
     try {
       const form = await publicReadRepository.form(id);
-      form ? response.json(form) : response.status(404).json({ error: 'not_found' });
+      if (!form) { response.status(404).json({ error: 'not_found' }); return; }
+      const delivery = form.form.formType === 'newsletter' || typeof publicReadRepository.formDeliveryConfig !== 'function'
+        ? null
+        : await publicReadRepository.formDeliveryConfig(id);
+      response.json({
+        ...form,
+        form: {
+          ...form.form,
+          deliveryAvailable: form.form.formType !== 'newsletter' && Boolean(contactMailSender && delivery?.recipientEmail),
+        },
+      });
     } catch {
       response.status(503).json({ error: 'service_unavailable' });
     }

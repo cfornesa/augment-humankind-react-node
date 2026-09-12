@@ -2,6 +2,11 @@
 
 ## Current assessment — 2026-09-12 open-issue batch
 
+Owner authorization recorded 2026-09-12: GPT-5.6 Luna at Medium and Claude
+Sonnet 5 at documented effort are approved project execution choices for all
+stages. Any use of Luna for the readiness gate must remain visibly labeled as
+an owner-authorized exception to the repository's default Stage 5 provenance.
+
 **Result: BLOCKED / NO-GO.** Local, CI, published-smoke, and published
 browser evidence are healthy for the processed routes, but #100 remains
 `DEPENDENCY-BLOCKED` and open. Its required safe public delivery-readiness

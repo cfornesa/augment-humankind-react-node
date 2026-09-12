@@ -16,6 +16,11 @@ Current states: #93, #95, #96, #98, #99, #101, #103, and #104 are `CLOSED`;
 delivery-readiness signal. #102 and #105 remain closed from the preceding
 checkpoint.
 
+The owner has approved GPT-5.6 Luna at Medium and Claude Sonnet 5 at their
+documented effort as project execution choices for every stage. Actual model
+and substitution provenance remains mandatory; the readiness report must label
+any Luna Stage 5 run as an owner-authorized exception.
+
 ## Active four-issue transaction — 2026-09-12
 
 The republished remote state was fetched and merged locally as `733715f`.
