@@ -4,7 +4,9 @@
 
 The four selected issues were rescoped against the PHP reference, implemented
 in sequence, locally QA'd, reconciled to GitHub with comments, and documented
-in the task map. The codebase-wide local checks pass.
+in the task map. The codebase-wide local checks pass, and commit `57d46e1`
+adds the missing PHP-compatible Three.js wall scene rather than retaining an
+HTML-only gallery grid.
 
 The session cannot be marked complete because the required publish handoff is
 still outstanding. The user must push the non-empty local commits and manually

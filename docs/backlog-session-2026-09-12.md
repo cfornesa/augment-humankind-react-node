@@ -15,8 +15,8 @@ GPT-5 family, medium effort. Second opinion was not independently available.
 |---|---|---|---|---|---|
 | #94 | PASS — opaque-origin module graph contract | PASS — `c53e6a7` | PASS local | GitHub QA comment `5645083171`; remote publish pending | handed-off |
 | #97 | PASS — PHP `previewImage` precedence contract | PASS — `c325c62` | PASS local | GitHub QA comment `5645083494`; approved source + publish pending | handed-off |
-| #102 | PASS — all ordered collection items/stage contract | PASS — `3d708d3` | PASS local | GitHub QA comment `5645083870`; remote publish pending | handed-off |
-| #105 | PASS — PHP-style immersive wall contract | PASS via `c53e6a7` + `3d708d3` | PASS local | GitHub QA comment `5645084288`; remote publish pending | handed-off |
+| #102 | PASS — all ordered collection items/stage contract | PASS — `3d708d3` + `57d46e1` | PASS local | GitHub QA comments `5645083870`, `5645112711`; remote publish pending | handed-off |
+| #105 | PASS — PHP-style immersive wall contract | PASS — `c53e6a7` + `3d708d3` + `57d46e1` | PASS local | GitHub QA comments `5645084288`, `5645113120`; remote publish pending | handed-off |
 
 ## Verification evidence
 
@@ -24,8 +24,8 @@ GPT-5 family, medium effort. Second opinion was not independently available.
   ACAO, no credentials, and CORP assertions.
 - Focused #97 web precedence test: 93 tests passed.
 - Focused #102/#105 public catalog and runtime collection tests: 94 tests
-  passed, including order, four-item projection, engine identity, bounded
-  live budget, keyboard navigation, and fallbacks.
+  passed, including order, four-item projection, engine identity, Three.js
+  wall composition, bounded live budget, keyboard navigation, and fallbacks.
 - Full `npm run check`: passed.
 - Full `npm run release:verify`: passed; local MVP checks all passed.
 

@@ -5,8 +5,9 @@
 The republished remote state was fetched and merged locally as `733715f`.
 The current scoped transaction is #94 → #102 → #105, with #97 handled as an
 independent branch between the runtime prerequisites and collection work.
-Local implementation commits are `c53e6a7` (#94), `c325c62` (#97), and
-`3d708d3` (#102/#105 shared collection renderer composition). All four issues
+Local implementation commits are `c53e6a7` (#94), `c325c62` (#97),
+`3d708d3` (#102/#105 ordered composition), and `57d46e1` (#102/#105 actual
+Three.js wall scene). All four issues
 have updated criterion-ready GitHub bodies and a `## QA: PASS (local)` comment.
 
 The repository-wide `npm run check` and `npm run release:verify` gates pass.
