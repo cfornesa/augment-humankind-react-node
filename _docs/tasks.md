@@ -2,18 +2,19 @@
 
 ## Active open-issue backlog session — 2026-09-12
 
-Remote `main` and the local checkout are synchronized at `e0f4855`. The
-current open GitHub issues are processed sequentially in this order:
+Remote `main` and the local checkout are synchronized at `135659d`. The
+current open GitHub issues were processed sequentially in this order:
 
 `93 → 95 → 96 → 98 → 99 → 100 → 101 → 103 → 104`
 
 The criterion-ready manifest, duplicate report, dependency rationale, and
 provenance baseline are recorded in `docs/task-distillation.md`. Each issue
-must receive PM grooming, an issue-scoped engineering result, focused/full
-checks, QA, GitHub reconciliation, and one terminal status before the next
-issue begins. Current states: all nine `GROOMED`; #99 waits for #96's token
-ownership, #100 uses the existing delivery-readiness boundary, and #104 is
-processed after the runtime shell consumers it depends on.
+received PM grooming, an issue-scoped engineering result, focused/full checks,
+QA, GitHub reconciliation, and one terminal status before the next issue began.
+Current states: #93, #95, #96, #98, #99, #101, #103, and #104 are `CLOSED`;
+#100 is `DEPENDENCY-BLOCKED` and remains open pending approval of a safe public
+delivery-readiness signal. #102 and #105 remain closed from the preceding
+checkpoint.
 
 ## Active four-issue transaction — 2026-09-12
 

@@ -344,8 +344,11 @@ run because no independent Mistral-family service is exposed in this session.
 
 ## Readiness / completion
 
-Production-readiness and session-completion records will be appended only after
-all nine issue transactions have terminal statuses.
+All nine issue transactions now have terminal statuses: eight are `CLOSED`
+and #100 is `DEPENDENCY-BLOCKED`. Production-readiness and
+session-completion records are captured in the dated reports linked from this
+ledger; the readiness result is `BLOCKED / NO-GO` because #100 remains open
+and the mandatory Stage 5 executor is unavailable.
 
 ## Issue #101 — transaction record
 

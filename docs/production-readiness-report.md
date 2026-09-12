@@ -1,5 +1,55 @@
 # Production-readiness report — 2026-09-01
 
+## Current assessment — 2026-09-12 open-issue batch
+
+**Result: BLOCKED / NO-GO.** Local, CI, published-smoke, and published
+browser evidence are healthy for the processed routes, but #100 remains
+`DEPENDENCY-BLOCKED` and open. Its required safe public delivery-readiness
+signal has not been approved, so no client-side approximation was introduced.
+In addition, the mandated Stage 5 executor is unavailable: this environment
+does not expose Claude Opus 5 or Sonnet 5. Per the skill contract, this gate
+cannot be credited to the current Codex model.
+
+### Evidence
+
+| Dimension | Evidence | Result |
+|---|---|---|
+| Local repository | `npm run check` after #104: typecheck, launcher/API/web tests, build, safety, discovery | PASS |
+| Release verification | `npm run release:verify`: all seven local checks passed | PASS |
+| Published credential-free smoke | `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published`: six probes returned 200 | PASS |
+| Published browser QA | #101 home/non-home, #103 portfolio card, #104 non-embed/embed route checks; AX trees and console captures recorded | PASS for observed desktop/live routes; mobile live viewport capture unavailable in this CUA tab |
+| CI | GitHub Actions run `34719093939` for `135659d` completed successfully | PASS |
+| Backlog | #93, #95, #96, #98, #99, #101, #103, #104, #102, and #105 closed; #100 open | BLOCKED by #100 |
+| Stage 5 ownership | Opus 5/Sonnet 5 unavailable | BLOCKED; no substitution credited |
+
+### Findings and exact next actions
+
+1. **#100 — dependency-blocker / public-api-contract-approval:** approve a
+   safe `deliveryAvailable` field on `GET /api/forms/:id` (or an equivalent
+   existing endpoint), document it in `docs/api.md`, then rerun #100's PM,
+   engineering, focused/full checks, published QA, and GitHub reconciliation.
+2. **Stage 5 — workflow/infrastructure-defect:** make a rostered Claude Opus
+   5 or Sonnet 5 executor available and rerun this production-readiness gate;
+   do not treat the current evidence collection as the mandated gate.
+3. **Mobile browser evidence — verification boundary:** run the fixed 390x844
+   published matrix for #101, #103, and #104 in a browser surface with
+   viewport emulation, then attach the observations to the existing issue
+   comments or a criterion-ready follow-up if a defect is found. The current
+   automated responsive assertions remain green; no issue was reopened.
+
+No issue was silently omitted or duplicated. No new follow-up issue was
+created: #100 already owns its blocker, and the mobile item is explicitly a
+verification boundary rather than a confirmed defect.
+
+### Routing audit
+
+For every processed issue, the ledger records PM/scoping, engineering,
+second-opinion, and QA provenance. PM, engineering, and QA were performed by
+the current Codex GPT-5 medium session as explicit substitutions because the
+rostered services were unavailable; second opinion was not run because no
+independent Mistral-family service was exposed. The readiness gate itself did
+not run under a permitted owner and is therefore blocked, not passed.
+
 ## Current assessment — 2026-09-11 backlog-session batch
 
 **Result: NOT READY / BLOCKED.** The repository is locally healthy, but this

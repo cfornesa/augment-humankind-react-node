@@ -2,21 +2,21 @@
 
 ## Current open backlog reconciliation — 2026-09-12
 
-Remote `main` is synchronized locally at `e0f4855`. The authenticated GitHub
-connector reports nine open issues in this project. The prior four-issue batch
-is closed; this is the new sequential batch:
+Remote `main` is synchronized locally at `135659d`. The sequential batch is
+reconciled: eight issues are closed and #100 remains open as
+`DEPENDENCY-BLOCKED` pending a safe public delivery-readiness signal.
 
 | Order | Issue | Entry point / scope | Dependency | Routing | Status |
 |---:|---:|---|---|---|---|
-| 1 | [#93](https://github.com/cfornesa/augment-humankind-react-node/issues/93) | Published aggregate immersive collection runtime bootstrap | none | 2b complex/security | GROOMED |
-| 2 | [#95](https://github.com/cfornesa/augment-humankind-react-node/issues/95) | `/portfolio/exhibit/the-emerging` viewport-filling stage | none | 2a mechanical frontend | GROOMED |
-| 3 | [#96](https://github.com/cfornesa/augment-humankind-react-node/issues/96) | The Emerging heading contrast | none | 2a mechanical style | GROOMED |
-| 4 | [#98](https://github.com/cfornesa/augment-humankind-react-node/issues/98) | Public exhibit comment form width | none | 2a mechanical frontend | GROOMED |
-| 5 | [#99](https://github.com/cfornesa/augment-humankind-react-node/issues/99) | Representative public typography/contrast system | #96 token ownership | 2a mechanical style | GROOMED |
-| 6 | [#100](https://github.com/cfornesa/augment-humankind-react-node/issues/100) | `/contact` delivery-readiness gate | existing readiness signal | 2b complex/API boundary | GROOMED |
-| 7 | [#101](https://github.com/cfornesa/augment-humankind-react-node/issues/101) | Home-only public hero header | none | 2a mechanical shell | GROOMED |
-| 8 | [#103](https://github.com/cfornesa/augment-humankind-react-node/issues/103) | `/portfolio` responsive card composition | none | 2a mechanical frontend | GROOMED |
-| 9 | [#104](https://github.com/cfornesa/augment-humankind-react-node/issues/104) | Non-embed immersive collection public shell | #105 consumes boundary | 2a mechanical shell | GROOMED |
+| 1 | [#93](https://github.com/cfornesa/augment-humankind-react-node/issues/93) | Published aggregate immersive collection runtime bootstrap | none | 2b complex/security | CLOSED |
+| 2 | [#95](https://github.com/cfornesa/augment-humankind-react-node/issues/95) | `/portfolio/exhibit/the-emerging` viewport-filling stage | none | 2a mechanical frontend | CLOSED |
+| 3 | [#96](https://github.com/cfornesa/augment-humankind-react-node/issues/96) | The Emerging heading contrast | none | 2a mechanical style | CLOSED |
+| 4 | [#98](https://github.com/cfornesa/augment-humankind-react-node/issues/98) | Public exhibit comment form width | none | 2a mechanical frontend | CLOSED |
+| 5 | [#99](https://github.com/cfornesa/augment-humankind-react-node/issues/99) | Representative public typography/contrast system | #96 token ownership | 2a mechanical style | CLOSED |
+| 6 | [#100](https://github.com/cfornesa/augment-humankind-react-node/issues/100) | `/contact` delivery-readiness gate | existing readiness signal | 2b complex/API boundary | DEPENDENCY-BLOCKED |
+| 7 | [#101](https://github.com/cfornesa/augment-humankind-react-node/issues/101) | Home-only public hero header | none | 2a mechanical shell | CLOSED |
+| 8 | [#103](https://github.com/cfornesa/augment-humankind-react-node/issues/103) | `/portfolio` responsive card composition | none | 2a mechanical frontend | CLOSED |
+| 9 | [#104](https://github.com/cfornesa/augment-humankind-react-node/issues/104) | Non-embed immersive collection public shell | #105 consumes boundary | 2a mechanical shell | CLOSED |
 
 All nine issue bodies contain one entry point, finite criteria, exact local
 commands, named browser evidence, explicit out-of-scope work, and routing
@@ -24,11 +24,12 @@ hints. No duplicate or already-covered issue was found. The batch is ordered
 by dependencies and then backlog order. No new issue was created during this
 distillation pass.
 
-Stage provenance for this environment: scoping `Codex / current GPT-5 / medium
-reasoning / substituted: yes`; implementation and QA will be performed by the
-active Codex session when the rostered services are unavailable and flagged as
-substitutions; second opinion is `not run`; production-readiness must be
-reported separately if the required Sonnet 5/Opus 5 tier is unavailable.
+Stage provenance for this environment: scoping, implementation, and QA were
+performed by `Codex / current GPT-5 / medium reasoning / substituted: yes`
+because the rostered services were unavailable; second opinion was `not run`
+because no independent Mistral-family service was exposed. The mandatory
+production-readiness executor was unavailable, so that gate is recorded as
+blocked rather than credited to a substitution.
 
 ## Current four-issue transaction — 2026-09-12
 
