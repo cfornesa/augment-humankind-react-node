@@ -82,6 +82,7 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .collection-wall-toolbar { align-items: center; display: flex; gap: .75rem; justify-content: center; margin-bottom: 1rem; }
 .collection-wall-scene { background: #f1ece2; min-height: 28rem; position: relative; }
 .collection-wall-scene canvas { display: block; height: 100%; min-height: 28rem; touch-action: none; width: 100%; }
+.collection-wall-status { background: rgba(17, 17, 17, .88); bottom: 1rem; color: #fff; left: 1rem; margin: 0; padding: .65rem .8rem; position: absolute; right: 1rem; }
 .collection-wall-selected { align-items: center; background: #111; color: #fff; display: flex; flex-direction: column; gap: .5rem; min-height: 12rem; padding: .75rem; text-align: center; }
 .collection-wall-selected-title { margin: 0; }
 .collection-wall-selected img { aspect-ratio: 4 / 3; display: block; max-height: 18rem; max-width: 100%; object-fit: contain; width: auto; }

@@ -170,6 +170,8 @@ test('platform immersive collections expose a bounded wall gallery with safe fal
   assert.match(wall, /className="collection-wall-scene" data-wall-state=\{wallState\}/u);
   assert.match(wall, /Three\.js gallery wall/u);
   assert.match(wall, /className="collection-wall-selected"/u);
+  assert.match(wall, /The 3D wall is unavailable; use the item controls below/u);
+  assert.match(wall, /Retry artwork/u);
   assert.match(wall, /className="collection-wall-items"/u);
   assert.match(wall, /data-live-budget=\{liveBudget\}/u);
   assert.match(wall, /data-wall-slot=\{liveIds\.includes/u);

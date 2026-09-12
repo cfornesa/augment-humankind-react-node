@@ -268,7 +268,7 @@ function RuntimeWallGallery({ title, items }: { title: string; items: WallGaller
       }).catch(() => { if (!cancelled) setFailedRenders((current) => ({ ...current, [id]: true })); });
     }
     return () => { cancelled = true; };
-  }, [liveBudget, active, liveIds.join(',')]);
+  }, [liveBudget, active, liveIds.join(','), Object.keys(failedRenders).join(',')]);
   useEffect(() => {
     if (ordered.length === 0) { setWallState('ready'); return; }
     let disposed = false;
@@ -367,10 +367,11 @@ function RuntimeWallGallery({ title, items }: { title: string; items: WallGaller
   const selected = ordered[active];
   const selectedRender = selected?.renderId ? renders[selected.renderId] : null;
   const selectedFailed = selected?.renderId ? failedRenders[selected.renderId] : false;
+  const retrySelected = () => { if (!selected?.renderId) return; setRenders((current) => { const next = { ...current }; delete next[selected.renderId!]; return next; }); setFailedRenders((current) => { const next = { ...current }; delete next[selected.renderId!]; return next; }); };
   return <section className="collection-wall" aria-label={`${title} wall gallery`} tabIndex={0} onKeyDown={(event) => { if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return; if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); move(1); } }}>
     <div className="collection-wall-toolbar" role="toolbar" aria-label={`${title} gallery controls`}><button className="button secondary-button" type="button" aria-label="Show previous collection item" disabled={active === 0} onClick={() => move(-1)}>←</button><span aria-live="polite">{active + 1} / {ordered.length}</span><button className="button secondary-button" type="button" aria-label="Show next collection item" disabled={active === ordered.length - 1} onClick={() => move(1)}>→</button></div>
-    <div className="collection-wall-scene" data-wall-state={wallState} data-live-budget={liveBudget}><canvas ref={canvasRef} aria-label={`${title} Three.js gallery wall`} /></div>
-    <section className="collection-wall-selected" aria-live="polite" aria-label={`Selected item: ${selected?.label || title}`}><p className="collection-wall-selected-title">{selected?.label}</p>{selectedRender ? <iframe className="collection-wall-runtime" title={`${selected.label} interactive artwork`} sandbox="allow-scripts" allow="fullscreen; autoplay" srcDoc={pieceRenderDocument(selectedRender)} /> : selected?.source ? <img src={selected.source} alt={selected.alt} /> : <span className="media-placeholder">{selectedFailed ? 'Interactive artwork unavailable.' : 'Preview unavailable.'}</span>}</section>
+    <div className="collection-wall-scene" data-wall-state={wallState} data-live-budget={liveBudget}><canvas ref={canvasRef} aria-label={`${title} Three.js gallery wall`} />{wallState === 'failed' && <p className="collection-wall-status" role="status">The 3D wall is unavailable; use the item controls below to browse the collection.</p>}</div>
+    <section className="collection-wall-selected" aria-live="polite" aria-label={`Selected item: ${selected?.label || title}`}><p className="collection-wall-selected-title">{selected?.label}</p>{selectedFailed ? <><span className="media-placeholder">Interactive artwork unavailable.</span><button className="button secondary-button" type="button" onClick={retrySelected}>Retry artwork</button></> : selectedRender ? <iframe className="collection-wall-runtime" title={`${selected.label} interactive artwork`} sandbox="allow-scripts" allow="fullscreen; autoplay" srcDoc={pieceRenderDocument(selectedRender)} /> : selected?.source ? <img src={selected.source} alt={selected.alt} /> : <span className="media-placeholder">Preview unavailable.</span>}</section>
     <ol className="collection-wall-items" aria-label={`${title} gallery items`}>{ordered.map((item, index) => <li key={item.key} data-wall-slot={liveIds.includes(item.renderId || -1) ? 'live' : 'still'} data-wall-engine={item.engine || 'media'}><button type="button" aria-label={`Show ${item.label}`} aria-pressed={index === active} onClick={() => setActiveIndex(index)}>{item.label}<span className="collection-wall-item-engine">{item.engine || 'image'}</span></button></li>)}</ol>
   </section>;
 }
