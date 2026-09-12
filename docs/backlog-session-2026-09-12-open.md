@@ -10,7 +10,7 @@ run because no independent Mistral-family service is exposed in this session.
 | Order | Issue | Scope | Dependencies | Status |
 |---:|---:|---|---|---|
 | 1 | #93 | Published aggregate immersive runtime bootstrap | none | CLOSED |
-| 2 | #95 | Exhibit viewport-filling stage | none | GROOMED |
+| 2 | #95 | Exhibit viewport-filling stage | none | CLOSED |
 | 3 | #96 | Exhibit heading contrast | none | GROOMED |
 | 4 | #98 | Public comment form width | none | GROOMED |
 | 5 | #99 | Public typography/contrast | #96 | GROOMED |
@@ -59,6 +59,48 @@ run because no independent Mistral-family service is exposed in this session.
 - Commit: `7654cc6` (aggregate-route CSP regression coverage; shared runtime
   implementation `ddb241d`).
 - Terminal status: `CLOSED`, verified through GitHub after QA PASS.
+
+## Issue #95 — transaction record
+
+### PM / GROOMED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Codex stage 1.
+- Contract validated against the exhibit route, fixed desktop/mobile viewports,
+  user-activated fullscreen requirement, navigation/return behavior, and the
+  mechanical frontend routing hint.
+
+### Engineering / ENGINEERING
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Opencode Go stage 2a.
+- The existing viewport-filling stage and click-only fullscreen implementation
+  were preserved; focused regression coverage was strengthened in
+  `apps/web/src/public-catalog.test.ts` for desktop/mobile CSS contracts and
+  the explicit `requestFullscreen` activation path.
+- Focused check: `npm run test --workspace @augment-humankind/web --
+  --test-name-pattern='exhibit detail stage fills|collection and exhibit stage
+  surfaces'` — 95 passed.
+
+### Second opinion
+
+- `not run` — no independent Mistral-family service exposed.
+
+### QA / QA
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Claude Sonnet 5 Medium.
+- Published route verified at 1440x900 and 390x844. The desktop stage filled
+  the available exhibit area; the mobile route had no horizontal overflow
+  (`scrollWidth=375`, `bodyWidth=375`) and no clipped stage/navigation.
+- Fullscreen was activated by the visible button and exited with Escape; item
+  controls remained usable. Published console capture contained no warnings or
+  errors.
+- Full `npm run check` passed, including discovery inventory verification.
+
+### Reconciliation
+
+- GitHub QA comment and issue closure are pending the test/ledger commits.
 
 ## Readiness / completion
 

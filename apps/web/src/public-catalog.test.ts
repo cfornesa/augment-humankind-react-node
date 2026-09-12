@@ -87,9 +87,11 @@ test('collection and exhibit stage surfaces keep bounded keyboard navigation', (
 });
 
 test('exhibit detail stage fills the available viewport without automatic fullscreen', () => {
-  assert.match(styles, /\.exhibit-carousel \{[^}]*min-height:/u);
-  assert.match(styles, /\.exhibit-detail \.exhibit-carousel-stage \{[^}]*min-height:/u);
-  assert.match(source, /requestFullscreen\?\.\(\)/u);
+  assert.match(styles, /\.exhibit-carousel \{[^}]*min-height: min\(70vh, 52rem\)/u);
+  assert.match(styles, /\.exhibit-detail \.exhibit-carousel-stage \{[^}]*min-height: min\(58vh, 40rem\)/u);
+  assert.match(styles, /@media \(max-width: 44rem\) \{[\s\S]*?\.exhibit-carousel \{ min-height: calc\(100vh - 8rem\); \}/u);
+  assert.match(styles, /@media \(max-width: 44rem\) \{[\s\S]*?\.exhibit-carousel-stage \{ grid-template-columns: 1fr; min-height: calc\(70vh - 4rem\); \}/u);
+  assert.match(source, /<button className="button secondary-button" type="button" onClick=\{\(\) => void carouselRef\.current\?\.requestFullscreen\?\.\(\)\}>Fullscreen<\/button>/u);
 });
 
 test('exhibit headings use explicit theme foreground tokens', () => {
