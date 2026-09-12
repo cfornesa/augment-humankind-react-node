@@ -1469,6 +1469,21 @@ function runPieceCode() {
     // could never reach p5's global detection.
     (0, eval)(PIECE_CODE + "\n//# sourceURL=piece-runtime.js");
   } catch (error) {
+    // Some opaque srcdoc contexts inherit a parent CSP that blocks eval even
+    // though the frame's own policy allows it. A classic inline script keeps
+    // global-mode declarations global without weakening the parent policy or
+    // requiring allow-same-origin on the sandbox.
+    if (error?.name === 'EvalError' && /unsafe-eval/i.test(String(error?.message || ''))) {
+      try {
+        const fallback = document.createElement('script');
+        fallback.textContent = PIECE_CODE + "\n//# sourceURL=piece-runtime-inline.js";
+        document.head.appendChild(fallback);
+        return;
+      } catch (fallbackError) {
+        showPieceError(fallbackError);
+        return;
+      }
+    }
     showPieceError(error);
   }
 }

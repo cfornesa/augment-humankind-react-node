@@ -81,6 +81,9 @@ test('ordinary piece detail does not render an outer Download complete piece con
 test('global-mode p5 declarations reach the runtime global scope and boot in p5 global mode', () => {
   assert.match(runtime, /\(0, eval\)\(PIECE_CODE/u);
   assert.doesNotMatch(runtime, /new Function\(PIECE_CODE/u);
+  assert.match(runtime, /error\?\.name === 'EvalError'/u);
+  assert.match(runtime, /fallback\.textContent = PIECE_CODE/u);
+  assert.match(runtime, /piece-runtime-inline\.js/u);
   assert.match(runtime, /typeof window\.sketch === 'function' \|\| typeof window\.setup === 'function' \|\| typeof window\.draw === 'function'/u);
   assert.match(runtime, /new window\.p5\(window\.sketch, parent\) : new window\.p5\(parent\)/u);
 });
