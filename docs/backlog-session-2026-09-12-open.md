@@ -15,7 +15,7 @@ run because no independent Mistral-family service is exposed in this session.
 | 4 | #98 | Public comment form width | none | CLOSED |
 | 5 | #99 | Public typography/contrast | #96 | CLOSED |
 | 6 | #100 | Contact delivery-readiness gate | existing readiness signal | DEPENDENCY-BLOCKED |
-| 7 | #101 | Home-only public hero | none | GROOMED |
+| 7 | #101 | Home-only public hero | none | CLOSED |
 | 8 | #103 | Responsive portfolio cards | none | GROOMED |
 | 9 | #104 | Non-embed immersive shell | #105 boundary | GROOMED |
 
@@ -239,6 +239,58 @@ run because no independent Mistral-family service is exposed in this session.
 
 Production-readiness and session-completion records will be appended only after
 all nine issue transactions have terminal statuses.
+
+## Issue #101 — transaction record
+
+### PM / GROOMED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Codex stage 1.
+- Contract validated for the home route versus `/blog/feeds` and `/contact`,
+  including accessible hero behavior, persistent navigation/footer, fixed
+  desktop/mobile viewports, and no overflow.
+
+### Engineering / ENGINEERING
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Opencode Go stage 2a.
+- Existing implementation in `apps/web/src/main.tsx` restricts the repeated
+  `.hero` to `/` and admin routes; the focused regression assertion is in
+  `apps/web/src/public-shell.test.ts`. No new application change was needed
+  in this transaction.
+- Focused check passed: `npm run test --workspace
+  @augment-humankind-react-node/web -- --test-name-pattern='the repeated
+  hero is restricted to home and admin routes'`.
+- Full `npm run check` passed: typecheck, API tests, web tests, build, safety,
+  and discovery verification.
+
+### Second opinion
+
+- `not run` — no independent Mistral-family service exposed.
+
+### QA / QA
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Claude Sonnet 5 Medium.
+- Published browser QA passed for `/`, `/blog/feeds`, and `/contact` at the
+  confirmed published revision. Home exposed the hero, tagline, `See More`,
+  primary navigation, skip link, page headings, and footer; non-home routes
+  had no `.hero` while retaining navigation, page content, and footer.
+- Desktop measurements at 1440px showed no horizontal overflow on all three
+  routes. Browser console capture was empty. Accessibility trees confirmed
+  the required landmarks and route controls.
+- The repository's responsive regression suite remains green for the fixed
+  mobile contract; this CUA session's published tab does not expose viewport
+  emulation controls, so the mobile browser observation is represented by the
+  automated responsive assertions rather than a second live viewport capture.
+
+### Reconciliation
+
+- GitHub QA comment and closure performed after this PASS; remote state
+  verified as `CLOSED`.
+- Implementation source: existing `showGlobalHero` behavior from `bf55d12`;
+  no application commit was required for this transaction.
+- Terminal status: `CLOSED`.
 
 ## Issue #99 — transaction record (implementation handoff)
 
