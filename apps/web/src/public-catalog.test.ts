@@ -97,7 +97,7 @@ test('exhibit detail stage fills the available viewport without automatic fullsc
 test('exhibit headings use explicit theme foreground tokens', () => {
   assert.match(styles, /\.portfolio-panel #portfolio-heading, \.portfolio-panel #comments-heading \{ color: var\(--color-foreground\); \}/u);
   assert.ok(styles.includes('[data-layout-theme="celestial"] .portfolio-panel #comments-heading'));
-  assert.ok(styles.includes('color: #f0e5c4;'));
+  assert.ok(styles.includes('color: var(--color-foreground);'));
 });
 
 test('public comment fields and portfolio cards have responsive boundaries', () => {

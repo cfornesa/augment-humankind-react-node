@@ -374,17 +374,17 @@ body { background: var(--color-background); }
 /* The persisted runtime owns the ambient background inside its opaque frame;
    these parent-shell rules keep the accessible React content aligned with the
    PHP celestial chrome without executing admin-authored CSS in the parent. */
-[data-layout-theme="celestial"] body { background: #000; color: #f0e5c4; }
+[data-layout-theme="celestial"] body { background: var(--color-background); color: var(--color-foreground); }
 [data-layout-theme="celestial"] h1,
 [data-layout-theme="celestial"] h2,
 [data-layout-theme="celestial"] h3,
-[data-layout-theme="celestial"] .brand { font-family: 'Pinyon Script', 'Lora', Georgia, serif; font-weight: 400; letter-spacing: .02em; }
+[data-layout-theme="celestial"] .brand { color: var(--color-foreground); font-family: 'Pinyon Script', 'Lora', Georgia, serif; font-weight: 400; letter-spacing: .02em; }
 [data-layout-theme="celestial"] .portfolio-panel #portfolio-heading,
-[data-layout-theme="celestial"] .portfolio-panel #comments-heading { color: #f0e5c4; }
-[data-layout-theme="celestial"] .site-header { background: rgba(3, 13, 23, .76); border-color: #2d769a; }
-[data-layout-theme="celestial"] .site-header nav a { background: #102a3b; border-color: #2d769a; box-shadow: 4px 4px 0 #1b4b67; color: #f0e5c4; }
+[data-layout-theme="celestial"] .portfolio-panel #comments-heading { color: var(--color-foreground); }
+[data-layout-theme="celestial"] .site-header { background: color-mix(in srgb, var(--color-panel) 88%, transparent); border-color: var(--color-border); }
+[data-layout-theme="celestial"] .site-header nav a { background: var(--color-secondary); border-color: var(--color-border); box-shadow: 4px 4px 0 var(--color-border); color: var(--color-secondary-foreground); }
 [data-layout-theme="celestial"] .site-header nav a:hover,
-[data-layout-theme="celestial"] .site-header nav a:focus-visible { background: #1d526f; color: #fff7dd; }
+[data-layout-theme="celestial"] .site-header nav a:focus-visible { background: var(--color-primary); color: var(--color-primary-foreground); }
 [data-layout-theme="celestial"] .hero,
 [data-layout-theme="celestial"] .content-panel,
 [data-layout-theme="celestial"] .site-footer { background: transparent; }
@@ -393,6 +393,6 @@ body { background: var(--color-background); }
 [data-layout-theme="celestial"] .post-card,
 [data-layout-theme="celestial"] .piece-card,
 [data-layout-theme="celestial"] .collection-card,
-[data-layout-theme="celestial"] .exhibit-card { background: rgba(13, 34, 49, .9); border-color: #2d769a; box-shadow: 6px 6px 0 #1b4b67; }
+[data-layout-theme="celestial"] .exhibit-card { background: var(--color-panel); border-color: var(--color-border); box-shadow: 6px 6px 0 var(--color-border); }
 [data-layout-theme="celestial"] .section-heading,
-[data-layout-theme="celestial"] .piece-versions { border-color: #2d769a; }
+[data-layout-theme="celestial"] .piece-versions { border-color: var(--color-border); }
