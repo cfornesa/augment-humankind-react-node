@@ -6,19 +6,20 @@ The republished remote state was fetched and merged locally as `733715f`.
 The current scoped transaction is #94 → #102 → #105, with #97 handled as an
 independent branch between the runtime prerequisites and collection work.
 Local implementation commits are `c53e6a7` (#94), `c325c62` (#97),
-`3d708d3` (#102/#105 ordered composition), and `57d46e1` (#102/#105 actual
-Three.js wall scene). All four issues
+`3d708d3` (#102/#105 ordered composition), `57d46e1` (#102/#105 actual
+Three.js wall scene), `e555805` (#97 preview projection), and `ddb241d`
+(shared runtime CSP fallback). All four issues
 have updated criterion-ready GitHub bodies and a `## QA: PASS (local)` comment.
 
 The repository-wide `npm run check` and `npm run release:verify` gates pass.
-All four remain `handed-off` rather than closed because the commits are local,
-not pushed or republished, and the issue contracts require published fixed-
-viewport browser evidence. #97 additionally requires an approved structured
-thumbnail/image/poster source on the published fixture; absent that source,
-the truthful fallback remains the expected result.
+Published f0a4eb8 verified the wall/module graph and exposed two follow-up
+production gaps: normal-route CSP evaluation for selected P5/C2 content and
+missing projection of the approved #97 `/media/144` preview. All four remain
+`handed-off` rather than closed until `e555805` and `ddb241d` are republished
+and rechecked.
 
-Exact next action: push the non-empty commits to `main`, manually republish,
-then run the published browser gate in issue order before closing any issue.
+Exact next action: publish the non-empty follow-up commits, then run the
+published browser gate in issue order before closing any issue.
 
 ## Current open GitHub backlog — 2026-09-11
 

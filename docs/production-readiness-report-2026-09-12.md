@@ -1,16 +1,16 @@
 # Production readiness — 2026-09-12
 
-## Result: NO-GO / handoff required
+## Result: NO-GO / republish required
 
-Local readiness is green, but the production gate is not complete. The
-current branch is ahead of `origin/main`; the non-empty implementation commits
-have not been pushed or republished, so no published browser evidence exists
-for the new revision.
+Local readiness is green, and published f0a4eb8 has partial production
+evidence. The production gate is not complete because the follow-up fixes
+`e555805` and `ddb241d` are local and have not been republished.
 
-Rechecked on 2026-09-12: `origin/main` remains `dde0def` while the local
-branch is ahead by ten commits. The published smoke probes pass, but the
-published `OrbitControls.js` response still lacks
-`Access-Control-Allow-Origin`, confirming that the #94 fix is not deployed.
+Rechecked on 2026-09-12: `origin/main` and local `HEAD` were aligned at
+`f0a4eb8` for the republished check. Published smoke probes pass; the module
+graph and immersive wall pass. The normal collection route still reports a
+CSP EvalError for selected P5/C2 content, and the exhibit preview projection
+fix is not deployed.
 
 ## Passed local gates
 
@@ -21,17 +21,15 @@ published `OrbitControls.js` response still lacks
 
 ## Outstanding production gates
 
-1. Push the local commits to `main` and manually republish. The latest
-   immersive-wall implementation is `57d46e1`, with failure isolation and
-   retry hardening in `9a6b583`.
+1. Publish the non-empty commits `e555805` and `ddb241d`.
 2. Verify `/immersive/pieces/50?embed=1` loads the complete local Three.js
    module graph from the opaque sandbox.
 3. Verify `/collections/painful-growth-mistral-vibe` and its embed route at
    desktop and mobile fixed viewports; confirm the Three.js wall contains all
    four ordered items and the selected runtime preserves intended renderer
    identity.
-4. Verify `/immersive/exhibits/the-emerging`; confirm #97's approved
-   structured media source or the truthful no-source fallback.
+4. Verify `/immersive/exhibits/the-emerging`; confirm `/media/144` is shown
+   as the wall preview rather than `Preview unavailable.`
 
 The rostered production-readiness executor was unavailable in this
 environment. This report therefore records the local checks and the exact
