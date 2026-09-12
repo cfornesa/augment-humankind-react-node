@@ -24,11 +24,35 @@ rostered gate.
 
 ### Go/no-go
 
-Local build and test gate: **GO**. Published revision, browser acceptance, and
-production readiness: **NO-GO**. Next handoff is to publish the current
-revision, execute the exact issue-specific desktop/mobile checks, resolve any
-findings, then rerun the rostered readiness gate. No push or republish was
-performed because neither was requested.
+Local build and test gate: **GO**. Published revision smoke: **PASS**.
+Browser acceptance and production readiness: **NO-GO** because #94 and #97
+still fail published criteria, fixed mobile evidence is incomplete, and the
+rostered readiness executor is unavailable.
+
+## Published verification update — 2026-09-12
+
+The owner confirmed republish. Credential-free smoke passed against
+`https://augmenthumankind.com`: `/`, `/health`, `/health/database`,
+`/api/site`, `/api/navigation`, and `/api/pages` all returned bounded
+successful responses.
+
+Read-only Chrome inspection established:
+
+- #93 aggregate immersive embed renders P5/C2, advances from 1/4 to 2/4, and
+  remains shell-free without the prior CSP error; the Three.js item retains a
+  truthful fallback.
+- #94 individual Three.js embed still fails with a dynamic-import error for
+  `/piece-runtime/OrbitControls.js`.
+- #95/#96/#98 exhibit detail shows the viewport-filling stage, Fullscreen
+  control, light heading tokens, and aligned full-width comment controls.
+- #97 immersive exhibit still shows `Preview unavailable.`; the published API
+  has no usable poster/media field for the fallback.
+- #101 home/non-home and #104 embed/non-embed shell boundaries are visible as
+  intended.
+
+This improves the evidence state but does not change the go/no-go result:
+mobile fixed-viewport evidence remains incomplete, #94 and #97 fail their
+published criteria, and dependent #102/#105 work cannot pass.
 
 ## Current assessment — 2026-09-09
 

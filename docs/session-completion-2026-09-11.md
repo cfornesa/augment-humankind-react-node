@@ -30,3 +30,12 @@ run the named-route desktop/mobile browser QA, and resolve or close issues only
 after their criteria are evidenced. #100 additionally needs an approved safe
 delivery-readiness signal or an explicitly approved API-contract change. No
 credentials, production database, or published deployment were accessed.
+
+## Post-publishing update — 2026-09-12
+
+Republish smoke passed all six required probes. Published browser inspection
+confirmed the aggregate CSP fix and shell/layout fixes, but found #94's
+Three.js dynamic-import failure and #97's missing immersive exhibit preview.
+Those issues remain open, along with dependent gallery work and incomplete
+fixed mobile evidence. Production readiness remains NO-GO despite green local
+verification.
