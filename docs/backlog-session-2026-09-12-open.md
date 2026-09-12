@@ -11,7 +11,7 @@ run because no independent Mistral-family service is exposed in this session.
 |---:|---:|---|---|---|
 | 1 | #93 | Published aggregate immersive runtime bootstrap | none | CLOSED |
 | 2 | #95 | Exhibit viewport-filling stage | none | CLOSED |
-| 3 | #96 | Exhibit heading contrast | none | GROOMED |
+| 3 | #96 | Exhibit heading contrast | none | CLOSED |
 | 4 | #98 | Public comment form width | none | GROOMED |
 | 5 | #99 | Public typography/contrast | #96 | GROOMED |
 | 6 | #100 | Contact delivery-readiness gate | existing readiness signal | GROOMED |
@@ -58,6 +58,47 @@ run because no independent Mistral-family service is exposed in this session.
 - GitHub QA comment: `5648495479`.
 - Commit: `7654cc6` (aggregate-route CSP regression coverage; shared runtime
   implementation `ddb241d`).
+- Terminal status: `CLOSED`, verified through GitHub after QA PASS.
+
+## Issue #96 — transaction record
+
+### PM / GROOMED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Codex stage 1.
+- Contract validated for both semantic headings, responsive/theme behavior,
+  WCAG AA contrast, and preservation of authored copy and route structure.
+
+### Engineering / ENGINEERING
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Opencode Go stage 2a.
+- Existing shared style fix `1cde214` provides an explicit public foreground
+  token plus the celestial-theme override; the focused regression test covers
+  both selectors and the override.
+- Focused check: `npm run test --workspace @augment-humankind/web --
+  --test-name-pattern='exhibit headings use explicit theme foreground tokens'`
+  — 95 passed.
+
+### Second opinion
+
+- `not run` — no independent Mistral-family service exposed.
+
+### QA / QA
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Claude Sonnet 5 Medium.
+- Published route rendered both headings in `#f0e5c4` against the celestial
+  black background, a calculated 16.71:1 contrast ratio.
+- Accessibility tree exposed “The Emerging” as heading level 2 and “Comments”
+  as heading level 3; no console warnings or errors were observed.
+- Full `npm run check` passed: typecheck, API tests, web tests, build, safety,
+  and discovery verification.
+
+### Reconciliation
+
+- GitHub QA comment: `5648525704`.
+- Implementation source commit: `1cde214`.
 - Terminal status: `CLOSED`, verified through GitHub after QA PASS.
 
 ## Issue #95 — transaction record
