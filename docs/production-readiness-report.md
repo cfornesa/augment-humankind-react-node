@@ -1,5 +1,30 @@
 # Production-readiness report — 2026-09-01
 
+## Final assessment — 2026-09-12 republished checkpoint
+
+**Result: READY / GO for the processed backlog.** The final republished
+checkpoint is `75ef003` and contains the #100 public-form removal plus the
+#106 theme-toggle fix in its published lineage
+`9372cc9 → 9ff0013 → 8f6abe0 → 75ef003`. No application-code changes were introduced by the
+two later publication checkpoints beyond the published asset.
+
+| Dimension | Evidence | Result |
+|---|---|---|
+| Local repository | `npm run check`: 251 API tests passed, 94 web tests passed, 8 expected skips, build, safety, and discovery verification | PASS |
+| Release verification | `npm run release:verify`: all seven checks passed | PASS |
+| CI | GitHub Actions run `34721629132` for `75ef003` completed successfully | PASS |
+| Published runtime | `npm run smoke:published` against `https://augmenthumankind.com`: all six probes returned 200 | PASS |
+| #100 intended behavior | Published `/contact` is generic not-found; no public contact links, forms, or newsletter surfaces on checked routes; compatibility form API data remains non-rendering | PASS |
+| #106 intended behavior | Published 390x844 and 1440x900 pointer/keyboard theme toggle, persistence, hit testing, and no-overflow matrix passed; clean IAB console had no warnings/errors | PASS |
+| Backlog reconciliation | Issues #93, #95, #96, #98, #99, #100, #101, #102, #103, #104, #105, and #106 are closed; open issue count is zero | PASS |
+
+Stage provenance is recorded accurately: PM, engineering, QA, readiness, and
+completion were performed by the current Codex GPT-5 session as explicit
+owner-authorized substitutions where the rostered services were unavailable;
+no independent second opinion was run and no unavailable model is credited
+with work it did not perform. The owner-authorized GPT-5.6 Luna/Sonnet policy
+was available, but the actual executor remains Codex GPT-5.
+
 ## Current assessment — 2026-09-12 open-issue batch
 
 Owner authorization recorded 2026-09-12: GPT-5.6 Luna at Medium and Claude

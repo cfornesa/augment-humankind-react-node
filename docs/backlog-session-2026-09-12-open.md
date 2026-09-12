@@ -18,7 +18,7 @@ run because no independent Mistral-family service is exposed in this session.
 | 7 | #101 | Home-only public hero | none | CLOSED |
 | 8 | #103 | Responsive portfolio cards | none | CLOSED |
 | 9 | #104 | Non-embed immersive shell | #105 boundary | CLOSED |
-| 10 | #106 | Functional public day/night theme toggle | closed #66/#99; discovered during #100 published QA | ENGINEERING / WAITING-FOR-REPUBLISH |
+| 10 | #106 | Functional public day/night theme toggle | closed #66/#99; discovered during #100 published QA | CLOSED |
 
 ## Issue #93 — transaction record
 
@@ -499,7 +499,7 @@ and the mandatory Stage 5 executor is unavailable.
   regression assertion.
 - Focused web tests and full `npm run check` pass: 251 API tests, 94 web
   tests, 8 expected skips, build, safety, and discovery verification.
-- Implementation commit: pending commit in this transaction.
+- Implementation commit: `9372cc9` (`fix: keep theme toggle above mobile shell`).
 
 ### Second opinion
 
@@ -511,3 +511,19 @@ and the mandatory Stage 5 executor is unavailable.
   implementation commit. Published QA must verify pointer and keyboard
   activation, light/dark transition, local persistence, 390x844 and desktop
   hit testing, no overflow, and no console errors.
+
+### Published QA / reconciliation — CLOSED
+
+- Owner confirmed republish. Remote `main` is now `75ef003`, with the
+  application fix present in the published lineage `9372cc9 → 9ff0013 →
+  8f6abe0 → 75ef003`.
+- `npm run check`, `npm run release:verify`, credential-free published smoke,
+  and CI run `34721629132` passed.
+- Published browser QA passed at 390x844 and 1440x900: pointer and keyboard
+  activation changed the sitewide mode, the accessible label updated, reload
+  persisted the selected mode, the fixed control was the hit target, and there
+  was no overflow. Clean in-app-browser console capture had no warnings or
+  errors.
+- QA comment: https://github.com/cfornesa/augment-humankind-react-node/issues/106#issuecomment-5648990999
+- Reconciliation: issue #106 was closed after `## QA: PASS` and verified
+  `CLOSED` through GitHub.

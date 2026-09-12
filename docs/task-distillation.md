@@ -2,9 +2,10 @@
 
 ## Current open backlog reconciliation — 2026-09-12
 
-Remote `main` is synchronized locally at `aa10f54`. #100 has passed published
-QA and is closed; #106 is the active mechanical frontend transaction and is
-waiting for republish after its focused implementation.
+Remote `main` is synchronized locally at `75ef003`. #100 and corrective
+follow-up #106 have both passed published QA and are closed. The republished
+lineage is `9372cc9 → 9ff0013 → 8f6abe0 → 75ef003`; the final checkpoint
+commits contain no application-code changes beyond the published asset.
 
 | Order | Issue | Entry point / scope | Dependency | Routing | Status |
 |---:|---:|---|---|---|---|
@@ -17,9 +18,9 @@ waiting for republish after its focused implementation.
 | 7 | [#101](https://github.com/cfornesa/augment-humankind-react-node/issues/101) | Home-only public hero header | none | 2a mechanical shell | CLOSED |
 | 8 | [#103](https://github.com/cfornesa/augment-humankind-react-node/issues/103) | `/portfolio` responsive card composition | none | 2a mechanical frontend | CLOSED |
 | 9 | [#104](https://github.com/cfornesa/augment-humankind-react-node/issues/104) | Non-embed immersive collection public shell | #105 consumes boundary | 2a mechanical shell | CLOSED |
-| 10 | [#106](https://github.com/cfornesa/augment-humankind-react-node/issues/106) | Functional lower-right day/night theme toggle | closed #66/#99; discovered during #100 published QA | 2a mechanical frontend | ENGINEERING / WAITING-FOR-REPUBLISH |
+| 10 | [#106](https://github.com/cfornesa/augment-humankind-react-node/issues/106) | Functional lower-right day/night theme toggle | closed #66/#99; discovered during #100 published QA | 2a mechanical frontend | CLOSED |
 
-All nine issue bodies contain one entry point, finite criteria, exact local
+All ten issue bodies contain one entry point, finite criteria, exact local
 commands, named browser evidence, explicit out-of-scope work, and routing
 hints. No duplicate or already-covered issue was found. The batch is ordered
 by dependencies and then backlog order. No new issue was created during this

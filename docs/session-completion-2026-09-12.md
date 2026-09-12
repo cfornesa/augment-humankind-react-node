@@ -1,5 +1,41 @@
 # Session completion — 2026-09-12
 
+## Final reconciliation — republished checkpoint `75ef003`
+
+**Status: complete.** The sequential backlog run and corrective follow-up are
+fully reconciled. The published lineage is `9372cc9 → 9ff0013 → 8f6abe0 →
+75ef003`; the final two checkpoint commits added only the published asset.
+
+### Batch rollup
+
+| Category | Count | Issues |
+|---|---:|---|
+| Closed | 12 | #93, #95, #96, #98, #99, #100, #101, #102, #103, #104, #105, #106 |
+| Open | 0 | — |
+| Missing terminal status | 0 | — |
+
+### Evidence and handoff
+
+- `npm run check` passed at the final checkout: 251 API tests, 94 web tests,
+  8 expected skips, build, safety, and discovery verification.
+- `npm run release:verify` passed; published smoke passed all six required
+  probes; CI run `34721629132` passed.
+- #100 published QA confirmed the contact route, contact links/buttons, and
+  newsletter forms are absent from the public surface. Compatibility API data
+  remains display-safe and is not rendered publicly.
+- #106 published QA confirmed the lower-right day/night control works with
+  pointer and keyboard input, changes the sitewide mode, persists after
+  reload, and remains usable at mobile and desktop sizes.
+- QA comments and reconciliation are recorded on [#100](https://github.com/cfornesa/augment-humankind-react-node/issues/100) and [#106](https://github.com/cfornesa/augment-humankind-react-node/issues/106).
+
+### Routing audit
+
+PM, engineering, QA, production-readiness, and session-completion passes were
+performed by the current Codex GPT-5 session as explicitly recorded
+substitutions. Second-opinion review was not run because no independent
+Mistral-family service was exposed. No issue was skipped, duplicated, or left
+open, and no unavailable model is credited with execution.
+
 ## Current open-issue batch reconciliation
 
 **Status: complete with blocked terminal work.** The sequential backlog run

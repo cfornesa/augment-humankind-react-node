@@ -2,19 +2,18 @@
 
 ## Active open-issue backlog session — 2026-09-12
 
-Remote `main` and the local checkout are synchronized at `135659d`. The
+Remote `main` and the local checkout are synchronized at `75ef003`. The
 current open GitHub issues were processed sequentially in this order:
 
-`93 → 95 → 96 → 98 → 99 → 100 → 101 → 103 → 104`
+`93 → 95 → 96 → 98 → 99 → 100 → 101 → 103 → 104 → 106`
 
 The criterion-ready manifest, duplicate report, dependency rationale, and
 provenance baseline are recorded in `docs/task-distillation.md`. Each issue
 received PM grooming, an issue-scoped engineering result, focused/full checks,
 QA, GitHub reconciliation, and one terminal status before the next issue began.
-Current states: #93, #95, #96, #98, #99, #101, #103, and #104 are `CLOSED`;
-#100 is `ENGINEERING / WAITING-FOR-REPUBLISH` and remains open pending
-published QA of the approved delivery-readiness signal and newsletter
-suppression. #102 and #105 remain closed from the preceding checkpoint.
+Current states: #93, #95, #96, #98, #99, #100, #101, #103, #104, and #106
+are `CLOSED`; #102 and #105 remain closed from the preceding checkpoint.
+There are no open GitHub issues.
 
 The owner has approved GPT-5.6 Luna at Medium and Claude Sonnet 5 at their
 documented effort as project execution choices for every stage. Actual model
@@ -24,14 +23,13 @@ any Luna Stage 5 run as an owner-authorized exception.
 ## Proposed corrective follow-up — 2026-09-12
 
 - [#106](https://github.com/cfornesa/augment-humankind-react-node/issues/106)
-  `[FP-39] Restore functional public day/night theme toggle` —
-  `ENGINEERING / WAITING-FOR-REPUBLISH`.
+  `[FP-39] Restore functional public day/night theme toggle` — `CLOSED`.
   Published QA found the enabled lower-right `#theme-toggle` hit point is
   covered by the footer because the control is inside a lower stacking context.
-  Scope is limited to pointer/keyboard activation, sitewide light/dark
+  Scope was limited to pointer/keyboard activation, sitewide light/dark
   application, local persistence, and responsive/browser evidence. It is
-  linked to closed #66/#99 and is explicitly out of scope for #100. Next
-  action: PM groom, then stage-2a implementation and independent QA.
+  linked to closed #66/#99 and was explicitly out of scope for #100. Published
+  QA passed and the issue was reconciled closed after republish.
 
 ## Active four-issue transaction — 2026-09-12
 
