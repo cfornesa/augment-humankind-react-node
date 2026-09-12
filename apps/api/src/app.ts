@@ -138,6 +138,10 @@ export function createApp(
   // and relax CORP only for the static runtime assets that it must load.
   app.use('/piece-runtime', (_request, response, next) => {
     response.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    // ES modules requested from an opaque sandbox origin require an explicit
+    // CORS response even though the runtime assets are public and same-site.
+    // Do not enable credentials on this static asset boundary.
+    response.setHeader('Access-Control-Allow-Origin', '*');
     next();
   });
   const allowedOrigins = new Set(config.corsAllowedOrigins || []);

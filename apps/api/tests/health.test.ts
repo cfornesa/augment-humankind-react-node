@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -26,6 +26,22 @@ describe('GET /health', () => {
     expect(allowed.headers['access-control-allow-credentials']).toBe('true');
     expect(rejected.status).toBe(404);
     expect(rejected.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('serves piece-runtime modules to opaque sandbox frames without credentials', async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'augment-runtime-'));
+    mkdirSync(join(directory, 'piece-runtime'));
+    writeFileSync(join(directory, 'piece-runtime', 'three.module.js'), 'export const marker = true;');
+    try {
+      const app = createApp({ ...readConfig(), webDistDir: relative(process.cwd(), directory) });
+      const response = await request(app).get('/piece-runtime/three.module.js').set('origin', 'null');
+      expect(response.status).toBe(200);
+      expect(response.headers['access-control-allow-origin']).toBe('*');
+      expect(response.headers['access-control-allow-credentials']).toBeUndefined();
+      expect(response.headers['cross-origin-resource-policy']).toBe('cross-origin');
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   it('serves the built React shell and preserves JSON API 404s in single-process mode', async () => {
