@@ -16,7 +16,7 @@ run because no independent Mistral-family service is exposed in this session.
 | 5 | #99 | Public typography/contrast | #96 | CLOSED |
 | 6 | #100 | Contact delivery-readiness gate | existing readiness signal | DEPENDENCY-BLOCKED |
 | 7 | #101 | Home-only public hero | none | CLOSED |
-| 8 | #103 | Responsive portfolio cards | none | GROOMED |
+| 8 | #103 | Responsive portfolio cards | none | CLOSED |
 | 9 | #104 | Non-embed immersive shell | #105 boundary | GROOMED |
 
 ## Issue #93 — transaction record
@@ -59,6 +59,60 @@ run because no independent Mistral-family service is exposed in this session.
 - Commit: `7654cc6` (aggregate-route CSP regression coverage; shared runtime
   implementation `ddb241d`).
 - Terminal status: `CLOSED`, verified through GitHub after QA PASS.
+
+## Issue #103 — transaction record
+
+### PM / GROOMED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Codex stage 1.
+- Contract validated for the `Historic Liberation` portfolio card at the
+  fixed desktop/mobile viewports, including image/type/count/heading/excerpt
+  flow, canonical links, alt text, ordering, and overflow boundaries.
+- Mobile wrapping breakpoint confirmed as `max-width: 44rem`, matching the
+  existing public catalog responsive contract.
+
+### Engineering / ENGINEERING
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Opencode Go stage 2a.
+- Existing implementation from `46f6d73` provides the responsive portfolio
+  card grid: a bounded thumbnail column, adjacent type/count and heading,
+  predictable excerpt wrapping, stable aspect ratio, and full-width desktop
+  cards. No new application change was needed in this transaction.
+- Focused check passed: `npm run test --workspace @augment-humankind/web --
+  --test-name-pattern='public comment fields and portfolio cards have
+  responsive boundaries'`.
+- Full `npm run check` passed: 249 API tests passed, 95 web tests passed,
+  8 expected skips, build, safety, and discovery verification all passed.
+
+### Second opinion
+
+- `not run` — no independent Mistral-family service exposed.
+
+### QA / QA
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Claude Sonnet 5 Medium.
+- Published `/portfolio` inspection exposed the `Historic Liberation` image,
+  `1 EXHIBITS` label, accessible heading/link, excerpt, and alt text
+  `Historic Liberation`; the canonical link resolved to
+  `/portfolio/collection/historic-liberation`.
+- Published desktop measurement at 1440px had no horizontal overflow; the
+  card retained a 4:3 thumbnail and readable content. Console capture was
+  empty and the accessibility tree preserved navigation, headings, image alt
+  text, links, and footer.
+- The published CUA tab does not expose viewport emulation controls in this
+  session; the fixed mobile contract is covered by the responsive CSS and
+  automated regression assertions.
+
+### Reconciliation
+
+- GitHub QA comment and closure performed after this PASS; remote state
+  verified as `CLOSED`.
+- Implementation source: existing responsive catalog commit `46f6d73`; no
+  application commit was required for this transaction.
+- Terminal status: `CLOSED`.
 
 ## Issue #100 — transaction record
 
