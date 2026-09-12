@@ -222,3 +222,20 @@ all nine issue transactions have terminal statuses.
 - Status: `WAITING_FOR_MANUAL_REPUBLISH`; browser QA and GitHub closure are
   intentionally paused until the person confirms this revision is synced and
   republished.
+
+### Published QA pass — first republished revision
+
+- The published `2b568cd` checkpoint corrected the original hard-coded dark
+  celestial surface conflict: representative routes used readable light-mode
+  foreground/panel colors, Pinyon Script headings, Lora body text, and no
+  horizontal overflow at 1440x900 or 390x844. Dark-mode toggle verification
+  also rendered readable foreground/panel colors with no console warnings or
+  errors.
+- QA found one remaining in-scope contrast defect before closure: `.section-links`
+  inherited the light theme's low-contrast `--color-muted` as text, rendering
+  “Back to exhibits” as `#e8e2d4` on the light background.
+- Engineering corrected text surfaces to use `--color-muted-foreground` in
+  commit `387c73b`; focused tests and full `npm run check` pass locally.
+- Status returned to `WAITING_FOR_MANUAL_REPUBLISH`; the next action is to
+  sync and republish `387c73b`, then rerun the exact representative-route and
+  theme-toggle browser matrix before posting QA PASS.
