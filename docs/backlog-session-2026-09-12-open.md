@@ -17,7 +17,7 @@ run because no independent Mistral-family service is exposed in this session.
 | 6 | #100 | Contact delivery-readiness gate | existing readiness signal | DEPENDENCY-BLOCKED |
 | 7 | #101 | Home-only public hero | none | CLOSED |
 | 8 | #103 | Responsive portfolio cards | none | CLOSED |
-| 9 | #104 | Non-embed immersive shell | #105 boundary | GROOMED |
+| 9 | #104 | Non-embed immersive shell | #105 boundary | CLOSED |
 
 ## Issue #93 — transaction record
 
@@ -59,6 +59,59 @@ run because no independent Mistral-family service is exposed in this session.
 - Commit: `7654cc6` (aggregate-route CSP regression coverage; shared runtime
   implementation `ddb241d`).
 - Terminal status: `CLOSED`, verified through GitHub after QA PASS.
+
+## Issue #104 — transaction record
+
+### PM / GROOMED
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Codex stage 1.
+- Dependency boundary #105 is closed. The contract was validated for the
+  non-embed immersive collection route, the public shell artifacts, the
+  narrow-screen/overflow boundary, and preservation of the explicit embed
+  variant.
+
+### Engineering / ENGINEERING
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Opencode Go stage 2a.
+- Existing route-aware shell implementation preserves the public header,
+  brand, Blog navigation, footer, and accessible runtime heading for the
+  non-embed route while keeping `?embed=1` isolated. No new application
+  change was needed in this transaction.
+- Focused check passed: `npm run test --workspace @augment-humankind/web --
+  --test-name-pattern='non-embed immersive collections retain the public
+  shell while embed stays isolated'`.
+- Full `npm run check` passed: 249 API tests, 95 web tests, 8 expected skips,
+  build, safety, and discovery verification all passed.
+
+### Second opinion
+
+- `not run` — no independent Mistral-family service exposed.
+
+### QA / QA
+
+- Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
+  rostered Claude Sonnet 5 Medium.
+- Published non-embed route `/immersive/collections/painful-growth-mistral-vibe`
+  exposed the Augment Humankind brand, primary navigation, Blog link, skip
+  link, runtime heading, gallery controls, selected artwork, and footer. The
+  route retained the accessible four-item gallery and had no horizontal
+  overflow.
+- Published `?embed=1` remained shell-free: no header, brand, primary nav, or
+  footer; the same gallery and runtime heading remained available. Both
+  routes had empty console captures and accessible AX trees.
+- The published CUA tab does not expose viewport emulation controls in this
+  session; responsive narrow-screen behavior is covered by the focused CSS
+  boundary tests and full automated suite.
+
+### Reconciliation
+
+- GitHub QA comment and closure performed after this PASS; remote state
+  verified as `CLOSED`.
+- Implementation source: existing route-aware shell behavior; no application
+  commit was required for this transaction.
+- Terminal status: `CLOSED`.
 
 ## Issue #103 — transaction record
 
