@@ -174,25 +174,24 @@ run because no independent Mistral-family service is exposed in this session.
 
 - Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
   rostered Codex stage 1.
-- Contract validated for `/contact`, unavailable newsletter suppression,
-  server-owned readiness, truthful recipient handling, deterministic local
-  configuration, and no real message or subscription transmission.
+- Contract expanded by owner direction to remove `/contact` from the public
+  surface entirely, filter all contact links/CTA targets, remove public
+  newsletter/form rendering, and preserve the server-owned delivery boundary
+  without real message or subscription transmission.
 
 ### Engineering / ENGINEERING
 
 - Owner: `Codex / current GPT-5 / medium reasoning / substituted: yes` for
   rostered Ollama Cloud `qwen3-coder:cloud` stage 2b.
-- The owner approved the additive public `form.deliveryAvailable` signal and
-  expanded scope to suppress newsletter forms as well as unavailable contact
-  forms. The API computes the boolean from the existing server-owned contact
-  sender and recipient boundary without returning the recipient address;
-  newsletter forms always return `false`.
-- The web form section renders no fields or submit control when the signal is
-  false, replacing the surface with an accessible unavailable message.
-- Focused API/web tests and typecheck passed. Full `npm run check` passed:
-  251 API tests, 96 web tests, 8 expected skips, build, safety, and discovery
+- The public React renderer now omits all managed form sections, treats
+  `/contact` as a public 404, filters contact targets from navigation and the
+  home CTA, and removes `/contact` anchors from authored public rich HTML.
+  The API readiness signal remains additive compatibility data but no public
+  form controls are rendered.
+- Focused web tests, typecheck, build, and full `npm run check` passed:
+  251 API tests, 93 web tests, 8 expected skips, build, safety, and discovery
   verification.
-- Implementation commit: `aab1f97`.
+- Implementation commit: `620e8c1`.
 
 ### Second opinion
 
@@ -200,11 +199,13 @@ run because no independent Mistral-family service is exposed in this session.
 
 ### Manual republish handoff / WAITING-FOR-REPUBLISH
 
-- QA is intentionally paused until the owner manually republishes commit
-  `aab1f97`. Published QA must cover unavailable `/contact` and suppressed
-  newsletter form states at 1440x900 and 390x844 without sending a real
-  message or subscription.
-- Owner authorization has cleared the prior public-API approval blocker.
+- QA is intentionally paused until the owner manually syncs and republishes
+  commit `620e8c1`. Published QA must cover the 404 `/contact` surface,
+  absence of contact links/buttons and all public `<form>` controls, and the
+  filtered authored-link behavior at desktop and mobile widths without
+  sending a real message or subscription.
+- The separate published theme-toggle hit-testing defect is linked to #106 and
+  is not absorbed into this issue.
 
 ### Reconciliation
 

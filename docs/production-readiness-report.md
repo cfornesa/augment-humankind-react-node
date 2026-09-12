@@ -7,28 +7,29 @@ Sonnet 5 at documented effort are approved project execution choices for all
 stages. Any use of Luna for the readiness gate must remain visibly labeled as
 an owner-authorized exception to the repository's default Stage 5 provenance.
 
-**Result: BLOCKED / WAITING FOR REPUBLISH.** #100 is implemented locally but
-remains open until the owner republishes commit `aab1f97` and published QA
-verifies the unavailable contact and suppressed newsletter states. The owner
-approved the additive public readiness signal, so the prior API-contract
-blocker is cleared. Full production-readiness and session-completion must be
-rerun after that published verification.
+**Result: BLOCKED / WAITING FOR REPUBLISH.** #100's complete public form-removal
+scope is implemented in `620e8c1` but remains open until the owner republishes
+that revision and published QA verifies the removed contact route, filtered
+links/CTA, authored-link sanitization, and absent newsletter/form controls.
+The published theme-toggle hit-testing defect is tracked separately in #106
+and must not be absorbed into #100. Full production-readiness and
+session-completion must be rerun after published verification.
 
 ### Evidence
 
 | Dimension | Evidence | Result |
 |---|---|---|
-| Local repository | `npm run check` after #100 implementation: typecheck, launcher/API/web tests, build, safety, discovery | PASS |
+| Local repository | `npm run check` after #100 implementation `620e8c1`: typecheck, launcher/API/web tests, build, safety, discovery | PASS |
 | Release verification | `npm run release:verify`: all seven local checks passed | PASS |
 | Published credential-free smoke | `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published`: six probes returned 200 | PASS |
 | Published browser QA | #101 home/non-home, #103 portfolio card, #104 non-embed/embed route checks; AX trees and console captures recorded | PASS for observed desktop/live routes; mobile live viewport capture unavailable in this CUA tab |
-| CI | GitHub Actions run `34719093939` for `135659d` completed successfully; new implementation commit awaits CI | PENDING |
-| Backlog | #93, #95, #96, #98, #99, #101, #103, #104, #102, and #105 closed; #100 implemented and open pending republish | WAITING FOR REPUBLISH |
+| CI | Prior run passed; implementation commit `620e8c1` awaits its CI run | PENDING |
+| Backlog | #93, #95, #96, #98, #99, #101, #103, #104, #102, and #105 closed; #100 implemented and open pending republish; #106 proposed | WAITING FOR REPUBLISH |
 | Stage 5 ownership | Owner-authorized GPT-5.6 Luna Medium or Sonnet 5 permitted; actual gate not yet run | PENDING |
 
 ### Findings and exact next actions
 
-1. **#100 — publication/verification boundary:** republish `aab1f97`, then
+1. **#100 — publication/verification boundary:** sync and republish `620e8c1`, then
    rerun focused/full QA, published browser checks, and GitHub reconciliation.
 2. **Stage 5 — pending batch gate:** run production-readiness using the
    owner-approved GPT-5.6 Luna Medium or Sonnet 5 choice, with provenance
