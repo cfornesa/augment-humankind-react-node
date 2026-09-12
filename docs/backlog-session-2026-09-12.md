@@ -15,8 +15,8 @@ GPT-5 family, medium effort. Second opinion was not independently available.
 |---|---|---|---|---|---|
 | #94 | PASS — opaque-origin module graph contract | PASS — `c53e6a7` | PASS local | GitHub QA comment `5645083171`; remote publish pending | handed-off |
 | #97 | PASS — PHP `previewImage` precedence contract | PASS — `c325c62` | PASS local | GitHub QA comment `5645083494`; approved source + publish pending | handed-off |
-| #102 | PASS — all ordered collection items/stage contract | PASS — `3d708d3` + `57d46e1` | PASS local | GitHub QA comments `5645083870`, `5645112711`; remote publish pending | handed-off |
-| #105 | PASS — PHP-style immersive wall contract | PASS — `c53e6a7` + `3d708d3` + `57d46e1` | PASS local | GitHub QA comments `5645084288`, `5645113120`; remote publish pending | handed-off |
+| #102 | PASS — all ordered collection items/stage contract | PASS — `3d708d3` + `57d46e1` + `9a6b583` | PASS local | GitHub QA comments `5645083870`, `5645112711`, `5645124758`; remote publish pending | handed-off |
+| #105 | PASS — PHP-style immersive wall contract | PASS — `c53e6a7` + `3d708d3` + `57d46e1` + `9a6b583` | PASS local | GitHub QA comments `5645084288`, `5645113120`, `5645125055`; remote publish pending | handed-off |
 
 ## Verification evidence
 
@@ -28,6 +28,8 @@ GPT-5 family, medium effort. Second opinion was not independently available.
   wall composition, bounded live budget, keyboard navigation, and fallbacks.
 - Full `npm run check`: passed.
 - Full `npm run release:verify`: passed; local MVP checks all passed.
+- Final failure-isolation update: `npm run check` and `npm run release:verify`
+  both passed after `9a6b583`.
 
 ## Handoff boundary
 

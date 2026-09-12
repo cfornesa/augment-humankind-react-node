@@ -17,7 +17,8 @@ for the new revision.
 ## Outstanding production gates
 
 1. Push the local commits to `main` and manually republish. The latest
-   immersive-wall implementation is `57d46e1`.
+   immersive-wall implementation is `57d46e1`, with failure isolation and
+   retry hardening in `9a6b583`.
 2. Verify `/immersive/pieces/50?embed=1` loads the complete local Three.js
    module graph from the opaque sandbox.
 3. Verify `/collections/painful-growth-mistral-vibe` and its embed route at
