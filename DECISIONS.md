@@ -124,6 +124,22 @@
 - The existing complete ZIP download remains available. No production
   database write, deployment, or external provider call was introduced.
 
+## 2026-09-22 — PHP-compatible piece camera runtime uses same-origin sandboxing
+
+- For GitHub #107, the owner approved the PHP-compatible `sandbox="allow-scripts
+  allow-same-origin"` boundary for the regular piece runtime because functional
+  artwork rendering and camera parity take priority over preserving the former
+  opaque-origin constraint.
+- This is a scoped reversal for the PHP piece runtime, not a general relaxation:
+  custom theme code and other untrusted runtime projections remain opaque and
+  retain their existing restrictive boundary.
+- Safeguards remain mandatory: restrictive CSP and no forms/popups/top
+  navigation/nested frames; explicit `Permissions-Policy` camera/microphone
+  grants only where needed; no secrets or parent session APIs in the frame;
+  bounded server-validated artwork input; source-checked message handling;
+  explicit user gesture for capture; and deterministic track cleanup on stop,
+  denial, unmount, and repeated enable/disable.
+
 ## 2026-08-29 — Protected artwork version history added to local MVP
 
 - The admin artwork editor now reads bounded version metadata, including draft

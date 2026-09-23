@@ -59,6 +59,10 @@ This is the authoritative durable-memory index for the React/Node rewrite.
   inside a sandboxed `srcDoc` iframe targeting `localhost`, producing a
   render-failure false negative unrelated to the app; cross-check a
   contradicting render FAIL with a second browser engine before filing it.
+- [Piece runtime origin boundary](piece-runtime-origin-boundary.md) — the
+  regular stored-piece runtime has a scoped owner-approved same-origin sandbox
+  exception for PHP camera/gesture parity; theme and other untrusted runtimes
+  remain opaque.
 
 Current decision: Replit with PostgreSQL is the approved primary architecture.
 Account-specific Replit deployment evidence is a later release-verification

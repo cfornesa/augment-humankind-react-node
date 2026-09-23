@@ -180,8 +180,11 @@ relationship. It returns bounded source fields and media metadata only; binary
 media remains available through the existing same-origin media routes.
 
 The React client renders this source in a sandboxed `iframe` using `srcDoc`.
-The frame has `allow-scripts` and `allow-same-origin` only, no network-capable
-permissions, and source/media references are constrained to same-origin paths.
+For the PHP-compatible regular piece runtime, the frame has
+`allow-scripts allow-same-origin` and no network-capable permissions; source
+and media references are constrained to same-origin paths. This is a scoped
+compatibility exception for piece camera/gesture parity. Custom theme runtime
+continues to use the opaque `allow-scripts` boundary.
 Missing pieces, missing current versions, invalid identifiers, and unavailable
 database configuration return the established bounded 400/404/503 responses.
 

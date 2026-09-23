@@ -72,16 +72,32 @@ providers and executable parent-shell customization remain unsupported. Any
 future capability expansion requires a new security review and regression
 evidence.
 
+## Approved PHP-compatible piece-runtime exception
+
+GitHub #107 explicitly approves `allow-scripts allow-same-origin` for the
+regular piece artwork frame so the React runtime can preserve the PHP camera
+and gesture behavior with minimal translation. This exception applies only to
+the stored piece runtime; it does not relax the custom theme runtime or other
+untrusted projections above.
+
+The exception does not grant a frame forms, popups, top navigation, nested
+frames, arbitrary network access, or application secrets. The frame continues
+to receive a restrictive CSP, camera/microphone permissions are opt-in and
+scoped to the piece capability contract, and capture must release all tracks
+on stop, denial, unmount, and repeated toggles. Parent message handlers check
+the source window and expected message shape. Server-side ownership and input
+validation remain authoritative; same-origin access is a compatibility
+mechanism, not an authorization boundary.
+
 The separate artwork-runtime iframe also permits `script-src 'unsafe-eval'`.
 Its `connect-src` policy permits only `data:` and `blob:` because the runtime
 parses CMS artwork assets that the parent has already inlined into the
 document; it still cannot make network requests.
 This is required by the generated-art contract: the runtime evaluates stored
 piece programs and A-Frame uses `new Function` during startup. The allowance
-is confined to the opaque `sandbox="allow-scripts"` document; that document
-still has no `allow-same-origin`, network, parent DOM, form, nested-frame, or
-external-provider capability. The custom theme runtime does not receive this
-allowance.
+is confined to the stored-piece document; the PHP-compatible piece exception
+adds `allow-same-origin` only so its legacy-compatible camera and gesture code
+can operate. The custom theme runtime does not receive this allowance.
 
 ## MVP security boundary
 

@@ -2152,7 +2152,7 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 
 | Order | Issue | Scope | Routing | Depends on | Status |
 |---|---|---|---|---|---|
-| 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | owner decision (gallery in issue) | BLOCKED — decision pending; status recorded on issue |
+| 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | option 2 approved: PHP-compatible `allow-scripts allow-same-origin` piece runtime | GROOMED — implementation ready |
 | 2 | [#108](https://github.com/cfornesa/augment-humankind-react-node/issues/108) | `/pieces/:id` Steer the piece + Reset view | 2b | #107 | DEPENDENCY-BLOCKED |
 | 3 | [#109](https://github.com/cfornesa/augment-humankind-react-node/issues/109) | `/immersive/pieces/:id` same toolset | 2b | #107, #108 | DEPENDENCY-BLOCKED |
 | 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | DEPENDENCY-BLOCKED |
@@ -2160,9 +2160,12 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 
 Key finding: the PHP reference allowed camera use because
 `legacy/public/app/helpers/piece-render.php::piece_render_iframe()` uses
-`sandbox="allow-scripts allow-same-origin"` on a `srcdoc` frame. This repo's
-#94 constraint forbids `allow-same-origin`, so #107 carries an explicit
-three-option decision (parent-frame capture + relay recommended).
+`sandbox="allow-scripts allow-same-origin"` on a `srcdoc` frame. The owner
+approved that boundary for the regular piece runtime to prioritize functional
+PHP parity. The former #94 opaque-sandbox constraint remains applicable to
+custom theme and other untrusted runtimes, but is superseded for this scoped
+piece-runtime exception. Safeguards are tracked in `DECISIONS.md` and
+`docs/security-model.md`.
 Duplicates: #15, #33 (closed) covered permission states only, not overlay or
 steering; kept as history. #111 completed its independent transaction and
 closed after local automated and browser QA. Next action: owner picks #107's
