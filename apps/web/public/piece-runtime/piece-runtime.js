@@ -1099,7 +1099,7 @@ function createDomCameraOverlayHooks(getSurface, placement = 'overlay') {
       overlay.muted = true;
       overlay.playsInline = true;
       overlay.srcObject = video.srcObject;
-      overlay.style.cssText = 'position:absolute;transform:scaleX(-1);pointer-events:none;object-fit:cover;object-position:center;z-index:' + (isBackground ? '0' : '2') + ';';
+      overlay.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none;object-fit:cover;object-position:center;z-index:' + (isBackground ? '0' : '2') + ';';
       overlay.style.objectFit = 'cover';
       overlay.style.opacity = String(this._cameraOpacity);
       if (isBackground) {

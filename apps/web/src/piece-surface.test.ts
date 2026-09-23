@@ -148,9 +148,9 @@ test('regular camera placement preserves overlay and background rendering contra
   assert.match(runtime, /createCameraBlendQuadHooks\(/u);
   assert.match(runtime, /texture\.repeat\.set\(-cropX, cropY\)/u);
   assert.match(runtime, /texture\.offset\.set\(\(1 \+ cropX\) \/ 2, \(1 - cropY\) \/ 2\)/u);
-  assert.match(runtime, /object-fit:cover;object-position:center/u);
+  assert.match(runtime, /inset:0;width:100%;height:100%;.*object-fit:cover;object-position:center/u);
   assert.match(runtime, /creatr-sound-camera-bg-opacity/u);
   assert.match(source, /creatr-sound-camera-bg-opacity/u);
-  assert.match(styles, /\.piece-camera-overlay \{[^}]*object-fit: cover;[^}]*object-position: center;/u);
+  assert.match(styles, /\.piece-camera-overlay \{[^}]*height: 100%;[^}]*object-fit: cover;[^}]*object-position: center;[^}]*width: 100%;/u);
   assert.match(source, /cameraActive && cameraStreamRef\.current && cameraPlacement === 'overlay'/u);
 });
