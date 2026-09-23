@@ -16,6 +16,15 @@ function disableAFrameWASD() {
 disableAFrameWASD();
 window.addEventListener('DOMContentLoaded', disableAFrameWASD);
 
+// Same-origin stored-piece frames use an exact target origin. Opaque export
+// and immersive frames still require '*' because their sandbox origin is
+// `null`; every parent-side handler validates the source window and message
+// shape before acting.
+function postToParent(message) {
+  if (!window.parent || window.parent === window) return;
+  try { window.parent.postMessage(message, window.location.origin === 'null' ? '*' : window.location.origin); } catch (_) {}
+}
+
 // TEMPORARY DIAGNOSTIC — forwards timing events to the parent page's
 // console (visible even when the iframe's own console context isn't
 // selected) so a live device reproduction can show the real sequence of
@@ -24,7 +33,7 @@ window.addEventListener('DOMContentLoaded', disableAFrameWASD);
 function diag(label, data) {
   if (window.CREATR_PIECE_DIAGNOSTICS !== true) return;
   try { console.log('[DIAG]', label, data || ''); } catch (_) {}
-  try { window.parent.postMessage({ type: 'creatr-diag', label, data: data || null, t: performance.now() }, '*'); } catch (_) {}
+  postToParent({ type: 'creatr-diag', label, data: data || null, t: performance.now() });
   // DOM-based fallback so a parent that never receives the postMessage
   // above (relay broken, sandboxing quirk, etc.) can still read the last
   // diagnostic stage reached by polling the iframe's own DOM directly —
@@ -53,8 +62,8 @@ function showPieceError(error) {
   if (!el) return;
   el.textContent = formatPieceError(error);
   el.style.display = 'block';
-  try { window.parent.postMessage({ type: 'sketch-status', valid: false, error: el.textContent }, '*'); } catch (_) {}
-  try { window.parent.postMessage({ type: 'creatr-runtime-error', message: el.textContent }, '*'); } catch (_) {}
+  postToParent({ type: 'sketch-status', valid: false, error: el.textContent });
+  postToParent({ type: 'creatr-runtime-error', message: el.textContent });
 }
 function isNonImpactingRuntimeIssue(error, source) {
   const message = typeof error?.message === 'string' ? error.message : String(error || '');
@@ -79,7 +88,7 @@ window.addEventListener('error', (event) => {
   // model, and authored-code failures still call showPieceError with their
   // actionable message, and the parent retains the startup watchdog.
   if (event.message === 'Script error.') {
-    try { window.parent.postMessage({ type: 'creatr-runtime-diagnostic', message: error }, '*'); } catch (_) {}
+    postToParent({ type: 'creatr-runtime-diagnostic', message: error });
     return;
   }
   if (isNonImpactingRuntimeIssue(error, event.filename)) return;
@@ -244,7 +253,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
     const ambientSample = (soundActive && sonicParams.extras && sonicParams.extras.synth && sonicParams.extras.synth.ambient_sample) || {};
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({
+        postToParent({
           type: 'creatr-sound-voices',
           voices: {
             ambient: soundActive && voices.ambient !== false,
@@ -330,6 +339,8 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
     // Source check: message must be from this window's parent (the host page
     // hosting the iframe) or this window itself (standalone export).
     if (window.parent && event.source && event.source !== window.parent && event.source !== window) return;
+    if (window.parent && window.parent !== window && window.location.origin !== 'null' && event.origin !== window.location.origin) return;
+    if (typeof data.type !== 'string') return;
 
     if (data.type === 'creatr-screenshot') {
       try {
@@ -406,7 +417,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
       return;
     }
     if (data.type === 'creatr-sound-camera-bg-opacity') {
-      window.__pieceHandHooks?.setBackgroundOpacity?.(Number(data.value));
+      if (Number.isFinite(Number(data.value))) window.__pieceHandHooks?.setBackgroundOpacity?.(Math.max(0, Math.min(1, Number(data.value))));
       return;
     }
     if (data.type === 'creatr-sound-mic-toggle') {
@@ -597,7 +608,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
   function notifyParentHandState(on) {
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'creatr-sound-hand-state', enabled: !!on }, '*');
+        postToParent({ type: 'creatr-sound-hand-state', enabled: !!on });
       }
     } catch (_) {}
   }
@@ -605,7 +616,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
   function notifyParentMicState(on) {
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'creatr-sound-mic-state', enabled: !!on }, '*');
+        postToParent({ type: 'creatr-sound-mic-state', enabled: !!on });
       }
     } catch (_) {}
   }
@@ -613,7 +624,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
   function notifyParentToggleState(on, reason) {
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'creatr-sound-state', enabled: !!on, reason: reason || null }, '*');
+        postToParent({ type: 'creatr-sound-state', enabled: !!on, reason: reason || null });
       }
     } catch (_) {}
   }
@@ -621,7 +632,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
   function notifyParentHandControlState(on, mode) {
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'creatr-sound-hand-control-state', enabled: !!on, mode: mode || 'hand' }, '*');
+        postToParent({ type: 'creatr-sound-hand-control-state', enabled: !!on, mode: mode || 'hand' });
       }
     } catch (_) {}
   }
@@ -629,7 +640,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
   function notifyParentCapabilityState(detail) {
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'creatr-sonic-capability-state', detail: detail || {} }, '*');
+        postToParent({ type: 'creatr-sonic-capability-state', detail: detail || {} });
       }
     } catch (_) {}
   }
@@ -640,7 +651,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
   function notifyParentCameraBgState(on) {
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({
+        postToParent({
           type: 'creatr-sound-camera-bg-state',
           enabled: !!on,
           opacitySupported: typeof window.__pieceHandHooks?.setBackgroundOpacity === 'function',
@@ -1849,7 +1860,7 @@ function signalReady(target, options) {
       document.documentElement.dataset.creatrSettled = '1';
     }
   } catch (_) {}
-  try { window.parent.postMessage({ type: 'sketch-status', valid: true }, '*'); } catch (_) {}
+  postToParent({ type: 'sketch-status', valid: true });
 }
 function trackInlineManagedMedia(root) {
   const scope = root || document;
@@ -2792,7 +2803,7 @@ function installAFrameModelDiagnostics(scene) {
   const emit = (entity, status, data = {}) => {
     const detail = { status, entityId: entity?.id || '', ...data };
     try { entity?.dispatchEvent(new CustomEvent('creatr-model-status', { detail })); } catch (_) {}
-    try { window.parent.postMessage({ type: 'creatr-aframe-model', ...detail }, '*'); } catch (_) {}
+    postToParent({ type: 'creatr-aframe-model', ...detail });
     try { diag(`aframe-model-${status}`, detail); } catch (_) {}
   };
   const modelSource = (entity) => {
@@ -3457,7 +3468,7 @@ async function bootThree() {
   }
 }
 window.__CREATR_RUNTIME_STARTED = true;
-try { window.parent.postMessage({ type: 'creatr-runtime-started', pieceId: PIECE_ID, engine: PIECE_ENGINE }, '*'); } catch (_) {}
+postToParent({ type: 'creatr-runtime-started', pieceId: PIECE_ID, engine: PIECE_ENGINE });
 if (PIECE_ENGINE === 'p5') {
   bootP5();
 } else if (PIECE_ENGINE === 'three') {

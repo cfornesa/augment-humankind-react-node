@@ -13,6 +13,8 @@ export type PieceArtifact = {
   title: string;
   versionNumber: number;
   engine?: string | null;
+  /** Public capability contract for the stored-piece runtime. */
+  cameraOverlay?: boolean;
   htmlCode: string;
   cssCode: string;
   generatedCode: string;

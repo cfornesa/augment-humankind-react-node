@@ -1969,6 +1969,7 @@ describe('API boundaries', () => {
       } : null,
       artPieceRender: async (id: number) => id === 123 ? {
         id, title: 'Piece', versionNumber: 1, engine: 'p5',
+        cameraOverlay: true,
         htmlCode: '<canvas></canvas>', cssCode: 'canvas { width: 100%; }',
         generatedCode: 'document.querySelector("canvas");',
         media: [{ id: 9, filename: 'texture.png', mimeType: 'image/png', url: '/media/9' }],
@@ -1991,7 +1992,7 @@ describe('API boundaries', () => {
     expect(versions.status).toBe(200);
     expect(versions.body.versions[0].versionNumber).toBe(1);
     expect(render.status).toBe(200);
-    expect(render.body.render).toMatchObject({ id: 123, versionNumber: 1, htmlCode: '<canvas></canvas>' });
+    expect(render.body.render).toMatchObject({ id: 123, versionNumber: 1, cameraOverlay: true, htmlCode: '<canvas></canvas>' });
     expect(render.body.render.media[0].url).toBe('/media/9');
     expect(invalid.status).toBe(400);
     expect(invalid.body).toEqual({ error: 'invalid_art_piece_id' });

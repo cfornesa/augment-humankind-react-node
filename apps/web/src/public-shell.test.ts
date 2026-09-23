@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const source = readFileSync(new URL('./main.tsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
+const pieceRuntime = readFileSync(new URL('../public/piece-runtime/piece-runtime.js', import.meta.url), 'utf8');
 
 test('public footer follows the PHP attribution and footer-navigation contract', () => {
   assert.match(source, /&copy; \{new Date\(\)\.getFullYear\(\)\} \{title\}\{footerCredit \? `\. \$\{footerCredit\}` : ''\}/u);
@@ -77,4 +78,28 @@ test('public header centers the nav independently and preserves PHP nav states',
   assert.match(styles, /\.site-header nav a:hover, \.site-header nav a:focus-visible, \.site-header nav a\[aria-current="page"\] \{[^}]*background: #f5a23b;[^}]*transform: translate\(2px, 2px\);/u);
   assert.match(source, /aria-current=\{requestedPath === item\.href \|\| \(item\.href !== '\/' && requestedPath\.startsWith\(`\$\{item\.href\}\/`\)\) \? 'page' : undefined\}/u);
   assert.match(source, /href="\/blog" aria-current=\{requestedPath === '\/blog' \|\| requestedPath\.startsWith\('\/blog\/'\) \? 'page' : undefined\}/u);
+});
+
+test('regular stored pieces use the approved PHP-compatible sandbox while themes stay opaque', () => {
+  assert.match(source, /sandbox=\{immersive \? 'allow-scripts' : 'allow-scripts allow-same-origin'\}/u);
+  assert.match(source, /cameraAvailable=\{runtimeRender\?\.cameraOverlay !== false\}/u);
+  assert.match(source, /runtimeRender\.cameraOverlay !== false \? 'fullscreen; camera;/u);
+  assert.match(source, /: 'fullscreen; accelerometer; gyroscope; autoplay'/u);
+  assert.match(source, /Content-Security-Policy[^`]*connect-src data: blob:[^`]*frame-src 'none'[^`]*form-action 'none'/u);
+  assert.match(source, /className="theme-runtime"[^>]*sandbox="allow-scripts"/u);
+});
+
+test('piece camera controls are capability-gated and preserve camera lifecycle safeguards', () => {
+  assert.match(source, /aria-label="Piece controls"/u);
+  assert.match(source, /'Show camera'/u);
+  assert.match(source, /Camera opacity/u);
+  assert.match(source, /useState\(0\.35\)/u);
+  assert.match(source, /Camera permission was denied/u);
+  assert.match(source, /bindStreamLifecycle\(stream/u);
+  assert.match(source, /cameraReleaseRef\.current\?\./u);
+  assert.match(styles, /\.piece-controls-panel \{[^}]*position: absolute;/u);
+  assert.match(styles, /\.piece-camera-overlay \{[^}]*inset: 0;/u);
+  assert.match(pieceRuntime, /event\.source !== window\.parent/u);
+  assert.match(pieceRuntime, /event\.origin !== window\.location\.origin/u);
+  assert.match(pieceRuntime, /postToParent\(/u);
 });

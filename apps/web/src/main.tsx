@@ -49,9 +49,9 @@ type AdminSiteSettings = { siteTitle: string; heroSubheading: string; canonicalP
 type Page = { id: number; systemKey: string | null; title: string; slug: string; url: string; navLabel: string | null; description: string | null; status?: 'draft' | 'published'; showInNav?: boolean; updatedAt?: string | null; meta?: { title: string | null; description: string | null; ogTitle: string | null; ogDescription: string | null; ogImage: string | null }; sections: PageSection[] };
 type BlogPost = { id: number; author: { name: string; imageUrl: string | null }; title: string; content: string; sourceUrl: string | null; featuredImageUrl: string | null; createdAt: string | null; categories: Array<{ id?: number; name: string; slug: string }>; commentCount: number; reactionCount: number; commentsEnabled?: boolean; status?: string; contentFormat?: 'plain' | 'html'; scheduledAt?: string | null };
 type BlogCategory = { id: number; name: string; slug: string; description: string | null; publishedPostCount: number };
-type ArtPieceVersion = { id: number; versionNumber: number; prompt?: string | null; engine: string | null; generationMode?: string | null; generationVendor?: string | null; generationModel?: string | null; aiProfileName?: string | null; aiPersonaName?: string | null; sonicParams?: { feel?: string | null; [key: string]: unknown } | null; validationStatus?: string | null };
+type ArtPieceVersion = { id: number; versionNumber: number; prompt?: string | null; engine: string | null; generationMode?: string | null; generationVendor?: string | null; generationModel?: string | null; aiProfileName?: string | null; aiPersonaName?: string | null; sonicParams?: { feel?: string | null; [key: string]: unknown } | null; cameraOverlay?: boolean | null; validationStatus?: string | null };
 type ArtPiece = { id: number; title: string; description: string; engine: string | null; status: string; thumbnailUrl: string | null; thumbnailAltText?: string | null; commentsEnabled?: boolean; categories: Array<{ id: number; name: string; slug: string }>; versionCount: number; currentVersion: ArtPieceVersion | null };
-type ArtPieceRender = { id: number; title: string; versionNumber: number; engine: string | null; htmlCode: string; cssCode: string; generatedCode: string; media: Array<{ id: number; filename: string; mimeType: string; url: string }> };
+type ArtPieceRender = { id: number; title: string; versionNumber: number; engine: string | null; cameraOverlay?: boolean; htmlCode: string; cssCode: string; generatedCode: string; media: Array<{ id: number; filename: string; mimeType: string; url: string }> };
 type CollectionItem = { itemType: string; itemId: number; sortOrder: number };
 type PortfolioCollection = { id: number; slug: string; name: string; description: string; artistStatement: string; biography: string; thumbnailUrl?: string | null; commentsEnabled?: boolean; itemCount: number; rows?: number | null; cols?: number | null; items?: CollectionItem[] };
 type NativeCollection = { id: number; slug: string; name: string; description: string; descriptionHtml?: string | null; thumbnailType?: string | null; thumbnailValue?: string | null; firstActiveExhibitThumbnailType?: string | null; firstActiveExhibitThumbnailValue?: string | null; commentsEnabled?: boolean; exhibitCount: number; exhibits?: Exhibit[] };
@@ -196,7 +196,7 @@ function pieceRenderDocument(render: ArtPieceRender, context: Record<string, unk
   const script = resolveAssets(render.generatedCode).replace(/<\/script/gi, '<\\/script');
   const engine = render.engine || (/<a-scene\b/i.test(html) ? 'aframe' : /\b(?:p5|createCanvas|setup\s*\()/i.test(script) ? 'p5' : 'custom');
   const runtimeOrigin = window.location.origin;
-  const runtimeContext = JSON.stringify(context).replace(/</g, '\\u003c');
+  const runtimeContext = JSON.stringify({ ...context, pieceId: render.id, cameraOverlay: render.cameraOverlay !== false }).replace(/</g, '\\u003c');
   const runtimeConfig = JSON.stringify({ id: render.id, engine, code: script });
   const stageCss = 'html,body{height:100%;width:100%;margin:0;overflow:hidden;background:#000}body{display:block}a-scene{display:block!important;height:100%!important;width:100%!important;position:relative!important}a-scene canvas,.a-canvas,canvas{display:block!important;width:100%!important;height:100%!important;max-height:none;max-width:none;}';
   const aframeBootstrap = engine === 'aframe' ? `<script src="${runtimeOrigin}/piece-runtime/aframe.min.js"></script>` : '';
@@ -398,23 +398,37 @@ function PieceToolbarIcon({ name }: { name: 'screenshot' | 'download' | 'fullscr
   return <svg {...common} width={12} height={12} strokeWidth={2.4}><path d="m6 9 6 6 6-6" /></svg>;
 }
 
-function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, immersive = false, backHref = null }: { frameRef: RefObject<HTMLIFrameElement | null>; surfaceRef: RefObject<HTMLDivElement | null>; pieceId: number; soundAvailable: boolean; immersive?: boolean; backHref?: string | null }) {
+type CameraState = 'off' | 'requesting' | 'active' | 'denied' | 'unavailable' | 'insecure';
+
+function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cameraAvailable, immersive = false, backHref = null }: { frameRef: RefObject<HTMLIFrameElement | null>; surfaceRef: RefObject<HTMLDivElement | null>; pieceId: number; soundAvailable: boolean; cameraAvailable: boolean; immersive?: boolean; backHref?: string | null }) {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [device, setDevice] = useState<'camera' | 'microphone' | null>(null);
+  const [cameraState, setCameraState] = useState<CameraState>('off');
+  const [cameraMessage, setCameraMessage] = useState('');
+  const [cameraOpacity, setCameraOpacity] = useState(0.35);
+  const [cameraMirrored, setCameraMirrored] = useState(false);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
+  const cameraReleaseRef = useRef<(() => void) | null>(null);
+  const cameraRequestRef = useRef(0);
   const streamReleaseRef = useRef<(() => void) | null>(null);
-  useEffect(() => () => { streamReleaseRef.current?.(); }, []);
+  useEffect(() => () => {
+    cameraRequestRef.current += 1;
+    cameraReleaseRef.current?.();
+    streamReleaseRef.current?.();
+  }, []);
   function send(data: Record<string, unknown>) {
-    frameRef.current?.contentWindow?.postMessage(data, '*');
+    frameRef.current?.contentWindow?.postMessage(data, window.location.origin);
   }
   async function screenshot() {
     setMessage('Preparing screenshot…');
     const frame = frameRef.current;
     if (!frame?.contentWindow) { setMessage('Screenshot is unavailable until the piece loads.'); return; }
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== frame.contentWindow || event.data?.type !== 'creatr-screenshot') return;
+      if (event.origin !== window.location.origin || event.source !== frame.contentWindow || event.data?.type !== 'creatr-screenshot') return;
       window.removeEventListener('message', onMessage);
       if (typeof event.data.dataUrl !== 'string' || !event.data.dataUrl.startsWith('data:image/')) { setMessage('This piece does not expose a screenshot yet.'); return; }
       const link = document.createElement('a'); link.href = event.data.dataUrl; link.download = 'piece-screenshot.png'; link.click(); setMessage('Screenshot downloaded.');
@@ -447,6 +461,47 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, imm
     setDevice(null);
     setMessage('');
   }
+  function releaseCamera(nextMessage = '') {
+    cameraRequestRef.current += 1;
+    cameraReleaseRef.current?.();
+    cameraReleaseRef.current = null;
+    cameraStreamRef.current = null;
+    setCameraState('off');
+    setCameraMessage(nextMessage);
+  }
+  async function showCamera() {
+    if (!cameraAvailable) return;
+    if (cameraState === 'active' || cameraState === 'requesting') { releaseCamera(); return; }
+    const availability = deviceAvailability(window.isSecureContext, Boolean(navigator.mediaDevices?.getUserMedia));
+    if (availability !== 'available') {
+      setCameraState(availability);
+      setCameraMessage(availability === 'insecure' ? 'Camera view requires a secure browser context.' : 'Camera view is unavailable in this browser or device.');
+      return;
+    }
+    const requestId = ++cameraRequestRef.current;
+    setCameraState('requesting');
+    setCameraMessage('Waiting for camera permission…');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      if (requestId !== cameraRequestRef.current) { stream.getTracks().forEach((track) => track.stop()); return; }
+      cameraReleaseRef.current?.();
+      cameraStreamRef.current = stream;
+      cameraReleaseRef.current = bindStreamLifecycle(stream, () => {
+        if (cameraStreamRef.current !== stream) return;
+        cameraStreamRef.current = null;
+        cameraReleaseRef.current = null;
+        setCameraState('off');
+        setCameraMessage('Camera stream ended. Show camera to try again.');
+      });
+      setCameraState('active');
+      setCameraMessage('Camera view is active.');
+    } catch (error) {
+      if (requestId !== cameraRequestRef.current) return;
+      const failure = permissionFailure(error instanceof DOMException ? error.name : undefined);
+      setCameraState(failure === 'denied' ? 'denied' : 'unavailable');
+      setCameraMessage(failure === 'denied' ? 'Camera permission was denied. You can try again from this control.' : 'Camera view is unavailable in this browser or device.');
+    }
+  }
   async function requestMotion() {
     const orientationEvent = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<'granted' | 'denied'> };
     if (!orientationEvent) { setMessage('Device orientation is unavailable in this browser or context.'); return; }
@@ -455,7 +510,8 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, imm
       setMessage(result === 'granted' ? 'Device orientation is available to the artwork.' : 'Device orientation was denied. You can try again from a user gesture.');
     } catch { setMessage('Device orientation was denied. You can try again from a user gesture.'); }
   }
-  return <section className="piece-stage-controls" aria-label="Piece controls"><div className="piece-stage-toolbar" role="toolbar" aria-label="Piece actions">{immersive && backHref && <a className="piece-stage-icon-button piece-stage-vr-button" href={backHref} aria-label="Exit immersive view" title="Exit immersive view"><PieceToolbarIcon name="exit" /></a>}<button className="piece-stage-icon-button" type="button" onClick={() => void screenshot()} aria-label="Take screenshot" title="Take screenshot"><PieceToolbarIcon name="screenshot" /></button>{!immersive && <a className="piece-stage-icon-button piece-stage-vr-button" href={`/immersive/pieces/${pieceId}?returnTo=${encodeURIComponent(window.location.pathname)}`} aria-label="Immersive / VR" title="Immersive / VR">VR</a>}{soundAvailable && <button className="piece-stage-icon-button" type="button" onClick={() => { const next = !soundEnabled; setSoundEnabled(next); send({ type: 'creatr-sound-toggle', enabled: next }); }} aria-pressed={soundEnabled} aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'} title={soundEnabled ? 'Mute sound' : 'Enable sound'}><PieceToolbarIcon name={soundEnabled ? 'sound-on' : 'sound-off'} /></button>}{immersive && <><button className="piece-stage-icon-button" type="button" onClick={() => device === 'camera' ? releaseDevice() : void requestDevice('camera')} aria-pressed={device === 'camera'} aria-label={device === 'camera' ? 'Stop camera access' : 'Enable camera'} title={device === 'camera' ? 'Stop camera access' : 'Enable camera'}><PieceToolbarIcon name="camera" /></button><button className="piece-stage-icon-button" type="button" onClick={() => device === 'microphone' ? releaseDevice() : void requestDevice('microphone')} aria-pressed={device === 'microphone'} aria-label={device === 'microphone' ? 'Stop microphone access' : 'Enable microphone'} title={device === 'microphone' ? 'Stop microphone access' : 'Enable microphone'}><PieceToolbarIcon name="microphone" /></button><button className="piece-stage-icon-button" type="button" onClick={() => void requestMotion()} aria-label="Enable device orientation" title="Enable device orientation"><PieceToolbarIcon name="motion" /></button></>}<div className="piece-download-control"><button className="piece-stage-icon-button" type="button" aria-expanded={downloadOpen} aria-label="Open download menu" title="Download" onClick={() => setDownloadOpen((open) => !open)}><PieceToolbarIcon name="download" /></button>{downloadOpen && <div className="piece-download-menu" role="menu" aria-label="ZIP download options"><a role="menuitem" href={apiOriginUrl(`/pieces/${pieceId}/download`)}><PieceToolbarIcon name="download" /><span>Full ZIP</span></a><a role="menuitem" href={apiOriginUrl(`/pieces/${pieceId}/download?dl_camera=none`)}><PieceToolbarIcon name="download" /><span>Non-camera ZIP</span></a></div>}</div><button className="piece-stage-icon-button" type="button" onClick={() => void fullscreen()} aria-label="Expand piece to fullscreen" title="Fullscreen"><PieceToolbarIcon name="fullscreen" /></button><button className="piece-stage-icon-button" type="button" onClick={() => setGuideOpen((open) => !open)} aria-expanded={guideOpen} aria-label="Show hand gesture guide" title="Interaction guide"><PieceToolbarIcon name="hand" /></button></div>{guideOpen && <p className="piece-stage-guide" role="note">Drag or swipe inside the artwork to explore it. Use the sound control only when you choose to enable audio. Camera and microphone access are requested only by explicit controls and may be unavailable.</p>}{message && <p className="status" role="status" aria-live="polite">{message}</p>}</section>;
+  const cameraActive = cameraState === 'active';
+  return <section className="piece-stage-controls" aria-label="Piece controls"><div className="piece-stage-toolbar" role="toolbar" aria-label="Piece actions">{immersive && backHref && <a className="piece-stage-icon-button piece-stage-vr-button" href={backHref} aria-label="Exit immersive view" title="Exit immersive view"><PieceToolbarIcon name="exit" /></a>}<button className="piece-stage-icon-button" type="button" onClick={() => void screenshot()} aria-label="Take screenshot" title="Take screenshot"><PieceToolbarIcon name="screenshot" /></button>{!immersive && <a className="piece-stage-icon-button piece-stage-vr-button" href={`/immersive/pieces/${pieceId}?returnTo=${encodeURIComponent(window.location.pathname)}`} aria-label="Immersive / VR" title="Immersive / VR">VR</a>}{soundAvailable && <button className="piece-stage-icon-button" type="button" onClick={() => { const next = !soundEnabled; setSoundEnabled(next); send({ type: 'creatr-sound-toggle', enabled: next }); }} aria-pressed={soundEnabled} aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'} title={soundEnabled ? 'Mute sound' : 'Enable sound'}><PieceToolbarIcon name={soundEnabled ? 'sound-on' : 'sound-off'} /></button>}{!immersive && cameraAvailable && <button className="piece-stage-icon-button piece-controls-toggle" type="button" onClick={() => setControlsOpen((open) => !open)} aria-expanded={controlsOpen} aria-controls="piece-camera-controls" aria-label="Piece controls" title="Piece controls">Piece controls</button>}{immersive && cameraAvailable && <><button className="piece-stage-icon-button" type="button" onClick={() => device === 'camera' ? releaseDevice() : void requestDevice('camera')} aria-pressed={device === 'camera'} aria-label={device === 'camera' ? 'Stop camera access' : 'Enable camera'} title={device === 'camera' ? 'Stop camera access' : 'Enable camera'}><PieceToolbarIcon name="camera" /></button><button className="piece-stage-icon-button" type="button" onClick={() => device === 'microphone' ? releaseDevice() : void requestDevice('microphone')} aria-pressed={device === 'microphone'} aria-label={device === 'microphone' ? 'Stop microphone access' : 'Enable microphone'} title={device === 'microphone' ? 'Stop microphone access' : 'Enable microphone'}><PieceToolbarIcon name="microphone" /></button><button className="piece-stage-icon-button" type="button" onClick={() => void requestMotion()} aria-label="Enable device orientation" title="Enable device orientation"><PieceToolbarIcon name="motion" /></button></>}<div className="piece-download-control"><button className="piece-stage-icon-button" type="button" aria-expanded={downloadOpen} aria-label="Open download menu" title="Download" onClick={() => setDownloadOpen((open) => !open)}><PieceToolbarIcon name="download" /></button>{downloadOpen && <div className="piece-download-menu" role="menu" aria-label="ZIP download options"><a role="menuitem" href={apiOriginUrl(`/pieces/${pieceId}/download`)}><PieceToolbarIcon name="download" /><span>Full ZIP</span></a><a role="menuitem" href={apiOriginUrl(`/pieces/${pieceId}/download?dl_camera=none`)}><PieceToolbarIcon name="download" /><span>Non-camera ZIP</span></a></div>}</div><button className="piece-stage-icon-button" type="button" onClick={() => void fullscreen()} aria-label="Expand piece to fullscreen" title="Fullscreen"><PieceToolbarIcon name="fullscreen" /></button><button className="piece-stage-icon-button" type="button" onClick={() => setGuideOpen((open) => !open)} aria-expanded={guideOpen} aria-label="Show hand gesture guide" title="Interaction guide"><PieceToolbarIcon name="hand" /></button></div>{controlsOpen && !immersive && <div className="piece-controls-panel" id="piece-camera-controls" role="region" aria-label="Piece camera controls"><div className="piece-control-row"><span>Camera view</span><button className="piece-controls-button" type="button" onClick={() => void showCamera()} aria-pressed={cameraActive}>{cameraActive ? 'Hide camera' : 'Show camera'}</button></div><label className="piece-control-row piece-control-range" htmlFor="piece-camera-opacity"><span>Camera opacity <output htmlFor="piece-camera-opacity">{Math.round(cameraOpacity * 100)}%</output></span><input id="piece-camera-opacity" type="range" min="0" max="100" step="1" value={Math.round(cameraOpacity * 100)} onChange={(event) => setCameraOpacity(Number(event.target.value) / 100)} /></label><div className="piece-control-row"><span>Mirror</span><button className="piece-controls-button" type="button" onClick={() => setCameraMirrored((mirrored) => !mirrored)} aria-pressed={cameraMirrored}>{cameraMirrored ? 'Mirrored' : 'Mirror'}</button></div><p className="piece-camera-status" role="status" aria-live="polite">{cameraMessage || 'Camera access is off until you choose Show camera.'}</p></div>}{guideOpen && <p className="piece-stage-guide" role="note">Drag or swipe inside the artwork to explore it. Use the sound control only when you choose to enable audio. Camera and microphone access are requested only by explicit controls and may be unavailable.</p>}{message && <p className="status" role="status" aria-live="polite">{message}</p>}{cameraActive && cameraStreamRef.current && <video className={`piece-camera-overlay${cameraMirrored ? ' is-mirrored' : ''}`} aria-label="Live camera view" autoPlay muted playsInline ref={(video) => { if (video && video.srcObject !== cameraStreamRef.current) { video.srcObject = cameraStreamRef.current; void video.play().catch(() => {}); } }} style={{ opacity: cameraOpacity }} />}</section>;
 }
 
 function RuntimePieceFrame({ render, immersive, isolatedRoute, context, soundAvailable }: { render: ArtPieceRender; immersive: boolean; isolatedRoute: boolean; context: Record<string, unknown>; soundAvailable: boolean }) {
@@ -476,7 +532,7 @@ function RuntimePieceFrame({ render, immersive, isolatedRoute, context, soundAva
   }, [render]);
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== frameRef.current?.contentWindow) return;
+      if (event.source !== frameRef.current?.contentWindow || (!immersive && event.origin !== window.location.origin)) return;
       if (event.data?.type === 'creatr-runtime-error' || (event.data?.type === 'sketch-status' && event.data?.valid === false)) {
         const message = typeof event.data?.message === 'string' ? event.data.message : typeof event.data?.error === 'string' ? event.data.error : '';
         setRuntimeError(message.split('\n', 1)[0].slice(0, 240));
@@ -486,7 +542,7 @@ function RuntimePieceFrame({ render, immersive, isolatedRoute, context, soundAva
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [runtimeRender]);
+  }, [immersive, runtimeRender]);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => setReducedMotion(media.matches);
@@ -495,7 +551,7 @@ function RuntimePieceFrame({ render, immersive, isolatedRoute, context, soundAva
   }, []);
   const returnToParam = new URLSearchParams(window.location.search).get('returnTo') || '';
   const backHref = immersive ? (returnToParam.startsWith('/') && !returnToParam.startsWith('//') ? returnToParam : `/pieces/${render.id}`) : null;
-  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-label={`${render.title || 'Interactive piece'} artwork runtime`}>{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}{failedAssets > 0 && <p className="runtime-piece-status" role="status">Some artwork assets could not be loaded; the runtime may be incomplete.</p>}<div ref={surfaceRef} className="runtime-piece-surface"><PieceStageControls frameRef={frameRef} surfaceRef={surfaceRef} pieceId={render.id} soundAvailable={soundAvailable} immersive={immersive} backHref={backHref} />{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>{runtimeError ? `Runtime error: ${runtimeError}` : 'The isolated runtime could not be loaded. Try the detail page or another compatible browser.'}</p>{!isolatedRoute && <a className="button" href={`/pieces/${render.id}`}>View piece details</a>}</section> : runtimeRender && <iframe ref={frameRef} title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox="allow-scripts" allow="fullscreen; camera; microphone; accelerometer; gyroscope; autoplay" onLoad={() => setState('ready')} onError={() => { setRuntimeError('The isolated artwork frame failed to load.'); setState('failed'); }} srcDoc={pieceRenderDocument(runtimeRender, context)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}</main>;
+  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-label={`${render.title || 'Interactive piece'} artwork runtime`}>{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}{failedAssets > 0 && <p className="runtime-piece-status" role="status">Some artwork assets could not be loaded; the runtime may be incomplete.</p>}<div ref={surfaceRef} className="runtime-piece-surface"><PieceStageControls frameRef={frameRef} surfaceRef={surfaceRef} pieceId={render.id} soundAvailable={soundAvailable} cameraAvailable={runtimeRender?.cameraOverlay !== false} immersive={immersive} backHref={backHref} />{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>{runtimeError ? `Runtime error: ${runtimeError}` : 'The isolated runtime could not be loaded. Try the detail page or another compatible browser.'}</p>{!isolatedRoute && <a className="button" href={`/pieces/${render.id}`}>View piece details</a>}</section> : runtimeRender && <iframe ref={frameRef} title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox={immersive ? 'allow-scripts' : 'allow-scripts allow-same-origin'} allow={immersive ? 'fullscreen; camera; microphone; accelerometer; gyroscope; autoplay' : runtimeRender.cameraOverlay !== false ? 'fullscreen; camera; accelerometer; gyroscope; autoplay' : 'fullscreen; accelerometer; gyroscope; autoplay'} onLoad={() => setState('ready')} onError={() => { setRuntimeError('The isolated artwork frame failed to load.'); setState('failed'); }} srcDoc={pieceRenderDocument(runtimeRender, context)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}</main>;
 }
 
 function RuntimeCollectionView({ collection, pieces, isolated = false }: { collection: PortfolioCollection | null; pieces: ArtPiece[]; isolated?: boolean }) {
