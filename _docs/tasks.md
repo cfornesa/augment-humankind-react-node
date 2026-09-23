@@ -2152,11 +2152,11 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 
 | Order | Issue | Scope | Routing | Depends on | Status |
 |---|---|---|---|---|---|
-| 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | owner decision (gallery in issue) | GROOMED — decision pending |
+| 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | owner decision (gallery in issue) | BLOCKED — decision pending; status recorded on issue |
 | 2 | [#108](https://github.com/cfornesa/augment-humankind-react-node/issues/108) | `/pieces/:id` Steer the piece + Reset view | 2b | #107 | DEPENDENCY-BLOCKED |
 | 3 | [#109](https://github.com/cfornesa/augment-humankind-react-node/issues/109) | `/immersive/pieces/:id` same toolset | 2b | #107, #108 | DEPENDENCY-BLOCKED |
 | 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | DEPENDENCY-BLOCKED |
-| 5 | [#111](https://github.com/cfornesa/augment-humankind-react-node/issues/111) | header logo alignment + nav styling | 2a | — | GROOMED |
+| 5 | [#111](https://github.com/cfornesa/augment-humankind-react-node/issues/111) | header logo alignment + nav styling | 2a | — | CLOSED — commit `815518f`; QA PASS and GitHub reconciliation complete |
 
 Key finding: the PHP reference allowed camera use because
 `legacy/public/app/helpers/piece-render.php::piece_render_iframe()` uses
@@ -2164,5 +2164,7 @@ Key finding: the PHP reference allowed camera use because
 #94 constraint forbids `allow-same-origin`, so #107 carries an explicit
 three-option decision (parent-frame capture + relay recommended).
 Duplicates: #15, #33 (closed) covered permission states only, not overlay or
-steering; kept as history. Next action: owner picks #107's option; #111 is
-independently actionable.
+steering; kept as history. #111 completed its independent transaction and
+closed after local automated and browser QA. Next action: owner picks #107's
+option; #108–#110 remain dependency-blocked until the shared camera contract
+exists.
