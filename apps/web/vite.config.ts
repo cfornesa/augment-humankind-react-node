@@ -44,8 +44,26 @@ function legacyRedirectPlugin() {
   };
 }
 
+function opaqueRuntimeAssetHeaders() {
+  return {
+    name: 'opaque-runtime-asset-headers',
+    configureServer(server: { middlewares: { use: (handler: (request: { url?: string }, response: { setHeader: (name: string, value: string) => void }, next: () => void) => void) => void } }) {
+      server.middlewares.use((request, response, next) => {
+        const path = (request.url || '').split('?')[0];
+        if (!path.startsWith('/assets/vendor/mediapipe-hands/')) {
+          next();
+          return;
+        }
+        response.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        response.setHeader('Access-Control-Allow-Origin', '*');
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), legacyRedirectPlugin()],
+  plugins: [react(), legacyRedirectPlugin(), opaqueRuntimeAssetHeaders()],
   server: {
     host: '0.0.0.0',
     port: Number(process.env.VITE_PORT || 5173),

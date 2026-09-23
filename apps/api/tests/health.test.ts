@@ -44,6 +44,22 @@ describe('GET /health', () => {
     }
   });
 
+  it('serves vendored MediaPipe assets to opaque sandbox frames without credentials', async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'augment-mediapipe-'));
+    mkdirSync(join(directory, 'assets', 'vendor', 'mediapipe-hands'), { recursive: true });
+    writeFileSync(join(directory, 'assets', 'vendor', 'mediapipe-hands', 'vision_bundle.mjs'), 'export const marker = true;');
+    try {
+      const app = createApp({ ...readConfig(), webDistDir: relative(process.cwd(), directory) });
+      const response = await request(app).get('/assets/vendor/mediapipe-hands/vision_bundle.mjs').set('origin', 'null');
+      expect(response.status).toBe(200);
+      expect(response.headers['access-control-allow-origin']).toBe('*');
+      expect(response.headers['access-control-allow-credentials']).toBeUndefined();
+      expect(response.headers['cross-origin-resource-policy']).toBe('cross-origin');
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
   it('serves the built React shell and preserves JSON API 404s in single-process mode', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'augment-web-'));
     writeFileSync(join(directory, 'index.html'), '<!doctype html><html><body><div id="root">built shell</div></body></html>');

@@ -144,6 +144,13 @@ export function createApp(
     response.setHeader('Access-Control-Allow-Origin', '*');
     next();
   });
+  app.use('/assets/vendor/mediapipe-hands', (_request, response, next) => {
+    // MediaPipe is loaded by the same opaque sandbox frame as the runtime,
+    // so keep this exception limited to the public, vendored model assets.
+    response.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    response.setHeader('Access-Control-Allow-Origin', '*');
+    next();
+  });
   const allowedOrigins = new Set(config.corsAllowedOrigins || []);
   app.use((request, response, next) => {
     const origin = request.header('origin');

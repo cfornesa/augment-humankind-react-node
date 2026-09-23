@@ -85,7 +85,7 @@ test('regular stored pieces use the approved PHP-compatible sandbox while themes
   assert.match(source, /cameraAvailable=\{runtimeRender\?\.cameraOverlay !== false\}/u);
   assert.match(source, /runtimeRender\.cameraOverlay !== false \? 'fullscreen; camera;/u);
   assert.match(source, /: 'fullscreen; accelerometer; gyroscope; autoplay'/u);
-  assert.match(source, /Content-Security-Policy[^`]*connect-src data: blob:[^`]*frame-src 'none'[^`]*form-action 'none'/u);
+  assert.match(source, /Content-Security-Policy[^`]*connect-src \$\{runtimeOrigin\} data: blob:[^`]*frame-src 'none'[^`]*form-action 'none'/u);
   assert.match(source, /className="theme-runtime"[^>]*sandbox="allow-scripts"/u);
 });
 
