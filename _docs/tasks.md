@@ -2187,7 +2187,7 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 | 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | option 2 approved: PHP-compatible `allow-scripts allow-same-origin` piece runtime | CLOSED — commit `3ea3d2b`; QA PASS, responsive Chrome evidence, GitHub reconciliation complete |
 | 2 | [#108](https://github.com/cfornesa/augment-humankind-react-node/issues/108) | `/pieces/:id` Steer the piece + Reset view | 2b | #107 | CLOSED — commit `7826768`; QA PASS, real A-Frame Chrome hand-tracking evidence, GitHub reconciliation complete |
 | 3 | [#109](https://github.com/cfornesa/augment-humankind-react-node/issues/109) | `/immersive/pieces/:id` same toolset | 2b | #107, #108 | CLOSED — commit `dade49e`; QA PASS, desktop/mobile Chrome evidence, GitHub reconciliation complete |
-| 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | ACTIVE — PM READY; #107–#109 closed and reconciled |
+| 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | CLOSED — commit `a89e2bb`; QA PASS, extracted full/non-camera ZIP Chrome evidence, GitHub reconciliation complete |
 | 5 | [#111](https://github.com/cfornesa/augment-humankind-react-node/issues/111) | header logo alignment + nav styling | 2a | — | CLOSED — commit `815518f`; QA PASS and GitHub reconciliation complete |
 | 6 | [#113](https://github.com/cfornesa/augment-humankind-react-node/issues/113) | Public shell identity and complete ordered navigation | 2b | — | PROPOSED — discovered during #108 browser QA |
 | 7 | [#114](https://github.com/cfornesa/augment-humankind-react-node/issues/114) | Piece toolbar camera icon affordance and visual parity | 2a | #107, #108 | PROPOSED — discovered during #108 browser QA |
@@ -2202,6 +2202,7 @@ piece-runtime exception. Safeguards are tracked in `DECISIONS.md` and
 `docs/security-model.md`.
 Duplicates: #15, #33 (closed) covered permission states only, not overlay or
 steering; kept as history. #111 completed its independent transaction and
-closed after local automated and browser QA. Next action: owner picks #107's
-option; #108–#110 remain dependency-blocked until the shared camera contract
-exists.
+closed after local automated and browser QA. #110 completed its portable export
+transaction with a vendored runtime, direct camera lifecycle, and explicit
+camera-free variant. Next action: process #113, then #114, then the deferred
+#112 authoring workflow issue.
