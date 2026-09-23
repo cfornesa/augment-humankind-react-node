@@ -375,6 +375,7 @@
   var externalCameraStream = global.__CREATR_EXTERNAL_CAMERA_STREAM || null;
   var sharedCameraIsExternal = false;
   var externalCameraCanvas = null, externalCameraContext = null;
+  var externalFrameWaiters = [];
   function setExternalCameraStream(stream) {
     externalCameraStream = stream || null;
     if (sharedCameraIsExternal && sharedCameraStream !== externalCameraStream) {
@@ -391,7 +392,19 @@
       externalCameraContext = externalCameraCanvas.getContext('2d', { alpha: false });
     }
     if (externalCameraContext) externalCameraContext.drawImage(bitmap, 0, 0, 256, 256);
+    externalFrameWaiters.splice(0).forEach(function (resolve) { resolve(); });
     try { bitmap.close?.(); } catch (_) {}
+  }
+  function waitForExternalCameraFrame() {
+    if (externalCameraCanvas) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () {
+        externalFrameWaiters = externalFrameWaiters.filter(function (item) { return item !== finish; });
+        reject(new Error('parent camera frame relay unavailable'));
+      }, 4000);
+      function finish() { clearTimeout(timer); resolve(); }
+      externalFrameWaiters.push(finish);
+    });
   }
   async function acquireSharedCamera() {
     if (sharedCameraVideo && sharedCameraStream) {
@@ -413,6 +426,7 @@
       sharedCameraStream = null;
     }
     var stream = externalCameraStream;
+    if (!stream && global.location && global.location.origin === 'null') await waitForExternalCameraFrame();
     if (!stream && externalCameraCanvas) {
       sharedCameraStream = { getVideoTracks: function () { return [{ readyState: 'live', muted: false }]; } };
       sharedCameraVideo = document.createElement('video');

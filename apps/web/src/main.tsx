@@ -485,6 +485,10 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cam
         setCameraState(data.enabled ? 'active' : 'off');
         setCameraMessage(data.enabled ? 'Camera view is active.' : 'Camera access is off until you choose Show camera.');
         if (typeof data.opacity === 'number' && Number.isFinite(data.opacity)) setCameraOpacity(Math.max(0, Math.min(1, data.opacity)));
+        return;
+      }
+      if (data.type === 'creatr-camera-frame-ack') {
+        setCameraMessage('Camera relay is active.');
       }
     };
     window.addEventListener('message', onMessage);
@@ -499,9 +503,12 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cam
       const video = cameraVideoRef.current || document.querySelector<HTMLVideoElement>('.piece-camera-overlay');
       if (video && video.readyState >= 2 && video.videoWidth > 0) {
         try {
-          const bitmap = await createImageBitmap(video);
-          send({ type: 'creatr-camera-frame', bitmap }, [bitmap]);
-        } catch { /* Best effort; the isolated runtime reports unavailable. */ }
+          const canvas = document.createElement('canvas');
+          canvas.width = 256; canvas.height = 256;
+          canvas.getContext('2d')?.drawImage(video, 0, 0, 256, 256);
+          const bitmap = await createImageBitmap(canvas);
+          send({ type: 'creatr-camera-frame', bitmap });
+        } catch { setCameraMessage('Camera relay is unavailable in this browser.'); }
       }
       timer = window.setTimeout(() => void relay(), 66);
     };

@@ -5,6 +5,7 @@ import test from 'node:test';
 const source = readFileSync(new URL('./main.tsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
 const runtime = readFileSync(new URL('../public/piece-runtime/piece-runtime.js', import.meta.url), 'utf8');
+const sonicRuntime = readFileSync(new URL('../public/piece-runtime/sonic-controller.js', import.meta.url), 'utf8');
 const threeControls = readFileSync(new URL('../public/piece-runtime/OrbitControls.js', import.meta.url), 'utf8');
 const gltfLoader = readFileSync(new URL('../public/piece-runtime/GLTFLoader.js', import.meta.url), 'utf8');
 const controls = source.slice(source.indexOf('function PieceStageControls'), source.indexOf('function RuntimePieceFrame'));
@@ -144,6 +145,16 @@ test('regular hand steering is handshake-gated and exposes status, reset, and ca
   assert.match(controls, /handOwnedCameraRef/u);
   assert.match(controls, /releaseCamera\('Camera access is off until you choose Show camera\.'/u);
   assert.match(source, /handControlAllowed=\{runtimeRender\?\.handControl !== false\}/u);
+});
+
+test('opaque immersive frames use the parent camera frame relay for hand steering', () => {
+  assert.match(controls, /createImageBitmap\(canvas\)/u);
+  assert.match(controls, /type: 'creatr-camera-frame'/u);
+  assert.match(runtime, /data\.type === 'creatr-camera-frame'/u);
+  assert.match(runtime, /creatr-camera-frame-ack/u);
+  assert.match(sonicRuntime, /setExternalFrame/u);
+  assert.match(sonicRuntime, /externalCameraCanvas/u);
+  assert.match(sonicRuntime, /parent camera frame relay unavailable/u);
 });
 
 test('regular camera placement preserves overlay and background rendering contracts with centered cover fit', () => {

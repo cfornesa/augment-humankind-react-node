@@ -355,6 +355,10 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
     }
     if (data.type === 'creatr-camera-frame') {
       try { window.CreatrSonicController?.cameraFeed?.setExternalFrame?.(data.bitmap); } catch (_) {}
+      if (!window.__CREATR_CAMERA_FRAME_ACKED) {
+        window.__CREATR_CAMERA_FRAME_ACKED = true;
+        postToParent({ type: 'creatr-camera-frame-ack' });
+      }
       return;
     }
 
