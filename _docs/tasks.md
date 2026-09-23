@@ -2185,7 +2185,7 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 | Order | Issue | Scope | Routing | Depends on | Status |
 |---|---|---|---|---|---|
 | 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | option 2 approved: PHP-compatible `allow-scripts allow-same-origin` piece runtime | CLOSED — commit `3ea3d2b`; QA PASS, responsive Chrome evidence, GitHub reconciliation complete |
-| 2 | [#108](https://github.com/cfornesa/augment-humankind-react-node/issues/108) | `/pieces/:id` Steer the piece + Reset view | 2b | #107 | DEPENDENCY-BLOCKED |
+| 2 | [#108](https://github.com/cfornesa/augment-humankind-react-node/issues/108) | `/pieces/:id` Steer the piece + Reset view | 2b | #107 | CLOSED — commit `7826768`; QA PASS, real A-Frame Chrome hand-tracking evidence, GitHub reconciliation complete |
 | 3 | [#109](https://github.com/cfornesa/augment-humankind-react-node/issues/109) | `/immersive/pieces/:id` same toolset | 2b | #107, #108 | DEPENDENCY-BLOCKED |
 | 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | DEPENDENCY-BLOCKED |
 | 5 | [#111](https://github.com/cfornesa/augment-humankind-react-node/issues/111) | header logo alignment + nav styling | 2a | — | CLOSED — commit `815518f`; QA PASS and GitHub reconciliation complete |
