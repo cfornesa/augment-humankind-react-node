@@ -425,6 +425,8 @@ export type PublicArtPieceRender = {
   versionNumber: number;
   engine: string | null;
   cameraOverlay: boolean;
+  handControl: boolean;
+  cameraPlacement: 'background' | 'overlay';
   htmlCode: string;
   cssCode: string;
   generatedCode: string;
@@ -4242,6 +4244,8 @@ export class PublicReadRepository implements AuthRepository {
       versionNumber: artifact.versionNumber,
       engine: artifact.engine ?? null,
       cameraOverlay: artifact.cameraOverlay !== false,
+      handControl: artifact.handControl !== false,
+      cameraPlacement: artifact.cameraPlacement === 'background' ? 'background' : 'overlay',
       htmlCode: rewrite(artifact.htmlCode),
       cssCode: rewrite(artifact.cssCode),
       generatedCode: rewrite(artifact.generatedCode),
@@ -4600,6 +4604,8 @@ export class PublicReadRepository implements AuthRepository {
       // NULL preserves the legacy capability contract: camera view is
       // available unless the stored version explicitly disables it.
       cameraOverlay: selected.camera_overlay == null || String(selected.camera_overlay) === '1',
+      handControl: selected.regular_hand_motion == null || String(selected.regular_hand_motion) === '1',
+      cameraPlacement: selected.camera_placement === 'background' ? 'background' : 'overlay',
       htmlCode: String(selected.html_code ?? ''),
       cssCode: String(selected.css_code ?? ''),
       generatedCode: String(selected.generated_code ?? ''),
@@ -5004,7 +5010,8 @@ export class PublicReadRepository implements AuthRepository {
     const [rows] = await this.database.query(`
       SELECT v.id, v.art_piece_id, v.version_number, v.prompt, v.structured_spec,
              html_code, css_code, generated_code, engine, generation_mode,
-             generation_vendor, generation_model, sonic_params, camera_overlay, validation_status, v.created_at,
+             generation_vendor, generation_model, sonic_params, camera_overlay, camera_placement,
+             regular_hand_motion, validation_status, v.created_at,
              uavs.profile_name AS ai_profile_name, personas.name AS ai_persona_name
         FROM art_piece_versions v
         LEFT JOIN user_ai_vendor_settings uavs ON uavs.id = v.ai_profile_id

@@ -636,6 +636,11 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
       }
     } catch (_) {}
   }
+  function notifyParentHandPresence(state) {
+    try {
+      if (window.parent && window.parent !== window) postToParent({ type: 'creatr-hand-control-presence', state });
+    } catch (_) {}
+  }
 
   function notifyParentCapabilityState(detail) {
     try {
@@ -674,6 +679,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
   const handControlBinding = {
     active: false,
     pinched: false,
+    handPresent: false,
     router: null,
     routerHooks: null,
     routerEngine: null,
@@ -685,6 +691,11 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
         if (!this.active) return;
         const hooks = window.__pieceHandHooks;
         if (!hooks) return;
+        const present = Array.isArray(hand) && !!hand[0];
+        if (present !== this.handPresent) {
+          this.handPresent = present;
+          notifyParentHandPresence(present ? 'active' : 'lost-hand');
+        }
         if (typeof hooks.handCommand === 'function' && window.CreatrSonicController?.createClutchedGestureRouter) {
           if (!this.router || this.routerHooks !== hooks || this.routerEngine !== hooks.engine) {
             this.router?.reset?.('hook-changed');
@@ -740,6 +751,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
     detach() {
       if (!this.active) return;
       this.active = false;
+      this.handPresent = false;
       if (this.pinched) {
         this.pinched = false;
         try { window.__pieceHandHooks?.handPress?.(false); } catch (_) {}
@@ -1087,7 +1099,7 @@ function createDomCameraOverlayHooks(getSurface, placement = 'overlay') {
       overlay.muted = true;
       overlay.playsInline = true;
       overlay.srcObject = video.srcObject;
-      overlay.style.cssText = 'position:absolute;transform:scaleX(-1);pointer-events:none;z-index:' + (isBackground ? '0' : '2') + ';';
+      overlay.style.cssText = 'position:absolute;transform:scaleX(-1);pointer-events:none;object-fit:cover;object-position:center;z-index:' + (isBackground ? '0' : '2') + ';';
       overlay.style.objectFit = 'cover';
       overlay.style.opacity = String(this._cameraOpacity);
       if (isBackground) {
@@ -1434,6 +1446,12 @@ function createCameraBlendQuadHooks(THREE_NS, getScene, getCamera) {
         quad.position.set(0, 0, -dist);
         const height = 2 * dist * Math.tan((cam.fov * Math.PI) / 360);
         quad.scale.set(height * (cam.aspect || 1), height, 1);
+        const videoAspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : cam.aspect || 1;
+        const viewAspect = cam.aspect || 1;
+        const cropX = videoAspect > viewAspect ? viewAspect / videoAspect : 1;
+        const cropY = videoAspect > viewAspect ? 1 : videoAspect / viewAspect;
+        texture.repeat.set(-cropX, cropY);
+        texture.offset.set((1 + cropX) / 2, (1 - cropY) / 2);
       };
       // Camera children only render when the camera itself is in the scene
       // graph — harmless if the piece already added it, but authored Three.js
@@ -2232,11 +2250,11 @@ function bootP5() {
       }
       // p5 has no camera/pointer motion signal on this view — idle-only
       // random-note pattern when sound is unmuted (see createPieceRuntimeAudioController).
-      if (PIECE_SONIC || PIECE_CAMERA_OVERLAY) {
+      if (PIECE_HAND_CONTROL || PIECE_SONIC || PIECE_CAMERA_OVERLAY) {
+        registerSpatialPresentation(() => document.querySelector('#runtime-root canvas') || document.querySelector('canvas'), false);
         registerDomCameraOverlay(() => document.querySelector('#runtime-root canvas') || document.querySelector('canvas'));
         pieceAudioController = createPieceRuntimeAudioController(PIECE_SONIC, null);
       }
-      registerSpatialPresentation(() => document.querySelector('#runtime-root canvas') || document.querySelector('canvas'), false);
     } catch (error) { showPieceError(error); }
   };
   script.onerror = () => showPieceError('Could not load p5.js runtime.');
@@ -3492,9 +3510,9 @@ if (PIECE_ENGINE === 'p5') {
   // random-note pattern when sound is unmuted. The camera overlay layers a
   // mirrored <video> over the <svg> root; capture compositing happens after
   // the downloader rasterizes the SVG to a canvas.
-  if (PIECE_SONIC || PIECE_CAMERA_OVERLAY) {
+  if (PIECE_HAND_CONTROL || PIECE_SONIC || PIECE_CAMERA_OVERLAY) {
+    registerSpatialPresentation(() => document.querySelector('svg'), false);
     registerDomCameraOverlay(() => document.querySelector('svg'));
     pieceAudioController = createPieceRuntimeAudioController(PIECE_SONIC, null);
   }
-  registerSpatialPresentation(() => document.querySelector('svg'), false);
 }

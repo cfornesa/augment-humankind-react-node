@@ -15,6 +15,10 @@ export type PieceArtifact = {
   engine?: string | null;
   /** Public capability contract for the stored-piece runtime. */
   cameraOverlay?: boolean;
+  /** Public regular-surface hand steering capability. */
+  handControl?: boolean;
+  /** Public camera placement contract for the stored-piece runtime. */
+  cameraPlacement?: 'background' | 'overlay';
   htmlCode: string;
   cssCode: string;
   generatedCode: string;

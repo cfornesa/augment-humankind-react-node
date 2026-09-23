@@ -56,7 +56,7 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .piece-controls-button { background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .45); border-radius: .35rem; color: #fff; cursor: pointer; font: inherit; font-size: .78rem; padding: .35rem .55rem; }
 .piece-controls-button:hover, .piece-controls-button:focus-visible { background: #fff; color: #111; }
 .piece-camera-status { border-left: 2px solid var(--color-accent); font-size: .76rem; line-height: 1.35; margin: 0; padding-left: .55rem; }
-.piece-camera-overlay { background: #111; inset: 0; object-fit: cover; pointer-events: none; position: absolute; z-index: 1; }
+.piece-camera-overlay { background: #111; inset: 0; object-fit: cover; object-position: center; pointer-events: none; position: absolute; z-index: 1; }
 .piece-camera-overlay.is-mirrored { transform: scaleX(-1); }
 .piece-download-control { position: relative; }
 .piece-download-menu { background: var(--color-panel); border: 2px solid var(--color-border); box-shadow: 4px 4px 0 var(--color-border); display: grid; gap: .35rem; min-width: 12rem; padding: .5rem; position: absolute; right: 0; top: calc(100% + .35rem); z-index: 4; }

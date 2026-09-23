@@ -127,3 +127,30 @@ test('immersive routes keep compact in-stage camera, microphone, motion, and exi
   assert.match(source, new RegExp("returnToParam\\.startsWith\\('/'\\) && !returnToParam\\.startsWith\\('//'\\) \\? returnToParam : `/pieces/\\$\\{render\\.id\\}`"));
   assert.doesNotMatch(source, /function ImmersiveDeviceControls|function ImmersiveInteractionControls/u);
 });
+
+test('regular hand steering is handshake-gated and exposes status, reset, and camera cleanup controls', () => {
+  assert.match(controls, /data\.voices\?\.handControlSupported === true/u);
+  assert.match(controls, /aria-label="Piece controls"/u);
+  assert.match(controls, /Steer the piece/u);
+  assert.match(controls, /Reset view/u);
+  assert.match(controls, /No hand detected\. Show your hand to continue steering\./u);
+  assert.match(controls, /Camera permission was denied\. You can try again from this control\./u);
+  assert.match(controls, /handOwnedCameraRef/u);
+  assert.match(controls, /releaseCamera\('Camera access is off until you choose Show camera\.'/u);
+  assert.match(source, /handControlAllowed=\{runtimeRender\?\.handControl !== false\}/u);
+});
+
+test('regular camera placement preserves overlay and background rendering contracts with centered cover fit', () => {
+  assert.match(source, /cameraPlacement: render\.cameraPlacement === 'background' \? 'background' : 'overlay'/u);
+  assert.match(source, /cameraPlacement=\{runtimeRender\?\.cameraPlacement\}/u);
+  assert.match(runtime, /PIECE_CAMERA_PLACEMENT === 'overlay'/u);
+  assert.match(runtime, /createDomCameraOverlayHooks\(getSurface, PIECE_CAMERA_PLACEMENT\)/u);
+  assert.match(runtime, /createCameraBlendQuadHooks\(/u);
+  assert.match(runtime, /texture\.repeat\.set\(-cropX, cropY\)/u);
+  assert.match(runtime, /texture\.offset\.set\(\(1 \+ cropX\) \/ 2, \(1 - cropY\) \/ 2\)/u);
+  assert.match(runtime, /object-fit:cover;object-position:center/u);
+  assert.match(runtime, /creatr-sound-camera-bg-opacity/u);
+  assert.match(source, /creatr-sound-camera-bg-opacity/u);
+  assert.match(styles, /\.piece-camera-overlay \{[^}]*object-fit: cover;[^}]*object-position: center;/u);
+  assert.match(source, /cameraActive && cameraStreamRef\.current && cameraPlacement === 'overlay'/u);
+});
