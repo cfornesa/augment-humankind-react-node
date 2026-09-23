@@ -10,8 +10,8 @@ test('public managed form sections are omitted completely', () => {
   assert.doesNotMatch(source, /\/api\/forms\/\$\{activeForm\.id\}\/submit/u);
 });
 
-test('contact route and contact navigation targets are suppressed', () => {
+test('contact route behavior stays bounded while configured contact navigation remains visible', () => {
   assert.match(source, /const isContactRoute = requestedPath === '\/contact'/u);
-  assert.match(source, /new URL\(href, window\.location\.origin\)\.pathname === '\/contact' \? null/u);
   assert.match(source, /const publicNavigation = state\.navigation\.map/u);
+  assert.doesNotMatch(source, /pathname === '\/contact' \? null/u);
 });

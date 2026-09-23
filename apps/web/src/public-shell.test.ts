@@ -77,7 +77,14 @@ test('public header centers the nav independently and preserves PHP nav states',
   assert.match(styles, /\.site-header nav a \{[^}]*font-weight: 900;[^}]*padding: \.5rem \.9rem;/u);
   assert.match(styles, /\.site-header nav a:hover, \.site-header nav a:focus-visible, \.site-header nav a\[aria-current="page"\] \{[^}]*background: #f5a23b;[^}]*transform: translate\(2px, 2px\);/u);
   assert.match(source, /aria-current=\{requestedPath === item\.href \|\| \(item\.href !== '\/' && requestedPath\.startsWith\(`\$\{item\.href\}\/`\)\) \? 'page' : undefined\}/u);
-  assert.match(source, /href="\/blog" aria-current=\{requestedPath === '\/blog' \|\| requestedPath\.startsWith\('\/blog\/'\) \? 'page' : undefined\}/u);
+  assert.doesNotMatch(source, /href="\/blog" aria-current=\{requestedPath === '\/blog' \|\| requestedPath\.startsWith\('\/blog\/'\) \? 'page' : undefined\}/u);
+});
+
+test('public identity and navigation come from one API projection without a duplicate Blog fallback', () => {
+  assert.match(source, /const title = state\.site\?\.site\.title\?\.trim\(\) \|\| 'Augment Humankind';/u);
+  assert.doesNotMatch(source, /hasBlogNavigation/u);
+  assert.equal((source.match(/publicNavigation\.map\(\(item\) =>/gu) || []).length, 2);
+  assert.doesNotMatch(source, /title: value\('site_title'\) \|\| 'My Site'/u);
 });
 
 test('regular stored pieces use the approved PHP-compatible sandbox while themes stay opaque', () => {

@@ -24,6 +24,16 @@ type ExhibitRow = Record<string, unknown>;
 type ExhibitMediaRow = Record<string, unknown>;
 type StarterTemplateRow = Record<string, unknown>;
 
+const PUBLIC_SITE_TITLE = 'Augment Humankind';
+const FALLBACK_PUBLIC_NAVIGATION = [
+  ['Home', '/', null],
+  ['Services', '/services', null],
+  ['Notes', '/notes', null],
+  ['Blog', '/blog', null],
+  ['Contact', '/contact', null],
+  ['Portfolio', '/portfolio', null],
+] as const;
+
 export type CommentTarget = {
   itemType: 'post' | 'art_piece' | 'exhibit' | 'collection';
   itemId: number;
@@ -1342,7 +1352,7 @@ export class PublicReadRepository implements AuthRepository {
 
     return {
       site: {
-        title: value('site_title') || 'My Site',
+        title: value('site_title') || PUBLIC_SITE_TITLE,
         description: value('hero_subheading'),
         canonicalPublicUrl: nullable('canonical_public_url'),
         theme: value('theme'),
@@ -1616,6 +1626,18 @@ export class PublicReadRepository implements AuthRepository {
        ORDER BY n.sort_order ASC, n.id ASC
     `);
     const items = (Array.isArray(rows) ? rows : []) as NavigationRow[];
+    if (items.length === 0 && !includeHidden) {
+      return {
+        navigation: FALLBACK_PUBLIC_NAVIGATION.map(([label, url, target], index) => ({
+          id: -(index + 1),
+          source_type: 'fallback',
+          label,
+          url,
+          target,
+          active_key: null,
+        })),
+      };
+    }
     return {
       navigation: items.map((item) => {
         const sourceType = String(item.source_type ?? '');

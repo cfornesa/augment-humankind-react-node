@@ -1760,6 +1760,27 @@ describe('API boundaries', () => {
     expect(pages.body.pages[0].sections[0].content).not.toContain('<script>');
   });
 
+  it('uses one bounded identity and navigation fallback when public settings are empty', async () => {
+    const database = {
+      query: async (sql: string) => {
+        if (sql.includes('site_settings')) return [[{ site_title: '   ', hero_subheading: '' }], []];
+        if (sql.includes('navigation_items')) return [[], []];
+        return [[], []];
+      },
+    } as unknown as QueryableDatabase;
+    const repository = new PublicReadRepository(database);
+
+    expect((await repository.site()).site.title).toBe('Augment Humankind');
+    expect((await repository.navigation()).navigation).toEqual([
+      { id: -1, source_type: 'fallback', label: 'Home', url: '/', target: null, active_key: null },
+      { id: -2, source_type: 'fallback', label: 'Services', url: '/services', target: null, active_key: null },
+      { id: -3, source_type: 'fallback', label: 'Notes', url: '/notes', target: null, active_key: null },
+      { id: -4, source_type: 'fallback', label: 'Blog', url: '/blog', target: null, active_key: null },
+      { id: -5, source_type: 'fallback', label: 'Contact', url: '/contact', target: null, active_key: null },
+      { id: -6, source_type: 'fallback', label: 'Portfolio', url: '/portfolio', target: null, active_key: null },
+    ]);
+  });
+
   it('serves the published page compatibility endpoint with bounded slugs', async () => {
     const repository = {
       pageBySlug: async (slug: string) => slug === 'about' ? {

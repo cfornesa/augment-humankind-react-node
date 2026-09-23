@@ -820,13 +820,7 @@ function safeHref(value: string | null): string | null {
 }
 
 function publicHref(value: string | null): string | null {
-  const href = safeHref(value);
-  if (!href) return null;
-  try {
-    return new URL(href, window.location.origin).pathname === '/contact' ? null : href;
-  } catch {
-    return null;
-  }
+  return safeHref(value);
 }
 
 function canonicalHref(base: string | null | undefined, path: string): string | null {
@@ -3735,7 +3729,8 @@ function App() {
   // Keeping the fetch effect independent from its callback also prevents fresh
   // RegExp match objects from retriggering the load loop on detail routes.
   useEffect(() => { void loadContent(); }, []);
-  const title = state.site?.site.title || 'Augment Humankind';
+  // Keep the loading/error shell on the same identity projection as the API.
+  const title = state.site?.site.title?.trim() || 'Augment Humankind';
   const description = state.site?.site.description || 'A local-first content system.';
   const publicCopy = state.site?.site.publicCopy;
   // PHP footer contract: `© YEAR copyright_line. footer_credit` plus footer
@@ -3785,7 +3780,6 @@ function App() {
   const currentPage = isContactRoute ? undefined : state.pages.find((page) => page.url === requestedPath || (pageAliasMatch ? page.slug === pageAliasMatch[1] : false) || (requestedPath === '/' && page.systemKey === 'home'));
   const isNotFound = isContactRoute || (!state.loading && !state.error && requestedPath !== '/' && !currentPage && !isBlogRoute && !isPortfolioRoute && !isSearchRoute && !isProfileRoute && !isLoginRoute && !isUserSettingsRoute && !isRuntimePieceRoute && !isRuntimeCollectionRoute && !isRuntimeExhibitRoute && !isImmersiveImageRoute && !runtimePostId && !isAdminCommentsRoute && !isAdminSiteSettingsRoute && !isAdminPublicCopyRoute && !isAdminNavigationRoute && !isAdminUserProfilesRoute && !isAdminAiSettingsRoute && !isAdminFeaturesRoute && !isAdminPlatformConnectionsRoute && !isAdminPagesRoute && !isAdminPostsRoute && !isAdminMediaRoute && !isAdminFormsRoute && !isAdminPiecesRoute && !isAdminCategoriesRoute && !isAdminTrashRoute && !isAdminFeedSourcesRoute && !isAdminFeedImportsRoute && !isAdminExhibitsRoute && !isAdminExhibitCollectionsRoute && !isAdminPlatformCollectionsRoute);
   const publicNavigation = state.navigation.map((item) => ({ ...item, href: publicHref(item.url) })).filter((item) => item.href);
-  const hasBlogNavigation = publicNavigation.some((item) => item.href === '/blog');
   const isAdminRoute = isAdminCommentsRoute || isAdminSiteSettingsRoute || isAdminPublicCopyRoute || isAdminNavigationRoute || isAdminUserProfilesRoute || isAdminAiSettingsRoute || isAdminFeaturesRoute || isAdminPlatformConnectionsRoute || isAdminPagesRoute || isAdminPostsRoute || isAdminMediaRoute || isAdminFormsRoute || isAdminPiecesRoute || isAdminCategoriesRoute || isAdminTrashRoute || isAdminFeedSourcesRoute || isAdminFeedImportsRoute || isAdminExhibitsRoute || isAdminExhibitCollectionsRoute || isAdminPlatformCollectionsRoute || isUserSettingsRoute;
   const isolatedRoute = isRuntimePieceRoute
     || (isRuntimeCollectionRoute && (requestedPath.startsWith('/embed/') || searchParams.get('embed') === '1'))
@@ -3887,7 +3881,6 @@ function App() {
           {publicNavigation.map((item) => (
             <a key={item.id} href={item.href!} aria-current={requestedPath === item.href || (item.href !== '/' && requestedPath.startsWith(`${item.href}/`)) ? 'page' : undefined} target={item.target || undefined} rel={item.target === '_blank' ? 'noreferrer noopener' : undefined}>{item.label}</a>
           ))}
-          {!hasBlogNavigation && <a href="/blog" aria-current={requestedPath === '/blog' || requestedPath.startsWith('/blog/') ? 'page' : undefined}>Blog</a>}
         </nav>
         <AccountControl />
       </header>}

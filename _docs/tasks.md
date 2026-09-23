@@ -2189,7 +2189,7 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 | 3 | [#109](https://github.com/cfornesa/augment-humankind-react-node/issues/109) | `/immersive/pieces/:id` same toolset | 2b | #107, #108 | CLOSED — commit `dade49e`; QA PASS, desktop/mobile Chrome evidence, GitHub reconciliation complete |
 | 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | CLOSED — commit `a89e2bb`; QA PASS, extracted full/non-camera ZIP Chrome evidence, GitHub reconciliation complete |
 | 5 | [#111](https://github.com/cfornesa/augment-humankind-react-node/issues/111) | header logo alignment + nav styling | 2a | — | CLOSED — commit `815518f`; QA PASS and GitHub reconciliation complete |
-| 6 | [#113](https://github.com/cfornesa/augment-humankind-react-node/issues/113) | Public shell identity and complete ordered navigation | 2b | — | PROPOSED — discovered during #108 browser QA |
+| 6 | [#113](https://github.com/cfornesa/augment-humankind-react-node/issues/113) | Public shell identity and complete ordered navigation | 2b | — | ACTIVE — PM READY; implementation scope reconciled in GitHub comment `issuecomment-5788869014` |
 | 7 | [#114](https://github.com/cfornesa/augment-humankind-react-node/issues/114) | Piece toolbar camera icon affordance and visual parity | 2a | #107, #108 | PROPOSED — discovered during #108 browser QA |
 
 Key finding: the PHP reference allowed camera use because
