@@ -12,10 +12,15 @@ const controls = source.slice(source.indexOf('function PieceStageControls'), sou
 
 test('piece stage controls retain PHP icon affordances with accessible labels', () => {
   assert.match(source, /function PieceToolbarIcon/);
-  assert.match(controls, /aria-label="Take screenshot" title="Take screenshot"/);
-  assert.match(controls, /aria-label="Open download menu" title="Download"/);
-  assert.match(controls, /aria-label="Expand piece to fullscreen" title="Fullscreen"/);
-  assert.match(controls, /aria-label="Show hand gesture guide" title="Interaction guide"/);
+  assert.match(controls, /data-tooltip="Take screenshot"[\s\S]*?aria-label="Take screenshot"/);
+  assert.match(controls, /data-tooltip="Download artwork"[\s\S]*?aria-label="Open download menu"/);
+  assert.match(controls, /data-tooltip="Expand piece to fullscreen"[\s\S]*?aria-label="Expand piece to fullscreen"/);
+  assert.match(controls, /data-tooltip="Show interaction guide"[\s\S]*?aria-label="Show hand gesture guide"/);
+  assert.match(controls, /data-tooltip=\{controlsOpen \? 'Close camera and piece controls' : 'Open camera and piece controls'\}/u);
+  assert.match(controls, /<PieceToolbarIcon name=\{cameraAvailable \? 'camera' : 'hand'\} \/>/u);
+  assert.match(styles, /\.piece-stage-icon-button\[data-tooltip\]::after/);
+  assert.match(styles, /\.piece-stage-icon-button\[data-tooltip\]:hover::after/);
+  assert.match(styles, /\.piece-stage-icon-button\[data-tooltip\]:focus-visible::after/);
   assert.doesNotMatch(controls, />Screenshot<|>Download<|>Fullscreen<|>Interaction guide<\/button>/u);
 });
 
@@ -126,8 +131,8 @@ test('immersive routes keep compact in-stage camera, microphone, motion, and exi
   assert.match(controlsSource, /\{controlsOpen && <div className="piece-controls-panel"/u);
   assert.match(controlsSource, /onClick=\{\(\) => cameraActive \? releaseCamera\(\) : void showCamera\(\)\}/u);
   assert.match(controlsSource, /aria-label=\{device === 'microphone' \? 'Stop microphone access' : 'Enable microphone'\}/u);
-  assert.match(controlsSource, /aria-label="Enable device orientation" title="Enable device orientation"/u);
-  assert.match(controlsSource, /aria-label="Exit immersive view" title="Exit immersive view"/u);
+  assert.match(controlsSource, /data-tooltip="Enable device orientation"[\s\S]*?aria-label="Enable device orientation"/u);
+  assert.match(controlsSource, /data-tooltip="Exit immersive view"[\s\S]*?aria-label="Exit immersive view"/u);
   assert.match(source, new RegExp("returnToParam\\.startsWith\\('/'\\) && !returnToParam\\.startsWith\\('//'\\) \\? returnToParam : `/pieces/\\$\\{render\\.id\\}`"));
   assert.doesNotMatch(source, /function ImmersiveDeviceControls|function ImmersiveInteractionControls/u);
 });
