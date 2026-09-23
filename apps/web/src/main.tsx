@@ -495,7 +495,7 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cam
     return () => window.removeEventListener('message', onMessage);
   }, [cameraPlacement, frameRef, handControlAllowed, immersive]);
   useEffect(() => {
-    if (!immersive || cameraPlacement !== 'overlay' || !cameraStreamRef.current) return;
+    if (cameraPlacement !== 'overlay' || !cameraStreamRef.current) return;
     let stopped = false;
     let timer = 0;
     const relay = async () => {
