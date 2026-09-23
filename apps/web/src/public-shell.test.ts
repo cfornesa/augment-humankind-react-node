@@ -69,3 +69,12 @@ test('account affordance keeps visible keyboard focus and stays rightmost at des
   assert.match(styles, /\.site-header \{[^}]*flex-wrap: nowrap;/u);
   assert.match(styles, /\.account-toggle:focus-visible \{[^}]*outline:/u);
 });
+
+test('public header centers the nav independently and preserves PHP nav states', () => {
+  assert.match(styles, /\.site-header \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\);/u);
+  assert.match(styles, /\.site-header > nav \{[^}]*justify-content: center;[^}]*justify-self: center;/u);
+  assert.match(styles, /\.site-header nav a \{[^}]*font-weight: 900;[^}]*padding: \.5rem \.9rem;/u);
+  assert.match(styles, /\.site-header nav a:hover, \.site-header nav a:focus-visible, \.site-header nav a\[aria-current="page"\] \{[^}]*background: #f5a23b;[^}]*transform: translate\(2px, 2px\);/u);
+  assert.match(source, /aria-current=\{requestedPath === item\.href \|\| \(item\.href !== '\/' && requestedPath\.startsWith\(`\$\{item\.href\}\/`\)\) \? 'page' : undefined\}/u);
+  assert.match(source, /href="\/blog" aria-current=\{requestedPath === '\/blog' \|\| requestedPath\.startsWith\('\/blog\/'\) \? 'page' : undefined\}/u);
+});

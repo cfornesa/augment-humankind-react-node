@@ -3688,9 +3688,9 @@ function App() {
         </a>
         <nav aria-label="Primary navigation">
           {publicNavigation.map((item) => (
-            <a key={item.id} href={item.href!} target={item.target || undefined} rel={item.target === '_blank' ? 'noreferrer noopener' : undefined}>{item.label}</a>
+            <a key={item.id} href={item.href!} aria-current={requestedPath === item.href || (item.href !== '/' && requestedPath.startsWith(`${item.href}/`)) ? 'page' : undefined} target={item.target || undefined} rel={item.target === '_blank' ? 'noreferrer noopener' : undefined}>{item.label}</a>
           ))}
-          {!hasBlogNavigation && <a href="/blog">Blog</a>}
+          {!hasBlogNavigation && <a href="/blog" aria-current={requestedPath === '/blog' || requestedPath.startsWith('/blog/') ? 'page' : undefined}>Blog</a>}
         </nav>
         <AccountControl />
       </header>}
