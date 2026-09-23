@@ -454,7 +454,32 @@
       (document.body || document.documentElement).appendChild(sharedCameraVideo);
     }
     sharedCameraVideo.srcObject = sharedCameraStream;
-    await sharedCameraVideo.play();
+    try {
+      await sharedCameraVideo.play();
+    } catch (error) {
+      // Some embedded Chromium contexts expose the parent MediaStream to the
+      // runtime but refuse to attach it to a child video element. The host
+      // already relays real camera frames for this case; fall back to that
+      // canvas instead of making hand steering silently return to "off".
+      if (externalCameraStream && !externalCameraCanvas) {
+        try { await waitForExternalCameraFrame(); } catch (_e) {}
+      }
+      if (externalCameraStream && externalCameraCanvas && externalCameraContext) {
+        sharedCameraStream = null;
+        sharedCameraIsExternal = false;
+        try { sharedCameraVideo.remove(); } catch (_e) {}
+        sharedCameraVideo = null;
+        sharedCameraStream = { getVideoTracks: function () { return [{ readyState: 'live', muted: false }]; } };
+        sharedCameraVideo = document.createElement('video');
+        sharedCameraVideo.width = 256;
+        sharedCameraVideo.height = 256;
+        try { Object.defineProperties(sharedCameraVideo, { readyState: { value: 4 }, videoWidth: { value: 256 }, videoHeight: { value: 256 }, paused: { value: false }, ended: { value: false } }); } catch (_e) {}
+        sharedCameraIsExternal = true;
+        sharedCameraRefs += 1;
+        return sharedCameraVideo;
+      }
+      throw error;
+    }
     sonicDebug('camera video playing', sharedCameraVideo.videoWidth + 'x' + sharedCameraVideo.videoHeight + ' ready=' + sharedCameraVideo.readyState);
     sharedCameraRefs += 1;
     return sharedCameraVideo;
