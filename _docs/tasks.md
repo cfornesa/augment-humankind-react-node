@@ -2200,3 +2200,31 @@ transaction with a vendored runtime, direct camera lifecycle, and explicit
 camera-free variant. #113 and #114 are reconciled above. Next action: process
 #112 authoring workflow issue is reconciled and closed; no open GitHub issues
 remain in the repository backlog.
+
+## Production readiness + session completion — 2026-09-23 (#107–#114)
+
+Gate run by **Claude Opus 5.5** (rostered Opus 5 tier) from the graph peer
+session in `ai-dev-tools-zoomcamp-1`. Read-only; no product code changed.
+
+**Readiness result: NOT production-ready: BLOCKED on owner-gated push/Publish (#116) and missing pose-change evidence (#115).**
+
+| Dimension | Result | Evidence |
+|---|---|---|
+| Local | PASS | `npm run check` exit 0: typecheck; launcher 4/4; API 255 passed / 8 skipped; web 101/101; build; safety and discovery verify (0 mismatches) |
+| Approved-browser | PARTIAL → #115 | Real-camera Chrome QA on /pieces/123 and immersive records camera overlay, opacity, mirror, Steer *active*, Reset view; #108's own QA note required a physical hand-move pose change, which was never captured |
+| CI | NOT RUN | 26 local commits unpushed; last CI on `origin/main` `89f61fa` succeeded 2026-09-12 |
+| Production | FAIL → #116 | Live `index-DfGNeRrf.js` lacks `Camera opacity`, `Steer the piece`, `Reset view`; local build `index-BP-Sr9tp.js` has them |
+
+Rollup: discovered 8 (#107–#114), completed 8, blocked 0, dependency-blocked 0,
+handed-off 0, missing-terminal-status 0. New follow-ups (OPEN): #115
+(verification-boundary; owner hand in front of camera), #116
+(verification-boundary; owner push/Publish).
+
+Routing audit: #107–#111 stage owners and substitutions are recorded in
+`.local/tasks/backlog-session-2026-09-22.md`, which is **gitignored**, so the
+provenance exists only on this machine (context, not a blocker). **Unrecorded
+provenance (not backfilled):** #112, #113, #114 have no stage-owner record in
+the ledger, this file, or their GitHub comments.
+
+Next actions: owner approves the push → CI → Replit Publish → #116 live
+verification; owner performs the #115 hand-movement check with Claude in Chrome.
