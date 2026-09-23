@@ -2150,6 +2150,23 @@ Downloads and immersive views get the same toolset as the web page, minus
 controls that make no sense there. Run by Claude Opus 5.5 in the
 ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 
+### Proposed follow-up — authenticated unique figure/scene authoring workflow
+
+- [#112](https://github.com/cfornesa/augment-humankind-react-node/issues/112)
+  `Authenticated authoring workflow: create and render a unique figure or scene`
+  — `PROPOSED`, deferred until the #107 → #108 → #109/#110 transaction is
+  complete.
+- Goal: use the real authenticated authoring flow against a disposable local
+  PostgreSQL database to create one distinctive figure or scene, exercise
+  proposal/preview/edit/diff/approval/persistence, and verify the resulting
+  piece renders correctly on `/pieces/:id`.
+- Evidence so far: discovered during #107 camera/layout QA; the previous green
+  artwork was a disposable camera-compositing fixture, not a real authored
+  piece. No production data was changed.
+- Next action: after #107–#110 close, seed an isolated authoring session and
+  perform the browser workflow end to end; record the resulting piece identity,
+  render evidence, and cleanup.
+
 | Order | Issue | Scope | Routing | Depends on | Status |
 |---|---|---|---|---|---|
 | 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | option 2 approved: PHP-compatible `allow-scripts allow-same-origin` piece runtime | QA-BLOCKED — automated pass; real-camera Chrome evidence still required |
