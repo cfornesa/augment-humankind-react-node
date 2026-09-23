@@ -118,6 +118,9 @@ window.addEventListener('unhandledrejection', (event) => {
   showPieceError(reason || 'Unhandled promise rejection');
 });
 const pieceContext = window.CREATR_PIECE_CONTEXT || {};
+const PIECE_RUNTIME_SOURCE = document.currentScript && document.currentScript.src ? document.currentScript.src : window.location.href;
+window.__CREATR_RUNTIME_SOURCE = PIECE_RUNTIME_SOURCE;
+window.__CREATR_RUNTIME_BASE = window.__CREATR_RUNTIME_BASE || new URL('.', PIECE_RUNTIME_SOURCE).toString();
 // The runtime is loaded by a separate classic script in an opaque srcdoc
 // frame. Pass the render contract through window so it remains available
 // regardless of how the browser scopes top-level bindings between scripts.
@@ -175,7 +178,7 @@ function pieceLoadSonicControllerOnce() {
   _pieceSonicControllerPromise = new Promise((resolve, reject) => {
     const src = (pieceContext && typeof pieceContext.sonicControllerSource === 'string' && pieceContext.sonicControllerSource !== '')
       ? pieceContext.sonicControllerSource
-      : '/piece-runtime/sonic-controller.js';
+      : new URL('sonic-controller.js', PIECE_RUNTIME_SOURCE).toString();
     const s = document.createElement('script');
     s.src = src;
     s.onload = () => (window.CreatrSonicController ? resolve(window.CreatrSonicController) : reject(new Error('sonic-controller.js loaded but window.CreatrSonicController missing')));
@@ -2260,9 +2263,9 @@ function bootCanvasRuntime(extra) {
   } catch (error) { showPieceError(error); }
 }
 function bootP5() {
-  const runtimeScript = document.currentScript && document.currentScript.src ? document.currentScript.src : window.location.href;
+  const runtimeScript = PIECE_RUNTIME_SOURCE;
   const script = document.createElement('script');
-  script.src = new URL('/piece-runtime/p5.min.js', runtimeScript).toString();
+  script.src = new URL('p5.min.js', runtimeScript).toString();
   script.onload = () => {
     runPieceCode();
     try {
@@ -2299,9 +2302,9 @@ function bootP5() {
   document.head.appendChild(script);
 }
 function bootC2() {
-  const runtimeScript = document.currentScript && document.currentScript.src ? document.currentScript.src : window.location.href;
+  const runtimeScript = PIECE_RUNTIME_SOURCE;
   const script = document.createElement('script');
-  script.src = new URL('/piece-runtime/c2.min.js', runtimeScript).toString();
+  script.src = new URL('c2.min.js', runtimeScript).toString();
   script.onload = () => {
     bootCanvasRuntime({ c2: window.c2 });
   };
@@ -2328,7 +2331,7 @@ function bootAFrame() {
       cameraObject.position.set(origin.x + dx * s, origin.y + dy * s, origin.z + dz * s);
     }
   }
-  const runtimeScript = document.currentScript && document.currentScript.src ? document.currentScript.src : window.location.href;
+  const runtimeScript = PIECE_RUNTIME_SOURCE;
   const startAFrame = () => {
     // A-Frame's external bundle can finish loading before its <a-scene>
     // custom element has completed its own upgrade/initialization pass. Run
@@ -2337,7 +2340,7 @@ function bootAFrame() {
     window.setTimeout(() => {
       disableAFrameWASD();
       const modelRuntime = document.createElement('script');
-      modelRuntime.src = new URL('/piece-runtime/aframe-model-runtime.js', runtimeScript).toString();
+      modelRuntime.src = new URL('aframe-model-runtime.js', runtimeScript).toString();
       modelRuntime.onerror = () => showPieceError('Could not load A-Frame model runtime: ' + modelRuntime.src);
       document.head.appendChild(modelRuntime);
       try {
@@ -2772,7 +2775,7 @@ function bootAFrame() {
     startAFrame();
   } else {
     const script = document.createElement('script');
-    script.src = new URL('/piece-runtime/aframe.min.js', runtimeScript).toString();
+    script.src = new URL('aframe.min.js', runtimeScript).toString();
     script.onerror = () => showPieceError('Could not load self-hosted A-Frame runtime.');
     script.onload = startAFrame;
     document.head.appendChild(script);
@@ -2961,7 +2964,7 @@ function installAFrameModelDiagnostics(scene) {
   });
 }
 async function bootThree() {
-  const runtimeScript = document.currentScript && document.currentScript.src ? document.currentScript.src : window.location.href;
+  const runtimeScript = PIECE_RUNTIME_SOURCE;
   // Created and inserted before the CDN imports below resolve, so a slow
   // network never makes capture/diagnostics see "no canvas at all" — only
   // the data-creatr-ready marker (set once the piece actually renders) is
@@ -2995,8 +2998,8 @@ async function bootThree() {
 
   try {
     const [mod, { OrbitControls }] = await Promise.all([
-      import(new URL('/piece-runtime/three.module.js', runtimeScript).toString()),
-      import(new URL('/piece-runtime/OrbitControls.js', runtimeScript).toString()),
+      import(new URL('three.module.js', runtimeScript).toString()),
+      import(new URL('OrbitControls.js', runtimeScript).toString()),
     ]);
     importsSettled = true;
     clearTimeout(importStallTimer);
@@ -3150,7 +3153,7 @@ async function bootThree() {
     // self-contained single files; OBJ typically needs companion
     // .mtl/texture files this app's upload flow doesn't support).
     try {
-      const { GLTFLoader } = await import(new URL('/piece-runtime/GLTFLoader.js', runtimeScript).toString());
+      const { GLTFLoader } = await import(new URL('GLTFLoader.js', runtimeScript).toString());
       instrumentedThree.GLTFLoader = GLTFLoader;
     } catch (_e) {
       // 3D model loader unavailable; model-free pieces are unaffected.

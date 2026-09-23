@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCollectionArtifactArchive, buildPieceArtifactArchive } from '../src/artifact-export.js';
+import { buildCollectionArtifactArchive, buildPieceArtifactArchive, standalonePieceArtifactFiles } from '../src/artifact-export.js';
 
 describe('buildPieceArtifactArchive', () => {
   it('includes complete source files and rewrites referenced binary assets', () => {
@@ -96,5 +96,47 @@ describe('buildPieceArtifactArchive', () => {
     const text = archive.toString('utf8');
     expect(text).toContain('src="assets/media-9-one.png"');
     expect(text).toContain('src="/image/90"');
+  });
+
+  it('ships the offline runtime and full toolset in the extracted entry document', () => {
+    const files = standalonePieceArtifactFiles({
+      id: 123,
+      title: 'Portable piece',
+      versionNumber: 1,
+      engine: 'aframe',
+      cameraOverlay: true,
+      handControl: true,
+      htmlCode: '<a-scene></a-scene>',
+      cssCode: '',
+      generatedCode: '',
+      media: [],
+    });
+    const index = String(files.find((file) => file.path === 'index.html')?.data);
+    expect(index).toContain('Piece controls');
+    expect(index).toContain('Show camera');
+    expect(index).toContain('Steer the piece');
+    expect(index).toContain('cameraFeed.release');
+    expect(index).not.toContain('stream.getTracks');
+    expect(files.some((file) => file.path === 'runtime/piece-runtime.js')).toBe(true);
+    expect(files.some((file) => file.path === 'runtime/mediapipe-hands/hand_landmarker.task')).toBe(true);
+  });
+
+  it('removes camera and steering controls from a non-camera export', () => {
+    const files = standalonePieceArtifactFiles({
+      id: 123,
+      title: 'Non-camera piece',
+      versionNumber: 1,
+      cameraOverlay: false,
+      handControl: false,
+      htmlCode: '<main></main>',
+      cssCode: '',
+      generatedCode: '',
+      media: [],
+    });
+    const index = String(files.find((file) => file.path === 'index.html')?.data);
+    expect(index).toContain('cameraAllowed=false');
+    expect(index).toContain('handAllowed=false');
+    expect(index).toContain('"cameraOverlay":false');
+    expect(index).toContain('"handControl":false');
   });
 });

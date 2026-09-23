@@ -4258,9 +4258,13 @@ export class PublicReadRepository implements AuthRepository {
     };
   }
 
-  async pieceArtifact(id: number, requestedVersionId?: number) {
+  async pieceArtifact(id: number, requestedVersionId?: number, excludeCamera = false) {
     const artifact = await this.loadPieceArtifact(id, requestedVersionId);
     if (!artifact) return null;
+    if (excludeCamera) {
+      artifact.cameraOverlay = false;
+      artifact.handControl = false;
+    }
     return {
       filename: `piece-${id}-v${artifact.versionNumber}.zip`,
       versionNumber: artifact.versionNumber,
@@ -4606,6 +4610,11 @@ export class PublicReadRepository implements AuthRepository {
       cameraOverlay: selected.camera_overlay == null || String(selected.camera_overlay) === '1',
       handControl: selected.regular_hand_motion == null || String(selected.regular_hand_motion) === '1',
       cameraPlacement: selected.camera_placement === 'background' ? 'background' : 'overlay',
+      sonicParams: selected.sonic_params == null
+        ? null
+        : typeof selected.sonic_params === 'string'
+          ? (() => { try { return JSON.parse(selected.sonic_params as string); } catch { return null; } })()
+          : selected.sonic_params,
       htmlCode: String(selected.html_code ?? ''),
       cssCode: String(selected.css_code ?? ''),
       generatedCode: String(selected.generated_code ?? ''),

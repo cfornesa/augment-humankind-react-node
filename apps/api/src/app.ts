@@ -5168,6 +5168,7 @@ export function createApp(
     }
     const id = Number(request.params.id);
     const versionValue = request.query.version;
+    const excludeCamera = String(request.query.dl_camera || '').toLowerCase() === 'none';
     const versionId = versionValue === undefined ? undefined : Number(versionValue);
     if (
       !Number.isInteger(id) || id < 1
@@ -5177,7 +5178,7 @@ export function createApp(
       return;
     }
     try {
-      const archive = await publicReadRepository.pieceArtifact(id, versionId);
+      const archive = await publicReadRepository.pieceArtifact(id, versionId, excludeCamera);
       archive ? sendArchive(response, archive) : response.status(404).json({ error: 'not_found' });
     } catch {
       response.status(503).json({ error: 'export_unavailable' });

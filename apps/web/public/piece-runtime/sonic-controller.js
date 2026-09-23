@@ -164,7 +164,7 @@
     if (_toneLoadPromise) return _toneLoadPromise;
     _toneLoadPromise = new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = toneSrc || '/piece-runtime/Tone.js';
+      s.src = toneSrc || global.__CREATR_TONE_SRC || new URL('Tone.js', global.__CREATR_RUNTIME_BASE || global.location.href).toString();
       s.onload = function () { global.Tone ? resolve(global.Tone) : reject(new Error('Tone.js loaded but window.Tone missing')); };
       s.onerror = function () {
         console.warn("Local Tone.js failed to load. Attempting CDN fallback...");

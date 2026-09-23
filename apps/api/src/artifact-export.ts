@@ -1,4 +1,6 @@
 import { buildZipArchive, type ArchiveFile } from './archive.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
 export type ArtifactMedia = {
   id: number;
@@ -19,6 +21,7 @@ export type PieceArtifact = {
   handControl?: boolean;
   /** Public camera placement contract for the stored-piece runtime. */
   cameraPlacement?: 'background' | 'overlay';
+  sonicParams?: unknown | null;
   htmlCode: string;
   cssCode: string;
   generatedCode: string;
@@ -74,9 +77,98 @@ export function pieceArtifactFiles(piece: PieceArtifact, pathPrefix = ''): Archi
   ];
 }
 
+function runtimeRoot(): string {
+  const candidates = [
+    resolve(process.cwd(), 'apps/web/public/piece-runtime'),
+    resolve(dirname(new URL(import.meta.url).pathname), '../../web/public/piece-runtime'),
+  ];
+  const root = candidates.find((candidate) => existsSync(resolve(candidate, 'piece-runtime.js')));
+  if (!root) throw new Error('portable_runtime_assets_unavailable');
+  return root;
+}
+
+const PORTABLE_RUNTIME_FILES = [
+  'piece-runtime.js', 'sonic-controller.js', 'Tone.js', 'aframe.min.js', 'p5.min.js', 'c2.min.js',
+  'three.module.js', 'OrbitControls.js', 'GLTFLoader.js', 'aframe-model-runtime.js',
+  'utils/BufferGeometryUtils.js',
+] as const;
+const PORTABLE_MEDIAPIPE_FILES = [
+  'vision_bundle.mjs', 'vision_wasm_internal.js', 'vision_wasm_internal.wasm', 'hand_landmarker.task',
+] as const;
+
+function portableRuntimeFiles(): ArchiveFile[] {
+  const root = runtimeRoot();
+  const files: ArchiveFile[] = PORTABLE_RUNTIME_FILES.map((relativePath) => ({
+    path: `runtime/${relativePath}`,
+    data: readFileSync(resolve(root, relativePath)),
+  }));
+  const mediaRoot = resolve(root, '../assets/vendor/mediapipe-hands');
+  return files.concat(PORTABLE_MEDIAPIPE_FILES.map((relativePath) => ({
+    path: `runtime/mediapipe-hands/${relativePath}`,
+    data: readFileSync(resolve(mediaRoot, relativePath)),
+  })));
+}
+
+export function standalonePieceArtifactFiles(piece: PieceArtifact): ArchiveFile[] {
+  const sourceFiles = pieceArtifactFiles(piece);
+  const index = sourceFiles.find((file) => file.path === 'index.html');
+  const style = sourceFiles.find((file) => file.path === 'style.css');
+  const script = sourceFiles.find((file) => file.path === 'script.js');
+  if (!index || !style || !script) throw new Error('portable_piece_sources_unavailable');
+  const engine = piece.engine || (/\<a-scene\b/i.test(String(index.data)) ? 'aframe' : 'custom');
+  const camera = piece.cameraOverlay !== false;
+  const hand = piece.handControl !== false;
+  const placement = piece.cameraPlacement === 'background' ? 'background' : 'overlay';
+  const sonic = piece.sonicParams && typeof piece.sonicParams === 'object' ? JSON.stringify(piece.sonicParams) : 'null';
+  const soundButton = sonic !== 'null' ? '<button data-creatr-piece-sound-toggle type="button" aria-label="Enable sound" class="portable-button">Sound</button>' : '';
+  const escapeScript = (value: string) => value.replace(/<\/script/gi, '<\\/script');
+  const controlsCss = `
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d0d0f;color:#fff;font:14px/1.4 system-ui,sans-serif}
+    #runtime-root{position:relative;width:100vw;height:100vh;overflow:hidden}
+    #runtime-root>canvas,#runtime-root>a-scene{display:block;width:100%;height:100%}
+    .portable-controls{position:fixed;top:.75rem;right:.75rem;z-index:200;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
+    .portable-toolbar{display:flex;gap:.3rem}.portable-button{border:1px solid rgba(255,255,255,.2);border-radius:.65rem;background:rgba(0,0,0,.65);color:#fff;padding:.7rem .8rem;cursor:pointer;font:inherit;font-weight:600}
+    .portable-button[aria-pressed=true]{background:rgba(255,255,255,.25);border-color:#fff}.portable-panel{display:none;width:min(18rem,calc(100vw - 1.5rem));padding:.85rem;border:1px solid rgba(255,255,255,.18);border-radius:.85rem;background:rgba(9,14,24,.94);box-shadow:0 1rem 2rem rgba(0,0,0,.4)}.portable-panel.is-open{display:flex;flex-direction:column;gap:.7rem}.portable-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.portable-row input[type=range]{width:9rem}.portable-status{margin:0;color:#cffafe;font-size:.8rem}
+    .portable-camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1;opacity:.35;pointer-events:none;display:none}
+    #piece-error{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:300;padding:.8rem;border:1px solid #fca5a5;background:#450a0a;color:#fee2e2;white-space:pre-wrap;display:none}
+  `;
+  const engineScript = engine === 'aframe' ? '<script src="runtime/aframe.min.js"></script>' : engine === 'p5' ? '<script src="runtime/p5.min.js"></script>' : engine === 'c2' ? '<script src="runtime/c2.min.js"></script>' : '';
+  const controlScript = `
+<script>
+(function(){
+  var cameraAllowed=${camera ? 'true' : 'false'}, handAllowed=${hand ? 'true' : 'false'}, placement=${JSON.stringify(placement)};
+  var cameraOn=false, handOn=false, cameraVideo=null;
+  function q(s){return document.querySelector(s)}
+  function post(type,enabled){window.__creatrSonicGesture&&window.__creatrSonicGesture[type]&&window.__creatrSonicGesture[type](enabled)}
+  function mount(){
+    var wrap=document.createElement('div');wrap.className='portable-controls';
+    var bar=document.createElement('div');bar.className='portable-toolbar';
+    var sound=document.querySelector('[data-creatr-piece-sound-toggle]');
+    if(sound) bar.appendChild(sound);
+    var panelButton=null;if(cameraAllowed||handAllowed){panelButton=document.createElement('button');panelButton.className='portable-button';panelButton.textContent='Piece controls';panelButton.title='Piece controls';panelButton.setAttribute('aria-expanded','false');bar.appendChild(panelButton)}
+    var shot=document.createElement('button');shot.className='portable-button';shot.textContent='Screenshot';shot.title='Screenshot';shot.onclick=function(){var c=q('canvas');if(!c)return;var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='piece-screenshot.png';a.click()};bar.appendChild(shot);
+    var full=document.createElement('button');full.className='portable-button';full.textContent='Fullscreen';full.title='Fullscreen';full.onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};bar.appendChild(full);
+    var guide=document.createElement('button');guide.className='portable-button';guide.textContent='Guide';guide.title='Interaction guide';guide.onclick=function(){status.textContent='Drag or swipe inside the artwork to explore it.'};bar.appendChild(guide);
+    wrap.appendChild(bar);var panel=document.createElement('div');panel.className='portable-panel';panel.setAttribute('role','region');panel.setAttribute('aria-label','Piece controls');if(cameraAllowed||handAllowed)wrap.appendChild(panel);
+    var status=document.createElement('p');status.className='portable-status';status.setAttribute('role','status');panel.appendChild(status);
+    if(cameraAllowed){var row=document.createElement('div');row.className='portable-row';var label=document.createElement('span');label.textContent='Camera view';var cam=document.createElement('button');cam.className='portable-button';cam.textContent='Show camera';cam.onclick=async function(){var controller=window.CreatrSonicController;if(cameraOn){post('toggleCameraBackground',false);if(controller&&controller.cameraFeed&&controller.cameraFeed.release)controller.cameraFeed.release();cameraVideo=null;cameraOn=false;cam.textContent='Show camera';return}try{if(!controller||!controller.cameraFeed||!controller.cameraFeed.acquire)throw new Error('camera controller unavailable');cameraVideo=await controller.cameraFeed.acquire();post('toggleCameraBackground',true);cameraOn=true;cam.textContent='Hide camera';}catch(e){status.textContent='Camera access is unavailable.'}};row.append(label,cam);panel.appendChild(row);var opacityRow=document.createElement('label');opacityRow.className='portable-row';opacityRow.textContent='Camera opacity';var opacity=document.createElement('input');opacity.type='range';opacity.min='0';opacity.max='100';opacity.value='35';opacity.oninput=function(){var h=window.__pieceHandHooks;if(h&&h.setBackgroundOpacity)h.setBackgroundOpacity(Number(opacity.value)/100)};opacityRow.appendChild(opacity);panel.appendChild(opacityRow)}
+    if(handAllowed){var hrow=document.createElement('div');hrow.className='portable-row';var hl=document.createElement('span');hl.textContent='Hand steering';var hb=document.createElement('button');hb.className='portable-button';hb.textContent='Steer the piece';hb.onclick=function(){handOn=!handOn;post('toggleHandControl',handOn);hb.textContent=handOn?'Stop steering':'Steer the piece';status.textContent=handOn?'Hand steering is active.':'Hand steering is off'};hrow.append(hl,hb);panel.appendChild(hrow);var reset=document.createElement('button');reset.className='portable-button';reset.textContent='Reset view';reset.onclick=function(){window.__creatrSonicGesture?.resetView?.()};panel.appendChild(reset)}
+    if(panelButton)panelButton.onclick=function(){var open=panel.classList.toggle('is-open');panelButton.setAttribute('aria-expanded',String(open))};document.body.appendChild(wrap);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+</script>`;
+  const html = String(index.data);
+  const css = String(style.data);
+  const code = escapeScript(String(script.data));
+  const context = JSON.stringify({ pieceId: piece.id, cameraOverlay: camera, handControl: hand, cameraPlacement: placement, sonic: piece.sonicParams || null });
+  const shell = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${piece.title.replace(/[<&>"']/g, '')}</title><style>${controlsCss}${css}</style>${engineScript}</head><body><div id="runtime-root">${html}</div><div id="piece-error" role="alert"></div>${soundButton}<script>window.__CREATR_RUNTIME_BASE='runtime/';window.__creatrMediaPipeVisionSrc='runtime/mediapipe-hands/vision_bundle.mjs';window.__creatrMediaPipeWasmDir='runtime/mediapipe-hands';window.__creatrMediaPipeModelSrc='runtime/mediapipe-hands/hand_landmarker.task';window.CREATR_PIECE_CONTEXT=${escapeScript(context)};window.PIECE_ENGINE=${JSON.stringify(engine)};window.PIECE_CODE=${JSON.stringify(code)};window.PIECE_ID=${piece.id};window.__CREATR_RUNTIME_CONFIG={engine:${JSON.stringify(engine)},code:${JSON.stringify(code)},id:${piece.id}};</script><script src="runtime/piece-runtime.js"></script>${controlScript}</body></html>`;
+  return [{ path: 'index.html', data: shell }, style, script, ...sourceFiles.filter((file) => !['index.html', 'style.css', 'script.js'].includes(file.path)), ...portableRuntimeFiles()];
+}
+
 /** Assemble a complete, self-contained piece bundle without database or HTTP side effects. */
 export function buildPieceArtifactArchive(piece: PieceArtifact): Buffer {
-  return buildZipArchive(pieceArtifactFiles(piece));
+  return buildZipArchive(standalonePieceArtifactFiles(piece));
 }
 
 /** Assemble multiple complete pieces under isolated paths in one collection bundle. */

@@ -2082,11 +2082,15 @@ describe('API boundaries', () => {
   });
 
   it('serves complete piece and collection archives as bounded attachments', async () => {
+    let requestedCameraExclusion = false;
     const repository = {
-      pieceArtifact: async (id: number, versionId?: number) => id === 123 ? {
+      pieceArtifact: async (id: number, versionId?: number, excludeCamera = false) => {
+        requestedCameraExclusion = excludeCamera;
+        return id === 123 ? {
         filename: `piece-${id}-v${versionId ?? 1}.zip`,
         archive: Buffer.from('PK\u0003\u0004piece'),
-      } : null,
+        } : null;
+      },
       collectionArtifact: async (slug: string) => slug === 'selected-work' ? {
         filename: 'collection-selected-work.zip',
         archive: Buffer.from('PK\u0003\u0004collection'),
@@ -2095,6 +2099,7 @@ describe('API boundaries', () => {
     const app = createApp({ port: 3001, jsonBodyLimit: '1mb', database: 'configured' }, undefined, repository);
 
     const piece = await request(app).get('/pieces/123/download?version=4');
+    const nonCameraPiece = await request(app).get('/pieces/123/download?dl_camera=none');
     const collection = await request(app).get('/collections/selected-work/download');
     const invalidPiece = await request(app).get('/pieces/0/download');
     const invalidVersion = await request(app).get('/pieces/123/download?version=0');
@@ -2105,6 +2110,8 @@ describe('API boundaries', () => {
     expect(piece.headers['content-disposition']).toContain('attachment');
     expect(piece.headers['cache-control']).toBe('no-store');
     expect(Number(piece.headers['content-length'])).toBeGreaterThan(0);
+    expect(nonCameraPiece.status).toBe(200);
+    expect(requestedCameraExclusion).toBe(true);
     expect(collection.status).toBe(200);
     expect(collection.headers['content-type']).toContain('application/zip');
     expect(invalidPiece.status).toBe(400);
