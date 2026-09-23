@@ -2167,6 +2167,21 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
   perform the browser workflow end to end; record the resulting piece identity,
   render evidence, and cleanup.
 
+### Proposed follow-ups — shell identity/navigation and piece toolbar parity
+
+- [#113](https://github.com/cfornesa/augment-humankind-react-node/issues/113)
+  `Public shell identity and navigation parity` — `PROPOSED`, discovered during
+  #108 browser QA. The disposable fixture had an empty site title and only the
+  Blog fallback, which made the page show `My Site` and a Blog-only header. The
+  original PHP shell is driven by configured `site_settings` and visible,
+  ordered `navigation_items`; this must be verified with a multi-row fixture.
+- [#114](https://github.com/cfornesa/augment-humankind-react-node/issues/114)
+  `Piece toolbar camera affordance and visual parity` — `PROPOSED`, discovered
+  during #108 browser QA. The current camera behavior is functional and the
+  camera rows correctly live inside Piece controls per the PHP source, but the
+  trigger is a text-heavy button instead of the compact icon affordance used by
+  the original piece-stage chrome.
+
 | Order | Issue | Scope | Routing | Depends on | Status |
 |---|---|---|---|---|---|
 | 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | option 2 approved: PHP-compatible `allow-scripts allow-same-origin` piece runtime | CLOSED — commit `3ea3d2b`; QA PASS, responsive Chrome evidence, GitHub reconciliation complete |
@@ -2174,6 +2189,8 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 | 3 | [#109](https://github.com/cfornesa/augment-humankind-react-node/issues/109) | `/immersive/pieces/:id` same toolset | 2b | #107, #108 | DEPENDENCY-BLOCKED |
 | 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | DEPENDENCY-BLOCKED |
 | 5 | [#111](https://github.com/cfornesa/augment-humankind-react-node/issues/111) | header logo alignment + nav styling | 2a | — | CLOSED — commit `815518f`; QA PASS and GitHub reconciliation complete |
+| 6 | [#113](https://github.com/cfornesa/augment-humankind-react-node/issues/113) | Public shell identity and complete ordered navigation | 2b | — | PROPOSED — discovered during #108 browser QA |
+| 7 | [#114](https://github.com/cfornesa/augment-humankind-react-node/issues/114) | Piece toolbar camera icon affordance and visual parity | 2a | #107, #108 | PROPOSED — discovered during #108 browser QA |
 
 Key finding: the PHP reference allowed camera use because
 `legacy/public/app/helpers/piece-render.php::piece_render_iframe()` uses
