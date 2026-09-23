@@ -2152,7 +2152,7 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 
 | Order | Issue | Scope | Routing | Depends on | Status |
 |---|---|---|---|---|---|
-| 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | option 2 approved: PHP-compatible `allow-scripts allow-same-origin` piece runtime | GROOMED — implementation ready |
+| 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | option 2 approved: PHP-compatible `allow-scripts allow-same-origin` piece runtime | QA-BLOCKED — automated pass; real-camera Chrome evidence still required |
 | 2 | [#108](https://github.com/cfornesa/augment-humankind-react-node/issues/108) | `/pieces/:id` Steer the piece + Reset view | 2b | #107 | DEPENDENCY-BLOCKED |
 | 3 | [#109](https://github.com/cfornesa/augment-humankind-react-node/issues/109) | `/immersive/pieces/:id` same toolset | 2b | #107, #108 | DEPENDENCY-BLOCKED |
 | 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | DEPENDENCY-BLOCKED |
