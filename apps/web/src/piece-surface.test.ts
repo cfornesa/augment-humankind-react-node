@@ -37,6 +37,8 @@ test('piece detail renders one below-stage Embed action and places Versions afte
   assert.match(styles, /\.piece-detail > \.runtime-piece \{ order: 3; \}/);
   assert.match(styles, /\.piece-detail > \.surface-actions \{ order: 4; \}/);
   assert.match(styles, /\.piece-detail > \.piece-versions \{ order: 7; \}/);
+  assert.match(styles, /\.piece-detail > \.comments-panel \{ order: 8; \}/);
+  assert.doesNotMatch(styles, /\.piece-detail > \.comments \{ order: 8; \}/);
 });
 
 test('ordinary piece detail exposes exactly one accessible Embed copy control', () => {
@@ -50,16 +52,18 @@ test('ordinary piece detail exposes exactly one accessible Embed copy control', 
   assert.doesNotMatch(pieceDetailBranch, /Copy embed/);
 });
 
-test('ordinary piece detail renders stage, embed, context, then Versions last', () => {
+test('ordinary piece detail renders stage, embed, context, Versions, then comments', () => {
   const pieceRouteStart = source.indexOf('if (pieceRoute)');
   const pieceDetailBranch = source.slice(pieceRouteStart, source.indexOf('return (', pieceRouteStart));
   const stageIndex = pieceDetailBranch.indexOf('<RuntimePieceView render={render}');
   const embedIndex = pieceDetailBranch.indexOf('<SurfaceActions title={piece.title || \'Art piece\'} kind="piece"');
   const contextIndex = pieceDetailBranch.indexOf('<section className="piece-context"');
   const versionsIndex = pieceDetailBranch.indexOf('<PublicPieceVersions pieceId={piece.id}');
+  const commentsIndex = pieceDetailBranch.indexOf('<CommentsView comments={comments} endpoint={`/api/pieces/${piece.id}/comments`} />');
   assert(stageIndex > -1 && embedIndex > stageIndex, 'Stage must render before Embed');
   assert(embedIndex > -1 && contextIndex > embedIndex, 'Embed must render before current-version context');
   assert(contextIndex > -1 && versionsIndex > contextIndex, 'Current-version context must render before Versions');
+  assert(versionsIndex > -1 && commentsIndex > versionsIndex, 'Versions must render before comments');
 });
 
 test('Embed snippet targets the PHP-compatible iframe URL with safe title and permissions', () => {

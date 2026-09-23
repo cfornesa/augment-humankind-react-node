@@ -70,7 +70,7 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .piece-detail > .piece-context { order: 5; }
 .piece-detail > .section-content { order: 6; }
 .piece-detail > .piece-versions { order: 7; }
-.piece-detail > .comments { order: 8; }
+.piece-detail > .comments-panel { order: 8; }
 .piece-embed-actions { align-items: center; margin: 1rem 0; }
 .piece-embed-button { align-items: center; display: inline-flex; gap: .5rem; }
 .piece-embed-button svg { flex-shrink: 0; height: 14px; width: 14px; }
