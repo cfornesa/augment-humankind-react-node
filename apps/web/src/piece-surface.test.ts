@@ -130,6 +130,9 @@ test('immersive routes keep compact in-stage camera, microphone, motion, and exi
 
 test('regular hand steering is handshake-gated and exposes status, reset, and camera cleanup controls', () => {
   assert.match(controls, /data\.voices\?\.handControlSupported === true/u);
+  assert.match(controls, /creatr-sound-capabilities-request/u);
+  assert.match(runtime, /notifyParentVoices\(\);[\s\S]*creatr-sound-capabilities-request/u);
+  assert.match(runtime, /notifyParentRuntimeCapabilities\(\);/u);
   assert.match(controls, /aria-label="Piece controls"/u);
   assert.match(controls, /Steer the piece/u);
   assert.match(controls, /Reset view/u);

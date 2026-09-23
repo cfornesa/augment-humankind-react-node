@@ -433,6 +433,9 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cam
   function send(data: Record<string, unknown>) {
     frameRef.current?.contentWindow?.postMessage(data, immersive ? '*' : window.location.origin);
   }
+  function requestRuntimeCapabilities() {
+    send({ type: 'creatr-sound-capabilities-request' });
+  }
   function callFrameGesture(method: keyof PieceGestureBridge, arg?: boolean): boolean {
     if (immersive) return false;
     try {
@@ -451,6 +454,10 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cam
       if (!data || typeof data !== 'object') return;
       if (data.type === 'creatr-sound-voices') {
         setHandControlSupported(handControlAllowed && data.voices?.handControlSupported === true);
+        return;
+      }
+      if (data.type === 'creatr-runtime-capabilities') {
+        setHandControlSupported(handControlAllowed && data.handControlSupported === true);
         return;
       }
       if (data.type === 'creatr-sound-hand-control-state') {
@@ -479,6 +486,18 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cam
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [cameraPlacement, frameRef, handControlAllowed, immersive]);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const onLoad = () => requestRuntimeCapabilities();
+    frame.addEventListener('load', onLoad);
+    requestRuntimeCapabilities();
+    const retryTimers = [0, 100, 500].map((delay) => window.setTimeout(requestRuntimeCapabilities, delay));
+    return () => {
+      frame.removeEventListener('load', onLoad);
+      retryTimers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [frameRef, immersive]);
   async function screenshot() {
     setMessage('Preparing screenshot…');
     const frame = frameRef.current;
@@ -642,7 +661,7 @@ function RuntimePieceFrame({ render, immersive, isolatedRoute, context, soundAva
   }, []);
   const returnToParam = new URLSearchParams(window.location.search).get('returnTo') || '';
   const backHref = immersive ? (returnToParam.startsWith('/') && !returnToParam.startsWith('//') ? returnToParam : `/pieces/${render.id}`) : null;
-  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-label={`${render.title || 'Interactive piece'} artwork runtime`}>{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}{failedAssets > 0 && <p className="runtime-piece-status" role="status">Some artwork assets could not be loaded; the runtime may be incomplete.</p>}<div ref={surfaceRef} className="runtime-piece-surface"><PieceStageControls frameRef={frameRef} surfaceRef={surfaceRef} pieceId={render.id} soundAvailable={soundAvailable} cameraAvailable={runtimeRender?.cameraOverlay !== false} handControlAllowed={runtimeRender?.handControl !== false} cameraPlacement={runtimeRender?.cameraPlacement} immersive={immersive} backHref={backHref} />{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>{runtimeError ? `Runtime error: ${runtimeError}` : 'The isolated runtime could not be loaded. Try the detail page or another compatible browser.'}</p>{!isolatedRoute && <a className="button" href={`/pieces/${render.id}`}>View piece details</a>}</section> : runtimeRender && <iframe ref={frameRef} title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox={immersive ? 'allow-scripts' : 'allow-scripts allow-same-origin'} allow={immersive ? 'fullscreen; camera; microphone; accelerometer; gyroscope; autoplay' : runtimeRender.cameraOverlay !== false ? 'fullscreen; camera; accelerometer; gyroscope; autoplay' : runtimeRender.handControl !== false ? 'fullscreen; camera; accelerometer; gyroscope; autoplay' : 'fullscreen; accelerometer; gyroscope; autoplay'} onLoad={() => setState('ready')} onError={() => { setRuntimeError('The isolated artwork frame failed to load.'); setState('failed'); }} srcDoc={pieceRenderDocument(runtimeRender, context)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}</main>;
+  return <main className={immersive ? 'runtime-piece immersive-piece' : 'runtime-piece'} aria-label={`${render.title || 'Interactive piece'} artwork runtime`}>{reducedMotion && <p className="runtime-piece-status" role="status">Reduced motion is enabled; the artwork may limit animation.</p>}{failedAssets > 0 && <p className="runtime-piece-status" role="status">Some artwork assets could not be loaded; the runtime may be incomplete.</p>}<div ref={surfaceRef} className="runtime-piece-surface"><PieceStageControls frameRef={frameRef} surfaceRef={surfaceRef} pieceId={render.id} soundAvailable={soundAvailable} cameraAvailable={runtimeRender?.cameraOverlay !== false} handControlAllowed={runtimeRender?.handControl !== false} cameraPlacement={runtimeRender?.cameraPlacement} immersive={immersive} backHref={backHref} />{state === 'failed' ? <section className="runtime-piece-fallback" role="alert"><h2>Interactive artwork unavailable</h2><p>{runtimeError ? `Runtime error: ${runtimeError}` : 'The isolated runtime could not be loaded. Try the detail page or another compatible browser.'}</p>{!isolatedRoute && <a className="button" href={`/pieces/${render.id}`}>View piece details</a>}</section> : runtimeRender && <iframe ref={frameRef} title={`${render.title || 'Interactive piece'} embed`} className="runtime-piece-frame" sandbox={immersive ? 'allow-scripts' : 'allow-scripts allow-same-origin'} allow={immersive ? 'fullscreen; camera; microphone; accelerometer; gyroscope; autoplay' : runtimeRender.cameraOverlay !== false ? 'fullscreen; camera; accelerometer; gyroscope; autoplay' : runtimeRender.handControl !== false ? 'fullscreen; camera; accelerometer; gyroscope; autoplay' : 'fullscreen; accelerometer; gyroscope; autoplay'} onLoad={() => { setState('ready'); frameRef.current?.contentWindow?.postMessage({ type: 'creatr-sound-capabilities-request' }, immersive ? '*' : window.location.origin); }} onError={() => { setRuntimeError('The isolated artwork frame failed to load.'); setState('failed'); }} srcDoc={pieceRenderDocument(runtimeRender, context)} />}</div>{state === 'loading' && <p className="runtime-piece-status" role="status">Loading isolated artwork…</p>}</main>;
 }
 
 function RuntimeCollectionView({ collection, pieces, isolated = false }: { collection: PortfolioCollection | null; pieces: ArtPiece[]; isolated?: boolean }) {

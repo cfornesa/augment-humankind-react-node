@@ -248,7 +248,7 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
   // Tell the host page which voices are visible for this piece (the parent
   // has no direct access to sonicParams — it only relays postMessages) so
   // its popover can hide the keyboard/hand-tracking controls accordingly.
-  (function notifyParentVoices() {
+  const notifyParentVoices = () => {
     const voices = (soundActive && sonicParams.extras && sonicParams.extras.voices) || {};
     const ambientSample = (soundActive && sonicParams.extras && sonicParams.extras.synth && sonicParams.extras.synth.ambient_sample) || {};
     try {
@@ -276,7 +276,13 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
         }, '*');
       }
     } catch (_) {}
-  })();
+  };
+  notifyParentVoices();
+  const onCapabilitiesRequest = (event) => {
+    if (event.source !== window.parent || event.data?.type !== 'creatr-sound-capabilities-request') return;
+    notifyParentVoices();
+  };
+  window.addEventListener('message', onCapabilitiesRequest);
 
   // Kick the (audio-free, ~small) controller script load immediately so that
   // by the time the visitor taps a camera/mic toggle the engine can be
@@ -1063,11 +1069,28 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
       }
       tiltController?.disable();
       document.removeEventListener('creatr-sonic-capability-state', onCapabilityState);
+      window.removeEventListener('message', onCapabilitiesRequest);
       engine?.dispose();
     },
   };
 }
 let pieceAudioController = null;
+
+function notifyParentRuntimeCapabilities() {
+  postToParent({
+    type: 'creatr-runtime-capabilities',
+    handControlSupported: !!(PIECE_HAND_CONTROL && window.__pieceHandHooks && typeof window.__pieceHandHooks.handPoint === 'function'),
+    cameraOverlaySupported: !!(PIECE_CAMERA_OVERLAY && window.__pieceHandHooks),
+  });
+}
+
+window.addEventListener('message', (event) => {
+  if (event.source !== window.parent || event.data?.type !== 'creatr-sound-capabilities-request') return;
+  // Engine bootstraps can finish on a later task (notably p5/A-Frame), so
+  // answer on the next frame using the hooks that are actually installed.
+  requestAnimationFrame(notifyParentRuntimeCapabilities);
+});
+
 
 // Shared DOM camera overlay for the 2D-surface engines (p5, plain c2,
 // c2_interactive, svg): a mirrored <video> absolutely positioned over the
@@ -1397,6 +1420,7 @@ function registerSpatialPresentation(getSurface, interactive) {
     getCameraOpacity: () => baseHooks._cameraOpacity ?? 0.35,
   });
   window.__pieceHandHooks = Object.assign(baseHooks, spatial);
+  notifyParentRuntimeCapabilities();
   window.addEventListener('pagehide', () => spatial.dispose?.(), { once: true });
 }
 
