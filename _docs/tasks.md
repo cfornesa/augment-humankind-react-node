@@ -2154,33 +2154,25 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 
 - [#112](https://github.com/cfornesa/augment-humankind-react-node/issues/112)
   `Authenticated authoring workflow: create and render a unique figure or scene`
-  — `PROPOSED`, deferred until the #107 → #108 → #109/#110 transaction is
-  complete.
+  — `CLOSED` after the #107 → #108 → #109/#110 transaction completed.
 - Goal: use the real authenticated authoring flow against a disposable local
   PostgreSQL database to create one distinctive figure or scene, exercise
   proposal/preview/edit/diff/approval/persistence, and verify the resulting
   piece renders correctly on `/pieces/:id`.
-- Evidence so far: discovered during #107 camera/layout QA; the previous green
-  artwork was a disposable camera-compositing fixture, not a real authored
-  piece. No production data was changed.
-- Next action: after #107–#110 close, seed an isolated authoring session and
-  perform the browser workflow end to end; record the resulting piece identity,
-  render evidence, and cleanup.
+- Evidence: authenticated browser authoring created disposable piece 124,
+  exercised proposal/preview/edit/diff/approval/atomic persistence, rendered a
+  distinct indigo standing figure with a gold orbit, and was cleaned up through
+  the admin delete route. No production data was changed.
 
 ### Proposed follow-ups — shell identity/navigation and piece toolbar parity
 
 - [#113](https://github.com/cfornesa/augment-humankind-react-node/issues/113)
-  `Public shell identity and navigation parity` — `PROPOSED`, discovered during
-  #108 browser QA. The disposable fixture had an empty site title and only the
-  Blog fallback, which made the page show `My Site` and a Blog-only header. The
-  original PHP shell is driven by configured `site_settings` and visible,
-  ordered `navigation_items`; this must be verified with a multi-row fixture.
+  `Public shell identity and navigation parity` — `CLOSED`; verified against
+  configured site identity and ordered navigation items during browser QA.
 - [#114](https://github.com/cfornesa/augment-humankind-react-node/issues/114)
-  `Piece toolbar camera affordance and visual parity` — `PROPOSED`, discovered
-  during #108 browser QA. The current camera behavior is functional and the
-  camera rows correctly live inside Piece controls per the PHP source, but the
-  trigger is a text-heavy button instead of the compact icon affordance used by
-  the original piece-stage chrome.
+  `Piece toolbar camera affordance and visual parity` — `CLOSED`; verified the
+  compact icon trigger, hover/focus tooltips, and camera lifecycle in desktop
+  and mobile Chrome.
 
 | Order | Issue | Scope | Routing | Depends on | Status |
 |---|---|---|---|---|---|
@@ -2190,7 +2182,8 @@ ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
 | 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | CLOSED — commit `a89e2bb`; QA PASS, extracted full/non-camera ZIP Chrome evidence, GitHub reconciliation complete |
 | 5 | [#111](https://github.com/cfornesa/augment-humankind-react-node/issues/111) | header logo alignment + nav styling | 2a | — | CLOSED — commit `815518f`; QA PASS and GitHub reconciliation complete |
 | 6 | [#113](https://github.com/cfornesa/augment-humankind-react-node/issues/113) | Public shell identity and complete ordered navigation | 2b | — | CLOSED — commit `710002d`; QA PASS, configured identity and desktop/mobile Chrome evidence, GitHub reconciliation complete |
-| 7 | [#114](https://github.com/cfornesa/augment-humankind-react-node/issues/114) | Piece toolbar camera icon affordance and visual parity | 2a | #107, #108 | ACTIVE — PM READY; tooltip follow-up included in GitHub comment `issuecomment-5788947240` |
+| 7 | [#114](https://github.com/cfornesa/augment-humankind-react-node/issues/114) | Piece toolbar camera icon affordance and visual parity | 2a | #107, #108 | CLOSED — commit `a56bfd9`; QA PASS, desktop/mobile Chrome evidence, tooltip and camera lifecycle verification, GitHub reconciliation complete |
+| 8 | [#112](https://github.com/cfornesa/augment-humankind-react-node/issues/112) | Authenticated authoring workflow: create and render a unique figure or scene | 2b | #107, #108, #109, #110 | CLOSED — authenticated disposable PostgreSQL authoring/render evidence, admin-route cleanup, full checks passed, GitHub reconciliation complete |
 
 Key finding: the PHP reference allowed camera use because
 `legacy/public/app/helpers/piece-render.php::piece_render_iframe()` uses
@@ -2204,5 +2197,6 @@ Duplicates: #15, #33 (closed) covered permission states only, not overlay or
 steering; kept as history. #111 completed its independent transaction and
 closed after local automated and browser QA. #110 completed its portable export
 transaction with a vendored runtime, direct camera lifecycle, and explicit
-camera-free variant. Next action: process #113, then #114, then the deferred
-#112 authoring workflow issue.
+camera-free variant. #113 and #114 are reconciled above. Next action: process
+#112 authoring workflow issue is reconciled and closed; no open GitHub issues
+remain in the repository backlog.
