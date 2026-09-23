@@ -521,11 +521,19 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
     }
     const eng = ensureEngineSync();
     pieceSteeringTrace('engine-ready', { available: !!eng });
-    Promise.resolve(eng ? eng.enableHandControl() : false).then(async (controlOk) => {
+    const enableHandControl = eng
+      ? Promise.resolve(eng.enableHandControl())
+      : pieceLoadSonicControllerOnce().then((CSC) => {
+        if (activationEpoch !== handControlActivationEpoch) return false;
+        engine = createEngineWith(CSC);
+        return engine ? engine.enableHandControl() : false;
+      });
+    Promise.resolve(enableHandControl).then(async (controlOk) => {
+      const activeEngine = engine || eng;
       pieceSteeringTrace('engine-enabled', { enabled: !!controlOk });
       if (activationEpoch !== handControlActivationEpoch) {
         pieceSteeringTrace('toggle-abort', { reason: 'epoch-changed' });
-        eng?.disableHandControl();
+        activeEngine?.disableHandControl();
         return;
       }
       if (controlOk) {
@@ -540,13 +548,13 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
         pieceSteeringTrace('ownership-result', { ready: steeringReady !== false });
         if (activationEpoch !== handControlActivationEpoch || steeringReady === false) {
           pieceSteeringTrace('toggle-abort', { reason: 'ownership-failed' });
-          eng?.disableHandControl();
+          activeEngine?.disableHandControl();
           await Promise.resolve(window.__pieceHandHooks?.setHandSteering?.(false));
           notifyParentHandControlState(false);
           return;
         }
         pieceSteeringTrace('binding-attach', null);
-        handControlBinding.attach(engine);
+        handControlBinding.attach(activeEngine);
       }
       notifyParentHandControlState(controlOk);
     }).catch((err) => {
