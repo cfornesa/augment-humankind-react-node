@@ -372,6 +372,27 @@
   // model are loaded, not after. The video element is appended to the DOM
   // (hidden) — WebKit decodes detached video elements unreliably.
   var sharedCameraStream = null, sharedCameraVideo = null, sharedCameraRefs = 0;
+  var externalCameraStream = global.__CREATR_EXTERNAL_CAMERA_STREAM || null;
+  var sharedCameraIsExternal = false;
+  var externalCameraCanvas = null, externalCameraContext = null;
+  function setExternalCameraStream(stream) {
+    externalCameraStream = stream || null;
+    if (sharedCameraIsExternal && sharedCameraStream !== externalCameraStream) {
+      sharedCameraStream = externalCameraStream;
+      if (sharedCameraVideo) sharedCameraVideo.srcObject = sharedCameraStream;
+    }
+  }
+  function setExternalCameraFrame(bitmap) {
+    if (!bitmap) return;
+    if (!externalCameraCanvas) {
+      externalCameraCanvas = document.createElement('canvas');
+      externalCameraCanvas.width = 256;
+      externalCameraCanvas.height = 256;
+      externalCameraContext = externalCameraCanvas.getContext('2d', { alpha: false });
+    }
+    if (externalCameraContext) externalCameraContext.drawImage(bitmap, 0, 0, 256, 256);
+    try { bitmap.close?.(); } catch (_) {}
+  }
   async function acquireSharedCamera() {
     if (sharedCameraVideo && sharedCameraStream) {
       var tracks = sharedCameraStream.getVideoTracks();
@@ -391,10 +412,22 @@
       try { sharedCameraStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_e) {}
       sharedCameraStream = null;
     }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    var stream = externalCameraStream;
+    if (!stream && externalCameraCanvas) {
+      sharedCameraStream = { getVideoTracks: function () { return [{ readyState: 'live', muted: false }]; } };
+      sharedCameraVideo = document.createElement('video');
+      sharedCameraVideo.width = 256;
+      sharedCameraVideo.height = 256;
+      try { Object.defineProperties(sharedCameraVideo, { readyState: { value: 4 }, videoWidth: { value: 256 }, videoHeight: { value: 256 }, paused: { value: false }, ended: { value: false } }); } catch (_) {}
+      sharedCameraIsExternal = true;
+      sharedCameraRefs += 1;
+      return sharedCameraVideo;
+    }
+    sharedCameraIsExternal = !!stream;
+    if (!stream && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) {
       throw new Error('navigator.mediaDevices.getUserMedia not supported or blocked');
     }
-    var stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ video: true });
     sonicDebug('camera acquired', stream.getVideoTracks().map(function (t) { return t.readyState; }).join(','));
     sharedCameraStream = stream;
     if (!sharedCameraVideo) {
@@ -415,7 +448,9 @@
   function releaseSharedCamera() {
     sharedCameraRefs = Math.max(0, sharedCameraRefs - 1);
     if (sharedCameraRefs > 0) return;
-    if (sharedCameraStream) { try { sharedCameraStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_e) {} sharedCameraStream = null; }
+    if (sharedCameraStream && !sharedCameraIsExternal) { try { sharedCameraStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_e) {} }
+    sharedCameraStream = null;
+    sharedCameraIsExternal = false;
     if (sharedCameraVideo) { try { sharedCameraVideo.remove(); } catch (_e) {} sharedCameraVideo = null; }
   }
 
@@ -813,6 +848,7 @@
     }
 
     function detectHandFrame(timestamp) {
+      if (externalCameraCanvas && externalCameraContext) return handLandmarker.detectForVideo(externalCameraCanvas, timestamp);
       if (handInferenceMode === 'canvas') {
         handInferenceFrame += 1;
         if (handInferenceFrame % 3 !== 0) return undefined;
@@ -832,7 +868,7 @@
     var lastLoggedReadyState = -1;
     function handFrameStep() {
       handRafId = requestAnimationFrame(handFrameStep);
-      if (!handLandmarker || !sharedCameraVideo) return;
+      if (!handLandmarker || (!sharedCameraVideo && !externalCameraCanvas)) return;
       if (sharedCameraVideo.paused && !sharedCameraVideo.ended) {
         steeringTrace('camera-play-recovery', { paused: true });
         sharedCameraVideo.play().catch(function () {});
@@ -1763,6 +1799,8 @@
       acquire: acquireSharedCamera,
       release: releaseSharedCamera,
       getVideo: function () { return sharedCameraVideo; },
+      setExternalStream: setExternalCameraStream,
+      setExternalFrame: setExternalCameraFrame,
     },
     SONIC_SCALES: SONIC_SCALES,
     SONIC_INSTRUMENTS: SONIC_INSTRUMENTS,

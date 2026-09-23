@@ -348,6 +348,16 @@ function createPieceRuntimeAudioController(sonicParams, getMover) {
     if (window.parent && window.parent !== window && window.location.origin !== 'null' && event.origin !== window.location.origin) return;
     if (typeof data.type !== 'string') return;
 
+    if (data.type === 'creatr-camera-stream') {
+      window.__CREATR_EXTERNAL_CAMERA_STREAM = data.stream || null;
+      try { window.CreatrSonicController?.cameraFeed?.setExternalStream?.(window.__CREATR_EXTERNAL_CAMERA_STREAM); } catch (_) {}
+      return;
+    }
+    if (data.type === 'creatr-camera-frame') {
+      try { window.CreatrSonicController?.cameraFeed?.setExternalFrame?.(data.bitmap); } catch (_) {}
+      return;
+    }
+
     if (data.type === 'creatr-screenshot') {
       try {
         const canvas = document.querySelector('canvas');

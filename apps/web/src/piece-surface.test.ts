@@ -120,7 +120,10 @@ test('isolated piece routes are stage-only without site chrome or a details foot
 
 test('immersive routes keep compact in-stage camera, microphone, motion, and exit controls', () => {
   const controlsSource = source.slice(source.indexOf('function PieceStageControls'), source.indexOf('function RuntimePieceFrame'));
-  assert.match(controlsSource, /aria-label=\{device === 'camera' \? 'Stop camera access' : 'Enable camera'\}/u);
+  assert.match(controlsSource, /aria-label=\{cameraActive \? 'Stop camera access' : 'Enable camera'\}/u);
+  assert.match(controlsSource, /\{\(cameraAvailable \|\| handControlAllowed\) && <button/u);
+  assert.match(controlsSource, /\{controlsOpen && <div className="piece-controls-panel"/u);
+  assert.match(controlsSource, /onClick=\{\(\) => cameraActive \? releaseCamera\(\) : void showCamera\(\)\}/u);
   assert.match(controlsSource, /aria-label=\{device === 'microphone' \? 'Stop microphone access' : 'Enable microphone'\}/u);
   assert.match(controlsSource, /aria-label="Enable device orientation" title="Enable device orientation"/u);
   assert.match(controlsSource, /aria-label="Exit immersive view" title="Exit immersive view"/u);
