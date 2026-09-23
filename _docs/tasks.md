@@ -2141,3 +2141,28 @@ The current orchestrator performs substituted implementation and QA passes
 only if the rostered external services are unavailable; the substitution must
 remain explicit in the backlog-session ledger. No implementation has started
 in this new batch.
+
+## Piece-stage camera/steering/header parity distillation — 2026-09-22
+
+Graph run coordinated with `cfornesa/ai-dev-tools-zoomcamp-1` #728–#738.
+Owner scope: **this session ends at task-distillation** (no engineering).
+Downloads and immersive views get the same toolset as the web page, minus
+controls that make no sense there. Run by Claude Opus 5.5 in the
+ai-dev-tools-zoomcamp-1 session; evidence from the owner's Chrome, real camera.
+
+| Order | Issue | Scope | Routing | Depends on | Status |
+|---|---|---|---|---|---|
+| 1 | [#107](https://github.com/cfornesa/augment-humankind-react-node/issues/107) | `/pieces/:id` Piece controls + full-stage camera view + opacity | 2b | owner decision (gallery in issue) | GROOMED — decision pending |
+| 2 | [#108](https://github.com/cfornesa/augment-humankind-react-node/issues/108) | `/pieces/:id` Steer the piece + Reset view | 2b | #107 | DEPENDENCY-BLOCKED |
+| 3 | [#109](https://github.com/cfornesa/augment-humankind-react-node/issues/109) | `/immersive/pieces/:id` same toolset | 2b | #107, #108 | DEPENDENCY-BLOCKED |
+| 4 | [#110](https://github.com/cfornesa/augment-humankind-react-node/issues/110) | Full ZIP minus Download; Non-Camera ZIP isolation | 2b | #107, #108 | DEPENDENCY-BLOCKED |
+| 5 | [#111](https://github.com/cfornesa/augment-humankind-react-node/issues/111) | header logo alignment + nav styling | 2a | — | GROOMED |
+
+Key finding: the PHP reference allowed camera use because
+`legacy/public/app/helpers/piece-render.php::piece_render_iframe()` uses
+`sandbox="allow-scripts allow-same-origin"` on a `srcdoc` frame. This repo's
+#94 constraint forbids `allow-same-origin`, so #107 carries an explicit
+three-option decision (parent-frame capture + relay recommended).
+Duplicates: #15, #33 (closed) covered permission states only, not overlay or
+steering; kept as history. Next action: owner picks #107's option; #111 is
+independently actionable.
