@@ -6,6 +6,7 @@ import type { ArchiveFile } from './archive.js';
 import { likePattern, parseSearchQuery, snippet } from './search.js';
 import type { AuthRepository, AuthUser } from './auth.js';
 import { createHash } from 'node:crypto';
+import { resolvePieceEngine } from './piece-engine.js';
 
 export type QueryableDatabase = { query: CompatQuery; getConnection?: () => Promise<CompatConnection> };
 
@@ -552,12 +553,14 @@ function publicVersion(row: ArtPieceVersionRow) {
   if (row.sonic_params != null) {
     try { sonicParams = typeof row.sonic_params === 'string' ? JSON.parse(row.sonic_params) : row.sonic_params; } catch { sonicParams = null; }
   }
+  const engineResolution = resolvePieceEngine({ engine: row.engine, htmlCode: row.html_code, generatedCode: row.generated_code });
   return {
     id: Number(row.id),
     artPieceId: Number(row.art_piece_id),
     versionNumber: Number(row.version_number ?? 0),
     prompt: row.prompt == null ? null : String(row.prompt),
-    engine: row.engine == null ? null : String(row.engine),
+    engine: engineResolution.engine,
+    engineResolution,
     generationMode: row.generation_mode == null ? null : String(row.generation_mode),
     generationVendor: row.generation_vendor == null ? null : String(row.generation_vendor),
     generationModel: row.generation_model == null ? null : String(row.generation_model),
@@ -576,11 +579,17 @@ function publicArtPiece(
 ) {
   const currentVersionId = Number(row.current_version_id ?? 0);
   const currentRow = versions.find((version) => Number(version.id) === currentVersionId) || versions[0];
+  const engineResolution = resolvePieceEngine({
+    engine: row.engine ?? currentRow?.engine,
+    htmlCode: currentRow?.html_code,
+    generatedCode: currentRow?.generated_code,
+  });
   return {
     id: Number(row.id),
     title: String(row.title ?? ''),
     description: plainTextContent(row.description),
-    engine: row.engine == null ? null : String(row.engine),
+    engine: engineResolution.engine,
+    engineResolution,
     status: String(row.status ?? 'active'),
     thumbnailUrl: nullableString(row, 'thumbnail_url'),
     thumbnailAltText: nullableString(row, 'thumbnail_alt_text'),
@@ -3015,7 +3024,7 @@ export class PublicReadRepository implements AuthRepository {
       title: String(piece.title ?? ''),
       description: piece.description == null ? null : String(piece.description),
       prompt: piece.prompt == null ? null : String(piece.prompt),
-      engine: piece.engine == null ? null : String(piece.engine),
+      engine: resolvePieceEngine({ engine: piece.engine, htmlCode: currentVersionRow?.html_code, generatedCode: currentVersionRow?.generated_code }).engine,
       status: String(piece.status ?? 'draft'),
       thumbnailUrl: nullableString(piece, 'thumbnail_url'),
       thumbnailAltText: nullableString(piece, 'thumbnail_alt_text'),

@@ -32,6 +32,7 @@ import { fetchRemoteImage, inspectMediaUpload, MediaInspectionError } from './me
 import { decryptSecret, encryptSecret } from './secrets.js';
 import { buildSyndicatedContent, platformDefinitions, syndicationPayloadFromPost } from './syndication.js';
 import { buildProviderRequestPlan } from './provider-plans.js';
+import { isSupportedPieceEngine } from './piece-engine.js';
 import { InstagramPublishError, publishInstagram } from './instagram-adapter.js';
 import { BloggerPublishError, publishBlogger } from './blogger-adapter.js';
 import { FacebookPublishError, publishFacebook } from './facebook-adapter.js';
@@ -1179,7 +1180,7 @@ export function createApp(
     const rawPrompt = request.body?.prompt ?? request.body?.refinementPrompt;
     if (typeof rawPrompt !== 'string' || !rawPrompt.trim() || rawPrompt.length > 100_000) { response.status(422).json({ error: 'invalid_ai_prompt' }); return; }
 
-    const engine = typeof request.body?.engine === 'string' && /^[a-z0-9_-]{1,16}$/i.test(request.body.engine) ? request.body.engine : 'p5';
+    const engine = isSupportedPieceEngine(request.body?.engine) ? request.body.engine : 'p5';
     const engineFeature = pieceEngineFeature(engine);
     if (engineFeature && !await requireFeatureForCreate(engineFeature, context, response)) return;
 
@@ -1352,7 +1353,11 @@ export function createApp(
 
     const pieceId = Number(request.body?.pieceId ?? request.body?.piece_id) || null;
     const title = typeof request.body?.title === 'string' ? request.body.title.trim() : 'Agentic Piece';
-    const engine = typeof request.body?.engine === 'string' && /^[a-z0-9_-]{1,16}$/i.test(request.body.engine) ? request.body.engine : 'p5';
+    const engine = isSupportedPieceEngine(request.body?.engine) ? request.body.engine : null;
+    if (!pieceId && !engine) {
+      response.status(422).json({ error: 'piece_engine_required' });
+      return;
+    }
     const templateKey = typeof request.body?.templateKey === 'string' ? request.body.templateKey : undefined;
     const requestedTargets = Array.isArray(request.body?.requestedTargets) ? request.body.requestedTargets : undefined;
 
@@ -3668,7 +3673,7 @@ export function createApp(
     const prompt = promptValue == null || promptValue === '' ? null : typeof promptValue === 'string' && promptValue.length <= 20_000 ? promptValue : undefined;
     const description = descriptionValue == null || descriptionValue === '' ? null : typeof descriptionValue === 'string' && descriptionValue.length <= 100_000 ? descriptionValue : undefined;
     const thumbnailUrl = thumbnailValue == null || thumbnailValue === '' ? null : typeof thumbnailValue === 'string' && thumbnailValue.length <= 2048 ? thumbnailValue : undefined;
-    const engine = typeof body?.engine === 'string' && /^[a-z0-9_-]{1,16}$/i.test(body.engine) ? body.engine : null;
+    const engine = isSupportedPieceEngine(body?.engine) ? body.engine : null;
     const status = body?.status === undefined || body.status === 'active' ? 'active' : body.status === 'draft' ? 'draft' : null;
     const sortOrder = body?.sortOrder == null || body.sortOrder === '' ? 0 : Number(body.sortOrder);
     const codeKeys = ['htmlCode', 'cssCode', 'generatedCode'] as const;
@@ -3695,7 +3700,7 @@ export function createApp(
       || thumbnailUrl === undefined || !engine || !status || !Number.isInteger(sortOrder)
       || sortOrder < -1_000_000 || sortOrder > 1_000_000 || code === undefined || mediaRefs === null
     ) {
-      response.status(422).json({ error: 'invalid_art_piece' });
+      response.status(422).json({ error: 'invalid_art_piece', reason: !engine ? 'piece_engine_required' : undefined });
       return null;
     }
     return {
@@ -3822,7 +3827,7 @@ export function createApp(
     const body = request.body as Record<string, unknown> | undefined;
     const title = typeof body?.title === 'string' ? body.title.trim() : '';
     const prompt = body?.prompt == null ? null : typeof body.prompt === 'string' && body.prompt.length <= 100_000 ? body.prompt.trim() || null : '__invalid__';
-    const engine = typeof body?.engine === 'string' && /^[a-z0-9_-]{1,16}$/i.test(body.engine) ? body.engine : '';
+    const engine = isSupportedPieceEngine(body?.engine) ? body.engine : '';
     const status = body?.status === 'active' || body?.status === 'draft' || body?.status === 'archived' ? body.status : 'draft';
     const description = body?.description == null ? null : typeof body.description === 'string' && body.description.length <= 100_000 ? body.description.trim() || null : '__invalid__';
     const thumbnailUrl = body?.thumbnailUrl == null ? null : typeof body.thumbnailUrl === 'string' && body.thumbnailUrl.length <= 2_048 ? body.thumbnailUrl.trim() || null : '__invalid__';
@@ -3944,7 +3949,7 @@ export function createApp(
   function validatedArtPieceVersion(request: express.Request, response: express.Response): ArtPieceVersionWriteInput | null {
     const body = request.body as Record<string, unknown> | undefined;
     const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
-    const engine = typeof body?.engine === 'string' && /^[a-z0-9_-]{1,16}$/i.test(body.engine) ? body.engine : null;
+    const engine = isSupportedPieceEngine(body?.engine) ? body.engine : null;
     const codeKeys = ['htmlCode', 'cssCode', 'generatedCode'] as const;
     const code = codeKeys.every((key) => typeof body?.[key] === 'string' && String(body[key]).length <= 500_000)
       ? {

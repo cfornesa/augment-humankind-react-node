@@ -10,6 +10,7 @@ import {
   StructuredAiPieceResult,
 } from './ai-provider.js';
 import type { PublicReadRepository } from './database.js';
+import { requirePieceEngine } from './piece-engine.js';
 
 export const ALLOWED_TARGETS = [
   'background',
@@ -359,7 +360,7 @@ ${'>>>>>>> REPLACE'}
     let starterHtml = '';
     let starterCss = '';
     let starterJs = '';
-    let starterEngine = input.engine || 'p5';
+    let starterEngine = requirePieceEngine(input.engine);
 
     if (input.templateKey) {
       const template = await this.repo.adminStarterTemplate(input.templateKey);
@@ -367,7 +368,7 @@ ${'>>>>>>> REPLACE'}
         starterHtml = template.htmlCode || '';
         starterCss = template.cssCode || '';
         starterJs = template.jsCode || '';
-        starterEngine = template.engine || starterEngine;
+        starterEngine = requirePieceEngine(template.engine || starterEngine);
       }
     }
 

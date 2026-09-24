@@ -1,6 +1,7 @@
 import { buildZipArchive, type ArchiveFile } from './archive.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { resolvePieceEngine } from './piece-engine.js';
 
 export type ArtifactMedia = {
   id: number;
@@ -115,7 +116,9 @@ export function standalonePieceArtifactFiles(piece: PieceArtifact): ArchiveFile[
   const style = sourceFiles.find((file) => file.path === 'style.css');
   const script = sourceFiles.find((file) => file.path === 'script.js');
   if (!index || !style || !script) throw new Error('portable_piece_sources_unavailable');
-  const engine = piece.engine || (/\<a-scene\b/i.test(String(index.data)) ? 'aframe' : 'custom');
+  const resolution = resolvePieceEngine({ engine: piece.engine, htmlCode: index.data, generatedCode: script.data });
+  if (!resolution.engine) throw new Error(`piece_engine_unresolved:${resolution.reason}`);
+  const engine = resolution.engine;
   const camera = piece.cameraOverlay !== false;
   const hand = piece.handControl !== false;
   const placement = piece.cameraPlacement === 'background' ? 'background' : 'overlay';
@@ -132,7 +135,7 @@ export function standalonePieceArtifactFiles(piece: PieceArtifact): ArchiveFile[
     .portable-camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1;opacity:.35;pointer-events:none;display:none}
     #piece-error{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:300;padding:.8rem;border:1px solid #fca5a5;background:#450a0a;color:#fee2e2;white-space:pre-wrap;display:none}
   `;
-  const engineScript = engine === 'aframe' ? '<script src="runtime/aframe.min.js"></script>' : engine === 'p5' ? '<script src="runtime/p5.min.js"></script>' : engine === 'c2' ? '<script src="runtime/c2.min.js"></script>' : '';
+  const engineScript = engine === 'aframe' ? '<script src="runtime/aframe.min.js"></script>' : engine === 'p5' ? '<script src="runtime/p5.min.js"></script>' : engine === 'c2' || engine === 'c2_interactive' ? '<script src="runtime/c2.min.js"></script>' : '';
   const controlScript = `
 <script>
 (function(){

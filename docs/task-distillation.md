@@ -2007,3 +2007,33 @@ the normal collection-detail slideshow/stage. #97 now follows the PHP
 Dependency order: #94 → #102 → #105; #97 is independent but must be resolved
 before readiness. All four are groomed and ready for sequential backlog-session
 processing. No product source or test changes were made during scoping.
+## Current open backlog manifest — 2026-09-24
+
+The authoritative GitHub issue list currently contains eight open issues in
+this repository: #115 through #122. The older zero-open sections in this file
+are historical records and are not the current backlog. GitHub issue bodies
+were re-read in Chrome and reconciled with `_docs/tasks.md`.
+
+| Order | Issue | Closure-sized scope | Dependencies | Routing | Blocker / next action |
+|---:|---|---|---|---|---|
+| 1 | [#116](https://github.com/cfornesa/augment-humankind-react-node/issues/116) | Publish and live-verify the already-implemented #107–#114 batch | closed #107–#114 | verification-only | run smoke + live Chrome matrix; owner-gated publication is currently evidenced |
+| 2 | [#115](https://github.com/cfornesa/augment-humankind-react-node/issues/115) | Real-camera hand pose delta, lost-hand state, and reset on regular/immersive A-Frame | closed #108/#109 | stage 4; 2b only on defect | owner must physically move hand; otherwise verification-boundary |
+| 3 | [#122](https://github.com/cfornesa/augment-humankind-react-node/issues/122) | Explicit engine association, legacy inference/backfill contract, resolved export/runtime selection | none | stage 2b complex | schema/API/export implementation and `npm run check` |
+| 4 | [#120](https://github.com/cfornesa/augment-humankind-react-node/issues/120) | Regular per-engine button/capability matrix and icon toolbar | #122 | stage 2a mechanical | finite matrix plus 1440×900/375×812 Chrome evidence |
+| 5 | [#121](https://github.com/cfornesa/augment-humankind-react-node/issues/121) | Immersive/embed per-engine toolbar, framing, arrow/drag navigation, reset | #120 | stage 2a; escalate for runtime framing | fixed viewport screenshots and `npm run check` |
+| 6 | [#117](https://github.com/cfornesa/augment-humankind-react-node/issues/117) | Full/Non-Camera ZIP icon-only toolbar and desktop labels | #120 | stage 2b complex | archive runtime tests and extracted ZIP screenshots |
+| 7 | [#118](https://github.com/cfornesa/augment-humankind-react-node/issues/118) | ZIP Guide dialog, keyboard focus return, and reset without steering | #117 | stage 2b complex | archive behavior tests and screenshots |
+| 8 | [#119](https://github.com/cfornesa/augment-humankind-react-node/issues/119) | Session-only C2 drawing/eraser/history across regular, immersive, and ZIP | #117 | stage 2b complex | runtime bridge, stroke-history tests, and screenshots |
+
+Duplicate report: no existing open task-map entry covers #115–#122; closed
+#107–#114 remain historical child transactions. #116 is a release-evidence
+issue, not a request to re-engineer its closed children. No new issue or
+memory topic is required by this reconciliation. The live smoke boundary for
+#116 is currently healthy; #115 remains a user-camera verification boundary.
+
+Routing baseline for this session: scoping/distillation is the current
+orchestrator (`Codex / GPT-5.6 Luna / Medium`); Opencode Go, Ollama Cloud,
+Mistral Vibe, and Claude are not callable in this session, so any stand-in
+stage must be explicitly recorded as a substitution. Stage 3 is `not run`
+unless an independent family becomes available. Stage 5 must run on Claude
+Sonnet 5 or Opus 5 and cannot be silently substituted.
