@@ -119,6 +119,12 @@ describe('buildPieceArtifactArchive', () => {
     expect(index).toContain('Piece controls');
     expect(index).toContain('Show camera');
     expect(index).toContain('Steer the piece');
+    expect(index).toContain("aria-label','Take screenshot'");
+    expect(index).toContain("aria-label','Expand piece to fullscreen'");
+    expect(index).toContain('portable-icon-button');
+    expect(index.indexOf("aria-label','Take screenshot'")).toBeLessThan(index.indexOf("aria-label','Piece controls'"));
+    expect(index.indexOf("aria-label','Piece controls'")).toBeLessThan(index.indexOf("aria-label','Expand piece to fullscreen'"));
+    expect(index.indexOf("aria-label','Expand piece to fullscreen'")).toBeLessThan(index.indexOf("aria-label','Show hand gesture guide'"));
     expect(index).toContain('cameraFeed.release');
     expect(index).not.toContain('stream.getTracks');
     expect(files.some((file) => file.path === 'runtime/piece-runtime.js')).toBe(true);
@@ -143,5 +149,6 @@ describe('buildPieceArtifactArchive', () => {
     expect(index).toContain('handAllowed=false');
     expect(index).toContain('"cameraOverlay":false');
     expect(index).toContain('"handControl":false');
+    expect(index).toContain('if(cameraAllowed||handAllowed)');
   });
 });
