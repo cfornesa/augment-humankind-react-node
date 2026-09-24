@@ -24,6 +24,21 @@ test('piece stage controls retain PHP icon affordances with accessible labels', 
   assert.doesNotMatch(controls, />Screenshot<|>Download<|>Fullscreen<|>Interaction guide<\/button>/u);
 });
 
+test('regular piece toolbar follows the PHP capability contract and global action order', () => {
+  assert.match(controls, /const pieceControlsAvailable = soundAvailable \|\| cameraAvailable \|\| handControlAllowed/u);
+  assert.match(controls, /\{pieceControlsAvailable && <button className="piece-stage-icon-button piece-controls-toggle"/u);
+  assert.match(controls, /\{handControlAllowed && <button className="piece-stage-icon-button" data-tooltip="Show interaction guide"/u);
+  const screenshotIndex = controls.indexOf('<PieceToolbarIcon name="screenshot" />');
+  const downloadIndex = controls.indexOf('{downloadControl}');
+  const immersiveIndex = controls.indexOf('{!immersive && <a className="piece-stage-icon-button piece-stage-vr-button"');
+  const soundIndex = controls.indexOf('{soundAvailable && <button');
+  const pieceControlsIndex = controls.indexOf('{pieceControlsAvailable && <button');
+  const guideIndex = controls.indexOf('{handControlAllowed && <button');
+  const fullscreenIndex = controls.indexOf('data-tooltip="Expand piece to fullscreen"');
+  assert.ok(screenshotIndex < downloadIndex && downloadIndex < immersiveIndex && immersiveIndex < soundIndex && soundIndex < pieceControlsIndex && pieceControlsIndex < guideIndex && guideIndex < fullscreenIndex, 'regular toolbar controls must follow the global action order');
+  assert.match(styles, /\.piece-stage-icon-button \{[^}]*height: 2\.75rem;[^}]*min-width: 2\.75rem;/u);
+});
+
 test('piece runtime does not add a duplicate visible heading', () => {
   assert.match(source, /aria-label=\{`\$\{render\.title \|\| 'Interactive piece'\} artwork runtime`\}/);
   assert.doesNotMatch(source, /<h1 id="runtime-piece-heading"/);
@@ -127,7 +142,7 @@ test('isolated piece routes are stage-only without site chrome or a details foot
 test('immersive routes keep compact in-stage camera, microphone, motion, and exit controls', () => {
   const controlsSource = source.slice(source.indexOf('function PieceStageControls'), source.indexOf('function RuntimePieceFrame'));
   assert.match(controlsSource, /aria-label=\{cameraActive \? 'Stop camera access' : 'Enable camera'\}/u);
-  assert.match(controlsSource, /\{\(cameraAvailable \|\| handControlAllowed\) && <button/u);
+  assert.match(controlsSource, /\{pieceControlsAvailable && <button/u);
   assert.match(controlsSource, /\{controlsOpen && <div className="piece-controls-panel"/u);
   assert.match(controlsSource, /onClick=\{\(\) => cameraActive \? releaseCamera\(\) : void showCamera\(\)\}/u);
   assert.match(controlsSource, /aria-label=\{device === 'microphone' \? 'Stop microphone access' : 'Enable microphone'\}/u);
