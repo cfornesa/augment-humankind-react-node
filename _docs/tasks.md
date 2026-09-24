@@ -2,11 +2,12 @@
 
 ## Active open-issue backlog session — 2026-09-24
 
-GitHub currently reports eight open issues for this repository: #115–#122.
+GitHub currently reports five open issues for this repository: #115, #116,
+#118, #119, and newly distilled #123.
 The previous zero-open snapshots below are historical and are superseded by
 this manifest. The issues are processed one at a time in this order:
 
-`116 → 115 → 122 → 120 → 121 → 117 → 118 → 119`
+`116 → 115 → 122 → 120 → 121 → 117 → 123 → 118 → 119`
 
 The order puts the owner-gated publication verification first, then the
 real-camera evidence boundary, then the explicit rendering-engine data
@@ -22,11 +23,14 @@ surface; none is started until its predecessor reaches a terminal status.
 | [#120](https://github.com/cfornesa/augment-humankind-react-node/issues/120) | Regular `/pieces/:id` per-engine toolbar set and capability gating | #122 | stage 2a mechanical | IMPLEMENTED; QA PASS pending GitHub reconciliation on a57859d |
 | [#121](https://github.com/cfornesa/augment-humankind-react-node/issues/121) | Immersive/embed per-engine toolbar set, framing, navigation, reset | #120 | stage 2a; escalate if runtime framing changes | GROOMED; verify fixed desktop/mobile screenshots |
 | [#117](https://github.com/cfornesa/augment-humankind-react-node/issues/117) | Full and Non-Camera ZIP icon-only toolbar and labels | #120 toolbar contract | stage 2b complex export runtime | GROOMED; update archive runtime and tests |
-| [#118](https://github.com/cfornesa/augment-humankind-react-node/issues/118) | ZIP Guide dialog and Reset view independent of steering | #117 styling boundary | stage 2b complex | GROOMED; implement archive dialog/reset behavior |
+| [#123](https://github.com/cfornesa/augment-humankind-react-node/issues/123) | Public piece ZIP download returns a valid archive instead of HTTP 500 | blocks #118 live ZIP verification | stage 2b complex export diagnosis | PROPOSED; diagnose published export failure before #118 terminal QA |
+| [#118](https://github.com/cfornesa/augment-humankind-react-node/issues/118) | ZIP Guide dialog and Reset view independent of steering | #117 styling boundary; #123 live archive verification | stage 2b complex | IMPLEMENTED; QA held by #123 published download failure |
 | [#119](https://github.com/cfornesa/augment-humankind-react-node/issues/119) | Session-only C2 interactive draw/erase/undo toolset on regular, immersive, ZIP | #117 toolbar/export boundary | stage 2b complex runtime bridge | GROOMED; implement c2-only interaction and archive coverage |
 
 Distillation evidence: GitHub issue bodies were re-read in Chrome on
-2026-09-24; the current checkout is clean at `a57859d` and tracks
+2026-09-24; #123 was created after the public `/pieces/122/download` endpoint
+returned HTTP 500 during #118 QA and no duplicate issue was found. The
+current checkout is clean at `21a8772` and tracks
 `origin/main`; published credential-free smoke passed against
 `https://augmenthumankind.com`. Closed issues remain immutable. Any new gap
 outside these contracts must be deduplicated and linked before implementation.

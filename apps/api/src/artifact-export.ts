@@ -81,7 +81,10 @@ export function pieceArtifactFiles(piece: PieceArtifact, pathPrefix = ''): Archi
 function runtimeRoot(): string {
   const candidates = [
     resolve(process.cwd(), 'apps/web/public/piece-runtime'),
+    resolve(process.cwd(), 'apps/web/dist/piece-runtime'),
+    resolve(process.cwd(), 'dist/piece-runtime'),
     resolve(dirname(new URL(import.meta.url).pathname), '../../web/public/piece-runtime'),
+    resolve(dirname(new URL(import.meta.url).pathname), '../../web/dist/piece-runtime'),
   ];
   const root = candidates.find((candidate) => existsSync(resolve(candidate, 'piece-runtime.js')));
   if (!root) throw new Error('portable_runtime_assets_unavailable');
