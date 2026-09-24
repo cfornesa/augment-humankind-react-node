@@ -199,8 +199,9 @@ function pieceRenderDocument(render: ArtPieceRender, context: Record<string, unk
   const html = resolveAssets(render.htmlCode);
   const script = resolveAssets(render.generatedCode).replace(/<\/script/gi, '<\\/script');
   const engine = render.engine || (/<a-scene\b/i.test(html) ? 'aframe' : /\b(?:p5|createCanvas|setup\s*\()/i.test(script) ? 'p5' : 'custom');
+  const c2Interactive = engine === 'c2_interactive' || (engine === 'c2' && /addEventListener|pointer|touch|mouse/i.test(`${html}\n${script}`));
   const runtimeOrigin = window.location.origin;
-  const runtimeContext = JSON.stringify({ ...context, pieceId: render.id, cameraOverlay: render.cameraOverlay !== false, handControl: render.handControl !== false, cameraPlacement: render.cameraPlacement === 'background' ? 'background' : 'overlay' }).replace(/</g, '\\u003c');
+  const runtimeContext = JSON.stringify({ ...context, pieceId: render.id, c2Interactive, cameraOverlay: render.cameraOverlay !== false, handControl: render.handControl !== false, cameraPlacement: render.cameraPlacement === 'background' ? 'background' : 'overlay' }).replace(/</g, '\\u003c');
   const runtimeConfig = JSON.stringify({ id: render.id, engine, code: script });
   const stageCss = 'html,body{height:100%;width:100%;margin:0;overflow:hidden;background:#000}body{display:block}a-scene{display:block!important;height:100%!important;width:100%!important;position:relative!important}a-scene canvas,.a-canvas,canvas{display:block!important;width:100%!important;height:100%!important;max-height:none;max-width:none;}';
   const aframeBootstrap = engine === 'aframe' ? `<script src="${runtimeOrigin}/piece-runtime/aframe.min.js"></script>` : '';

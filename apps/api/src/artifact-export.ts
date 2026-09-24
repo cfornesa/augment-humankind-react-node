@@ -122,6 +122,7 @@ export function standalonePieceArtifactFiles(piece: PieceArtifact): ArchiveFile[
   const resolution = resolvePieceEngine({ engine: piece.engine, htmlCode: index.data, generatedCode: script.data });
   if (!resolution.engine) throw new Error(`piece_engine_unresolved:${resolution.reason}`);
   const engine = resolution.engine;
+  const interactiveC2 = engine === 'c2_interactive' || (engine === 'c2' && /addEventListener|pointer|touch|mouse/i.test(`${index.data}\n${script.data}`));
   const camera = piece.cameraOverlay !== false;
   const hand = piece.handControl !== false && camera;
   const placement = piece.cameraPlacement === 'background' ? 'background' : 'overlay';
@@ -145,7 +146,7 @@ export function standalonePieceArtifactFiles(piece: PieceArtifact): ArchiveFile[
   const controlScript = `
 <script>
 (function(){
-  var soundAllowed=${sonic !== 'null' ? 'true' : 'false'}, cameraAllowed=${camera ? 'true' : 'false'}, handAllowed=${hand ? 'true' : 'false'}, drawingAllowed=${engine === 'c2_interactive' ? 'true' : 'false'}, placement=${JSON.stringify(placement)};
+  var soundAllowed=${sonic !== 'null' ? 'true' : 'false'}, cameraAllowed=${camera ? 'true' : 'false'}, handAllowed=${hand ? 'true' : 'false'}, drawingAllowed=${interactiveC2 ? 'true' : 'false'}, placement=${JSON.stringify(placement)};
   var cameraOn=false, handOn=false, cameraVideo=null;
   function q(s){return document.querySelector(s)}
   function post(type,enabled){window.__creatrSonicGesture&&window.__creatrSonicGesture[type]&&window.__creatrSonicGesture[type](enabled)}
@@ -188,7 +189,7 @@ export function standalonePieceArtifactFiles(piece: PieceArtifact): ArchiveFile[
   const html = String(index.data);
   const css = String(style.data);
   const code = escapeScript(String(script.data));
-  const context = JSON.stringify({ pieceId: piece.id, cameraOverlay: camera, handControl: hand, cameraPlacement: placement, sonic: piece.sonicParams || null });
+  const context = JSON.stringify({ pieceId: piece.id, c2Interactive: interactiveC2, cameraOverlay: camera, handControl: hand, cameraPlacement: placement, sonic: piece.sonicParams || null });
   const shell = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${piece.title.replace(/[<&>"']/g, '')}</title><style>${controlsCss}${css}</style>${engineScript}</head><body><div id="runtime-root">${html}</div><div id="piece-error" role="alert"></div>${soundButton}<script>window.__CREATR_RUNTIME_BASE='runtime/';window.__creatrMediaPipeVisionSrc='runtime/mediapipe-hands/vision_bundle.mjs';window.__creatrMediaPipeWasmDir='runtime/mediapipe-hands';window.__creatrMediaPipeModelSrc='runtime/mediapipe-hands/hand_landmarker.task';window.CREATR_PIECE_CONTEXT=${escapeScript(context)};window.PIECE_ENGINE=${JSON.stringify(engine)};window.PIECE_CODE=${JSON.stringify(code)};window.PIECE_ID=${piece.id};window.__CREATR_RUNTIME_CONFIG={engine:${JSON.stringify(engine)},code:${JSON.stringify(code)},id:${piece.id}};</script><script src="runtime/piece-runtime.js"></script>${controlScript}</body></html>`;
   return [{ path: 'index.html', data: shell }, style, script, ...sourceFiles.filter((file) => !['index.html', 'style.css', 'script.js'].includes(file.path)), ...portableRuntimeFiles()];
 }
