@@ -18,15 +18,15 @@ surface; none is started until its predecessor reaches a terminal status.
 |---|---|---|---|---|
 | [#116](https://github.com/cfornesa/augment-humankind-react-node/issues/116) | Publish and live-verify the #107–#114 camera, steering, header, and ZIP batch | #107–#114 closed | verification-only; no engineering | GROOMED; run published smoke/live Chrome matrix, then QA/reconcile |
 | [#115](https://github.com/cfornesa/augment-humankind-react-node/issues/115) | Real-camera hand pose-change evidence on regular and immersive A-Frame routes | #108/#109 closed | stage 4; stage 2b only if pose delta fails | GROOMED; capture bounded pose delta, lost-hand state, and reset |
-| [#122](https://github.com/cfornesa/augment-humankind-react-node/issues/122) | Explicit rendering-engine association, legacy inference, exports/runtimes | none | stage 2b complex | GROOMED; inspect schema/API/export boundaries and add focused coverage |
-| [#120](https://github.com/cfornesa/augment-humankind-react-node/issues/120) | Regular `/pieces/:id` per-engine toolbar set and capability gating | #122 | stage 2a mechanical | GROOMED; implement finite engine/capability matrix |
+| [#122](https://github.com/cfornesa/augment-humankind-react-node/issues/122) | Explicit rendering-engine association, legacy inference, exports/runtimes | none | stage 2b complex | CLOSED; QA PASS on 04c7fea and published smoke evidence |
+| [#120](https://github.com/cfornesa/augment-humankind-react-node/issues/120) | Regular `/pieces/:id` per-engine toolbar set and capability gating | #122 | stage 2a mechanical | IMPLEMENTED; QA PASS pending GitHub reconciliation on a57859d |
 | [#121](https://github.com/cfornesa/augment-humankind-react-node/issues/121) | Immersive/embed per-engine toolbar set, framing, navigation, reset | #120 | stage 2a; escalate if runtime framing changes | GROOMED; verify fixed desktop/mobile screenshots |
 | [#117](https://github.com/cfornesa/augment-humankind-react-node/issues/117) | Full and Non-Camera ZIP icon-only toolbar and labels | #120 toolbar contract | stage 2b complex export runtime | GROOMED; update archive runtime and tests |
 | [#118](https://github.com/cfornesa/augment-humankind-react-node/issues/118) | ZIP Guide dialog and Reset view independent of steering | #117 styling boundary | stage 2b complex | GROOMED; implement archive dialog/reset behavior |
 | [#119](https://github.com/cfornesa/augment-humankind-react-node/issues/119) | Session-only C2 interactive draw/erase/undo toolset on regular, immersive, ZIP | #117 toolbar/export boundary | stage 2b complex runtime bridge | GROOMED; implement c2-only interaction and archive coverage |
 
 Distillation evidence: GitHub issue bodies were re-read in Chrome on
-2026-09-24; the current checkout is clean at `d8b3a6b` and tracks
+2026-09-24; the current checkout is clean at `a57859d` and tracks
 `origin/main`; published credential-free smoke passed against
 `https://augmenthumankind.com`. Closed issues remain immutable. Any new gap
 outside these contracts must be deduplicated and linked before implementation.
