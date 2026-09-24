@@ -25,6 +25,8 @@ test('piece stage controls retain PHP icon affordances with accessible labels', 
 });
 
 test('regular piece toolbar follows the PHP capability contract and global action order', () => {
+  assert.match(source, /function hasSoundCapability\(sonicParams: ArtPieceVersion\['sonicParams'\]\)/u);
+  assert.match(source, /sonicParams\.enabled !== false/u);
   assert.match(controls, /const pieceControlsAvailable = soundAvailable \|\| cameraAvailable \|\| handControlAllowed/u);
   assert.match(controls, /\{pieceControlsAvailable && <button className="piece-stage-icon-button piece-controls-toggle"/u);
   assert.match(controls, /\{handControlAllowed && <button className="piece-stage-icon-button" data-tooltip="Show interaction guide"/u);

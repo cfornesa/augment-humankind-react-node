@@ -49,7 +49,11 @@ type AdminSiteSettings = { siteTitle: string; heroSubheading: string; canonicalP
 type Page = { id: number; systemKey: string | null; title: string; slug: string; url: string; navLabel: string | null; description: string | null; status?: 'draft' | 'published'; showInNav?: boolean; updatedAt?: string | null; meta?: { title: string | null; description: string | null; ogTitle: string | null; ogDescription: string | null; ogImage: string | null }; sections: PageSection[] };
 type BlogPost = { id: number; author: { name: string; imageUrl: string | null }; title: string; content: string; sourceUrl: string | null; featuredImageUrl: string | null; createdAt: string | null; categories: Array<{ id?: number; name: string; slug: string }>; commentCount: number; reactionCount: number; commentsEnabled?: boolean; status?: string; contentFormat?: 'plain' | 'html'; scheduledAt?: string | null };
 type BlogCategory = { id: number; name: string; slug: string; description: string | null; publishedPostCount: number };
-type ArtPieceVersion = { id: number; versionNumber: number; prompt?: string | null; engine: string | null; generationMode?: string | null; generationVendor?: string | null; generationModel?: string | null; aiProfileName?: string | null; aiPersonaName?: string | null; sonicParams?: { feel?: string | null; [key: string]: unknown } | null; cameraOverlay?: boolean | null; validationStatus?: string | null };
+type ArtPieceVersion = { id: number; versionNumber: number; prompt?: string | null; engine: string | null; generationMode?: string | null; generationVendor?: string | null; generationModel?: string | null; aiProfileName?: string | null; aiPersonaName?: string | null; sonicParams?: { enabled?: boolean; feel?: string | null; [key: string]: unknown } | null; cameraOverlay?: boolean | null; validationStatus?: string | null };
+
+function hasSoundCapability(sonicParams: ArtPieceVersion['sonicParams']): boolean {
+  return Boolean(sonicParams && sonicParams.enabled !== false);
+}
 type ArtPiece = { id: number; title: string; description: string; engine: string | null; status: string; thumbnailUrl: string | null; thumbnailAltText?: string | null; commentsEnabled?: boolean; categories: Array<{ id: number; name: string; slug: string }>; versionCount: number; currentVersion: ArtPieceVersion | null };
 type ArtPieceRender = { id: number; title: string; versionNumber: number; engine: string | null; cameraOverlay?: boolean; handControl?: boolean; cameraPlacement?: 'background' | 'overlay'; htmlCode: string; cssCode: string; generatedCode: string; media: Array<{ id: number; filename: string; mimeType: string; url: string }> };
 type CollectionItem = { itemType: string; itemId: number; sortOrder: number };
@@ -381,7 +385,8 @@ function RuntimeWallGallery({ title, items }: { title: string; items: WallGaller
 
 function RuntimePieceView({ render, immersive = false, isolatedRoute = false, context = {}, soundAvailable = false }: { render: ArtPieceRender | null; immersive?: boolean; isolatedRoute?: boolean; context?: Record<string, unknown>; soundAvailable?: boolean }) {
   if (!render) return <section className="content-panel" aria-labelledby="runtime-piece-heading"><h2 id="runtime-piece-heading">Piece unavailable</h2><p className="empty-state">This interactive piece is not available.</p></section>;
-  return <RuntimePieceFrame key={`${render.id}-${render.versionNumber}`} render={render} immersive={immersive} isolatedRoute={isolatedRoute} context={context} soundAvailable={soundAvailable} />;
+  const contextSoundParams = context.sonic as ArtPieceVersion['sonicParams'] | null | undefined;
+  return <RuntimePieceFrame key={`${render.id}-${render.versionNumber}`} render={render} immersive={immersive} isolatedRoute={isolatedRoute} context={context} soundAvailable={contextSoundParams !== undefined ? hasSoundCapability(contextSoundParams) : soundAvailable} />;
 }
 
 function PieceToolbarIcon({ name }: { name: 'screenshot' | 'download' | 'fullscreen' | 'sound-off' | 'sound-on' | 'chevron-down' | 'hand' | 'camera' | 'microphone' | 'motion' | 'exit' | 'user' | 'embed' }) {
