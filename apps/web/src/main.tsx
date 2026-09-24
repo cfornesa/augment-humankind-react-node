@@ -409,6 +409,7 @@ function PieceToolbarIcon({ name }: { name: 'screenshot' | 'download' | 'fullscr
 
 type CameraState = 'off' | 'requesting' | 'active' | 'denied' | 'unavailable' | 'insecure';
 type HandControlState = 'off' | 'requesting' | 'active' | 'lost-hand' | 'denied' | 'unavailable';
+type HandPoseSnapshot = { engine: string; phase: string; position?: number[]; rotation?: number[]; quaternion?: number[] };
 type PieceGestureBridge = {
   toggleHandControl?: (enabled: boolean) => void;
   toggleCameraBackground?: (enabled: boolean) => void;
@@ -447,6 +448,7 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cam
   const [handControlSupported, setHandControlSupported] = useState(false);
   const [handControlState, setHandControlState] = useState<HandControlState>('off');
   const [handControlMode, setHandControlMode] = useState<'hand' | 'device_tilt'>('hand');
+  const [handPose, setHandPose] = useState<HandPoseSnapshot | null>(null);
   const [drawingEnabled, setDrawingEnabled] = useState(false);
   const [drawingTool, setDrawingTool] = useState<VisitorTool>('pencil');
   const [drawingSize, setDrawingSize] = useState(4);
@@ -529,6 +531,12 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cam
       }
       if (data.type === 'creatr-hand-control-presence') {
         setHandControlState(data.state === 'lost-hand' ? 'lost-hand' : 'active');
+        return;
+      }
+      if (data.type === 'creatr-hand-control-pose' && data.pose && typeof data.pose === 'object') {
+        const pose = data.pose as Record<string, unknown>;
+        const vector = (value: unknown) => Array.isArray(value) && value.every((item) => typeof item === 'number' && Number.isFinite(item)) ? value as number[] : undefined;
+        setHandPose({ engine: typeof data.engine === 'string' ? data.engine : 'unknown', phase: typeof data.phase === 'string' ? data.phase : 'unknown', position: vector(pose.position), rotation: vector(pose.rotation), quaternion: vector(pose.quaternion) });
         return;
       }
       if (data.type === 'creatr-sonic-capability-state' && data.detail?.capability === 'hand_control') {
@@ -703,6 +711,14 @@ function PieceStageControls({ frameRef, surfaceRef, pieceId, soundAvailable, cam
   function resetView() {
     if (!callFrameGesture('resetView')) send({ type: 'creatr-reset-view' });
   }
+  const poseData = handPose ? JSON.stringify(handPose) : '';
+  useEffect(() => {
+    const controls = surfaceRef.current?.querySelector<HTMLElement>('.piece-stage-controls');
+    if (controls) {
+      if (poseData) controls.setAttribute('data-hand-pose', poseData);
+      else controls.removeAttribute('data-hand-pose');
+    }
+  }, [poseData, surfaceRef]);
   async function requestMotion() {
     const orientationEvent = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<'granted' | 'denied'> };
     if (!orientationEvent) { setMessage('Device orientation is unavailable in this browser or context.'); return; }

@@ -2463,6 +2463,29 @@ function bootAFrame() {
         };
       }
 
+      // The sandboxed frame intentionally keeps its live A-Frame objects out
+      // of the parent page. Publish a bounded, read-only pose snapshot so the
+      // host can verify real hand steering and reset behavior without relying
+      // on screenshots or cross-origin object inspection.
+      let lastParentPoseAt = 0;
+      function publishParentAFramePose(phase, force = false) {
+        const now = performance.now();
+        if (!force && now - lastParentPoseAt < 100) return;
+        const mover = getAFrameCameraMover();
+        if (!mover) return;
+        lastParentPoseAt = now;
+        postToParent({
+          type: 'creatr-hand-control-pose',
+          engine: 'aframe',
+          phase,
+          pose: {
+            position: mover.position.toArray(),
+            rotation: [mover.rotation.x, mover.rotation.y, mover.rotation.z],
+            quaternion: mover.quaternion.toArray(),
+          },
+        });
+      }
+
       function activeAFrameTouchCount() {
         return aframeNav.activeTouches.size;
       }
@@ -2695,6 +2718,7 @@ function bootAFrame() {
               cameraObject.rotation.y += (desiredYaw - cameraObject.rotation.y) * 0.12;
               cameraObject.rotation.x = Math.max(-Math.PI * 0.45, Math.min(Math.PI * 0.45,
                 cameraObject.rotation.x + (desiredPitch - cameraObject.rotation.x) * 0.12));
+              publishParentAFramePose('hand');
             },
             handCommand(command) {
               if (resettingView || !handSteeringExclusive || !command) return;
@@ -2716,6 +2740,7 @@ function bootAFrame() {
                 clampAFrameGestureRoam(cameraObject);
               }
               pieceSteeringTrace('aframe-pose-applied', { command, before, after: snapshotAFrameSteeringPose() });
+              publishParentAFramePose('hand-command');
               if (PIECE_SONIC_DEBUG) {
                 requestAnimationFrame(() => pieceSteeringTrace('aframe-pose-next-frame', snapshotAFrameSteeringPose()));
               }
@@ -2737,6 +2762,7 @@ function bootAFrame() {
                     requestAnimationFrame(step);
                   } else {
                     resettingView = false;
+                    publishParentAFramePose('reset', true);
                     resolve(true);
                   }
                 };

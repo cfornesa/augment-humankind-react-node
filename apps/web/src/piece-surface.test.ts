@@ -174,6 +174,10 @@ test('regular hand steering is handshake-gated and exposes status, reset, and ca
   assert.match(controls, /Camera permission was denied\. You can try again from this control\./u);
   assert.match(controls, /handOwnedCameraRef/u);
   assert.match(controls, /releaseCamera\('Camera access is off until you choose Show camera\.'/u);
+  assert.match(controls, /creatr-hand-control-pose/u);
+  assert.match(controls, /data-hand-pose/u);
+  assert.match(runtime, /publishParentAFramePose\('hand'\)/u);
+  assert.match(runtime, /publishParentAFramePose\('reset', true\)/u);
   assert.match(source, /handControlAllowed=\{runtimeRender\?\.handControl !== false\}/u);
 });
 
