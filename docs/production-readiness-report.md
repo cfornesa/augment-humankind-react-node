@@ -10,6 +10,7 @@ this session.
 | Dimension | Evidence | Result |
 |---|---|---|
 | Local repository | `npm run check`: launcher 4/4, API 261 passed / 8 skipped, web 104/104, build, safety, and discovery verification | PASS |
+| CI | GitHub Actions run `36049689788` for `aa0249d` completed successfully; PostgreSQL persistence/concurrency and quality/smoke jobs passed | PASS |
 | Published credential-free smoke | `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published`: all six probes returned 200 | PASS |
 | Published browser functionality | #119 regular and immersive C2 drawing controls, rendered stroke, 375x812 regular/immersive controls, and ZIP contents verified after synced republish | PASS; #119 closed |
 | Backlog reconciliation | #116 and #115 are closed; #115 has owner-camera numeric hand-command deltas, lost-hand evidence, and stable reset telemetry on regular and immersive routes | PASS |
@@ -21,7 +22,7 @@ Exact next actions:
    #115 and #116 have terminal GitHub states and QA evidence.
 
 No issue was silently omitted or duplicated, and no new actionable issue was
-found during the #119 implementation/QA pass. The current task manifest is
+found during the final #115 owner-camera QA pass. The current task manifest is
 reconciled in `_docs/tasks.md`.
 
 ## Final assessment — 2026-09-12 republished checkpoint
