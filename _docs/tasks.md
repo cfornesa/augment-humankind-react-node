@@ -2,7 +2,8 @@
 
 ## Active open-issue backlog session — 2026-09-24
 
-GitHub currently reports two open issues for this repository: #115 and #116.
+GitHub currently reports no open issues for this repository; #115 and #116 are
+closed after owner-camera and published matrix QA.
 The newly distilled #123 and implementation issue #119 were closed during
 this session.
 The previous zero-open snapshots below are historical and are superseded by
@@ -18,8 +19,8 @@ surface; none is started until its predecessor reaches a terminal status.
 
 | Issue | Entry point / scope | Dependencies | Routing | Status / next action |
 |---|---|---|---|---|
-| [#116](https://github.com/cfornesa/augment-humankind-react-node/issues/116) | Publish and live-verify the #107–#114 camera, steering, header, and ZIP batch | #107–#114 closed | verification-only; no engineering | CLOSED; QA PASS on published e643eb5/c83823d matrix at 1440x900 and 375x812; #115 remains the separate numeric hand-delta follow-up |
-| [#115](https://github.com/cfornesa/augment-humankind-react-node/issues/115) | Real-camera hand pose-change evidence on regular and immersive A-Frame routes | #108/#109 closed | stage 4; stage 2b only if pose delta fails | BLOCKED / OWNER-ACTION; active steering, lost-hand fallback, visible reset change, and published numeric Reset telemetry are evidenced on immersive; authoritative numeric runtime hand pose delta remains unobserved |
+| [#116](https://github.com/cfornesa/augment-humankind-react-node/issues/116) | Publish and live-verify the #107–#114 camera, steering, header, and ZIP batch | #107–#114 closed | verification-only; no engineering | CLOSED; QA PASS on published e643eb5/c83823d matrix at 1440x900 and 375x812 |
+| [#115](https://github.com/cfornesa/augment-humankind-react-node/issues/115) | Real-camera hand pose-change evidence on regular and immersive A-Frame routes | #108/#109 closed | stage 4; stage 2b only if pose delta fails | CLOSED; QA PASS with owner-camera numeric hand-command deltas and stable reset telemetry on regular and immersive routes; lost-hand evidence recorded in issue comments |
 | [#122](https://github.com/cfornesa/augment-humankind-react-node/issues/122) | Explicit rendering-engine association, legacy inference, exports/runtimes | none | stage 2b complex | CLOSED; QA PASS on 04c7fea and published smoke evidence |
 | [#120](https://github.com/cfornesa/augment-humankind-react-node/issues/120) | Regular `/pieces/:id` per-engine toolbar set and capability gating | #122 | stage 2a mechanical | CLOSED; QA PASS and published smoke evidence |
 | [#121](https://github.com/cfornesa/augment-humankind-react-node/issues/121) | Immersive/embed per-engine toolbar set, framing, navigation, reset | #120 | stage 2a; escalate if runtime framing changes | CLOSED; QA PASS and published Chrome evidence |
