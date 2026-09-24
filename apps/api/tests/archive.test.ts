@@ -32,4 +32,10 @@ describe('buildZipArchive', () => {
     ])).toThrow('duplicate_archive_path');
     expect(() => buildZipArchive([])).toThrow('invalid_archive_file_count');
   });
+
+  it('compresses large repetitive entries to keep published downloads bounded', () => {
+    const payload = Buffer.from('portable-runtime\n'.repeat(100_000));
+    const archive = buildZipArchive([{ path: 'runtime/piece-runtime.js', data: payload }]);
+    expect(archive.length).toBeLessThan(payload.length / 10);
+  });
 });

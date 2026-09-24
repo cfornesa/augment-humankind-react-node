@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { deflateRawSync } from 'node:zlib';
 
 export type ArchiveFile = {
   path: string;
@@ -33,16 +34,16 @@ function normalizePath(path: string): string {
   return normalized;
 }
 
-function localHeader(name: Buffer, size: number, checksum: number): Buffer {
+function localHeader(name: Buffer, compressedSize: number, size: number, checksum: number, method: number): Buffer {
   const header = Buffer.alloc(30 + name.length);
   header.writeUInt32LE(0x04034b50, 0);
   header.writeUInt16LE(20, 4);
-  header.writeUInt16LE(0x0800, 6);
-  header.writeUInt16LE(0, 8);
+  header.writeUInt16LE(method === 8 ? 0x0800 : 0, 6);
+  header.writeUInt16LE(method, 8);
   header.writeUInt16LE(0, 10);
   header.writeUInt16LE(0, 12);
   header.writeUInt32LE(checksum, 14);
-  header.writeUInt32LE(size, 18);
+  header.writeUInt32LE(compressedSize, 18);
   header.writeUInt32LE(size, 22);
   header.writeUInt16LE(name.length, 26);
   header.writeUInt16LE(0, 28);
@@ -50,17 +51,17 @@ function localHeader(name: Buffer, size: number, checksum: number): Buffer {
   return header;
 }
 
-function centralHeader(name: Buffer, size: number, checksum: number, offset: number): Buffer {
+function centralHeader(name: Buffer, compressedSize: number, size: number, checksum: number, offset: number, method: number): Buffer {
   const header = Buffer.alloc(46 + name.length);
   header.writeUInt32LE(0x02014b50, 0);
   header.writeUInt16LE(20, 4);
   header.writeUInt16LE(20, 6);
-  header.writeUInt16LE(0x0800, 8);
-  header.writeUInt16LE(0, 10);
+  header.writeUInt16LE(method === 8 ? 0x0800 : 0, 8);
+  header.writeUInt16LE(method, 10);
   header.writeUInt16LE(0, 12);
   header.writeUInt16LE(0, 14);
   header.writeUInt32LE(checksum, 16);
-  header.writeUInt32LE(size, 20);
+  header.writeUInt32LE(compressedSize, 20);
   header.writeUInt32LE(size, 24);
   header.writeUInt16LE(name.length, 28);
   header.writeUInt16LE(0, 30);
@@ -73,7 +74,7 @@ function centralHeader(name: Buffer, size: number, checksum: number, offset: num
   return header;
 }
 
-/** Build a deterministic ZIP archive using stored (uncompressed) entries. */
+/** Build a deterministic ZIP archive with bounded per-entry compression. */
 export function buildZipArchive(files: ArchiveFile[]): Buffer {
   if (files.length === 0 || files.length > MAX_ARCHIVE_FILES) {
     throw new Error('invalid_archive_file_count');
@@ -97,10 +98,13 @@ export function buildZipArchive(files: ArchiveFile[]): Buffer {
   for (const entry of entries) {
     const name = Buffer.from(entry.path, 'utf8');
     const checksum = crc32(entry.data);
-    const header = localHeader(name, entry.data.length, checksum);
-    localParts.push(header, entry.data);
-    centralParts.push(centralHeader(name, entry.data.length, checksum, offset));
-    offset += header.length + entry.data.length;
+    const compressed = entry.data.length >= 32 * 1024 ? deflateRawSync(entry.data, { level: 1 }) : entry.data;
+    const method = compressed.length < entry.data.length ? 8 : 0;
+    const payload = method === 8 ? compressed : entry.data;
+    const header = localHeader(name, payload.length, entry.data.length, checksum, method);
+    localParts.push(header, payload);
+    centralParts.push(centralHeader(name, payload.length, entry.data.length, checksum, offset, method));
+    offset += header.length + payload.length;
   }
 
   const centralDirectory = Buffer.concat(centralParts);
