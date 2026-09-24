@@ -110,6 +110,7 @@ describe('buildPieceArtifactArchive', () => {
       engine: 'aframe',
       cameraOverlay: true,
       handControl: true,
+      sonicParams: { enabled: true },
       htmlCode: '<a-scene></a-scene>',
       cssCode: '',
       generatedCode: '',
@@ -122,6 +123,7 @@ describe('buildPieceArtifactArchive', () => {
     expect(index).toContain("aria-label','Take screenshot'");
     expect(index).toContain("aria-label','Expand piece to fullscreen'");
     expect(index).toContain('portable-icon-button');
+    expect(index).toContain('soundAllowed=true');
     expect(index.indexOf("aria-label','Take screenshot'")).toBeLessThan(index.indexOf("aria-label','Piece controls'"));
     expect(index.indexOf("aria-label','Piece controls'")).toBeLessThan(index.indexOf("aria-label','Expand piece to fullscreen'"));
     expect(index.indexOf("aria-label','Expand piece to fullscreen'")).toBeLessThan(index.indexOf("aria-label','Show hand gesture guide'"));
@@ -149,6 +151,6 @@ describe('buildPieceArtifactArchive', () => {
     expect(index).toContain('handAllowed=false');
     expect(index).toContain('"cameraOverlay":false');
     expect(index).toContain('"handControl":false');
-    expect(index).toContain('if(cameraAllowed||handAllowed)');
+    expect(index).toContain('if(soundAllowed||cameraAllowed||handAllowed)');
   });
 });
