@@ -125,6 +125,7 @@ describe('buildPieceArtifactArchive', () => {
     expect(index).toContain('portable-icon-button');
     expect(index).toContain('soundAllowed=true');
     expect(index).toContain("role','dialog'");
+    expect(index).toContain('.portable-dialog-backdrop[hidden]{display:none}');
     expect(index).toContain("['Safe stopping'");
     expect(index).toContain("event.key==='Escape'");
     expect(index).toContain("window.__creatrSonicGesture?.resetView?.()");
