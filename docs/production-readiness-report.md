@@ -1,5 +1,33 @@
 # Production-readiness report — 2026-09-01
 
+## Current assessment — 2026-09-24 backlog-session batch
+
+**Result: BLOCKED / NOT PRODUCTION-READY.** This is the current evidence
+reconciliation for the 2026-09-24 batch; the formal Stage 5 gate cannot be
+credited because the required Opus 5 or Sonnet 5 executor is unavailable in
+this session.
+
+| Dimension | Evidence | Result |
+|---|---|---|
+| Local repository | `npm run check`: launcher 4/4, API 261 passed / 8 skipped, web 104/104, build, safety, and discovery verification | PASS |
+| Published credential-free smoke | `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published`: all six probes returned 200 | PASS |
+| Published browser functionality | #119 regular and immersive C2 drawing controls, rendered stroke, 375x812 regular/immersive controls, and ZIP contents verified after synced republish | PASS; #119 closed |
+| Backlog reconciliation | #115 and #116 remain open with owner-authored BLOCKED comments requiring real-camera pose/lost-hand and release-matrix evidence | BLOCKED |
+| Stage 5 roster | Opus 5 / Sonnet 5 unavailable; current Codex session is not credited as the required gate owner | BLOCKED |
+
+Exact next actions:
+
+1. The owner captures the required real-camera pose delta, lost-hand state,
+   reset restoration, and 1440x900 / 375x812 evidence for #115.
+2. The owner completes #116's approved push/CI, Replit publication, camera and
+   ZIP control-absence matrix, including both fixed viewports.
+3. Rerun the formal production-readiness gate on Opus 5 or Sonnet 5 after
+   #115/#116 receive QA evidence and terminal GitHub states.
+
+No issue was silently omitted or duplicated, and no new actionable issue was
+found during the #119 implementation/QA pass. The current task manifest is
+reconciled in `_docs/tasks.md`.
+
 ## Final assessment — 2026-09-12 republished checkpoint
 
 **Result: READY / GO for the processed backlog.** The final republished
