@@ -124,6 +124,10 @@ describe('buildPieceArtifactArchive', () => {
     expect(index).toContain("aria-label','Expand piece to fullscreen'");
     expect(index).toContain('portable-icon-button');
     expect(index).toContain('soundAllowed=true');
+    expect(index).toContain("role','dialog'");
+    expect(index).toContain("['Safe stopping'");
+    expect(index).toContain("event.key==='Escape'");
+    expect(index).toContain("window.__creatrSonicGesture?.resetView?.()");
     expect(index.indexOf("aria-label','Take screenshot'")).toBeLessThan(index.indexOf("aria-label','Piece controls'"));
     expect(index.indexOf("aria-label','Piece controls'")).toBeLessThan(index.indexOf("aria-label','Expand piece to fullscreen'"));
     expect(index.indexOf("aria-label','Expand piece to fullscreen'")).toBeLessThan(index.indexOf("aria-label','Show hand gesture guide'"));
@@ -152,5 +156,6 @@ describe('buildPieceArtifactArchive', () => {
     expect(index).toContain('"cameraOverlay":false');
     expect(index).toContain('"handControl":false');
     expect(index).toContain('if(soundAllowed||cameraAllowed||handAllowed)');
+    expect(index).toContain('if(handAllowed){');
   });
 });
