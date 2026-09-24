@@ -340,6 +340,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-accent); 
 .danger-button { background: var(--color-destructive); border-color: var(--color-destructive); color: var(--color-destructive-foreground); }
 .site-header, .hero, .comments-panel, .site-footer, .theme-runtime { border-color: var(--color-border); }
 .piece-runtime-frame, .runtime-piece-frame, .runtime-collection-frame { border-color: var(--color-border); }
+.piece-drawing-tools, .piece-drawing-colors, .piece-drawing-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.piece-drawing-swatch { width: 1.5rem; height: 1.5rem; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
+.piece-drawing-swatch[aria-checked="true"] { border-color: var(--color-text); outline: 2px solid var(--color-accent); }
+.piece-drawing-custom { display: inline-flex; align-items: center; gap: 0.35rem; }
+.piece-drawing-custom input { width: 2rem; height: 2rem; padding: 0; border: 0; }
+.piece-stage-controls canvas[aria-label="Visitor drawing overlay"] { border-radius: inherit; }
 [data-theme-mode="dark"] { --color-background: #171a18; --color-foreground: #f4f1e8; --color-primary: #78b29d; --color-primary-foreground: #10231d; --color-secondary: #29312d; --color-secondary-foreground: #f4f1e8; --color-accent: #e0a26d; --color-accent-foreground: #24170e; --color-muted: #b8c0b9; --color-muted-foreground: #b8c0b9; --color-destructive: #f08d80; --color-destructive-foreground: #2a0d09; --color-border: #59645d; --color-input: #222824; --color-panel: #222824; }
 
 /* Public shell tokens mirror the PHP CMS: paper/ink colors, strong rules,

@@ -177,6 +177,20 @@ test('regular hand steering is handshake-gated and exposes status, reset, and ca
   assert.match(source, /handControlAllowed=\{runtimeRender\?\.handControl !== false\}/u);
 });
 
+test('c2 interactive pieces expose session-only visitor drawing controls and overlay capture', () => {
+  assert.match(source, /drawingAvailable=\{runtimeRender\?\.engine === 'c2_interactive'\}/u);
+  assert.match(controls, /Draw on piece|Stop drawing/u);
+  assert.match(controls, /\['pencil', 'brush', 'eraser'\]/u);
+  assert.match(controls, /tool\[0\]\.toUpperCase\(\)/u);
+  assert.match(controls, /Undo/u);
+  assert.match(controls, /Redo/u);
+  assert.match(controls, /Clear/u);
+  assert.match(controls, /Visitor drawing overlay/u);
+  assert.match(controls, /drawingStrokesRef/u);
+  assert.match(controls, /composite.toDataURL/u);
+  assert.match(styles, /piece-drawing-swatch/u);
+});
+
 test('opaque immersive frames use the parent camera frame relay for hand steering', () => {
   assert.match(controls, /createImageBitmap\(canvas\)/u);
   assert.match(controls, /type: 'creatr-camera-frame'/u);

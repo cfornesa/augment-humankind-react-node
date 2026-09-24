@@ -159,4 +159,29 @@ describe('buildPieceArtifactArchive', () => {
     expect(index).toContain('if(soundAllowed||cameraAllowed||handAllowed)');
     expect(index).toContain('if(handAllowed){');
   });
+
+  it('adds session-only visitor drawing controls to c2 interactive exports', () => {
+    const files = standalonePieceArtifactFiles({
+      id: 124,
+      title: 'Interactive drawing piece',
+      versionNumber: 1,
+      engine: 'c2_interactive',
+      cameraOverlay: false,
+      handControl: false,
+      htmlCode: '<canvas></canvas>',
+      cssCode: '',
+      generatedCode: '',
+      media: [],
+    });
+    const index = String(files.find((file) => file.path === 'index.html')?.data);
+    expect(index).toContain('drawingAllowed=true');
+    expect(index).toContain('Pencil');
+    expect(index).toContain('Brush');
+    expect(index).toContain('Eraser');
+    expect(index).toContain('Undo');
+    expect(index).toContain('Redo');
+    expect(index).toContain('Clear');
+    expect(index).toContain('portable-drawing-overlay');
+    expect(index).toContain('drawingFuture');
+  });
 });
