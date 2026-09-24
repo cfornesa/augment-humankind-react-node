@@ -12,7 +12,7 @@ this session.
 | Local repository | `npm run check`: launcher 4/4, API 261 passed / 8 skipped, web 104/104, build, safety, and discovery verification | PASS |
 | Published credential-free smoke | `PUBLISHED_APP_URL=https://augmenthumankind.com npm run smoke:published`: all six probes returned 200 | PASS |
 | Published browser functionality | #119 regular and immersive C2 drawing controls, rendered stroke, 375x812 regular/immersive controls, and ZIP contents verified after synced republish | PASS; #119 closed |
-| Backlog reconciliation | #115 and #116 remain open with owner-authored BLOCKED comments; both published routes evidence camera relay, active steering, lost-hand fallback, and Reset view, but numeric runtime pose/reset-epsilon and fixed-viewport release-matrix evidence remain incomplete | BLOCKED |
+| Backlog reconciliation | #115 and #116 remain open with owner-authored BLOCKED comments; both published routes evidence camera relay, active steering, lost-hand fallback, and Reset view; immersive now exposes published numeric Reset telemetry, while numeric hand-delta and fixed-viewport release-matrix evidence remain incomplete | BLOCKED |
 | Stage 5 roster | Opus 5 / Sonnet 5 unavailable; current Codex session is not credited as the required gate owner | BLOCKED |
 
 Exact next actions:
