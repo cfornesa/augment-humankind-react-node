@@ -154,6 +154,14 @@ test('immersive routes keep compact in-stage camera, microphone, motion, and exi
   assert.doesNotMatch(source, /function ImmersiveDeviceControls|function ImmersiveInteractionControls/u);
 });
 
+test('immersive toolbar follows the PHP control grouping on narrow stages', () => {
+  const styles = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
+  assert.match(styles, /\.immersive-piece \.piece-stage-toolbar \[data-tooltip="Enable camera"\][\s\S]*display: none/u);
+  assert.match(styles, /\.immersive-piece \.piece-stage-toolbar \[data-tooltip="Enable microphone"\][\s\S]*display: none/u);
+  assert.match(styles, /\.immersive-piece \.piece-stage-toolbar \[data-tooltip="Enable device orientation"\][\s\S]*display: none/u);
+  assert.match(styles, /@media \(max-width: 600px\)[\s\S]*\.immersive-piece \.piece-controls-panel/u);
+});
+
 test('regular hand steering is handshake-gated and exposes status, reset, and camera cleanup controls', () => {
   assert.match(controls, /data\.voices\?\.handControlSupported === true/u);
   assert.match(controls, /creatr-sound-capabilities-request/u);

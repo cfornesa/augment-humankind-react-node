@@ -95,6 +95,20 @@ h1 { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 400; letter-spacing: -0.0
 .runtime-piece-fallback { box-sizing: border-box; min-height: 24rem; padding: 4rem 1.5rem; background: #222; color: #fff; }
 .runtime-piece-fallback h2 { color: #fff; }
 .immersive-piece .runtime-piece-frame { height: 100vh; }
+/* The PHP immersive contract keeps camera, microphone, and orientation
+   actions inside the Piece controls panel; they are not standalone toolbar
+   buttons. The panel trigger, guide, and fullscreen remain visible here. */
+.immersive-piece .piece-stage-toolbar [data-tooltip="Stop camera access"],
+.immersive-piece .piece-stage-toolbar [data-tooltip="Enable camera"],
+.immersive-piece .piece-stage-toolbar [data-tooltip="Stop microphone access"],
+.immersive-piece .piece-stage-toolbar [data-tooltip="Enable microphone"],
+.immersive-piece .piece-stage-toolbar [data-tooltip="Enable device orientation"] { display: none; }
+@media (max-width: 600px) {
+  .immersive-piece .piece-stage-controls { padding: max(.6rem, env(safe-area-inset-top)) max(.6rem, env(safe-area-inset-right)) max(.6rem, env(safe-area-inset-bottom)); }
+  .immersive-piece .piece-stage-toolbar { align-items: flex-start; gap: .35rem; justify-content: flex-start; }
+  .immersive-piece .piece-stage-toolbar .piece-stage-icon-button { flex: 0 0 2.75rem; }
+  .immersive-piece .piece-controls-panel { left: .6rem; top: 3.7rem; max-height: calc(100vh - 5rem); overflow: auto; }
+}
 .runtime-collection-content { box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 2rem 1rem; }
 .collection-wall { background: #111; color: #fff; padding: 1rem; }
 .collection-wall:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
