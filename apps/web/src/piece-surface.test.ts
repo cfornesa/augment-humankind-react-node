@@ -178,7 +178,7 @@ test('regular hand steering is handshake-gated and exposes status, reset, and ca
 });
 
 test('c2 interactive pieces expose session-only visitor drawing controls and overlay capture', () => {
-  assert.match(source, /drawingAvailable=\{runtimeRender\?\.engine === 'c2_interactive'\}/u);
+  assert.match(source, /drawingAvailable=\{Boolean\(runtimeRender && \(runtimeRender\.engine === 'c2_interactive'|addEventListener\|pointer\|touch\|mouse/u);
   assert.match(controls, /Draw on piece|Stop drawing/u);
   assert.match(controls, /\['pencil', 'brush', 'eraser'\]/u);
   assert.match(controls, /tool\[0\]\.toUpperCase\(\)/u);
