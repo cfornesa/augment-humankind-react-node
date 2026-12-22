@@ -4,8 +4,6 @@ import { networkInterfaces } from 'node:os';
 import { platform } from 'node:process';
 
 const npmCommand = platform === 'win32' ? 'npm.cmd' : 'npm';
-const verificationSessionSecret = '***REMOVED***';
-const verificationCronSecret = '***REMOVED***';
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -43,6 +41,13 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+for (const name of ["SESSION_SECRET", "CRON_SECRET"]) {
+  if (!process.env[name]) {
+    console.error(`Missing required environment variable: ${name}`);
+    process.exit(1);
+  }
+}
+
 const port = await freePort();
 const baseUrl = `http://127.0.0.1:${port}`;
 const externalAddress = Object.values(networkInterfaces()).flat()
@@ -54,8 +59,8 @@ const child = spawn(npmCommand, ['start'], {
     ...process.env,
     PORT: String(port),
     NODE_ENV: 'production',
-    SESSION_SECRET: process.env.SESSION_SECRET || verificationSessionSecret,
-    CRON_SECRET: process.env.CRON_SECRET || verificationCronSecret,
+    SESSION_SECRET: process.env.SESSION_SECRET,
+    CRON_SECRET: process.env.CRON_SECRET,
   },
   stdio: ['ignore', 'pipe', 'pipe'],
   detached: platform !== 'win32',
